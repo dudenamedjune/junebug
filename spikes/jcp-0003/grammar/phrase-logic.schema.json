@@ -267,23 +267,108 @@
                   "const": "WORD"
                 },
                 {
+                  "const": "KEEPS"
+                },
+                {
+                  "const": "THE"
+                },
+                {
+                  "$ref": "#/$defs/name"
+                },
+                {
+                  "const": "AND"
+                },
+                {
+                  "const": "FILLS"
+                },
+                {
+                  "const": "THE"
+                },
+                {
+                  "$ref": "#/$defs/name"
+                },
+                {
+                  "const": "COMMA"
+                },
+                {
+                  "const": "THE"
+                },
+                {
+                  "$ref": "#/$defs/name"
+                },
+                {
+                  "const": "COMMA"
+                },
+                {
+                  "const": "AND"
+                },
+                {
+                  "const": "THE"
+                },
+                {
+                  "$ref": "#/$defs/name"
+                },
+                {
+                  "const": "FROM"
+                },
+                {
+                  "const": "THE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "COMMA"
+                },
+                {
+                  "const": "IN"
+                },
+                {
+                  "const": "THAT"
+                },
+                {
+                  "const": "ORDER"
+                },
+                {
+                  "const": "COMMA"
+                },
+                {
+                  "const": "AND"
+                },
+                {
+                  "const": "THE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
                   "const": "IS"
                 },
                 {
+                  "const": "WORD"
+                },
+                {
                   "const": "NEWLINE"
-                },
-                {
-                  "const": "INDENT"
-                },
-                {
-                  "$ref": "#/$defs/__a_tail_plus_1"
-                },
-                {
-                  "const": "DEDENT"
                 }
               ],
-              "minItems": 9,
-              "maxItems": 9
+              "minItems": 32,
+              "maxItems": 32
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "HAS"
+                },
+                {
+                  "$ref": "#/$defs/fields"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
             },
             {
               "type": "array",
@@ -323,6 +408,70 @@
               "maxItems": 10
             }
           ]
+        }
+      }
+    },
+    "fields": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "fields"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/named"
+                },
+                {
+                  "$ref": "#/$defs/__fields_star_4"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/named"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "named": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "named"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/article"
+            },
+            {
+              "$ref": "#/$defs/name"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
         }
       }
     },
@@ -484,7 +633,7 @@
                   "const": "INDENT"
                 },
                 {
-                  "$ref": "#/$defs/__an_tail_plus_4"
+                  "$ref": "#/$defs/__an_tail_plus_5"
                 },
                 {
                   "const": "DEDENT"
@@ -492,6 +641,22 @@
               ],
               "minItems": 10,
               "maxItems": 10
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "HAS"
+                },
+                {
+                  "$ref": "#/$defs/fields"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
             }
           ]
         }
@@ -701,6 +866,16 @@
               "type": "array",
               "prefixItems": [
                 {
+                  "const": "NUMBER"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
                   "const": "OFF"
                 }
               ],
@@ -712,6 +887,26 @@
               "prefixItems": [
                 {
                   "const": "NO"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "YES"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "ON"
                 }
               ],
               "minItems": 1,
@@ -997,12 +1192,6 @@
               "type": "array",
               "prefixItems": [
                 {
-                  "const": "A"
-                },
-                {
-                  "const": "WORD"
-                },
-                {
                   "const": "COMMA"
                 },
                 {
@@ -1078,36 +1267,8 @@
                   "const": "NEWLINE"
                 }
               ],
-              "minItems": 27,
-              "maxItems": 27
-            },
-            {
-              "type": "array",
-              "prefixItems": [
-                {
-                  "const": "ARE"
-                },
-                {
-                  "const": "THE"
-                },
-                {
-                  "const": "WORD"
-                },
-                {
-                  "const": "WORD"
-                },
-                {
-                  "const": "THE"
-                },
-                {
-                  "const": "WORD"
-                },
-                {
-                  "const": "NEWLINE"
-                }
-              ],
-              "minItems": 7,
-              "maxItems": 7
+              "minItems": 25,
+              "maxItems": 25
             },
             {
               "type": "array",
@@ -1115,6 +1276,32 @@
                 {
                   "const": "IS"
                 },
+                {
+                  "$ref": "#/$defs/the_is_block"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "the_is_block": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "the_is_block"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
                 {
                   "const": "NEWLINE"
                 },
@@ -1128,8 +1315,27 @@
                   "const": "DEDENT"
                 }
               ],
-              "minItems": 5,
-              "maxItems": 5
+              "minItems": 4,
+              "maxItems": 4
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "STRING"
+                },
+                {
+                  "const": "WHEN"
+                },
+                {
+                  "$ref": "#/$defs/cond"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4
             }
           ]
         }
@@ -1301,7 +1507,7 @@
               "type": "array",
               "prefixItems": [
                 {
-                  "$ref": "#/$defs/__inner_plus_5"
+                  "$ref": "#/$defs/__inner_plus_6"
                 }
               ],
               "minItems": 1,
@@ -1311,7 +1517,7 @@
               "type": "array",
               "prefixItems": [
                 {
-                  "$ref": "#/$defs/__inner_plus_6"
+                  "$ref": "#/$defs/__inner_plus_7"
                 }
               ],
               "minItems": 1,
@@ -1688,16 +1894,6 @@
               "type": "array",
               "prefixItems": [
                 {
-                  "const": "NOTHING"
-                }
-              ],
-              "minItems": 1,
-              "maxItems": 1
-            },
-            {
-              "type": "array",
-              "prefixItems": [
-                {
                   "const": "WORD"
                 },
                 {
@@ -1815,7 +2011,7 @@
               "const": "INDENT"
             },
             {
-              "$ref": "#/$defs/__updating_plus_7"
+              "$ref": "#/$defs/__updating_plus_8"
             },
             {
               "const": "DEDENT"
@@ -1862,28 +2058,6 @@
               ],
               "minItems": 6,
               "maxItems": 6
-            },
-            {
-              "type": "array",
-              "prefixItems": [
-                {
-                  "const": "WORD"
-                },
-                {
-                  "const": "WORD"
-                },
-                {
-                  "const": "KEEPS"
-                },
-                {
-                  "const": "IT"
-                },
-                {
-                  "const": "NEWLINE"
-                }
-              ],
-              "minItems": 5,
-              "maxItems": 5
             },
             {
               "type": "array",
@@ -1951,25 +2125,13 @@
               "type": "array",
               "prefixItems": [
                 {
-                  "const": "WHEN"
+                  "const": "ANYTHING"
                 },
                 {
-                  "const": "THE"
+                  "const": "ELSE"
                 },
                 {
-                  "const": "WORD"
-                },
-                {
-                  "const": "HAS"
-                },
-                {
-                  "const": "WORD"
-                },
-                {
-                  "const": "COMMA"
-                },
-                {
-                  "const": "KEEP"
+                  "const": "KEEPS"
                 },
                 {
                   "const": "IT"
@@ -1978,42 +2140,8 @@
                   "const": "NEWLINE"
                 }
               ],
-              "minItems": 9,
-              "maxItems": 9
-            },
-            {
-              "type": "array",
-              "prefixItems": [
-                {
-                  "const": "WHEN"
-                },
-                {
-                  "const": "THE"
-                },
-                {
-                  "const": "WORD"
-                },
-                {
-                  "const": "IS"
-                },
-                {
-                  "const": "WORD"
-                },
-                {
-                  "const": "COMMA"
-                },
-                {
-                  "const": "KEEP"
-                },
-                {
-                  "const": "IT"
-                },
-                {
-                  "const": "NEWLINE"
-                }
-              ],
-              "minItems": 9,
-              "maxItems": 9
+              "minItems": 5,
+              "maxItems": 5
             }
           ]
         }
@@ -2220,7 +2348,7 @@
           "type": "array",
           "prefixItems": [
             {
-              "$ref": "#/$defs/__name_plus_8"
+              "$ref": "#/$defs/__name_plus_9"
             }
           ],
           "minItems": 1,
@@ -2384,7 +2512,7 @@
         }
       }
     },
-    "__an_tail_plus_4": {
+    "__fields_star_4": {
       "type": "object",
       "required": [
         "r",
@@ -2392,7 +2520,7 @@
       ],
       "properties": {
         "r": {
-          "const": "__an_tail_plus_4"
+          "const": "__fields_star_4"
         },
         "c": {
           "oneOf": [
@@ -2400,30 +2528,36 @@
               "type": "array",
               "prefixItems": [
                 {
-                  "$ref": "#/$defs/earm"
+                  "const": "AND"
+                },
+                {
+                  "$ref": "#/$defs/named"
                 }
               ],
-              "minItems": 1,
-              "maxItems": 1
+              "minItems": 2,
+              "maxItems": 2
             },
             {
               "type": "array",
               "prefixItems": [
                 {
-                  "$ref": "#/$defs/__an_tail_plus_4"
+                  "$ref": "#/$defs/__fields_star_4"
                 },
                 {
-                  "$ref": "#/$defs/earm"
+                  "const": "AND"
+                },
+                {
+                  "$ref": "#/$defs/named"
                 }
               ],
-              "minItems": 2,
-              "maxItems": 2
+              "minItems": 3,
+              "maxItems": 3
             }
           ]
         }
       }
     },
-    "__inner_plus_5": {
+    "__an_tail_plus_5": {
       "type": "object",
       "required": [
         "r",
@@ -2431,7 +2565,7 @@
       ],
       "properties": {
         "r": {
-          "const": "__inner_plus_5"
+          "const": "__an_tail_plus_5"
         },
         "c": {
           "oneOf": [
@@ -2439,7 +2573,7 @@
               "type": "array",
               "prefixItems": [
                 {
-                  "$ref": "#/$defs/arm"
+                  "$ref": "#/$defs/earm"
                 }
               ],
               "minItems": 1,
@@ -2449,10 +2583,10 @@
               "type": "array",
               "prefixItems": [
                 {
-                  "$ref": "#/$defs/__inner_plus_5"
+                  "$ref": "#/$defs/__an_tail_plus_5"
                 },
                 {
-                  "$ref": "#/$defs/arm"
+                  "$ref": "#/$defs/earm"
                 }
               ],
               "minItems": 2,
@@ -2478,7 +2612,7 @@
               "type": "array",
               "prefixItems": [
                 {
-                  "$ref": "#/$defs/row"
+                  "$ref": "#/$defs/arm"
                 }
               ],
               "minItems": 1,
@@ -2491,6 +2625,45 @@
                   "$ref": "#/$defs/__inner_plus_6"
                 },
                 {
+                  "$ref": "#/$defs/arm"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "__inner_plus_7": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__inner_plus_7"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/row"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__inner_plus_7"
+                },
+                {
                   "$ref": "#/$defs/row"
                 }
               ],
@@ -2501,7 +2674,7 @@
         }
       }
     },
-    "__updating_plus_7": {
+    "__updating_plus_8": {
       "type": "object",
       "required": [
         "r",
@@ -2509,7 +2682,7 @@
       ],
       "properties": {
         "r": {
-          "const": "__updating_plus_7"
+          "const": "__updating_plus_8"
         },
         "c": {
           "oneOf": [
@@ -2527,7 +2700,7 @@
               "type": "array",
               "prefixItems": [
                 {
-                  "$ref": "#/$defs/__updating_plus_7"
+                  "$ref": "#/$defs/__updating_plus_8"
                 },
                 {
                   "$ref": "#/$defs/uarm"
@@ -2540,7 +2713,7 @@
         }
       }
     },
-    "__name_plus_8": {
+    "__name_plus_9": {
       "type": "object",
       "required": [
         "r",
@@ -2548,7 +2721,7 @@
       ],
       "properties": {
         "r": {
-          "const": "__name_plus_8"
+          "const": "__name_plus_9"
         },
         "c": {
           "oneOf": [
@@ -2566,7 +2739,7 @@
               "type": "array",
               "prefixItems": [
                 {
-                  "$ref": "#/$defs/__name_plus_8"
+                  "$ref": "#/$defs/__name_plus_9"
                 },
                 {
                   "const": "WORD"

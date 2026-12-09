@@ -11,24 +11,24 @@
       "llama-3": 91
     },
     "full_tokens": {
-      "cl100k_base": 340,
-      "o200k_base": 341,
-      "qwen2.5-coder": 340,
-      "deepseek-v3": 341,
-      "mistral-nemo": 343,
-      "llama-3": 340
+      "cl100k_base": 309,
+      "o200k_base": 310,
+      "qwen2.5-coder": 309,
+      "deepseek-v3": 310,
+      "mistral-nemo": 312,
+      "llama-3": 309
     },
     "saved": {
-      "cl100k_base": 249,
-      "o200k_base": 251,
-      "qwen2.5-coder": 245,
-      "deepseek-v3": 246,
-      "mistral-nemo": 241,
-      "llama-3": 249
+      "cl100k_base": 218,
+      "o200k_base": 220,
+      "qwen2.5-coder": 214,
+      "deepseek-v3": 215,
+      "mistral-nemo": 210,
+      "llama-3": 218
     },
     "summary_mean": 94.0,
-    "full_mean": 340.8333333333333,
-    "saved_mean": 246.83333333333331
+    "full_mean": 309.8333333333333,
+    "saved_mean": 215.83333333333331
   },
   {
     "file": "search.jb",
@@ -42,24 +42,24 @@
       "llama-3": 92
     },
     "full_tokens": {
-      "cl100k_base": 311,
-      "o200k_base": 310,
-      "qwen2.5-coder": 311,
-      "deepseek-v3": 313,
-      "mistral-nemo": 313,
-      "llama-3": 311
+      "cl100k_base": 292,
+      "o200k_base": 291,
+      "qwen2.5-coder": 292,
+      "deepseek-v3": 294,
+      "mistral-nemo": 294,
+      "llama-3": 292
     },
     "saved": {
-      "cl100k_base": 219,
-      "o200k_base": 219,
-      "qwen2.5-coder": 215,
-      "deepseek-v3": 217,
-      "mistral-nemo": 210,
-      "llama-3": 219
+      "cl100k_base": 200,
+      "o200k_base": 200,
+      "qwen2.5-coder": 196,
+      "deepseek-v3": 198,
+      "mistral-nemo": 191,
+      "llama-3": 200
     },
     "summary_mean": 95.0,
-    "full_mean": 311.5,
-    "saved_mean": 216.5
+    "full_mean": 292.5,
+    "saved_mean": 197.5
   },
   {
     "file": "detail.jb",
@@ -73,23 +73,23 @@
       "llama-3": 93
     },
     "full_tokens": {
-      "cl100k_base": 426,
-      "o200k_base": 429,
-      "qwen2.5-coder": 426,
-      "deepseek-v3": 432,
-      "mistral-nemo": 431,
-      "llama-3": 426
+      "cl100k_base": 344,
+      "o200k_base": 347,
+      "qwen2.5-coder": 344,
+      "deepseek-v3": 350,
+      "mistral-nemo": 349,
+      "llama-3": 344
     },
     "saved": {
-      "cl100k_base": 333,
-      "o200k_base": 337,
-      "qwen2.5-coder": 329,
-      "deepseek-v3": 334,
-      "mistral-nemo": 326,
-      "llama-3": 333
+      "cl100k_base": 251,
+      "o200k_base": 255,
+      "qwen2.5-coder": 247,
+      "deepseek-v3": 252,
+      "mistral-nemo": 244,
+      "llama-3": 251
     },
     "summary_mean": 96.33333333333333,
-    "full_mean": 428.3333333333333,
-    "saved_mean": 332.0
+    "full_mean": 346.3333333333333,
+    "saved_mean": 250.0
   }
 ]

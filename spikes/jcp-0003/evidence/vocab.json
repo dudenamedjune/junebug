@@ -89,6 +89,21 @@
       "alternative": null
     },
     {
+      "word": "anything",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 2,
+        "llama-3": 1
+      },
+      "single": false,
+      "alternative": null,
+      "tried": {}
+    },
+    {
       "word": "are",
       "source": "phrase logic",
       "tokens": {
@@ -249,6 +264,21 @@
       }
     },
     {
+      "word": "fills",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 2,
+        "llama-3": 1
+      },
+      "single": false,
+      "alternative": null,
+      "tried": {}
+    },
+    {
       "word": "for",
       "source": "phrase logic",
       "tokens": {
@@ -313,6 +343,20 @@
           "llama-3": 1
         }
       }
+    },
+    {
+      "word": "in",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
     },
     {
       "word": "is",
@@ -494,6 +538,20 @@
     },
     {
       "word": "or",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "order",
       "source": "phrase logic",
       "tokens": {
         "cl100k_base": 1,
@@ -915,20 +973,6 @@
           "llama-3": 1
         }
       }
-    },
-    {
-      "word": "in",
-      "source": "phrase view",
-      "tokens": {
-        "cl100k_base": 1,
-        "o200k_base": 1,
-        "qwen2.5-coder": 1,
-        "deepseek-v3": 1,
-        "mistral-nemo": 1,
-        "llama-3": 1
-      },
-      "single": true,
-      "alternative": null
     },
     {
       "word": "its",
@@ -1813,6 +1857,19 @@
       }
     },
     {
+      "word": "anything",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 2,
+        "llama-3": 1
+      },
+      "alternative": null
+    },
+    {
       "word": "arrives",
       "source": "phrase logic",
       "tokens": {
@@ -1857,6 +1914,19 @@
           "llama-3": 1
         }
       }
+    },
+    {
+      "word": "fills",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 2,
+        "llama-3": 1
+      },
+      "alternative": null
     },
     {
       "word": "ignoring",
@@ -2432,102 +2502,102 @@
       {
         "name": "join.jb",
         "before": {
-          "cl100k_base": 340,
-          "o200k_base": 341,
-          "qwen2.5-coder": 340,
-          "deepseek-v3": 341,
-          "mistral-nemo": 343,
-          "llama-3": 340
+          "cl100k_base": 309,
+          "o200k_base": 310,
+          "qwen2.5-coder": 309,
+          "deepseek-v3": 310,
+          "mistral-nemo": 312,
+          "llama-3": 309
         },
         "after": {
-          "cl100k_base": 295,
-          "o200k_base": 296,
-          "qwen2.5-coder": 295,
-          "deepseek-v3": 296,
-          "mistral-nemo": 298,
-          "llama-3": 295
+          "cl100k_base": 266,
+          "o200k_base": 267,
+          "qwen2.5-coder": 266,
+          "deepseek-v3": 267,
+          "mistral-nemo": 269,
+          "llama-3": 266
         },
         "saved": {
-          "cl100k_base": 45,
-          "o200k_base": 45,
-          "qwen2.5-coder": 45,
-          "deepseek-v3": 45,
-          "mistral-nemo": 45,
-          "llama-3": 45
+          "cl100k_base": 43,
+          "o200k_base": 43,
+          "qwen2.5-coder": 43,
+          "deepseek-v3": 43,
+          "mistral-nemo": 43,
+          "llama-3": 43
         },
-        "before_mean": 340.8333333333333,
-        "after_mean": 295.8333333333333,
-        "saved_mean": 45.0,
+        "before_mean": 309.8333333333333,
+        "after_mean": 266.8333333333333,
+        "saved_mean": 43.0,
         "parses": false,
         "error": "a screen file needs `the <name> screen shows`"
       },
       {
         "name": "search.jb",
         "before": {
-          "cl100k_base": 311,
-          "o200k_base": 310,
-          "qwen2.5-coder": 311,
-          "deepseek-v3": 313,
-          "mistral-nemo": 313,
-          "llama-3": 311
+          "cl100k_base": 292,
+          "o200k_base": 291,
+          "qwen2.5-coder": 292,
+          "deepseek-v3": 294,
+          "mistral-nemo": 294,
+          "llama-3": 292
         },
         "after": {
-          "cl100k_base": 274,
-          "o200k_base": 273,
-          "qwen2.5-coder": 274,
-          "deepseek-v3": 277,
-          "mistral-nemo": 276,
-          "llama-3": 274
+          "cl100k_base": 259,
+          "o200k_base": 258,
+          "qwen2.5-coder": 259,
+          "deepseek-v3": 262,
+          "mistral-nemo": 261,
+          "llama-3": 259
         },
         "saved": {
-          "cl100k_base": 37,
-          "o200k_base": 37,
-          "qwen2.5-coder": 37,
-          "deepseek-v3": 36,
-          "mistral-nemo": 37,
-          "llama-3": 37
+          "cl100k_base": 33,
+          "o200k_base": 33,
+          "qwen2.5-coder": 33,
+          "deepseek-v3": 32,
+          "mistral-nemo": 33,
+          "llama-3": 33
         },
-        "before_mean": 311.5,
-        "after_mean": 274.6666666666667,
-        "saved_mean": 36.833333333333336,
+        "before_mean": 292.5,
+        "after_mean": 259.6666666666667,
+        "saved_mean": 32.833333333333336,
         "parses": false,
         "error": "a screen file needs `the <name> screen shows`"
       },
       {
         "name": "detail.jb",
         "before": {
-          "cl100k_base": 426,
-          "o200k_base": 429,
-          "qwen2.5-coder": 426,
-          "deepseek-v3": 432,
-          "mistral-nemo": 431,
-          "llama-3": 426
+          "cl100k_base": 344,
+          "o200k_base": 347,
+          "qwen2.5-coder": 344,
+          "deepseek-v3": 350,
+          "mistral-nemo": 349,
+          "llama-3": 344
         },
         "after": {
-          "cl100k_base": 363,
-          "o200k_base": 366,
-          "qwen2.5-coder": 363,
-          "deepseek-v3": 369,
-          "mistral-nemo": 368,
-          "llama-3": 363
+          "cl100k_base": 292,
+          "o200k_base": 295,
+          "qwen2.5-coder": 292,
+          "deepseek-v3": 298,
+          "mistral-nemo": 297,
+          "llama-3": 292
         },
         "saved": {
-          "cl100k_base": 63,
-          "o200k_base": 63,
-          "qwen2.5-coder": 63,
-          "deepseek-v3": 63,
-          "mistral-nemo": 63,
-          "llama-3": 63
+          "cl100k_base": 52,
+          "o200k_base": 52,
+          "qwen2.5-coder": 52,
+          "deepseek-v3": 52,
+          "mistral-nemo": 52,
+          "llama-3": 52
         },
-        "before_mean": 428.3333333333333,
-        "after_mean": 365.3333333333333,
-        "saved_mean": 63.0,
+        "before_mean": 346.3333333333333,
+        "after_mean": 294.3333333333333,
+        "saved_mean": 52.0,
         "parses": false,
         "error": "a screen file needs `the <name> screen shows`"
       }
     ],
     "adopted": false,
-    "samples": "# article drop (not adopted)\n\nArticles outside strings are removed. The grammar still requires them, so the stripped screen does not parse.\n\n## search.jb\n\n| with articles | without articles |\n|---|---|\n| `-- a searchable list. the query is the state. the rows are derived.` | `-- searchable list. query is state. rows are derived.` |\n| `a book is` | `book is` |\n| `  an id, text` | `  id, text` |\n| `  a title, text` | `  title, text` |\n| `  an author, text` | `  author, text` |\n| `` | `` |\n| `a search is` | `search is` |\n| `  the query, text` | `  query, text` |\n| `  the selected, text` | `  selected, text` |\n| `` | `` |\n| `an action is one of` | `action is one of` |\n| `  opening, with an id` | `  opening, with id` |\n| `` | `` |\n| `the catalog is` | `catalog is` |\n| `  river, \"the river\", by june` | `  river, \"the river\", by june` |\n| `  lamp, \"a lamp in the stacks\", by sam` | `  lamp, \"a lamp in the stacks\", by sam` |\n| `  salt, \"salt and paper\", by june` | `  salt, \"salt and paper\", by june` |\n| `  quiet, \"quiet hours\", by ada` | `  quiet, \"quiet hours\", by ada` |\n| `` | `` |\n| `the books matching a query, ignoring case, are the catalog books whose title or author contains the query, or every book when the query is blank` | `books matching query, ignoring case, are catalog books whose title or author contains query, or every book when query is blank` |\n| `` | `` |\n| `the found books are the books matching the query` | `found books are books matching query` |\n| `` | `` |\n| `the status line is` | `status line is` |\n| `  when no book was found: \"no books match\"` | `  when no book was found: \"no books match\"` |\n| `  otherwise: \"{the count} books\", or \"1 book\" for one` | `  otherwise: \"{the count} books\", or \"1 book\" for one` |\n| `` | `` |\n| `the title of an id is the title of the catalog book whose id is that id, or else the id` | `title of id is title of catalog book whose id is that id, or else id` |\n| `` | `` |\n| `the selected line is` | `selected line is` |\n| `  when nothing is selected: \"\"` | `  when nothing is selected: \"\"` |\n| `  otherwise: \"selected: {the title of the selected}\"` | `  otherwise: \"selected: {the title of the selected}\"` |\n| `` | `` |\n| `opening a book selects it` | `opening book selects it` |\n| `` | `` |\n| `a search starts as` | `search starts as` |\n| `  the query, \"\"` | `  query, \"\"` |\n| `  the selected, \"\"` | `  selected, \"\"` |\n| `the search screen shows` | `search screen shows` |\n| `  the title \"shelf\"` | `  title \"shelf\"` |\n| `  a field for the query, hinting \"search books\"` | `  field for query, hinting \"search books\"` |\n| `    typing sets the query` | `    typing sets query` |\n| `  the status line, in small print, beside the selected line` | `  status line, in small print, beside selected line` |\n| `  scrolling` | `  scrolling` |\n| `    each found book as a row: its title, then its author` | `    each found book as row: its title, then its author` |\n| `      tapping opens it` | `      tapping opens it` |\n\nparse: a screen file needs `the <name> screen shows`\n\n"
+    "samples": "# article drop (not adopted)\n\nArticles outside strings are removed. The grammar still requires them, so the stripped screen does not parse.\n\n## search.jb\n\n| with articles | without articles |\n|---|---|\n| `-- a searchable list. the query is the state. the rows are derived.` | `-- searchable list. query is state. rows are derived.` |\n| `a book is` | `book is` |\n| `  an id, text` | `  id, text` |\n| `  a title, text` | `  title, text` |\n| `  an author, text` | `  author, text` |\n| `` | `` |\n| `a search has the query and the selected` | `search has query and selected` |\n| `` | `` |\n| `an action is one of` | `action is one of` |\n| `  opening, with an id` | `  opening, with id` |\n| `` | `` |\n| `the catalog is` | `catalog is` |\n| `  river, \"the river\", by june` | `  river, \"the river\", by june` |\n| `  lamp, \"a lamp in the stacks\", by sam` | `  lamp, \"a lamp in the stacks\", by sam` |\n| `  salt, \"salt and paper\", by june` | `  salt, \"salt and paper\", by june` |\n| `  quiet, \"quiet hours\", by ada` | `  quiet, \"quiet hours\", by ada` |\n| `` | `` |\n| `the found books, ignoring case, are the catalog books whose title or author contains the query, or every book when the query is blank` | `found books, ignoring case, are catalog books whose title or author contains query, or every book when query is blank` |\n| `` | `` |\n| `the status line is` | `status line is` |\n| `  when no book was found: \"no books match\"` | `  when no book was found: \"no books match\"` |\n| `  otherwise: \"{the count} books\", or \"1 book\" for one` | `  otherwise: \"{the count} books\", or \"1 book\" for one` |\n| `` | `` |\n| `the title of an id is the title of the catalog book whose id is that id, or else the id` | `title of id is title of catalog book whose id is that id, or else id` |\n| `` | `` |\n| `the selected line is` | `selected line is` |\n| `  when nothing is selected: \"\"` | `  when nothing is selected: \"\"` |\n| `  otherwise: \"selected: {the title of the selected}\"` | `  otherwise: \"selected: {the title of the selected}\"` |\n| `` | `` |\n| `opening a book selects it` | `opening book selects it` |\n| `` | `` |\n| `a search starts as` | `search starts as` |\n| `  the query, \"\"` | `  query, \"\"` |\n| `  the selected, \"\"` | `  selected, \"\"` |\n| `the search screen shows` | `search screen shows` |\n| `  the title \"shelf\"` | `  title \"shelf\"` |\n| `  a field for the query, hinting \"search books\"` | `  field for query, hinting \"search books\"` |\n| `    typing sets the query` | `    typing sets query` |\n| `  the status line, in small print, beside the selected line` | `  status line, in small print, beside selected line` |\n| `  scrolling` | `  scrolling` |\n| `    each found book as a row: its title, then its author` | `    each found book as row: its title, then its author` |\n| `      tapping opens it` | `      tapping opens it` |\n\nparse: a screen file needs `the <name> screen shows`\n\n"
   },
   "adopted": false
 }

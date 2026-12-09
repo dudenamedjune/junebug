@@ -2,7 +2,7 @@
   "rows": [
     {
       "label": "spikes/jcp-0001/screens/join.jb [phrase-logic]",
-      "tokens": 172,
+      "tokens": 139,
       "lark": true,
       "gbnf": true,
       "schema": true,
@@ -18,7 +18,7 @@
     },
     {
       "label": "spikes/jcp-0001/screens/search.jb [phrase-logic]",
-      "tokens": 213,
+      "tokens": 194,
       "lark": true,
       "gbnf": true,
       "schema": true,
@@ -34,7 +34,7 @@
     },
     {
       "label": "spikes/jcp-0001/screens/detail.jb [phrase-logic]",
-      "tokens": 282,
+      "tokens": 213,
       "lark": true,
       "gbnf": true,
       "schema": true,
