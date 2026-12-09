@@ -1,0 +1,3 @@
+-- expect: JB1004
+to f(n: Int) gives Int
+  return n

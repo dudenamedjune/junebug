@@ -1,0 +1,3 @@
+-- expect: JB1005
+class Point
+  x: Int

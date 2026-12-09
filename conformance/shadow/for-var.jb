@@ -1,0 +1,6 @@
+-- expect: JB2012
+to main
+  let item be 1
+  for each item in [2, 3]
+    print("{item}")
+  print("{item}")

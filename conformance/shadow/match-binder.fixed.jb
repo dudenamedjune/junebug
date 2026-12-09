@@ -1,0 +1,11 @@
+type Shape is one of
+  circle(radius: Int)
+  square(side: Int)
+
+to describe(shape: Shape, radius: Int) gives Text
+  match shape
+    circle(radius2) => "circle {radius2}"
+    square(side) => "square {side}"
+
+to main
+  print(describe(Shape.circle(radius: 2), 1))

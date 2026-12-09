@@ -1,0 +1,7 @@
+to clamp(value: Int, low: Int, high: Int) gives Int
+  guard value >= low else low
+  guard value <= high else high
+  value
+
+to main
+  print("{clamp(15, 0, 10)} {clamp(-2, 0, 10)} {clamp(7, 0, 10)}")

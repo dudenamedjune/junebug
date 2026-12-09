@@ -1,0 +1,13 @@
+type Order has
+  items: Int
+  rush: Bool
+
+to shipping(order: Order) gives Text
+  match order.items
+    0 => "nothing to ship"
+    count if count > 10 => "freight"
+    _ => if order.rush then "express" else "standard"
+
+to main
+  for each order in [Order(items: 0, rush: true), Order(items: 12, rush: false), Order(items: 3, rush: true)]
+    print(shipping(order))

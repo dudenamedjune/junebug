@@ -1,0 +1,11 @@
+-- expect: JB2012
+to label(score: Int) gives Text
+  let name be "low"
+  if score > 50
+    let name be "high"
+    name
+  else
+    name
+
+to main
+  print(label(80))

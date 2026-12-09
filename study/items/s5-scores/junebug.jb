@@ -1,0 +1,5 @@
+to main
+  let scores be [72, 95, 88, 40, 100]
+  let passed be scores.filter(score => score >= 80)
+  let best be passed.reduce(0, (high, score) => if score > high then score else high)
+  print("{passed.count} passed, best {best}")

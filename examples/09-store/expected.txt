@@ -1,0 +1,7 @@
+0 left []
+1 left [write spec]
+2 left [write spec, read redux docs]
+1 left [write spec, read redux docs]
+1 left [read redux docs]
+1 left [read redux docs]
+rewound to 2: 2 left [write spec, read redux docs]

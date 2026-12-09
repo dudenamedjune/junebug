@@ -1,0 +1,27 @@
+-- swift-style protocols and value structs; derived values are computed, never stored
+protocol Shape
+  area: Float
+  name: Text
+  to describe gives Text
+    "{name} with area {area.fixed(2)}"
+
+type Circle: Shape has
+  radius: Float
+  let area be 3.14159 * radius * radius
+  let name be "circle"
+
+type Rect: Shape has
+  width: Float
+  height: Float
+  let area be width * height
+  let name be if width is height then "square" else "rect"
+
+to biggest(shapes: List of T) gives T or nothing where T: Shape
+  shapes.sortedBy(shape => shape.area).last
+
+to main
+  let shapes: List of Shape be [Circle(radius: 1.0), Rect(width: 2.0, height: 3.0), Rect(width: 2.0, height: 2.0)]
+  for each shape in shapes
+    print(shape.describe())
+  let big be biggest(shapes)
+  print("biggest: {big.map(shape => shape.name) or else "none"}")

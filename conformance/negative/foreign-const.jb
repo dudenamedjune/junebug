@@ -1,0 +1,2 @@
+-- expect: JB1005
+const limit be 10

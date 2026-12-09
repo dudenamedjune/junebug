@@ -1,0 +1,3 @@
+-- expect: JB0001
+to main
+   print("three spaces")

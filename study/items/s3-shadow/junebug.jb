@@ -1,0 +1,6 @@
+to main
+  let total be 10
+  for each step in [1, 2, 3]
+    let total be total + step
+    print("{total}")
+  print("{total}")

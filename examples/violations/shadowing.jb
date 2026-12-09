@@ -1,0 +1,9 @@
+-- JB2012 core error: the inner let only shadows, so total stays 0. renaming it does not make the loop add up, so the rewrite uses reduce
+to total(prices: List of Int) gives Int
+  let sum be 0
+  for each price in prices
+    let sum be sum + price
+  sum
+
+to main
+  print("{total([3, 4, 5])}")

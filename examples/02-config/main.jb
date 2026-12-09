@@ -1,0 +1,36 @@
+-- parse "key = value" lines; every failure is a value, never an exception
+type ConfigError is one of
+  badLine(line: Int, content: Text)
+  badNumber(line: Int, content: Text)
+
+type Entry has
+  key: Text
+  value: Int
+
+to describe(error: ConfigError) gives Text
+  match error
+    badLine(line, content) => "line {line}: expected key = value, got \"{content}\""
+    badNumber(line, content) => "line {line}: not a number: \"{content}\""
+
+to isContent(line: Text) gives Bool
+  not line.trimmed.isEmpty and not line.trimmed.startsWith("#")
+
+to parseLine(number: Int, content: Text) gives Entry or ConfigError
+  let parts be content.split("=")
+  guard parts.count is 2 else fail ConfigError.badLine(line: number, content: content)
+  let raw be parts[1].trimmed
+  let value be Int.parse(raw) or else fail ConfigError.badNumber(line: number, content: raw)
+  Entry(key: parts[0].trimmed, value: value)
+
+to parseConfig(source: Text) gives List of Entry or ConfigError
+  source.lines.indexed
+    .filter(row => isContent(row.value))
+    .tryMap(row => parseLine(row.index + 1, row.value.trimmed))
+
+to main
+  let good be "# limits\nwidth = 80\nheight = 24"
+  let bad be "width = 80\ndepth = deep"
+  for each source in [good, bad]
+    match parseConfig(source)
+      ok(entries) => print(entries.map(entry => "{entry.key} -> {entry.value}").join(", "))
+      failed(error) => print("error: {describe(error)}")

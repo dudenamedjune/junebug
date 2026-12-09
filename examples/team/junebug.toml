@@ -1,0 +1,17 @@
+[package]
+name = "shop"
+version = "0.1.0"
+junebug = "0.1"
+kind = "bin"
+
+[capabilities]
+require = []
+
+[profiles]
+members = ["june.junebug-profile", "sam.junebug-profile"]
+
+[[profiles.resolve]]
+pattern = "if >> if"
+severity = "must"
+decided_by = "june"
+reason = "team lead call 2026-12-09: flat decisions are easier to review and to test arm by arm."

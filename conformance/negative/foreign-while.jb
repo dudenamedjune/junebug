@@ -1,0 +1,4 @@
+-- expect: JB1005
+to main
+  while true
+    print("x")

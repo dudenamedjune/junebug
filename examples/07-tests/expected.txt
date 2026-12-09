@@ -1,0 +1,4 @@
+test mathkit.stats "clamp keeps values inside the range" ... ok
+test mathkit.stats "mean of no values is nothing" ... ok
+test mathkit.stats "mean of values" ... ok
+3 passed, 0 failed

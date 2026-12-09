@@ -1,0 +1,3 @@
+-- expect: JB0002
+to f(a: Int) gives Bool
+  a == 1

@@ -1,0 +1,1218 @@
+{
+ "tokenizers": [
+  "cl100k_base",
+  "o200k_base",
+  "qwen2.5-coder",
+  "deepseek-v3",
+  "mistral-nemo",
+  "llama-3"
+ ],
+ "programs": [
+  "examples/01-hello/main.jb",
+  "examples/02-config/main.jb",
+  "examples/03-shapes/main.jb",
+  "examples/04-eval/main.jb",
+  "examples/05-counter/main.jb",
+  "examples/06-words/main.jb",
+  "examples/07-tests/stats.jb",
+  "examples/08-modules/geometry.jb",
+  "examples/08-modules/main.jb",
+  "examples/09-store/main.jb",
+  "examples/09-store/store.jb",
+  "examples/10-narrowing/main.jb"
+ ],
+ "headline": {
+  "junebug": {
+   "cl100k_base": 2373,
+   "o200k_base": 2388,
+   "qwen2.5-coder": 2388,
+   "deepseek-v3": 2493,
+   "mistral-nemo": 2456,
+   "llama-3": 2373
+  },
+  "TypeScript baseline": {
+   "cl100k_base": 2975,
+   "o200k_base": 2984,
+   "qwen2.5-coder": 2990,
+   "deepseek-v3": 3088,
+   "mistral-nemo": 3059,
+   "llama-3": 2975
+  },
+  "Swift baseline": {
+   "cl100k_base": 2762,
+   "o200k_base": 2779,
+   "qwen2.5-coder": 2777,
+   "deepseek-v3": 2896,
+   "mistral-nemo": 2867,
+   "llama-3": 2762
+  }
+ },
+ "headline_chars": {
+  "junebug": 8320,
+  "TypeScript baseline": 10691,
+  "Swift baseline": 9994
+ },
+ "headline_v010": {
+  "junebug": {
+   "cl100k_base": 1625,
+   "o200k_base": 1639,
+   "qwen2.5-coder": 1636,
+   "deepseek-v3": 1720,
+   "mistral-nemo": 1689,
+   "llama-3": 1625
+  },
+  "TypeScript baseline": {
+   "cl100k_base": 2002,
+   "o200k_base": 2010,
+   "qwen2.5-coder": 2013,
+   "deepseek-v3": 2092,
+   "mistral-nemo": 2072,
+   "llama-3": 2002
+  },
+  "Swift baseline": {
+   "cl100k_base": 1921,
+   "o200k_base": 1937,
+   "qwen2.5-coder": 1932,
+   "deepseek-v3": 2019,
+   "mistral-nemo": 2001,
+   "llama-3": 1921
+  }
+ },
+ "headline_v010_chars": {
+  "junebug": 5589,
+  "TypeScript baseline": 7148,
+  "Swift baseline": 6919
+ },
+ "per_program_o200k": {
+  "01-hello/main.jb": {
+   "junebug": 10,
+   "TypeScript baseline": 7,
+   "Swift baseline": 6
+  },
+  "02-config/main.jb": {
+   "junebug": 363,
+   "TypeScript baseline": 495,
+   "Swift baseline": 506
+  },
+  "03-shapes/main.jb": {
+   "junebug": 223,
+   "TypeScript baseline": 269,
+   "Swift baseline": 240
+  },
+  "04-eval/main.jb": {
+   "junebug": 399,
+   "TypeScript baseline": 461,
+   "Swift baseline": 433
+  },
+  "05-counter/main.jb": {
+   "junebug": 221,
+   "TypeScript baseline": 316,
+   "Swift baseline": 250
+  },
+  "06-words/main.jb": {
+   "junebug": 109,
+   "TypeScript baseline": 120,
+   "Swift baseline": 150
+  },
+  "07-tests/stats.jb": {
+   "junebug": 187,
+   "TypeScript baseline": 218,
+   "Swift baseline": 205
+  },
+  "08-modules/geometry.jb": {
+   "junebug": 63,
+   "TypeScript baseline": 63,
+   "Swift baseline": 95
+  },
+  "08-modules/main.jb": {
+   "junebug": 64,
+   "TypeScript baseline": 61,
+   "Swift baseline": 52
+  },
+  "09-store/main.jb": {
+   "junebug": 418,
+   "TypeScript baseline": 545,
+   "Swift baseline": 473
+  },
+  "09-store/store.jb": {
+   "junebug": 147,
+   "TypeScript baseline": 237,
+   "Swift baseline": 182
+  },
+  "10-narrowing/main.jb": {
+   "junebug": 184,
+   "TypeScript baseline": 192,
+   "Swift baseline": 187
+  }
+ },
+ "ablations": {
+  "conditionals": {
+   "if / else (chosen)": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "when / otherwise": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   }
+  },
+  "binding": {
+   "let x be (chosen)": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "let x =": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "set x to (AppleScript/HyperTalk)": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "x is (Hedy level 2)": {
+    "cl100k_base": 2553,
+    "o200k_base": 2563,
+    "qwen2.5-coder": 2568,
+    "deepseek-v3": 2672,
+    "mistral-nemo": 2633,
+    "llama-3": 2553
+   }
+  },
+  "function header": {
+   "to f gives T (chosen)": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "fn f -> T": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "action f returns T (Quorum)": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   }
+  },
+  "blocks": {
+   "indent 2 (chosen)": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "indent 4": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "indent + end (Quorum/Ruby)": {
+    "cl100k_base": 2732,
+    "o200k_base": 2746,
+    "qwen2.5-coder": 2747,
+    "deepseek-v3": 2855,
+    "mistral-nemo": 2816,
+    "llama-3": 2732
+   },
+   "braces": {
+    "cl100k_base": 2676,
+    "o200k_base": 2690,
+    "qwen2.5-coder": 2691,
+    "deepseek-v3": 2799,
+    "mistral-nemo": 2760,
+    "llama-3": 2676
+   }
+  },
+  "comparison and logic words": {
+   "is / is not / and / not / mod (chosen)": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "== != && ! %": {
+    "cl100k_base": 2581,
+    "o200k_base": 2591,
+    "qwen2.5-coder": 2596,
+    "deepseek-v3": 2700,
+    "mistral-nemo": 2661,
+    "llama-3": 2581
+   }
+  },
+  "generic types": {
+   "List of Int, Int or nothing (chosen)": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "List[Int], Int?, Result[T, E]": {
+    "cl100k_base": 2579,
+    "o200k_base": 2589,
+    "qwen2.5-coder": 2594,
+    "deepseek-v3": 2699,
+    "mistral-nemo": 2664,
+    "llama-3": 2579
+   }
+  },
+  "pipelines": {
+   "method chain .map() (chosen)": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "|> map()": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "then map()": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   }
+  },
+  "lambdas": {
+   "x => body (chosen)": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "each x gives body": {
+    "cl100k_base": 2595,
+    "o200k_base": 2605,
+    "qwen2.5-coder": 2610,
+    "deepseek-v3": 2716,
+    "mistral-nemo": 2683,
+    "llama-3": 2595
+   },
+   "fn(x) body": {
+    "cl100k_base": 2596,
+    "o200k_base": 2606,
+    "qwen2.5-coder": 2611,
+    "deepseek-v3": 2728,
+    "mistral-nemo": 2676,
+    "llama-3": 2596
+   }
+  },
+  "loops": {
+   "for each (chosen)": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "for": {
+    "cl100k_base": 2579,
+    "o200k_base": 2589,
+    "qwen2.5-coder": 2594,
+    "deepseek-v3": 2698,
+    "mistral-nemo": 2659,
+    "llama-3": 2579
+   },
+   "repeat with (HyperTalk)": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   }
+  },
+  "comments": {
+   "-- (chosen)": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "//": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "#": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   }
+  },
+  "defaults": {
+   "or else (chosen)": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "??": {
+    "cl100k_base": 2581,
+    "o200k_base": 2591,
+    "qwen2.5-coder": 2596,
+    "deepseek-v3": 2700,
+    "mistral-nemo": 2661,
+    "llama-3": 2581
+   }
+  },
+  "alternative spellings, one at a time (the retired 0.1.0 agent syntax)": {
+   "chosen (all english)": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "to -> fn": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "export -> pub": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "nothing -> nil": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "protocol -> proto": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "mod -> %": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "and -> &&": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "not -> !": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "is -> ==": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "is not -> !=": {
+    "cl100k_base": 2581,
+    "o200k_base": 2591,
+    "qwen2.5-coder": 2596,
+    "deepseek-v3": 2700,
+    "mistral-nemo": 2661,
+    "llama-3": 2581
+   },
+   "then -> ?": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "or else -> ??": {
+    "cl100k_base": 2581,
+    "o200k_base": 2591,
+    "qwen2.5-coder": 2596,
+    "deepseek-v3": 2700,
+    "mistral-nemo": 2661,
+    "llama-3": 2581
+   },
+   "for each -> for": {
+    "cl100k_base": 2579,
+    "o200k_base": 2589,
+    "qwen2.5-coder": 2594,
+    "deepseek-v3": 2698,
+    "mistral-nemo": 2659,
+    "llama-3": 2579
+   },
+   "drop `has`": {
+    "cl100k_base": 2576,
+    "o200k_base": 2586,
+    "qwen2.5-coder": 2591,
+    "deepseek-v3": 2695,
+    "mistral-nemo": 2656,
+    "llama-3": 2576
+   },
+   "is one of -> =": {
+    "cl100k_base": 2567,
+    "o200k_base": 2577,
+    "qwen2.5-coder": 2582,
+    "deepseek-v3": 2686,
+    "mistral-nemo": 2647,
+    "llama-3": 2567
+   },
+   "drop `let`": {
+    "cl100k_base": 2553,
+    "o200k_base": 2563,
+    "qwen2.5-coder": 2568,
+    "deepseek-v3": 2672,
+    "mistral-nemo": 2633,
+    "llama-3": 2553
+   }
+  },
+  "alternative layout, one at a time": {
+   "chosen (indent 2, spaced)": {
+    "cl100k_base": 2585,
+    "o200k_base": 2595,
+    "qwen2.5-coder": 2600,
+    "deepseek-v3": 2704,
+    "mistral-nemo": 2665,
+    "llama-3": 2585
+   },
+   "indent 1": {
+    "cl100k_base": 2467,
+    "o200k_base": 2477,
+    "qwen2.5-coder": 2482,
+    "deepseek-v3": 2586,
+    "mistral-nemo": 2547,
+    "llama-3": 2467
+   },
+   "tab indent": {
+    "cl100k_base": 2508,
+    "o200k_base": 2519,
+    "qwen2.5-coder": 2523,
+    "deepseek-v3": 2678,
+    "mistral-nemo": 2619,
+    "llama-3": 2508
+   },
+   "no space around operators": {
+    "cl100k_base": 2546,
+    "o200k_base": 2556,
+    "qwen2.5-coder": 2561,
+    "deepseek-v3": 2669,
+    "mistral-nemo": 2632,
+    "llama-3": 2546
+   },
+   "no space after , and :": {
+    "cl100k_base": 2474,
+    "o200k_base": 2491,
+    "qwen2.5-coder": 2489,
+    "deepseek-v3": 2621,
+    "mistral-nemo": 2584,
+    "llama-3": 2474
+   }
+  }
+ },
+ "stdlib_names": {
+  "print": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "panic": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "expect": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "asFloat": {
+   "cl100k_base": 2,
+   "o200k_base": 2,
+   "qwen2.5-coder": 2,
+   "deepseek-v3": 2,
+   "mistral-nemo": 2,
+   "llama-3": 2
+  },
+  "abs": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "description": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "min": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "max": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "parse": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "asText": {
+   "cl100k_base": 2,
+   "o200k_base": 2,
+   "qwen2.5-coder": 2,
+   "deepseek-v3": 2,
+   "mistral-nemo": 2,
+   "llama-3": 2
+  },
+  "rounded": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "floor": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "ceil": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "squareRoot": {
+   "cl100k_base": 2,
+   "o200k_base": 2,
+   "qwen2.5-coder": 2,
+   "deepseek-v3": 2,
+   "mistral-nemo": 2,
+   "llama-3": 2
+  },
+  "fixed": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "pi": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "count": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "isEmpty": {
+   "cl100k_base": 1,
+   "o200k_base": 2,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 2,
+   "llama-3": 1
+  },
+  "trimmed": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "upper": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "lower": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "lines": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "words": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "split": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "startsWith": {
+   "cl100k_base": 2,
+   "o200k_base": 2,
+   "qwen2.5-coder": 2,
+   "deepseek-v3": 2,
+   "mistral-nemo": 2,
+   "llama-3": 2
+  },
+  "endsWith": {
+   "cl100k_base": 2,
+   "o200k_base": 2,
+   "qwen2.5-coder": 2,
+   "deepseek-v3": 2,
+   "mistral-nemo": 2,
+   "llama-3": 2
+  },
+  "contains": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "replace": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "first": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "last": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "reversed": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "indexed": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "at": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "map": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "filter": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "reduce": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "scan": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "tryMap": {
+   "cl100k_base": 2,
+   "o200k_base": 2,
+   "qwen2.5-coder": 2,
+   "deepseek-v3": 2,
+   "mistral-nemo": 2,
+   "llama-3": 2
+  },
+  "find": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "any": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "all": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "sortedBy": {
+   "cl100k_base": 2,
+   "o200k_base": 2,
+   "qwen2.5-coder": 2,
+   "deepseek-v3": 2,
+   "mistral-nemo": 2,
+   "llama-3": 2
+  },
+  "sorted": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "join": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "index": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "value": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "keys": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "values": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "entries": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "get": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "set": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "remove": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "key": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "items": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "add": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "isNothing": {
+   "cl100k_base": 2,
+   "o200k_base": 2,
+   "qwen2.5-coder": 2,
+   "deepseek-v3": 2,
+   "mistral-nemo": 2,
+   "llama-3": 2
+  },
+  "empty": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "readLine": {
+   "cl100k_base": 2,
+   "o200k_base": 2,
+   "qwen2.5-coder": 2,
+   "deepseek-v3": 2,
+   "mistral-nemo": 2,
+   "llama-3": 2
+  },
+  "read": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "write": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "list": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "now": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "millis": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 2,
+   "mistral-nemo": 2,
+   "llama-3": 1
+  },
+  "args": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "exit": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "Int": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "Float": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "Bool": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "Text": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "Nothing": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "Never": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "List": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "Map": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "Set": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "Indexed": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 2,
+   "mistral-nemo": 2,
+   "llama-3": 1
+  },
+  "Entry": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "Instant": {
+   "cl100k_base": 1,
+   "o200k_base": 1,
+   "qwen2.5-coder": 1,
+   "deepseek-v3": 1,
+   "mistral-nemo": 1,
+   "llama-3": 1
+  },
+  "FsError": {
+   "cl100k_base": 2,
+   "o200k_base": 2,
+   "qwen2.5-coder": 2,
+   "deepseek-v3": 3,
+   "mistral-nemo": 3,
+   "llama-3": 2
+  }
+ }
+}

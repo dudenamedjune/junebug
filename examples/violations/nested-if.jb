@@ -1,0 +1,12 @@
+-- breaks june.no-nested-if
+to classify(size: Int) gives Text
+  if size > 0
+    if size > 100
+      "big"
+    else
+      "small"
+  else
+    "not positive"
+
+to main
+  print(classify(150))

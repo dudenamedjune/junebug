@@ -1,0 +1,89 @@
+(* junebug v0.1 syntactic grammar. start symbol: module *)
+module         = { top_line } ;
+top_line       = trivia | item ;
+trivia         = COMMENT NEWLINE | BLANK ;
+end_line       = [ COMMENT ] NEWLINE ;
+item           = [ "export" ] decl | use_decl | test_decl ;
+decl           = fn_decl | struct_decl | enum_decl | protocol_decl | let_decl ;
+
+use_decl       = "use" module_path [ "as" LNAME ] end_line ;
+module_path    = LNAME { "." LNAME } ;
+
+let_decl       = "let" LNAME [ ":" type ] "be" expr end_line ;
+
+fn_decl        = fn_head end_line block ;
+fn_req         = fn_head end_line ;
+fn_head        = "to" LNAME [ "(" [ params ] ")" ] [ "gives" type ] [ where_clause ] ;
+params         = param { "," param } ;
+param          = LNAME ":" type ;
+where_clause   = "where" constraint { "," constraint } ;
+constraint     = UNAME ":" UNAME { "and" UNAME } ;
+
+struct_decl    = "type" UNAME [ type_vars ] [ conformance ] "has" end_line
+                 INDENT member_line { member_line } DEDENT ;
+enum_decl      = "type" UNAME [ type_vars ] [ conformance ] "is one of" end_line
+                 INDENT case_line { case_line } DEDENT ;
+type_vars      = "of" UNAME { "and" UNAME } ;
+conformance    = ":" UNAME { "," UNAME } ;
+member_line    = trivia | field_decl | let_decl | fn_decl ;
+field_decl     = LNAME ":" type end_line ;
+case_line      = trivia | case_decl ;
+case_decl      = LNAME [ "(" params ")" ] end_line ;
+
+protocol_decl  = "protocol" UNAME [ conformance ] end_line
+                 INDENT req_line { req_line } DEDENT ;
+req_line       = trivia | field_decl | fn_req | fn_decl ;
+
+test_decl      = "test" TEXT end_line block ;
+
+block          = INDENT stmt_line { stmt_line } DEDENT ;
+stmt_line      = trivia | stmt ;
+stmt           = let_decl | guard_stmt | for_stmt | if_stmt | match_stmt | expr_stmt ;
+guard_stmt     = "guard" expr "else" expr end_line ;
+for_stmt       = "for each" LNAME "in" expr end_line block ;
+if_stmt        = "if" expr end_line block { else_if } [ else_part ] ;
+else_if        = "else" "if" expr end_line block ;
+else_part      = "else" end_line block ;
+match_stmt     = "match" expr end_line INDENT arm_line { arm_line } DEDENT ;
+arm_line       = trivia | arm ;
+arm            = pattern [ "if" expr ] "=>" arm_body ;
+arm_body       = expr end_line | end_line block ;
+expr_stmt      = expr end_line ;
+
+expr           = fail_expr | inline_if | orelse_expr ;
+fail_expr      = "fail" expr ;
+inline_if      = "if" expr "then" expr "else" expr ;
+orelse_expr    = or_expr [ "or else" expr ] ;
+or_expr        = and_expr { "or" and_expr } ;
+and_expr       = not_expr { "and" not_expr } ;
+not_expr       = "not" not_expr | cmp_expr ;
+cmp_expr       = add_expr [ cmp_op add_expr ] ;
+cmp_op         = "is" | "is not" | "<" | "<=" | ">" | ">=" ;
+add_expr       = mul_expr { add_op mul_expr } ;
+add_op         = "+" | "-" ;
+mul_expr       = unary_expr { mul_op unary_expr } ;
+mul_op         = "*" | "/" | "mod" ;
+unary_expr     = "-" unary_expr | "try" unary_expr | postfix_expr ;
+postfix_expr   = primary { postfix } ;
+postfix        = "." ( LNAME | UNAME ) | "(" [ args ] ")" | "[" expr "]" | "with" "(" field_args ")" ;
+args           = arg { "," arg } ;
+arg            = [ LNAME ":" ] ( expr | lambda ) ;
+lambda         = lambda_params "=>" expr ;
+lambda_params  = LNAME | "(" LNAME { "," LNAME } ")" ;
+field_args     = field_arg { "," field_arg } ;
+field_arg      = LNAME ":" expr ;
+primary        = INT | FLOAT | text | "true" | "false" | "nothing" | "self"
+               | LNAME | UNAME | list_lit | "(" expr ")" ;
+text           = TEXT | TEXT_HEAD expr { TEXT_MID expr } TEXT_TAIL ;
+list_lit       = "[" [ expr { "," expr } ] "]" ;
+
+pattern        = "_" | "nothing" | literal_pat | LNAME [ "(" binder { "," binder } ")" ] ;
+binder         = LNAME | "_" ;
+literal_pat    = [ "-" ] INT | TEXT | "true" | "false" ;
+
+type           = fn_type | base_type [ "or" or_rhs ] ;
+or_rhs         = "nothing" | base_type ;
+base_type      = type_name [ "of" type_arg { "and" type_arg } ] | "(" type ")" ;
+type_arg       = type_name | "(" type ")" ;
+type_name      = [ LNAME "." ] UNAME ;
+fn_type        = "(" [ type { "," type } ] ")" "gives" type ;

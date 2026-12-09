@@ -1,0 +1,20 @@
+-- tests live next to the code they check
+export to clamp(value: Int, low: Int, high: Int) gives Int
+  guard value >= low else low
+  guard value <= high else high
+  value
+
+export to mean(values: List of Float) gives Float or nothing
+  guard not values.isEmpty else nothing
+  values.reduce(0.0, (sum, value) => sum + value) / values.count.asFloat
+
+test "clamp keeps values inside the range"
+  expect(clamp(5, 0, 10), 5)
+  expect(clamp(-3, 0, 10), 0)
+  expect(clamp(42, 0, 10), 10)
+
+test "mean of no values is nothing"
+  expect(mean([]), nothing)
+
+test "mean of values"
+  expect(mean([1.0, 2.0, 6.0]), 3.0)

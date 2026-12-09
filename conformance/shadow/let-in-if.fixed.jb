@@ -1,0 +1,10 @@
+to label(score: Int) gives Text
+  let name be "low"
+  if score > 50
+    let highName be "high"
+    highName
+  else
+    name
+
+to main
+  print(label(80))

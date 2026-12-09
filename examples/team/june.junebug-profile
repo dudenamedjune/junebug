@@ -1,0 +1,142 @@
+# junebug belief profile, format junebug-profile/1 (SPEC §13)
+# owner: June Lara. a profile is a team-shareable set of rules checked on the syntax tree.
+# rules never change the grammar.
+
+format = "junebug-profile/1"
+engineer = "june"
+display_name = "June Lara"
+
+# ---------------------------------------------------------------- must (build errors)
+
+[[rule]]
+id = "june.no-nested-if"
+belief = "hates nested if conditions"
+severity = "must"
+pattern = "if >> if"
+because = "a condition inside a condition hides the real decision table. say the whole decision at one level: combine with `and`, chain with `else if`, exit early with `guard`, or name the inner decision as its own function."
+fix = "flatten-nested-if"
+good = """
+to classify(size: Int) gives Text
+  if size > 100
+    "big"
+  else if size > 0
+    "small"
+  else
+    "not positive"
+"""
+bad = """
+to classify(size: Int) gives Text
+  if size > 0
+    if size > 100
+      "big"
+    else
+      "small"
+  else
+    "not positive"
+"""
+
+[[rule]]
+id = "june.derive-dont-store"
+belief = "hates multiple sources of truth"
+severity = "must"
+pattern = "call:constructs-struct > arg:derived-from-sibling"
+because = "if a field can be computed from another field, storing both means two truths that can drift apart. keep the source field and make the other a derived `let` on the type."
+fix = "store-to-derived"
+good = """
+type Cart has
+  items: List of Int
+  let count be items.count
+"""
+bad = """
+type Cart has
+  items: List of Int
+  count: Int
+
+to main
+  let items be [3, 4, 5]
+  let cart be Cart(items: items, count: items.count)
+"""
+
+# ---------------------------------------------------------------- prefer (warnings with reasons)
+
+[[rule]]
+id = "june.prefer-guard"
+belief = "loves one-way data flow; early exits keep the main path flat"
+severity = "prefer"
+pattern = "if:else-only-fails"
+because = "when one side of an if only fails, the if is really a precondition. a `guard` line states it and keeps the happy path unindented."
+good = """
+to half(count: Int) gives Int or Text
+  guard count mod 2 is 0 else fail "odd"
+  count / 2
+"""
+bad = """
+to half(count: Int) gives Int or Text
+  if count mod 2 is 0
+    count / 2
+  else
+    fail "odd"
+"""
+
+[[rule]]
+id = "june.prose-names"
+belief = "loves code that reads as close to english prose as possible"
+severity = "prefer"
+pattern = "*:short-name"
+because = "one- and two-letter names break the sentence. `price` reads, `p` doesn't. lambda parameters are exempt (see june.allow-short-lambda-params)."
+good = """
+to area(width: Float, height: Float) gives Float
+  width * height
+"""
+bad = """
+to area(w: Float, h: Float) gives Float
+  w * h
+"""
+
+# ---------------------------------------------------------------- allow (explicit permissions)
+
+[[rule]]
+id = "june.allow-short-lambda-params"
+belief = "loves es6-style terseness and scrappiness"
+severity = "allow"
+pattern = "lambda:short-name"
+because = "inside a one-line lambda the context is right there; `x => x * 2` is the es6 idiom and reads fine."
+good = """
+to doubled(values: List of Int) gives List of Int
+  values.map(x => x * 2)
+"""
+bad = """
+-- not a violation: allow rules never fail. shown for symmetry only.
+to doubled(values: List of Int) gives List of Int
+  values.map(x => x * 2)
+"""
+
+# ---------------------------------------------------------------- beliefs the core language already guarantees
+
+[[native]]
+belief = "loves one-way data flow"
+how = "SPEC §9.2: there is no reassignment, and §10: there is no reference type, so data enters a function as arguments and leaves as its result. §14.5: `std.store` keeps one state, changes it only by actions (plain data) through a pure `update`, and replays history (§15.9). the elm/redux architecture needs no framework."
+
+[[native]]
+belief = "loves swift-style protocols and structs"
+how = "SPEC §8.2 and §8.4: `type … has` is a value struct with memberwise construction, `protocol` has property and function requirements with default bodies, and conformance is written `type Circle: Shape has`. there are no classes and no inheritance."
+
+[[native]]
+belief = "hates multiple sources of truth"
+how = "SPEC §8.2.2: derived `let` members on types are computed, never stored. §14.5: a store's state and history are derived from its start value and its action log, the one truth. §9.1: there is no module-level mutable state. june.derive-dont-store catches the remaining case."
+
+[[native]]
+belief = "hates mutating variables in an outer scope"
+how = "SPEC §9.2: reassignment does not exist (JB1002), and a name is bound once per function (JB2012, june's decision on q15, 2026-12-09). the shadowing look-alike, `let total be total + step` inside a loop, is a core compile error with a rename fix. this was the must-rule june.no-outer-mutation."
+
+[[native]]
+belief = "loves es6-style terseness"
+how = "SPEC §5.2: `x => body` lambdas, method chains, `or else` defaults, and narrowing (§8.11) instead of nested unwrapping. the formatter keeps it terse by construction: one layout, no optional punctuation (§7.3)."
+
+[[native]]
+belief = "hates nested if conditions"
+how = "SPEC §9.4: flat `else if` chains are one tree node, `guard` gives early exits, and `match` has arm guards, so flattening is always possible. june.no-nested-if enforces it."
+
+[[native]]
+belief = "values deterministic, plain, typed boundaries, smallest design that works"
+how = "SPEC §9.7: every lambda, derived `let` and top-level `let` must be pure (JB2011), so any call can be cached or replayed (§10.6). §8.1: no implicit conversions. §8.8: signatures are always written. §8.10: types are nominal, so a type means what its declaration says."

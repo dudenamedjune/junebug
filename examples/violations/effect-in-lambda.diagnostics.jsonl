@@ -1,0 +1,1 @@
+{"code": "JB2011", "severity": "error", "file": "examples/violations/effect-in-lambda.jb", "line": 3, "end_line": 3, "message": "`print` performs an effect inside a lambda, which must be pure", "because": "pure code can be cached, reordered and replayed (SPEC §10.6). do the calculation here and the effect in a statement, such as a `for each` body."}

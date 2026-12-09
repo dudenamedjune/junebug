@@ -1,0 +1,10 @@
+-- count words with a pipeline: no loops that accumulate, no mutation
+to main
+  let source be "the cat and the hat and the bat"
+  let counts be source.words.reduce(Map.empty, (seen, word) => seen.set(word, (seen.get(word) or else 0) + 1))
+  let repeated be counts.entries
+    .filter(entry => entry.value > 1)
+    .sortedBy(entry => -entry.value)
+    .map(entry => "{entry.key} x{entry.value}")
+  print("{counts.count} distinct words")
+  print(repeated.join(", "))

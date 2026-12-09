@@ -1,0 +1,4 @@
+circle with area 3.14
+rect with area 6.00
+square with area 4.00
+biggest: rect
