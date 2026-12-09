@@ -1,0 +1,11 @@
+-- module std.effect. values that describe work. the runtime performs them.
+-- R is the program's reply enum. the receipt comes back as an action.
+export type Effect of R is one of
+  get(url: Text, reply: R)
+  delay(millis: Int, reply: R)
+  save(key: Text, value: Text, reply: R)
+  load(key: Text, reply: R)
+
+export type Receipt of R is one of
+  ok(reply: R, value: Text)
+  failed(reply: R, detail: Text)

@@ -492,6 +492,9 @@ def expand_text(src):
 def lower_screen(src):
     logic, view = split_screen(src)
     tree = parse_view(view)
+    if "type " not in logic and not logic.lstrip().startswith("to "):
+        import logiclang
+        logic = logiclang.lower_logic(logic)
     ctx = logic_names(logic, tree["screen"])
     return {"screen": tree["screen"], "tree": lower_body(tree["body"], ctx), "derived": derived_actions(tree)}
 

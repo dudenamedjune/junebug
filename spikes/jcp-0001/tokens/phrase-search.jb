@@ -1,0 +1,54 @@
+-- a searchable list. the query is state. the rows are derived.
+type Book has
+  id: Text
+  title: Text
+  author: Text
+
+type Search has
+  query: Text
+  selected: Text
+
+type Action is one of
+  open(id: Text)
+
+let catalog be [Book(id: "river", title: "the river", author: "june"), Book(id: "lamp", title: "a lamp in the stacks", author: "sam"), Book(id: "salt", title: "salt and paper", author: "june"), Book(id: "quiet", title: "quiet hours", author: "ada")]
+
+to matches(query: Text) gives List of Book
+  let needle be query.trimmed.lower
+  catalog.filter(book => needle.isEmpty or book.title.lower.contains(needle) or book.author.lower.contains(needle))
+
+to found(state: Search) gives List of Book
+  matches(state.query)
+
+to statusLine(state: Search) gives Text
+  let found be matches(state.query)
+  if found.isEmpty
+    "no books match"
+  else if found.count is 1
+    "1 book"
+  else
+    "{found.count} books"
+
+to titleOf(id: Text) gives Text
+  catalog.filter(book => book.id is id).first.map(book => book.title) or else id
+
+to selectedLine(state: Search) gives Text
+  if state.selected.isEmpty
+    ""
+  else
+    "selected: {titleOf(state.selected)}"
+
+to update(state: Search, action: Action) gives Search
+  match action
+    open(id) => state with (selected: id)
+
+to start gives Search
+  Search(query: "", selected: "")
+the search screen shows
+  the title "shelf"
+  a field for the query, hinting "search books"
+    typing sets the query
+  the status line, in small print, beside the selected line
+  scrolling
+    each found book as a row: its title, then its author
+      tapping opens it

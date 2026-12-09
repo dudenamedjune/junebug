@@ -24,6 +24,14 @@
    "mistral-nemo": 1272,
    "llama-3": 1243
   },
+  "junebug, JCP-0002": {
+   "cl100k_base": 1087,
+   "o200k_base": 1090,
+   "qwen2.5-coder": 1087,
+   "deepseek-v3": 1096,
+   "mistral-nemo": 1097,
+   "llama-3": 1087
+  },
   "JSX useState": {
    "cl100k_base": 1077,
    "o200k_base": 1119,
@@ -60,6 +68,7 @@
  "chars": {
   "junebug, node tree": 6369,
   "junebug, phrases": 4697,
+  "junebug, JCP-0002": 4012,
   "JSX useState": 4002,
   "TS + Redux Toolkit": 6604,
   "SwiftUI": 4322,
@@ -97,6 +106,22 @@
    "deepseek-v3": 947,
    "mistral-nemo": 942,
    "llama-3": 918
+  },
+  "junebug JCP-0002, view": {
+   "cl100k_base": 325,
+   "o200k_base": 326,
+   "qwen2.5-coder": 325,
+   "deepseek-v3": 328,
+   "mistral-nemo": 330,
+   "llama-3": 325
+  },
+  "junebug JCP-0002, logic": {
+   "cl100k_base": 762,
+   "o200k_base": 764,
+   "qwen2.5-coder": 762,
+   "deepseek-v3": 768,
+   "mistral-nemo": 767,
+   "llama-3": 762
   }
  },
  "candidates": {

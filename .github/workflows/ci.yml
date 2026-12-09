@@ -29,6 +29,7 @@ jobs:
         run: |
           python spikes/jcp-0001/check_screens.py
           python spikes/jcp-0001/test_view.py
+          python spikes/jcp-0001/test_logic.py
 
   spike-web:
     runs-on: ubuntu-latest

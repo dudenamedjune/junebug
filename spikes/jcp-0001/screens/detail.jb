@@ -1,54 +1,54 @@
 -- a book detail. loading and failure are state. the get is an effect value.
-type Status is one of
+a status is one of
   loading
-  failed(detail: Text)
+  failed, with a detail
   ready
 
-type Detail has
-  bookId: Text
-  title: Text
-  author: Text
-  summary: Text
-  status: Status
+a detail is
+  the book id, text
+  the title, text
+  the author, text
+  the summary, text
+  the status, a status
 
-type Reply is one of
+a reply is one of
   book
 
-type Action is one of
-  retry
-  back
-  host(receipt: Receipt of Reply)
+an action is one of
+  retrying
+  going back
+  hearing a receipt
 
-to start(bookId: Text) gives Detail
-  Detail(bookId: bookId, title: "", author: "", summary: "", status: Status.loading)
+a detail starts from a book id as
+  the book id, that book id
+  the title, ""
+  the author, ""
+  the summary, ""
+  the status, loading
 
-to request(state: Detail) gives List of (Effect of Reply)
-  match state.status
-    loading => [Effect.get(url: "shelf:/books/{state.bookId}", reply: Reply.book)]
-    failed(detail) => []
-    ready => []
+the request is
+  when the status is loading: get "shelf:/books/{the book id}"
+  when the status is failed: nothing
+  when the status is ready: nothing
 
-to part(body: Text, index: Int) gives Text
-  body.split("|").at(index) or else ""
+the piece of a body at an index is the body split on "|", at that index, or else ""
 
-to loaded(state: Detail, body: Text) gives Detail
-  Detail(bookId: state.bookId, title: part(body, 0), author: part(body, 1), summary: part(body, 2), status: Status.ready)
+a loaded book from a body is
+  the book id, the book id
+  the title, the piece of the body at 0
+  the author, the piece of the body at 1
+  the summary, the piece of the body at 2
+  the status, ready
 
-to cover(state: Detail) gives Text
-  "shelf:/books/{state.bookId}/cover"
+the cover is "shelf:/books/{the book id}/cover"
 
-to update(state: Detail, action: Action) gives Detail
-  match action
-    retry => start("river")
-    back => state
-    host(receipt) =>
-      match state.status
-        loading =>
-          match receipt
-            ok(reply, value) => loaded(state, value)
-            failed(reply, detail) => state with (status: Status.failed(detail: detail))
-        failed(detail) => state
-        ready => state
+updating is
+  retrying starts again from "river"
+  going back keeps it
+  when loading and the receipt is ok: a loaded book from the value
+  when loading and the receipt failed: the status fails with the detail
+  when failed: keeps it
+  when ready: keeps it
 the detail screen shows
   when the status is loading
     waiting on "loading the book"

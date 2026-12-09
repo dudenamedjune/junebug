@@ -11,6 +11,8 @@ screens, in junebug:
 
 ```sh
 python3 spikes/jcp-0001/check_screens.py
+python3 spikes/jcp-0001/test_logic.py
+python3 spikes/jcp-0001/viewlang.py --expand spikes/jcp-0001/screens/search.jb
 ```
 
 browser host (`web/`):
