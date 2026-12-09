@@ -1,0 +1,68 @@
+-- a book detail. loading and failure are state. the get is an effect value.
+a status is one of
+  loading
+  failed, with a detail
+  ready
+
+a detail is
+  the book id, text
+  the title, text
+  the author, text
+  the summary, text
+  the status, a status
+
+a reply is one of
+  book
+
+an action is one of
+  retrying
+  going back
+  hearing a receipt
+
+a detail starts from a book id as
+  the book id, that book id
+  the title, ""
+  the author, ""
+  the summary, ""
+  the status, loading
+
+the request is
+  when the status is loading: get "shelf:/books/{the book id}"
+  when the status is failed: nothing
+  when the status is ready: nothing
+
+the piece of a body at an index is the body split on "|", at that index, or else ""
+
+a loaded book from a body is
+  the book id, the book id
+  the title, the piece of the body at 0
+  the author, the piece of the body at 1
+  the summary, the piece of the body at 2
+  the status, ready
+
+the cover is "shelf:/books/{the book id}/cover"
+
+updating is
+  retrying starts again from "river"
+  going back keeps it
+  when the book arrives, show it
+  when loading fails, show the reason
+  when the book has failed, keep it
+  when the book is ready, keep it
+the detail screen shows
+  when the status is loading
+    waiting on "loading the book"
+  when the status is failed
+    the title "could not load the book"
+    the detail, as an error
+    a button "retry"
+      pressing retries
+  when the status is ready
+    scrolling
+      a picture of the cover, described as the title
+      the title, as the title
+      the author
+      a rule
+      the summary
+      a link "back to the shelf"
+        pressing goes back

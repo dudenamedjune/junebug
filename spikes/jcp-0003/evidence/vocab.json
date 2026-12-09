@@ -1,0 +1,2533 @@
+{
+  "tokenizers": [
+    "cl100k_base",
+    "o200k_base",
+    "qwen2.5-coder",
+    "deepseek-v3",
+    "mistral-nemo",
+    "llama-3"
+  ],
+  "words": [
+    {
+      "word": "a",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "accepted",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 2,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": false,
+      "alternative": {
+        "word": "ok",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "again",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "an",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "and",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "are",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "arrives",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "single": false,
+      "alternative": {
+        "word": "comes",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "as",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "at",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "blank",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "by",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "case",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "contains",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "else",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "fails",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 1
+      },
+      "single": false,
+      "alternative": {
+        "word": "fail",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "for",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "from",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "has",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "ignoring",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "single": false,
+      "alternative": {
+        "word": "skip",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "is",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "it",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "keep",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "keeps",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "single": false,
+      "alternative": {
+        "word": "keep",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "no",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "not",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "nothing",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "of",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "off",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "ok",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "on",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "one",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "or",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "otherwise",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "selects",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "single": false,
+      "alternative": {
+        "word": "pick",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "show",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "some",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "starts",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 2,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": false,
+      "alternative": {
+        "word": "start",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "text",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "that",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "the",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "was",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "when",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "whose",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "with",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "yes",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "back",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "beside",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "single": false,
+      "alternative": {
+        "word": "by",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "between",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "body",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "button",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "described",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 1,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "single": false,
+      "alternative": {
+        "word": "about",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "each",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "error",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "field",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "gap",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "goes",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "single": false,
+      "alternative": {
+        "word": "go",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "hinting",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 3,
+        "llama-3": 2
+      },
+      "single": false,
+      "alternative": null,
+      "tried": {
+        "hint": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 2,
+          "mistral-nemo": 2,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "in",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "its",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "label",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "link",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "opens",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "picture",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "pressing",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 1,
+        "llama-3": 2
+      },
+      "single": false,
+      "alternative": {
+        "word": "press",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "print",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "retries",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "single": false,
+      "alternative": null,
+      "tried": {
+        "retry": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 2,
+          "mistral-nemo": 2,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "row",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "rule",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "screen",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "scrolling",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "single": false,
+      "alternative": {
+        "word": "scroll",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "sets",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "shows",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 1
+      },
+      "single": false,
+      "alternative": {
+        "word": "show",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "small",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "submits",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 3,
+        "mistral-nemo": 3,
+        "llama-3": 2
+      },
+      "single": false,
+      "alternative": {
+        "word": "send",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "switch",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "switching",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "single": false,
+      "alternative": {
+        "word": "switch",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "tapping",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "single": false,
+      "alternative": {
+        "word": "tap",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "then",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "typing",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 1
+      },
+      "single": false,
+      "alternative": {
+        "word": "type",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "waiting",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 1
+      },
+      "single": false,
+      "alternative": {
+        "word": "wait",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "be",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "export",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "fail",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "false",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "gives",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "single": false,
+      "alternative": null,
+      "tried": {}
+    },
+    {
+      "word": "if",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "let",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "match",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "mod",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "protocol",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "self",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "test",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "to",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "true",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "try",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "type",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "use",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "where",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "guard",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 1,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "single": true,
+      "alternative": null
+    },
+    {
+      "word": "is one of",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 3,
+        "o200k_base": 3,
+        "qwen2.5-coder": 3,
+        "deepseek-v3": 3,
+        "mistral-nemo": 3,
+        "llama-3": 3
+      },
+      "single": false,
+      "alternative": {
+        "word": "one",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "is not",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "single": false,
+      "alternative": {
+        "word": "not",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "for each",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "single": false,
+      "alternative": {
+        "word": "each",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "or else",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "single": false,
+      "alternative": {
+        "word": "else",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "going back",
+      "source": "glossary",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "single": false,
+      "alternative": {
+        "word": "back",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "small print",
+      "source": "glossary",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "single": false,
+      "alternative": {
+        "word": "note",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "goingBack",
+      "source": "glossary",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "single": false,
+      "alternative": {
+        "word": "back",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "smallPrint",
+      "source": "glossary",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "single": false,
+      "alternative": {
+        "word": "note",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    }
+  ],
+  "flagged": [
+    {
+      "word": "accepted",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 2,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "alternative": {
+        "word": "ok",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "arrives",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "alternative": {
+        "word": "comes",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "fails",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 1
+      },
+      "alternative": {
+        "word": "fail",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "ignoring",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "alternative": {
+        "word": "skip",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "keeps",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "alternative": {
+        "word": "keep",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "selects",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "alternative": {
+        "word": "pick",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "starts",
+      "source": "phrase logic",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 2,
+        "mistral-nemo": 1,
+        "llama-3": 1
+      },
+      "alternative": {
+        "word": "start",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "beside",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "alternative": {
+        "word": "by",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "described",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 1,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "alternative": {
+        "word": "about",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "goes",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "alternative": {
+        "word": "go",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "hinting",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 3,
+        "llama-3": 2
+      },
+      "alternative": null
+    },
+    {
+      "word": "pressing",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 1,
+        "llama-3": 2
+      },
+      "alternative": {
+        "word": "press",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "retries",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "alternative": null
+    },
+    {
+      "word": "scrolling",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "alternative": {
+        "word": "scroll",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "shows",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 1
+      },
+      "alternative": {
+        "word": "show",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "submits",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 3,
+        "mistral-nemo": 3,
+        "llama-3": 2
+      },
+      "alternative": {
+        "word": "send",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "switching",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "alternative": {
+        "word": "switch",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "tapping",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "alternative": {
+        "word": "tap",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "typing",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 1
+      },
+      "alternative": {
+        "word": "type",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "waiting",
+      "source": "phrase view",
+      "tokens": {
+        "cl100k_base": 1,
+        "o200k_base": 1,
+        "qwen2.5-coder": 1,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 1
+      },
+      "alternative": {
+        "word": "wait",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "gives",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "alternative": null
+    },
+    {
+      "word": "is one of",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 3,
+        "o200k_base": 3,
+        "qwen2.5-coder": 3,
+        "deepseek-v3": 3,
+        "mistral-nemo": 3,
+        "llama-3": 3
+      },
+      "alternative": {
+        "word": "one",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "is not",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "alternative": {
+        "word": "not",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "for each",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "alternative": {
+        "word": "each",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "or else",
+      "source": "core",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "alternative": {
+        "word": "else",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "going back",
+      "source": "glossary",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "alternative": {
+        "word": "back",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "small print",
+      "source": "glossary",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "alternative": {
+        "word": "note",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "goingBack",
+      "source": "glossary",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "alternative": {
+        "word": "back",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    },
+    {
+      "word": "smallPrint",
+      "source": "glossary",
+      "tokens": {
+        "cl100k_base": 2,
+        "o200k_base": 2,
+        "qwen2.5-coder": 2,
+        "deepseek-v3": 2,
+        "mistral-nemo": 2,
+        "llama-3": 2
+      },
+      "alternative": {
+        "word": "note",
+        "tokens": {
+          "cl100k_base": 1,
+          "o200k_base": 1,
+          "qwen2.5-coder": 1,
+          "deepseek-v3": 1,
+          "mistral-nemo": 1,
+          "llama-3": 1
+        }
+      }
+    }
+  ],
+  "articles": {
+    "screens": [
+      {
+        "name": "join.jb",
+        "before": {
+          "cl100k_base": 340,
+          "o200k_base": 341,
+          "qwen2.5-coder": 340,
+          "deepseek-v3": 341,
+          "mistral-nemo": 343,
+          "llama-3": 340
+        },
+        "after": {
+          "cl100k_base": 295,
+          "o200k_base": 296,
+          "qwen2.5-coder": 295,
+          "deepseek-v3": 296,
+          "mistral-nemo": 298,
+          "llama-3": 295
+        },
+        "saved": {
+          "cl100k_base": 45,
+          "o200k_base": 45,
+          "qwen2.5-coder": 45,
+          "deepseek-v3": 45,
+          "mistral-nemo": 45,
+          "llama-3": 45
+        },
+        "before_mean": 340.8333333333333,
+        "after_mean": 295.8333333333333,
+        "saved_mean": 45.0,
+        "parses": false,
+        "error": "a screen file needs `the <name> screen shows`"
+      },
+      {
+        "name": "search.jb",
+        "before": {
+          "cl100k_base": 311,
+          "o200k_base": 310,
+          "qwen2.5-coder": 311,
+          "deepseek-v3": 313,
+          "mistral-nemo": 313,
+          "llama-3": 311
+        },
+        "after": {
+          "cl100k_base": 274,
+          "o200k_base": 273,
+          "qwen2.5-coder": 274,
+          "deepseek-v3": 277,
+          "mistral-nemo": 276,
+          "llama-3": 274
+        },
+        "saved": {
+          "cl100k_base": 37,
+          "o200k_base": 37,
+          "qwen2.5-coder": 37,
+          "deepseek-v3": 36,
+          "mistral-nemo": 37,
+          "llama-3": 37
+        },
+        "before_mean": 311.5,
+        "after_mean": 274.6666666666667,
+        "saved_mean": 36.833333333333336,
+        "parses": false,
+        "error": "a screen file needs `the <name> screen shows`"
+      },
+      {
+        "name": "detail.jb",
+        "before": {
+          "cl100k_base": 426,
+          "o200k_base": 429,
+          "qwen2.5-coder": 426,
+          "deepseek-v3": 432,
+          "mistral-nemo": 431,
+          "llama-3": 426
+        },
+        "after": {
+          "cl100k_base": 363,
+          "o200k_base": 366,
+          "qwen2.5-coder": 363,
+          "deepseek-v3": 369,
+          "mistral-nemo": 368,
+          "llama-3": 363
+        },
+        "saved": {
+          "cl100k_base": 63,
+          "o200k_base": 63,
+          "qwen2.5-coder": 63,
+          "deepseek-v3": 63,
+          "mistral-nemo": 63,
+          "llama-3": 63
+        },
+        "before_mean": 428.3333333333333,
+        "after_mean": 365.3333333333333,
+        "saved_mean": 63.0,
+        "parses": false,
+        "error": "a screen file needs `the <name> screen shows`"
+      }
+    ],
+    "adopted": false,
+    "samples": "# article drop (not adopted)\n\nArticles outside strings are removed. The grammar still requires them, so the stripped screen does not parse.\n\n## search.jb\n\n| with articles | without articles |\n|---|---|\n| `-- a searchable list. the query is the state. the rows are derived.` | `-- searchable list. query is state. rows are derived.` |\n| `a book is` | `book is` |\n| `  an id, text` | `  id, text` |\n| `  a title, text` | `  title, text` |\n| `  an author, text` | `  author, text` |\n| `` | `` |\n| `a search is` | `search is` |\n| `  the query, text` | `  query, text` |\n| `  the selected, text` | `  selected, text` |\n| `` | `` |\n| `an action is one of` | `action is one of` |\n| `  opening, with an id` | `  opening, with id` |\n| `` | `` |\n| `the catalog is` | `catalog is` |\n| `  river, \"the river\", by june` | `  river, \"the river\", by june` |\n| `  lamp, \"a lamp in the stacks\", by sam` | `  lamp, \"a lamp in the stacks\", by sam` |\n| `  salt, \"salt and paper\", by june` | `  salt, \"salt and paper\", by june` |\n| `  quiet, \"quiet hours\", by ada` | `  quiet, \"quiet hours\", by ada` |\n| `` | `` |\n| `the books matching a query, ignoring case, are the catalog books whose title or author contains the query, or every book when the query is blank` | `books matching query, ignoring case, are catalog books whose title or author contains query, or every book when query is blank` |\n| `` | `` |\n| `the found books are the books matching the query` | `found books are books matching query` |\n| `` | `` |\n| `the status line is` | `status line is` |\n| `  when no book was found: \"no books match\"` | `  when no book was found: \"no books match\"` |\n| `  otherwise: \"{the count} books\", or \"1 book\" for one` | `  otherwise: \"{the count} books\", or \"1 book\" for one` |\n| `` | `` |\n| `the title of an id is the title of the catalog book whose id is that id, or else the id` | `title of id is title of catalog book whose id is that id, or else id` |\n| `` | `` |\n| `the selected line is` | `selected line is` |\n| `  when nothing is selected: \"\"` | `  when nothing is selected: \"\"` |\n| `  otherwise: \"selected: {the title of the selected}\"` | `  otherwise: \"selected: {the title of the selected}\"` |\n| `` | `` |\n| `opening a book selects it` | `opening book selects it` |\n| `` | `` |\n| `a search starts as` | `search starts as` |\n| `  the query, \"\"` | `  query, \"\"` |\n| `  the selected, \"\"` | `  selected, \"\"` |\n| `the search screen shows` | `search screen shows` |\n| `  the title \"shelf\"` | `  title \"shelf\"` |\n| `  a field for the query, hinting \"search books\"` | `  field for query, hinting \"search books\"` |\n| `    typing sets the query` | `    typing sets query` |\n| `  the status line, in small print, beside the selected line` | `  status line, in small print, beside selected line` |\n| `  scrolling` | `  scrolling` |\n| `    each found book as a row: its title, then its author` | `    each found book as row: its title, then its author` |\n| `      tapping opens it` | `      tapping opens it` |\n\nparse: a screen file needs `the <name> screen shows`\n\n"
+  },
+  "adopted": false
+}

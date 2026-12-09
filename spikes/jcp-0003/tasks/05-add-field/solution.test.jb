@@ -1,0 +1,8 @@
+to cityMissing(city: Text) gives Bool
+  city.trimmed.isEmpty
+
+test "spaces are a missing city"
+  expect(cityMissing("   "), true)
+
+test "ada is a city"
+  expect(cityMissing("ada"), false)

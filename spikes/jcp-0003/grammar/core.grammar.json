@@ -1,0 +1,2080 @@
+{
+  "start": "root",
+  "language": "module",
+  "terminals": [
+    "BLANK",
+    "COMMENT",
+    "DEDENT",
+    "FLOAT",
+    "INDENT",
+    "INT",
+    "LNAME",
+    "NEWLINE",
+    "T0",
+    "T1",
+    "T10",
+    "T11",
+    "T12",
+    "T13",
+    "T14",
+    "T15",
+    "T16",
+    "T17",
+    "T18",
+    "T19",
+    "T2",
+    "T20",
+    "T21",
+    "T22",
+    "T23",
+    "T24",
+    "T25",
+    "T26",
+    "T27",
+    "T28",
+    "T29",
+    "T3",
+    "T30",
+    "T31",
+    "T32",
+    "T33",
+    "T34",
+    "T35",
+    "T36",
+    "T37",
+    "T38",
+    "T39",
+    "T4",
+    "T40",
+    "T41",
+    "T42",
+    "T43",
+    "T44",
+    "T45",
+    "T46",
+    "T47",
+    "T48",
+    "T49",
+    "T5",
+    "T50",
+    "T51",
+    "T6",
+    "T7",
+    "T8",
+    "T9",
+    "TEXT",
+    "TEXT_HEAD",
+    "TEXT_MID",
+    "TEXT_TAIL",
+    "UNAME"
+  ],
+  "productions": [
+    {
+      "lhs": "root",
+      "rhs": [
+        "module"
+      ]
+    },
+    {
+      "lhs": "module",
+      "rhs": [
+        "__module_star_0"
+      ]
+    },
+    {
+      "lhs": "module",
+      "rhs": []
+    },
+    {
+      "lhs": "top_line",
+      "rhs": [
+        "trivia"
+      ]
+    },
+    {
+      "lhs": "top_line",
+      "rhs": [
+        "item"
+      ]
+    },
+    {
+      "lhs": "trivia",
+      "rhs": [
+        "COMMENT",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "trivia",
+      "rhs": [
+        "BLANK"
+      ]
+    },
+    {
+      "lhs": "end_line",
+      "rhs": [
+        "COMMENT",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "end_line",
+      "rhs": [
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "item",
+      "rhs": [
+        "T0",
+        "decl"
+      ]
+    },
+    {
+      "lhs": "item",
+      "rhs": [
+        "decl"
+      ]
+    },
+    {
+      "lhs": "item",
+      "rhs": [
+        "use_decl"
+      ]
+    },
+    {
+      "lhs": "item",
+      "rhs": [
+        "test_decl"
+      ]
+    },
+    {
+      "lhs": "decl",
+      "rhs": [
+        "fn_decl"
+      ]
+    },
+    {
+      "lhs": "decl",
+      "rhs": [
+        "struct_decl"
+      ]
+    },
+    {
+      "lhs": "decl",
+      "rhs": [
+        "enum_decl"
+      ]
+    },
+    {
+      "lhs": "decl",
+      "rhs": [
+        "protocol_decl"
+      ]
+    },
+    {
+      "lhs": "decl",
+      "rhs": [
+        "let_decl"
+      ]
+    },
+    {
+      "lhs": "use_decl",
+      "rhs": [
+        "T1",
+        "module_path",
+        "T2",
+        "LNAME",
+        "end_line"
+      ]
+    },
+    {
+      "lhs": "use_decl",
+      "rhs": [
+        "T1",
+        "module_path",
+        "end_line"
+      ]
+    },
+    {
+      "lhs": "module_path",
+      "rhs": [
+        "LNAME",
+        "__module_path_star_1"
+      ]
+    },
+    {
+      "lhs": "module_path",
+      "rhs": [
+        "LNAME"
+      ]
+    },
+    {
+      "lhs": "let_decl",
+      "rhs": [
+        "T4",
+        "LNAME",
+        "T5",
+        "type",
+        "T6",
+        "expr",
+        "end_line"
+      ]
+    },
+    {
+      "lhs": "let_decl",
+      "rhs": [
+        "T4",
+        "LNAME",
+        "T6",
+        "expr",
+        "end_line"
+      ]
+    },
+    {
+      "lhs": "fn_decl",
+      "rhs": [
+        "fn_head",
+        "end_line",
+        "block"
+      ]
+    },
+    {
+      "lhs": "fn_req",
+      "rhs": [
+        "fn_head",
+        "end_line"
+      ]
+    },
+    {
+      "lhs": "fn_head",
+      "rhs": [
+        "T7",
+        "LNAME",
+        "T8",
+        "params",
+        "T9",
+        "T10",
+        "type",
+        "where_clause"
+      ]
+    },
+    {
+      "lhs": "fn_head",
+      "rhs": [
+        "T7",
+        "LNAME",
+        "T8",
+        "params",
+        "T9",
+        "T10",
+        "type"
+      ]
+    },
+    {
+      "lhs": "fn_head",
+      "rhs": [
+        "T7",
+        "LNAME",
+        "T8",
+        "params",
+        "T9",
+        "where_clause"
+      ]
+    },
+    {
+      "lhs": "fn_head",
+      "rhs": [
+        "T7",
+        "LNAME",
+        "T8",
+        "params",
+        "T9"
+      ]
+    },
+    {
+      "lhs": "fn_head",
+      "rhs": [
+        "T7",
+        "LNAME",
+        "T8",
+        "T9",
+        "T10",
+        "type",
+        "where_clause"
+      ]
+    },
+    {
+      "lhs": "fn_head",
+      "rhs": [
+        "T7",
+        "LNAME",
+        "T8",
+        "T9",
+        "T10",
+        "type"
+      ]
+    },
+    {
+      "lhs": "fn_head",
+      "rhs": [
+        "T7",
+        "LNAME",
+        "T8",
+        "T9",
+        "where_clause"
+      ]
+    },
+    {
+      "lhs": "fn_head",
+      "rhs": [
+        "T7",
+        "LNAME",
+        "T8",
+        "T9"
+      ]
+    },
+    {
+      "lhs": "fn_head",
+      "rhs": [
+        "T7",
+        "LNAME",
+        "T10",
+        "type",
+        "where_clause"
+      ]
+    },
+    {
+      "lhs": "fn_head",
+      "rhs": [
+        "T7",
+        "LNAME",
+        "T10",
+        "type"
+      ]
+    },
+    {
+      "lhs": "fn_head",
+      "rhs": [
+        "T7",
+        "LNAME",
+        "where_clause"
+      ]
+    },
+    {
+      "lhs": "fn_head",
+      "rhs": [
+        "T7",
+        "LNAME"
+      ]
+    },
+    {
+      "lhs": "params",
+      "rhs": [
+        "param",
+        "__params_star_2"
+      ]
+    },
+    {
+      "lhs": "params",
+      "rhs": [
+        "param"
+      ]
+    },
+    {
+      "lhs": "param",
+      "rhs": [
+        "LNAME",
+        "T5",
+        "type"
+      ]
+    },
+    {
+      "lhs": "where_clause",
+      "rhs": [
+        "T12",
+        "constraint",
+        "__where_clause_star_3"
+      ]
+    },
+    {
+      "lhs": "where_clause",
+      "rhs": [
+        "T12",
+        "constraint"
+      ]
+    },
+    {
+      "lhs": "constraint",
+      "rhs": [
+        "UNAME",
+        "T5",
+        "UNAME",
+        "__constraint_star_4"
+      ]
+    },
+    {
+      "lhs": "constraint",
+      "rhs": [
+        "UNAME",
+        "T5",
+        "UNAME"
+      ]
+    },
+    {
+      "lhs": "struct_decl",
+      "rhs": [
+        "T14",
+        "UNAME",
+        "type_vars",
+        "conformance",
+        "T15",
+        "end_line",
+        "INDENT",
+        "member_line",
+        "__struct_decl_star_5",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "struct_decl",
+      "rhs": [
+        "T14",
+        "UNAME",
+        "type_vars",
+        "conformance",
+        "T15",
+        "end_line",
+        "INDENT",
+        "member_line",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "struct_decl",
+      "rhs": [
+        "T14",
+        "UNAME",
+        "type_vars",
+        "T15",
+        "end_line",
+        "INDENT",
+        "member_line",
+        "__struct_decl_star_5",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "struct_decl",
+      "rhs": [
+        "T14",
+        "UNAME",
+        "type_vars",
+        "T15",
+        "end_line",
+        "INDENT",
+        "member_line",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "struct_decl",
+      "rhs": [
+        "T14",
+        "UNAME",
+        "conformance",
+        "T15",
+        "end_line",
+        "INDENT",
+        "member_line",
+        "__struct_decl_star_5",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "struct_decl",
+      "rhs": [
+        "T14",
+        "UNAME",
+        "conformance",
+        "T15",
+        "end_line",
+        "INDENT",
+        "member_line",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "struct_decl",
+      "rhs": [
+        "T14",
+        "UNAME",
+        "T15",
+        "end_line",
+        "INDENT",
+        "member_line",
+        "__struct_decl_star_5",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "struct_decl",
+      "rhs": [
+        "T14",
+        "UNAME",
+        "T15",
+        "end_line",
+        "INDENT",
+        "member_line",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "enum_decl",
+      "rhs": [
+        "T14",
+        "UNAME",
+        "type_vars",
+        "conformance",
+        "T16",
+        "end_line",
+        "INDENT",
+        "case_line",
+        "__enum_decl_star_6",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "enum_decl",
+      "rhs": [
+        "T14",
+        "UNAME",
+        "type_vars",
+        "conformance",
+        "T16",
+        "end_line",
+        "INDENT",
+        "case_line",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "enum_decl",
+      "rhs": [
+        "T14",
+        "UNAME",
+        "type_vars",
+        "T16",
+        "end_line",
+        "INDENT",
+        "case_line",
+        "__enum_decl_star_6",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "enum_decl",
+      "rhs": [
+        "T14",
+        "UNAME",
+        "type_vars",
+        "T16",
+        "end_line",
+        "INDENT",
+        "case_line",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "enum_decl",
+      "rhs": [
+        "T14",
+        "UNAME",
+        "conformance",
+        "T16",
+        "end_line",
+        "INDENT",
+        "case_line",
+        "__enum_decl_star_6",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "enum_decl",
+      "rhs": [
+        "T14",
+        "UNAME",
+        "conformance",
+        "T16",
+        "end_line",
+        "INDENT",
+        "case_line",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "enum_decl",
+      "rhs": [
+        "T14",
+        "UNAME",
+        "T16",
+        "end_line",
+        "INDENT",
+        "case_line",
+        "__enum_decl_star_6",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "enum_decl",
+      "rhs": [
+        "T14",
+        "UNAME",
+        "T16",
+        "end_line",
+        "INDENT",
+        "case_line",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "type_vars",
+      "rhs": [
+        "T17",
+        "UNAME",
+        "__constraint_star_4"
+      ]
+    },
+    {
+      "lhs": "type_vars",
+      "rhs": [
+        "T17",
+        "UNAME"
+      ]
+    },
+    {
+      "lhs": "conformance",
+      "rhs": [
+        "T5",
+        "UNAME",
+        "__conformance_star_7"
+      ]
+    },
+    {
+      "lhs": "conformance",
+      "rhs": [
+        "T5",
+        "UNAME"
+      ]
+    },
+    {
+      "lhs": "member_line",
+      "rhs": [
+        "trivia"
+      ]
+    },
+    {
+      "lhs": "member_line",
+      "rhs": [
+        "field_decl"
+      ]
+    },
+    {
+      "lhs": "member_line",
+      "rhs": [
+        "let_decl"
+      ]
+    },
+    {
+      "lhs": "member_line",
+      "rhs": [
+        "fn_decl"
+      ]
+    },
+    {
+      "lhs": "field_decl",
+      "rhs": [
+        "LNAME",
+        "T5",
+        "type",
+        "end_line"
+      ]
+    },
+    {
+      "lhs": "case_line",
+      "rhs": [
+        "trivia"
+      ]
+    },
+    {
+      "lhs": "case_line",
+      "rhs": [
+        "case_decl"
+      ]
+    },
+    {
+      "lhs": "case_decl",
+      "rhs": [
+        "LNAME",
+        "T8",
+        "params",
+        "T9",
+        "end_line"
+      ]
+    },
+    {
+      "lhs": "case_decl",
+      "rhs": [
+        "LNAME",
+        "end_line"
+      ]
+    },
+    {
+      "lhs": "protocol_decl",
+      "rhs": [
+        "T18",
+        "UNAME",
+        "conformance",
+        "end_line",
+        "INDENT",
+        "req_line",
+        "__protocol_decl_star_8",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "protocol_decl",
+      "rhs": [
+        "T18",
+        "UNAME",
+        "conformance",
+        "end_line",
+        "INDENT",
+        "req_line",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "protocol_decl",
+      "rhs": [
+        "T18",
+        "UNAME",
+        "end_line",
+        "INDENT",
+        "req_line",
+        "__protocol_decl_star_8",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "protocol_decl",
+      "rhs": [
+        "T18",
+        "UNAME",
+        "end_line",
+        "INDENT",
+        "req_line",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "req_line",
+      "rhs": [
+        "trivia"
+      ]
+    },
+    {
+      "lhs": "req_line",
+      "rhs": [
+        "field_decl"
+      ]
+    },
+    {
+      "lhs": "req_line",
+      "rhs": [
+        "fn_req"
+      ]
+    },
+    {
+      "lhs": "req_line",
+      "rhs": [
+        "fn_decl"
+      ]
+    },
+    {
+      "lhs": "test_decl",
+      "rhs": [
+        "T19",
+        "TEXT",
+        "end_line",
+        "block"
+      ]
+    },
+    {
+      "lhs": "block",
+      "rhs": [
+        "INDENT",
+        "stmt_line",
+        "__block_star_9",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "block",
+      "rhs": [
+        "INDENT",
+        "stmt_line",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "stmt_line",
+      "rhs": [
+        "trivia"
+      ]
+    },
+    {
+      "lhs": "stmt_line",
+      "rhs": [
+        "stmt"
+      ]
+    },
+    {
+      "lhs": "stmt",
+      "rhs": [
+        "let_decl"
+      ]
+    },
+    {
+      "lhs": "stmt",
+      "rhs": [
+        "guard_stmt"
+      ]
+    },
+    {
+      "lhs": "stmt",
+      "rhs": [
+        "for_stmt"
+      ]
+    },
+    {
+      "lhs": "stmt",
+      "rhs": [
+        "if_stmt"
+      ]
+    },
+    {
+      "lhs": "stmt",
+      "rhs": [
+        "match_stmt"
+      ]
+    },
+    {
+      "lhs": "stmt",
+      "rhs": [
+        "expr_stmt"
+      ]
+    },
+    {
+      "lhs": "guard_stmt",
+      "rhs": [
+        "T20",
+        "expr",
+        "T21",
+        "expr",
+        "end_line"
+      ]
+    },
+    {
+      "lhs": "for_stmt",
+      "rhs": [
+        "T22",
+        "LNAME",
+        "T23",
+        "expr",
+        "end_line",
+        "block"
+      ]
+    },
+    {
+      "lhs": "if_stmt",
+      "rhs": [
+        "T24",
+        "expr",
+        "end_line",
+        "block",
+        "__if_stmt_star_10",
+        "else_part"
+      ]
+    },
+    {
+      "lhs": "if_stmt",
+      "rhs": [
+        "T24",
+        "expr",
+        "end_line",
+        "block",
+        "__if_stmt_star_10"
+      ]
+    },
+    {
+      "lhs": "if_stmt",
+      "rhs": [
+        "T24",
+        "expr",
+        "end_line",
+        "block",
+        "else_part"
+      ]
+    },
+    {
+      "lhs": "if_stmt",
+      "rhs": [
+        "T24",
+        "expr",
+        "end_line",
+        "block"
+      ]
+    },
+    {
+      "lhs": "else_if",
+      "rhs": [
+        "T21",
+        "T24",
+        "expr",
+        "end_line",
+        "block"
+      ]
+    },
+    {
+      "lhs": "else_part",
+      "rhs": [
+        "T21",
+        "end_line",
+        "block"
+      ]
+    },
+    {
+      "lhs": "match_stmt",
+      "rhs": [
+        "T25",
+        "expr",
+        "end_line",
+        "INDENT",
+        "arm_line",
+        "__match_stmt_star_11",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "match_stmt",
+      "rhs": [
+        "T25",
+        "expr",
+        "end_line",
+        "INDENT",
+        "arm_line",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "arm_line",
+      "rhs": [
+        "trivia"
+      ]
+    },
+    {
+      "lhs": "arm_line",
+      "rhs": [
+        "arm"
+      ]
+    },
+    {
+      "lhs": "arm",
+      "rhs": [
+        "pattern",
+        "T24",
+        "expr",
+        "T26",
+        "arm_body"
+      ]
+    },
+    {
+      "lhs": "arm",
+      "rhs": [
+        "pattern",
+        "T26",
+        "arm_body"
+      ]
+    },
+    {
+      "lhs": "arm_body",
+      "rhs": [
+        "expr",
+        "end_line"
+      ]
+    },
+    {
+      "lhs": "arm_body",
+      "rhs": [
+        "end_line",
+        "block"
+      ]
+    },
+    {
+      "lhs": "expr_stmt",
+      "rhs": [
+        "expr",
+        "end_line"
+      ]
+    },
+    {
+      "lhs": "expr",
+      "rhs": [
+        "fail_expr"
+      ]
+    },
+    {
+      "lhs": "expr",
+      "rhs": [
+        "inline_if"
+      ]
+    },
+    {
+      "lhs": "expr",
+      "rhs": [
+        "orelse_expr"
+      ]
+    },
+    {
+      "lhs": "fail_expr",
+      "rhs": [
+        "T27",
+        "expr"
+      ]
+    },
+    {
+      "lhs": "inline_if",
+      "rhs": [
+        "T24",
+        "expr",
+        "T28",
+        "expr",
+        "T21",
+        "expr"
+      ]
+    },
+    {
+      "lhs": "orelse_expr",
+      "rhs": [
+        "or_expr",
+        "T29",
+        "expr"
+      ]
+    },
+    {
+      "lhs": "orelse_expr",
+      "rhs": [
+        "or_expr"
+      ]
+    },
+    {
+      "lhs": "or_expr",
+      "rhs": [
+        "and_expr",
+        "__or_expr_star_12"
+      ]
+    },
+    {
+      "lhs": "or_expr",
+      "rhs": [
+        "and_expr"
+      ]
+    },
+    {
+      "lhs": "and_expr",
+      "rhs": [
+        "not_expr",
+        "__and_expr_star_13"
+      ]
+    },
+    {
+      "lhs": "and_expr",
+      "rhs": [
+        "not_expr"
+      ]
+    },
+    {
+      "lhs": "not_expr",
+      "rhs": [
+        "T31",
+        "not_expr"
+      ]
+    },
+    {
+      "lhs": "not_expr",
+      "rhs": [
+        "cmp_expr"
+      ]
+    },
+    {
+      "lhs": "cmp_expr",
+      "rhs": [
+        "add_expr",
+        "cmp_op",
+        "add_expr"
+      ]
+    },
+    {
+      "lhs": "cmp_expr",
+      "rhs": [
+        "add_expr"
+      ]
+    },
+    {
+      "lhs": "cmp_op",
+      "rhs": [
+        "T32"
+      ]
+    },
+    {
+      "lhs": "cmp_op",
+      "rhs": [
+        "T33"
+      ]
+    },
+    {
+      "lhs": "cmp_op",
+      "rhs": [
+        "T34"
+      ]
+    },
+    {
+      "lhs": "cmp_op",
+      "rhs": [
+        "T35"
+      ]
+    },
+    {
+      "lhs": "cmp_op",
+      "rhs": [
+        "T36"
+      ]
+    },
+    {
+      "lhs": "cmp_op",
+      "rhs": [
+        "T37"
+      ]
+    },
+    {
+      "lhs": "add_expr",
+      "rhs": [
+        "mul_expr",
+        "__add_expr_star_14"
+      ]
+    },
+    {
+      "lhs": "add_expr",
+      "rhs": [
+        "mul_expr"
+      ]
+    },
+    {
+      "lhs": "add_op",
+      "rhs": [
+        "T38"
+      ]
+    },
+    {
+      "lhs": "add_op",
+      "rhs": [
+        "T39"
+      ]
+    },
+    {
+      "lhs": "mul_expr",
+      "rhs": [
+        "unary_expr",
+        "__mul_expr_star_15"
+      ]
+    },
+    {
+      "lhs": "mul_expr",
+      "rhs": [
+        "unary_expr"
+      ]
+    },
+    {
+      "lhs": "mul_op",
+      "rhs": [
+        "T40"
+      ]
+    },
+    {
+      "lhs": "mul_op",
+      "rhs": [
+        "T41"
+      ]
+    },
+    {
+      "lhs": "mul_op",
+      "rhs": [
+        "T42"
+      ]
+    },
+    {
+      "lhs": "unary_expr",
+      "rhs": [
+        "T39",
+        "unary_expr"
+      ]
+    },
+    {
+      "lhs": "unary_expr",
+      "rhs": [
+        "T43",
+        "unary_expr"
+      ]
+    },
+    {
+      "lhs": "unary_expr",
+      "rhs": [
+        "postfix_expr"
+      ]
+    },
+    {
+      "lhs": "postfix_expr",
+      "rhs": [
+        "primary",
+        "__postfix_expr_star_16"
+      ]
+    },
+    {
+      "lhs": "postfix_expr",
+      "rhs": [
+        "primary"
+      ]
+    },
+    {
+      "lhs": "postfix",
+      "rhs": [
+        "T3",
+        "LNAME"
+      ]
+    },
+    {
+      "lhs": "postfix",
+      "rhs": [
+        "T3",
+        "UNAME"
+      ]
+    },
+    {
+      "lhs": "postfix",
+      "rhs": [
+        "T8",
+        "args",
+        "T9"
+      ]
+    },
+    {
+      "lhs": "postfix",
+      "rhs": [
+        "T8",
+        "T9"
+      ]
+    },
+    {
+      "lhs": "postfix",
+      "rhs": [
+        "T44",
+        "expr",
+        "T45"
+      ]
+    },
+    {
+      "lhs": "postfix",
+      "rhs": [
+        "T46",
+        "T8",
+        "field_args",
+        "T9"
+      ]
+    },
+    {
+      "lhs": "args",
+      "rhs": [
+        "arg",
+        "__args_star_17"
+      ]
+    },
+    {
+      "lhs": "args",
+      "rhs": [
+        "arg"
+      ]
+    },
+    {
+      "lhs": "arg",
+      "rhs": [
+        "LNAME",
+        "T5",
+        "expr"
+      ]
+    },
+    {
+      "lhs": "arg",
+      "rhs": [
+        "LNAME",
+        "T5",
+        "lambda"
+      ]
+    },
+    {
+      "lhs": "arg",
+      "rhs": [
+        "expr"
+      ]
+    },
+    {
+      "lhs": "arg",
+      "rhs": [
+        "lambda"
+      ]
+    },
+    {
+      "lhs": "lambda",
+      "rhs": [
+        "lambda_params",
+        "T26",
+        "expr"
+      ]
+    },
+    {
+      "lhs": "lambda_params",
+      "rhs": [
+        "LNAME"
+      ]
+    },
+    {
+      "lhs": "lambda_params",
+      "rhs": [
+        "T8",
+        "LNAME",
+        "__lambda_params_star_18",
+        "T9"
+      ]
+    },
+    {
+      "lhs": "lambda_params",
+      "rhs": [
+        "T8",
+        "LNAME",
+        "T9"
+      ]
+    },
+    {
+      "lhs": "field_args",
+      "rhs": [
+        "field_arg",
+        "__field_args_star_19"
+      ]
+    },
+    {
+      "lhs": "field_args",
+      "rhs": [
+        "field_arg"
+      ]
+    },
+    {
+      "lhs": "field_arg",
+      "rhs": [
+        "LNAME",
+        "T5",
+        "expr"
+      ]
+    },
+    {
+      "lhs": "primary",
+      "rhs": [
+        "INT"
+      ]
+    },
+    {
+      "lhs": "primary",
+      "rhs": [
+        "FLOAT"
+      ]
+    },
+    {
+      "lhs": "primary",
+      "rhs": [
+        "text"
+      ]
+    },
+    {
+      "lhs": "primary",
+      "rhs": [
+        "T47"
+      ]
+    },
+    {
+      "lhs": "primary",
+      "rhs": [
+        "T48"
+      ]
+    },
+    {
+      "lhs": "primary",
+      "rhs": [
+        "T49"
+      ]
+    },
+    {
+      "lhs": "primary",
+      "rhs": [
+        "T50"
+      ]
+    },
+    {
+      "lhs": "primary",
+      "rhs": [
+        "LNAME"
+      ]
+    },
+    {
+      "lhs": "primary",
+      "rhs": [
+        "UNAME"
+      ]
+    },
+    {
+      "lhs": "primary",
+      "rhs": [
+        "list_lit"
+      ]
+    },
+    {
+      "lhs": "primary",
+      "rhs": [
+        "T8",
+        "expr",
+        "T9"
+      ]
+    },
+    {
+      "lhs": "text",
+      "rhs": [
+        "TEXT"
+      ]
+    },
+    {
+      "lhs": "text",
+      "rhs": [
+        "TEXT_HEAD",
+        "expr",
+        "__text_star_20",
+        "TEXT_TAIL"
+      ]
+    },
+    {
+      "lhs": "text",
+      "rhs": [
+        "TEXT_HEAD",
+        "expr",
+        "TEXT_TAIL"
+      ]
+    },
+    {
+      "lhs": "list_lit",
+      "rhs": [
+        "T44",
+        "expr",
+        "__list_lit_star_21",
+        "T45"
+      ]
+    },
+    {
+      "lhs": "list_lit",
+      "rhs": [
+        "T44",
+        "expr",
+        "T45"
+      ]
+    },
+    {
+      "lhs": "list_lit",
+      "rhs": [
+        "T44",
+        "T45"
+      ]
+    },
+    {
+      "lhs": "pattern",
+      "rhs": [
+        "T51"
+      ]
+    },
+    {
+      "lhs": "pattern",
+      "rhs": [
+        "T49"
+      ]
+    },
+    {
+      "lhs": "pattern",
+      "rhs": [
+        "literal_pat"
+      ]
+    },
+    {
+      "lhs": "pattern",
+      "rhs": [
+        "LNAME",
+        "T8",
+        "binder",
+        "__pattern_star_22",
+        "T9"
+      ]
+    },
+    {
+      "lhs": "pattern",
+      "rhs": [
+        "LNAME",
+        "T8",
+        "binder",
+        "T9"
+      ]
+    },
+    {
+      "lhs": "pattern",
+      "rhs": [
+        "LNAME"
+      ]
+    },
+    {
+      "lhs": "binder",
+      "rhs": [
+        "LNAME"
+      ]
+    },
+    {
+      "lhs": "binder",
+      "rhs": [
+        "T51"
+      ]
+    },
+    {
+      "lhs": "literal_pat",
+      "rhs": [
+        "T39",
+        "INT"
+      ]
+    },
+    {
+      "lhs": "literal_pat",
+      "rhs": [
+        "INT"
+      ]
+    },
+    {
+      "lhs": "literal_pat",
+      "rhs": [
+        "TEXT"
+      ]
+    },
+    {
+      "lhs": "literal_pat",
+      "rhs": [
+        "T47"
+      ]
+    },
+    {
+      "lhs": "literal_pat",
+      "rhs": [
+        "T48"
+      ]
+    },
+    {
+      "lhs": "type",
+      "rhs": [
+        "fn_type"
+      ]
+    },
+    {
+      "lhs": "type",
+      "rhs": [
+        "base_type",
+        "T30",
+        "or_rhs"
+      ]
+    },
+    {
+      "lhs": "type",
+      "rhs": [
+        "base_type"
+      ]
+    },
+    {
+      "lhs": "or_rhs",
+      "rhs": [
+        "T49"
+      ]
+    },
+    {
+      "lhs": "or_rhs",
+      "rhs": [
+        "base_type"
+      ]
+    },
+    {
+      "lhs": "base_type",
+      "rhs": [
+        "type_name",
+        "T17",
+        "type_arg",
+        "__base_type_star_23"
+      ]
+    },
+    {
+      "lhs": "base_type",
+      "rhs": [
+        "type_name",
+        "T17",
+        "type_arg"
+      ]
+    },
+    {
+      "lhs": "base_type",
+      "rhs": [
+        "type_name"
+      ]
+    },
+    {
+      "lhs": "base_type",
+      "rhs": [
+        "T8",
+        "type",
+        "T9"
+      ]
+    },
+    {
+      "lhs": "type_arg",
+      "rhs": [
+        "type_name"
+      ]
+    },
+    {
+      "lhs": "type_arg",
+      "rhs": [
+        "T8",
+        "type",
+        "T9"
+      ]
+    },
+    {
+      "lhs": "type_name",
+      "rhs": [
+        "LNAME",
+        "T3",
+        "UNAME"
+      ]
+    },
+    {
+      "lhs": "type_name",
+      "rhs": [
+        "UNAME"
+      ]
+    },
+    {
+      "lhs": "fn_type",
+      "rhs": [
+        "T8",
+        "type",
+        "__fn_type_star_24",
+        "T9",
+        "T10",
+        "type"
+      ]
+    },
+    {
+      "lhs": "fn_type",
+      "rhs": [
+        "T8",
+        "type",
+        "T9",
+        "T10",
+        "type"
+      ]
+    },
+    {
+      "lhs": "fn_type",
+      "rhs": [
+        "T8",
+        "T9",
+        "T10",
+        "type"
+      ]
+    },
+    {
+      "lhs": "__module_star_0",
+      "rhs": [
+        "top_line"
+      ]
+    },
+    {
+      "lhs": "__module_star_0",
+      "rhs": [
+        "__module_star_0",
+        "top_line"
+      ]
+    },
+    {
+      "lhs": "__module_path_star_1",
+      "rhs": [
+        "T3",
+        "LNAME"
+      ]
+    },
+    {
+      "lhs": "__module_path_star_1",
+      "rhs": [
+        "__module_path_star_1",
+        "T3",
+        "LNAME"
+      ]
+    },
+    {
+      "lhs": "__params_star_2",
+      "rhs": [
+        "T11",
+        "param"
+      ]
+    },
+    {
+      "lhs": "__params_star_2",
+      "rhs": [
+        "__params_star_2",
+        "T11",
+        "param"
+      ]
+    },
+    {
+      "lhs": "__where_clause_star_3",
+      "rhs": [
+        "T11",
+        "constraint"
+      ]
+    },
+    {
+      "lhs": "__where_clause_star_3",
+      "rhs": [
+        "__where_clause_star_3",
+        "T11",
+        "constraint"
+      ]
+    },
+    {
+      "lhs": "__constraint_star_4",
+      "rhs": [
+        "T13",
+        "UNAME"
+      ]
+    },
+    {
+      "lhs": "__constraint_star_4",
+      "rhs": [
+        "__constraint_star_4",
+        "T13",
+        "UNAME"
+      ]
+    },
+    {
+      "lhs": "__struct_decl_star_5",
+      "rhs": [
+        "member_line"
+      ]
+    },
+    {
+      "lhs": "__struct_decl_star_5",
+      "rhs": [
+        "__struct_decl_star_5",
+        "member_line"
+      ]
+    },
+    {
+      "lhs": "__enum_decl_star_6",
+      "rhs": [
+        "case_line"
+      ]
+    },
+    {
+      "lhs": "__enum_decl_star_6",
+      "rhs": [
+        "__enum_decl_star_6",
+        "case_line"
+      ]
+    },
+    {
+      "lhs": "__conformance_star_7",
+      "rhs": [
+        "T11",
+        "UNAME"
+      ]
+    },
+    {
+      "lhs": "__conformance_star_7",
+      "rhs": [
+        "__conformance_star_7",
+        "T11",
+        "UNAME"
+      ]
+    },
+    {
+      "lhs": "__protocol_decl_star_8",
+      "rhs": [
+        "req_line"
+      ]
+    },
+    {
+      "lhs": "__protocol_decl_star_8",
+      "rhs": [
+        "__protocol_decl_star_8",
+        "req_line"
+      ]
+    },
+    {
+      "lhs": "__block_star_9",
+      "rhs": [
+        "stmt_line"
+      ]
+    },
+    {
+      "lhs": "__block_star_9",
+      "rhs": [
+        "__block_star_9",
+        "stmt_line"
+      ]
+    },
+    {
+      "lhs": "__if_stmt_star_10",
+      "rhs": [
+        "else_if"
+      ]
+    },
+    {
+      "lhs": "__if_stmt_star_10",
+      "rhs": [
+        "__if_stmt_star_10",
+        "else_if"
+      ]
+    },
+    {
+      "lhs": "__match_stmt_star_11",
+      "rhs": [
+        "arm_line"
+      ]
+    },
+    {
+      "lhs": "__match_stmt_star_11",
+      "rhs": [
+        "__match_stmt_star_11",
+        "arm_line"
+      ]
+    },
+    {
+      "lhs": "__or_expr_star_12",
+      "rhs": [
+        "T30",
+        "and_expr"
+      ]
+    },
+    {
+      "lhs": "__or_expr_star_12",
+      "rhs": [
+        "__or_expr_star_12",
+        "T30",
+        "and_expr"
+      ]
+    },
+    {
+      "lhs": "__and_expr_star_13",
+      "rhs": [
+        "T13",
+        "not_expr"
+      ]
+    },
+    {
+      "lhs": "__and_expr_star_13",
+      "rhs": [
+        "__and_expr_star_13",
+        "T13",
+        "not_expr"
+      ]
+    },
+    {
+      "lhs": "__add_expr_star_14",
+      "rhs": [
+        "add_op",
+        "mul_expr"
+      ]
+    },
+    {
+      "lhs": "__add_expr_star_14",
+      "rhs": [
+        "__add_expr_star_14",
+        "add_op",
+        "mul_expr"
+      ]
+    },
+    {
+      "lhs": "__mul_expr_star_15",
+      "rhs": [
+        "mul_op",
+        "unary_expr"
+      ]
+    },
+    {
+      "lhs": "__mul_expr_star_15",
+      "rhs": [
+        "__mul_expr_star_15",
+        "mul_op",
+        "unary_expr"
+      ]
+    },
+    {
+      "lhs": "__postfix_expr_star_16",
+      "rhs": [
+        "postfix"
+      ]
+    },
+    {
+      "lhs": "__postfix_expr_star_16",
+      "rhs": [
+        "__postfix_expr_star_16",
+        "postfix"
+      ]
+    },
+    {
+      "lhs": "__args_star_17",
+      "rhs": [
+        "T11",
+        "arg"
+      ]
+    },
+    {
+      "lhs": "__args_star_17",
+      "rhs": [
+        "__args_star_17",
+        "T11",
+        "arg"
+      ]
+    },
+    {
+      "lhs": "__lambda_params_star_18",
+      "rhs": [
+        "T11",
+        "LNAME"
+      ]
+    },
+    {
+      "lhs": "__lambda_params_star_18",
+      "rhs": [
+        "__lambda_params_star_18",
+        "T11",
+        "LNAME"
+      ]
+    },
+    {
+      "lhs": "__field_args_star_19",
+      "rhs": [
+        "T11",
+        "field_arg"
+      ]
+    },
+    {
+      "lhs": "__field_args_star_19",
+      "rhs": [
+        "__field_args_star_19",
+        "T11",
+        "field_arg"
+      ]
+    },
+    {
+      "lhs": "__text_star_20",
+      "rhs": [
+        "TEXT_MID",
+        "expr"
+      ]
+    },
+    {
+      "lhs": "__text_star_20",
+      "rhs": [
+        "__text_star_20",
+        "TEXT_MID",
+        "expr"
+      ]
+    },
+    {
+      "lhs": "__list_lit_star_21",
+      "rhs": [
+        "T11",
+        "expr"
+      ]
+    },
+    {
+      "lhs": "__list_lit_star_21",
+      "rhs": [
+        "__list_lit_star_21",
+        "T11",
+        "expr"
+      ]
+    },
+    {
+      "lhs": "__pattern_star_22",
+      "rhs": [
+        "T11",
+        "binder"
+      ]
+    },
+    {
+      "lhs": "__pattern_star_22",
+      "rhs": [
+        "__pattern_star_22",
+        "T11",
+        "binder"
+      ]
+    },
+    {
+      "lhs": "__base_type_star_23",
+      "rhs": [
+        "T13",
+        "type_arg"
+      ]
+    },
+    {
+      "lhs": "__base_type_star_23",
+      "rhs": [
+        "__base_type_star_23",
+        "T13",
+        "type_arg"
+      ]
+    },
+    {
+      "lhs": "__fn_type_star_24",
+      "rhs": [
+        "T11",
+        "type"
+      ]
+    },
+    {
+      "lhs": "__fn_type_star_24",
+      "rhs": [
+        "__fn_type_star_24",
+        "T11",
+        "type"
+      ]
+    }
+  ]
+}

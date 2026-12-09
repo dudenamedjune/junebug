@@ -1,0 +1,1 @@
+On the search screen, the sentence for no found books is "no books match". Change that sentence to "nothing on the shelf". Leave the one-book sentence and the counted sentence as they are.

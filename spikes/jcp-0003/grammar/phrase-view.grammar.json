@@ -1,0 +1,564 @@
+{
+  "start": "root",
+  "language": "screen",
+  "terminals": [
+    "A",
+    "AN",
+    "AS",
+    "BACK",
+    "BESIDE",
+    "BODY",
+    "BUTTON",
+    "COLON",
+    "COMMA",
+    "DEDENT",
+    "DESCRIBED",
+    "EACH",
+    "ERROR",
+    "FIELD",
+    "FOR",
+    "GAP",
+    "GOES",
+    "HINTING",
+    "IN",
+    "INDENT",
+    "IS",
+    "IT",
+    "ITS",
+    "LABEL",
+    "LINE",
+    "LINK",
+    "NEWLINE",
+    "OF",
+    "ON",
+    "OPENS",
+    "OTHERWISE",
+    "PICTURE",
+    "PRESSING",
+    "PRINT",
+    "RETRIES",
+    "ROW",
+    "RULE",
+    "SCREEN",
+    "SCROLLING",
+    "SETS",
+    "SHOWS",
+    "SMALL",
+    "STRING",
+    "SUBMITS",
+    "SWITCH",
+    "SWITCHING",
+    "TAPPING",
+    "THE",
+    "THEN",
+    "TITLE",
+    "TYPING",
+    "WAITING",
+    "WHEN",
+    "WORD"
+  ],
+  "productions": [
+    {
+      "lhs": "root",
+      "rhs": [
+        "screen"
+      ]
+    },
+    {
+      "lhs": "screen",
+      "rhs": [
+        "THE",
+        "name",
+        "SCREEN",
+        "SHOWS",
+        "NEWLINE",
+        "INDENT",
+        "body",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "body",
+      "rhs": [
+        "__body_plus_0"
+      ]
+    },
+    {
+      "lhs": "item",
+      "rhs": [
+        "branch"
+      ]
+    },
+    {
+      "lhs": "item",
+      "rhs": [
+        "otherwise"
+      ]
+    },
+    {
+      "lhs": "item",
+      "rhs": [
+        "scrolling"
+      ]
+    },
+    {
+      "lhs": "item",
+      "rhs": [
+        "each"
+      ]
+    },
+    {
+      "lhs": "item",
+      "rhs": [
+        "field_line"
+      ]
+    },
+    {
+      "lhs": "item",
+      "rhs": [
+        "switch_line"
+      ]
+    },
+    {
+      "lhs": "item",
+      "rhs": [
+        "button_line"
+      ]
+    },
+    {
+      "lhs": "item",
+      "rhs": [
+        "link_line"
+      ]
+    },
+    {
+      "lhs": "item",
+      "rhs": [
+        "plain"
+      ]
+    },
+    {
+      "lhs": "branch",
+      "rhs": [
+        "WHEN",
+        "cond",
+        "NEWLINE",
+        "INDENT",
+        "body",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "otherwise",
+      "rhs": [
+        "OTHERWISE",
+        "NEWLINE",
+        "INDENT",
+        "body",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "cond",
+      "rhs": [
+        "THE",
+        "name",
+        "IS",
+        "name"
+      ]
+    },
+    {
+      "lhs": "cond",
+      "rhs": [
+        "name"
+      ]
+    },
+    {
+      "lhs": "scrolling",
+      "rhs": [
+        "SCROLLING",
+        "NEWLINE",
+        "INDENT",
+        "body",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "each",
+      "rhs": [
+        "EACH",
+        "WORD",
+        "WORD",
+        "AS",
+        "A",
+        "ROW",
+        "COLON",
+        "ITS",
+        "nametok",
+        "COMMA",
+        "THEN",
+        "ITS",
+        "nametok",
+        "NEWLINE",
+        "INDENT",
+        "TAPPING",
+        "OPENS",
+        "IT",
+        "NEWLINE",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "field_line",
+      "rhs": [
+        "field_head",
+        "NEWLINE",
+        "INDENT",
+        "TYPING",
+        "SETS",
+        "THE",
+        "name",
+        "NEWLINE",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "field_head",
+      "rhs": [
+        "A",
+        "FIELD",
+        "FOR",
+        "THE",
+        "name",
+        "COMMA",
+        "HINTING",
+        "STRING"
+      ]
+    },
+    {
+      "lhs": "switch_line",
+      "rhs": [
+        "switch_head",
+        "NEWLINE",
+        "INDENT",
+        "SWITCHING",
+        "SETS",
+        "THE",
+        "name",
+        "NEWLINE",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "switch_head",
+      "rhs": [
+        "A",
+        "SWITCH",
+        "FOR",
+        "THE",
+        "name",
+        "COMMA",
+        "STRING"
+      ]
+    },
+    {
+      "lhs": "button_line",
+      "rhs": [
+        "button_head",
+        "NEWLINE",
+        "INDENT",
+        "press",
+        "NEWLINE",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "button_head",
+      "rhs": [
+        "A",
+        "BUTTON",
+        "STRING"
+      ]
+    },
+    {
+      "lhs": "link_line",
+      "rhs": [
+        "link_head",
+        "NEWLINE",
+        "INDENT",
+        "press",
+        "NEWLINE",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "link_head",
+      "rhs": [
+        "A",
+        "LINK",
+        "STRING"
+      ]
+    },
+    {
+      "lhs": "press",
+      "rhs": [
+        "PRESSING",
+        "SUBMITS"
+      ]
+    },
+    {
+      "lhs": "press",
+      "rhs": [
+        "PRESSING",
+        "RETRIES"
+      ]
+    },
+    {
+      "lhs": "press",
+      "rhs": [
+        "PRESSING",
+        "GOES",
+        "BACK"
+      ]
+    },
+    {
+      "lhs": "plain",
+      "rhs": [
+        "widget",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "widget",
+      "rhs": [
+        "title"
+      ]
+    },
+    {
+      "lhs": "widget",
+      "rhs": [
+        "text"
+      ]
+    },
+    {
+      "lhs": "widget",
+      "rhs": [
+        "label"
+      ]
+    },
+    {
+      "lhs": "widget",
+      "rhs": [
+        "picture"
+      ]
+    },
+    {
+      "lhs": "widget",
+      "rhs": [
+        "gap"
+      ]
+    },
+    {
+      "lhs": "widget",
+      "rhs": [
+        "rule"
+      ]
+    },
+    {
+      "lhs": "widget",
+      "rhs": [
+        "waiting"
+      ]
+    },
+    {
+      "lhs": "title",
+      "rhs": [
+        "THE",
+        "TITLE",
+        "STRING"
+      ]
+    },
+    {
+      "lhs": "text",
+      "rhs": [
+        "THE",
+        "name",
+        "tail"
+      ]
+    },
+    {
+      "lhs": "tail",
+      "rhs": [
+        "COMMA",
+        "IN",
+        "SMALL",
+        "PRINT",
+        "beside_tail"
+      ]
+    },
+    {
+      "lhs": "tail",
+      "rhs": [
+        "COMMA",
+        "AS",
+        "THE",
+        "TITLE",
+        "beside_tail"
+      ]
+    },
+    {
+      "lhs": "tail",
+      "rhs": [
+        "COMMA",
+        "AS",
+        "A",
+        "LABEL",
+        "beside_tail"
+      ]
+    },
+    {
+      "lhs": "tail",
+      "rhs": [
+        "COMMA",
+        "AS",
+        "AN",
+        "ERROR",
+        "beside_tail"
+      ]
+    },
+    {
+      "lhs": "tail",
+      "rhs": [
+        "COMMA",
+        "AS",
+        "BODY",
+        "beside_tail"
+      ]
+    },
+    {
+      "lhs": "tail",
+      "rhs": [
+        "COMMA",
+        "BESIDE",
+        "widget"
+      ]
+    },
+    {
+      "lhs": "tail",
+      "rhs": []
+    },
+    {
+      "lhs": "beside_tail",
+      "rhs": [
+        "COMMA",
+        "BESIDE",
+        "widget"
+      ]
+    },
+    {
+      "lhs": "beside_tail",
+      "rhs": []
+    },
+    {
+      "lhs": "label",
+      "rhs": [
+        "A",
+        "LABEL",
+        "STRING"
+      ]
+    },
+    {
+      "lhs": "picture",
+      "rhs": [
+        "A",
+        "PICTURE",
+        "OF",
+        "THE",
+        "name",
+        "COMMA",
+        "DESCRIBED",
+        "AS",
+        "THE",
+        "name"
+      ]
+    },
+    {
+      "lhs": "gap",
+      "rhs": [
+        "A",
+        "GAP"
+      ]
+    },
+    {
+      "lhs": "rule",
+      "rhs": [
+        "A",
+        "RULE"
+      ]
+    },
+    {
+      "lhs": "waiting",
+      "rhs": [
+        "WAITING",
+        "ON",
+        "STRING"
+      ]
+    },
+    {
+      "lhs": "name",
+      "rhs": [
+        "__name_plus_1"
+      ]
+    },
+    {
+      "lhs": "nametok",
+      "rhs": [
+        "WORD"
+      ]
+    },
+    {
+      "lhs": "nametok",
+      "rhs": [
+        "TITLE"
+      ]
+    },
+    {
+      "lhs": "nametok",
+      "rhs": [
+        "LINE"
+      ]
+    },
+    {
+      "lhs": "nametok",
+      "rhs": [
+        "ERROR"
+      ]
+    },
+    {
+      "lhs": "__body_plus_0",
+      "rhs": [
+        "item"
+      ]
+    },
+    {
+      "lhs": "__body_plus_0",
+      "rhs": [
+        "__body_plus_0",
+        "item"
+      ]
+    },
+    {
+      "lhs": "__name_plus_1",
+      "rhs": [
+        "nametok"
+      ]
+    },
+    {
+      "lhs": "__name_plus_1",
+      "rhs": [
+        "__name_plus_1",
+        "nametok"
+      ]
+    }
+  ]
+}

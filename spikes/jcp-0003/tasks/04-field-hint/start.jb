@@ -1,0 +1,46 @@
+-- a searchable list. the query is the state. the rows are derived.
+a book is
+  an id, text
+  a title, text
+  an author, text
+
+a search is
+  the query, text
+  the selected, text
+
+an action is one of
+  opening, with an id
+
+the catalog is
+  river, "the river", by june
+  lamp, "a lamp in the stacks", by sam
+  salt, "salt and paper", by june
+  quiet, "quiet hours", by ada
+
+the books matching a query, ignoring case, are the catalog books whose title or author contains the query, or every book when the query is blank
+
+the found books are the books matching the query
+
+the status line is
+  when no book was found: "no books match"
+  otherwise: "{the count} books", or "1 book" for one
+
+the title of an id is the title of the catalog book whose id is that id, or else the id
+
+the selected line is
+  when nothing is selected: ""
+  otherwise: "selected: {the title of the selected}"
+
+opening a book selects it
+
+a search starts as
+  the query, ""
+  the selected, ""
+the search screen shows
+  the title "shelf"
+  a field for the query, hinting "search books"
+    typing sets the query
+  the status line, in small print, beside the selected line
+  scrolling
+    each found book as a row: its title, then its author
+      tapping opens it

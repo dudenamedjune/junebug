@@ -1,0 +1,6 @@
+type Member has
+  name: Text
+  city: Text
+
+to cityMissing(city: Text) gives Bool
+  city.trimmed.isEmpty

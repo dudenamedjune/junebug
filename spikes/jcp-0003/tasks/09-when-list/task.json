@@ -1,0 +1,21 @@
+{
+  "id": "09-when-list",
+  "title": "Flatten a nested decision into one list",
+  "kind": "core",
+  "ui": false,
+  "brief": "classify nests an if inside an if. Rewrite it as one flat decision, the way a when list lowers: one condition per line, with else if for the rest. Over 1000 is huge, over 100 is big, and everything else is small.",
+  "solution": "solution.jb",
+  "start": "start.jb",
+  "profile_clean": [
+    "june.no-nested-if"
+  ],
+  "check_start_fires": [
+    "june.no-nested-if"
+  ],
+  "jb_tests": [
+    "solution.test.jb"
+  ],
+  "ts_tests": [
+    "solution.test.ts"
+  ]
+}

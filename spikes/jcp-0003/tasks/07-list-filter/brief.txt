@@ -1,0 +1,1 @@
+Add kept, which takes books and a query and returns the books whose title contains the query, ignoring case. An empty query keeps every book.
