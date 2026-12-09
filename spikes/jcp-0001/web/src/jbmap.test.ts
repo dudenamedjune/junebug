@@ -8,7 +8,7 @@ const goldenPath = new URL("../golden/detail.jbmap.json", import.meta.url);
 
 test("the lowered title line maps back to detail.jb", () => {
   const jb = readFileSync(new URL("../../screens/detail.jb", import.meta.url), "utf8");
-  const sourceLine = jb.split("\n").findIndex((line) => line.includes("value: state.title")) + 1;
+  const sourceLine = jb.split("\n").findIndex((line) => line.includes("the title, as the title")) + 1;
   assert.equal(sourceLine, READY_TITLE.line);
 
   const lowered = readFileSync(new URL("./detail.ts", import.meta.url), "utf8");

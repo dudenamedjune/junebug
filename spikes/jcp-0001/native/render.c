@@ -12,7 +12,7 @@ static void screen(const char *name, const char *body) {
 
 int main(int argc, char **argv) {
     if (argc > 1 && strcmp(argv[1], "--crash") == 0) {
-        fputs("screens/detail.jb:57\n", stderr);
+        fputs("screens/detail.jb:63\n", stderr);
         return 70;
     }
     screen("join", "title: join the shelf\n");

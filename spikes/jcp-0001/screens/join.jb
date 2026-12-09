@@ -6,8 +6,6 @@ type Join has
   submitted: Bool
 
 type Action is one of
-  edit(field: Text, value: Text)
-  toggle(field: Text, value: Bool)
   submit
 
 to emailOk(email: Text) gives Bool
@@ -34,33 +32,29 @@ to newsLine(state: Join) gives Text
   else
     "we will not write to you"
 
-to confirmation(state: Join) gives Node of Action
-  Node.stack(axis: Axis.down, children: [Node.text(value: "you are on the list", role: Role.title), Node.text(value: state.name, role: Role.body), Node.text(value: newsLine(state), role: Role.caption)])
-
-to form(state: Join) gives Node of Action
-  Node.stack(axis: Axis.down, children: [Node.text(value: "join the shelf", role: Role.title), Node.text(value: "name", role: Role.label), Node.input(field: "name", value: state.name, placeholder: "ada lovelace"), Node.text(value: nameError(state), role: Role.error), Node.text(value: "email", role: Role.label), Node.input(field: "email", value: state.email, placeholder: "ada@shelf.test"), Node.text(value: emailError(state), role: Role.error), Node.toggle(field: "news", value: state.news, label: "write to me"), Node.space(size: 8), Node.button(label: "join", enabled: true, action: Action.submit)])
-
-to view(state: Join) gives Node of Action
-  if accepted(state)
-    confirmation(state)
-  else
-    form(state)
-
 to update(state: Join, action: Action) gives Join
   match action
-    edit(field, value) =>
-      if field is "name"
-        state with (name: value)
-      else if field is "email"
-        state with (email: value)
-      else
-        state
-    toggle(field, value) =>
-      if field is "news"
-        state with (news: value)
-      else
-        state
     submit => state with (submitted: true)
 
 to start gives Join
   Join(name: "", email: "", news: false, submitted: false)
+the join screen shows
+  when accepted
+    the title "you are on the list"
+    the name
+    the news line, in small print
+  otherwise
+    the title "join the shelf"
+    a label "name"
+    a field for the name, hinting "ada lovelace"
+      typing sets the name
+    the name error, as an error
+    a label "email"
+    a field for the email, hinting "ada@shelf.test"
+      typing sets the email
+    the email error, as an error
+    a switch for the news, "write to me"
+      switching sets the news
+    a gap
+    a button "join"
+      pressing submits

@@ -1,0 +1,4 @@
+the search screen shows the title "shelf".
+under that, a field for the query hints "search books", and typing sets the query.
+under that, the status line appears in small print, beside the selected line.
+under that, each found book appears as a row of its title, then its author, and tapping it opens it.

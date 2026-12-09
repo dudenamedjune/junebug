@@ -26,6 +26,8 @@
     "preview_heading_ms": 88.1,
     "preview_note": "one cold chromium against an already running vite preview of the production build. not a median.",
     "crash_alert": "screens/detail.jb:57",
+    "phrase_crash_alert": "screens/detail.jb:63",
+    "phrase_note": "playwright and the unit test were re-run on the phrase spelling and expect line 63. the sizes and timings above are the earlier node-tree build.",
     "fail_alert": "not found",
     "sourcemap_lists": "../../src/detail.ts",
     "browser_did_not_load_the_map": true
@@ -52,7 +54,9 @@
     "flags": "-O2 -s",
     "startup_ms_mean_of_100": 0.312,
     "crash_exit": 70,
-    "crash_stderr": "screens/detail.jb:57"
+    "crash_stderr": "screens/detail.jb:57",
+    "phrase_crash_stderr": "screens/detail.jb:63",
+    "phrase_note": "the skeleton was rebuilt at line 63. the binary is still 14536 bytes. startup was not re-timed."
   },
   "wasm32_freestanding": {
     "ran": true,

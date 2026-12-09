@@ -34,6 +34,9 @@ to part(body: Text, index: Int) gives Text
 to loaded(state: Detail, body: Text) gives Detail
   Detail(bookId: state.bookId, title: part(body, 0), author: part(body, 1), summary: part(body, 2), status: Status.ready)
 
+to cover(state: Detail) gives Text
+  "shelf:/books/{state.bookId}/cover"
+
 to update(state: Detail, action: Action) gives Detail
   match action
     retry => start("river")
@@ -46,18 +49,20 @@ to update(state: Detail, action: Action) gives Detail
             failed(reply, detail) => state with (status: Status.failed(detail: detail))
         failed(detail) => state
         ready => state
-
-to loadingView gives Node of Action
-  Node.stack(axis: Axis.down, children: [Node.busy(caption: "loading"), Node.text(value: "loading the book", role: Role.caption)])
-
-to failedView(detail: Text) gives Node of Action
-  Node.stack(axis: Axis.down, children: [Node.text(value: "could not load the book", role: Role.title), Node.text(value: detail, role: Role.error), Node.button(label: "retry", enabled: true, action: Action.retry)])
-
-to readyView(state: Detail) gives Node of Action
-  Node.scroll(child: Node.stack(axis: Axis.down, children: [Node.image(source: "shelf:/books/{state.bookId}/cover", description: state.title), Node.text(value: state.title, role: Role.title), Node.text(value: state.author, role: Role.body), Node.divider, Node.text(value: state.summary, role: Role.body), Node.link(label: "back to the shelf", action: Action.back)]))
-
-to view(state: Detail) gives Node of Action
-  match state.status
-    loading => loadingView
-    failed(detail) => failedView(detail)
-    ready => readyView(state)
+the detail screen shows
+  when the status is loading
+    waiting on "loading the book"
+  when the status is failed
+    the title "could not load the book"
+    the detail, as an error
+    a button "retry"
+      pressing retries
+  when the status is ready
+    scrolling
+      a picture of the cover, described as the title
+      the title, as the title
+      the author
+      a rule
+      the summary
+      a link "back to the shelf"
+        pressing goes back

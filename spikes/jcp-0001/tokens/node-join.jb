@@ -1,0 +1,66 @@
+-- a form. validation is a value. submit does not throw.
+type Join has
+  name: Text
+  email: Text
+  news: Bool
+  submitted: Bool
+
+type Action is one of
+  edit(field: Text, value: Text)
+  toggle(field: Text, value: Bool)
+  submit
+
+to emailOk(email: Text) gives Bool
+  email.contains("@") and email.contains(".")
+
+to nameError(state: Join) gives Text
+  if state.submitted and state.name.trimmed.isEmpty
+    "name is required"
+  else
+    ""
+
+to emailError(state: Join) gives Text
+  if state.submitted and not emailOk(state.email)
+    "email needs an @ and a dot"
+  else
+    ""
+
+to accepted(state: Join) gives Bool
+  state.submitted and state.name.trimmed.isEmpty is false and emailOk(state.email)
+
+to newsLine(state: Join) gives Text
+  if state.news
+    "we will write to you"
+  else
+    "we will not write to you"
+
+to confirmation(state: Join) gives Node of Action
+  Node.stack(axis: Axis.down, children: [Node.text(value: "you are on the list", role: Role.title), Node.text(value: state.name, role: Role.body), Node.text(value: newsLine(state), role: Role.caption)])
+
+to form(state: Join) gives Node of Action
+  Node.stack(axis: Axis.down, children: [Node.text(value: "join the shelf", role: Role.title), Node.text(value: "name", role: Role.label), Node.input(field: "name", value: state.name, placeholder: "ada lovelace"), Node.text(value: nameError(state), role: Role.error), Node.text(value: "email", role: Role.label), Node.input(field: "email", value: state.email, placeholder: "ada@shelf.test"), Node.text(value: emailError(state), role: Role.error), Node.toggle(field: "news", value: state.news, label: "write to me"), Node.space(size: 8), Node.button(label: "join", enabled: true, action: Action.submit)])
+
+to view(state: Join) gives Node of Action
+  if accepted(state)
+    confirmation(state)
+  else
+    form(state)
+
+to update(state: Join, action: Action) gives Join
+  match action
+    edit(field, value) =>
+      if field is "name"
+        state with (name: value)
+      else if field is "email"
+        state with (email: value)
+      else
+        state
+    toggle(field, value) =>
+      if field is "news"
+        state with (news: value)
+      else
+        state
+    submit => state with (submitted: true)
+
+to start gives Join
+  Join(name: "", email: "", news: false, submitted: false)

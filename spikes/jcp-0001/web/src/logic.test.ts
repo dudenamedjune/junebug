@@ -124,8 +124,8 @@ test("an effect that is still in the list is not started again", () => {
 
 test("a forced crash names the title line in detail.jb", () => {
   const source = readFileSync(new URL("../../screens/detail.jb", import.meta.url), "utf8");
-  const line = source.split("\n").findIndex((item) => item.includes("value: state.title")) + 1;
-  assert.equal(line, 57);
+  const line = source.split("\n").findIndex((item) => item.includes("the title, as the title")) + 1;
+  assert.equal(line, 63);
   setCrashForTest(true);
   try {
     const ready = updateDetail(startDetail("river"), {
@@ -133,7 +133,7 @@ test("a forced crash names the title line in detail.jb", () => {
       receipt: { kind: "ok", reply: "book", value: "the river|june|a short book" },
     });
     assert.throws(() => viewDetail(ready), (error: unknown) => {
-      assert.equal((error as Error & { jb?: string }).jb, "screens/detail.jb:57");
+      assert.equal((error as Error & { jb?: string }).jb, "screens/detail.jb:63");
       return true;
     });
   } finally {
