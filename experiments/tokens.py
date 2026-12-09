@@ -66,6 +66,7 @@ def view_tokens():
         "TS + Redux Toolkit": [ROOT / "spikes/jcp-0001/web/twins" / name for name in ("JoinRedux.tsx", "SearchRedux.tsx", "DetailRedux.tsx")],
         "SwiftUI": [tokens / name for name in ("JoinView.swift", "SearchView.swift", "DetailView.swift")],
         "Compose": [tokens / name for name in ("JoinScreen.kt", "SearchScreen.kt", "DetailScreen.kt")],
+        "JSX useState, same behavior": [tokens / "fair" / name for name in ("join.jsx", "search.jsx", "detail.jsx")],
     }
     texts = {name: _read_group(files) for name, files in groups.items()}
     counted = {name: count(body) for name, body in texts.items()}
@@ -78,10 +79,40 @@ def view_tokens():
              "junebug, phrases is the JCP-0001 phrase spelling (`tokens/phrase-*.jb`). "
              "junebug, JCP-0002 is the logic-phrase spelling (`screens/*.jb`). "
              "JSX useState, SwiftUI and Compose are hand-written twins in `spikes/jcp-0001/tokens/`. "
+             "JSX useState, same behavior is `spikes/jcp-0001/tokens/fair/`: the JSX twins with the types, "
+             "actions, and detail transitions the phrase screens carry. "
              "TS + Redux Toolkit is `spikes/jcp-0001/web/twins/`. "
              "the node types and the phrase grammar are not counted, same as React itself is not counted.", "",
              f"tokenizers: {', '.join(cols)}.", ""]
     lines += _table(cols, counted, chars, "JSX useState")
+    per_rows = {}
+    per_chars = {}
+    fair_dir = tokens / "fair"
+    per_groups = {
+        "junebug, JCP-0002, join": [screens / "join.jb"],
+        "junebug, JCP-0002, search": [screens / "search.jb"],
+        "junebug, JCP-0002, detail": [screens / "detail.jb"],
+        "JSX useState, join": [tokens / "join.jsx"],
+        "JSX useState, search": [tokens / "search.jsx"],
+        "JSX useState, detail": [tokens / "detail.jsx"],
+        "SwiftUI, join": [tokens / "JoinView.swift"],
+        "SwiftUI, search": [tokens / "SearchView.swift"],
+        "SwiftUI, detail": [tokens / "DetailView.swift"],
+        "JSX useState, same behavior, join": [fair_dir / "join.jsx"],
+        "JSX useState, same behavior, search": [fair_dir / "search.jsx"],
+        "JSX useState, same behavior, detail": [fair_dir / "detail.jsx"],
+    }
+    for name, files in per_groups.items():
+        bodies = _read_group(files)
+        per_rows[name] = count(bodies)
+        per_chars[name] = sum(len(body) for body in bodies)
+    lines += ["", "## one screen at a time", "",
+              "the same strip as the table above. the `vs` column is against the published JSX search twin, "
+              "so the search row is the zero. join and detail are whole files, not that difference.", "",
+              "`JSX useState, same behavior` is `tokens/fair/`. those files carry the types and actions the phrase screens carry. "
+              "the published detail twin retries the same book, has no going-back action, and drops a stale response. "
+              "the fair detail twin retries from river, keeps the record on going back, and derives the get while the status is loading.", ""]
+    lines += _table(cols, per_rows, per_chars, "JSX useState, search")
     # view lines against logic lines, for both junebug spellings
     split_rows = {}
     split_chars = {}

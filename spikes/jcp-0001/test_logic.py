@@ -121,6 +121,26 @@ def main():
         pass
     else:
         raise SystemExit("print is not a logic phrase")
+    items = logiclang.resolve_records(logiclang.parse_logic(
+        "a counter has the count\n"
+        "a counter starts as\n"
+        "  the count, 4\n"
+    ))
+    record = next(item for item in items if item["k"] == "record")
+    if record["slots"] != [{"name": "count", "value": ("type", "Int")}]:
+        raise SystemExit(f"a number did not infer Int: {record}")
+    for label, src in (
+        ("two enums", "a color is one of\n  red\na paint is one of\n  red\na sample has the chosen\na sample starts as\n  the chosen, red\n"),
+        ("unknown word", "a note has the label\na note starts as\n  the label, hello\n"),
+        ("keep line", "updating is\n  going back keeps it\n"),
+        ("nothing arm", "the request is\n  when the status is failed: nothing\n"),
+    ):
+        try:
+            logiclang.lower_logic(src)
+        except logiclang.LogicError:
+            pass
+        else:
+            raise SystemExit(f"{label} was accepted")
     Lark(LEDGER, parser="lalr").parse((CANDIDATES / "logic-ledger.jb").read_text())
     Lark(QUESTIONS, parser="lalr").parse((CANDIDATES / "logic-questions.jb").read_text())
     expanded = viewlang.expand_text((SCREENS / "search.jb").read_text())

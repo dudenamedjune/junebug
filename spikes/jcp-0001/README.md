@@ -6,7 +6,7 @@ screens, in junebug:
 
 - `screens/join.jb` — a form. errors appear after submit. a valid name and email while submit has already happened is the confirmation. check the news toggle before the fields, or the form is gone.
 - `screens/search.jb` — a query, a count, a list. one book reports `1 book`.
-- `screens/detail.jb` — loading, failure, retry. line 63 is `the title, as the title`. the crash line is that line.
+- `screens/detail.jb` — loading, failure, retry. line 49 is `the title, as the title`. the crash line is that line.
 - `screens/ui.jb`, `screens/effects.jb` — the proposed library types.
 
 ```sh
@@ -26,7 +26,7 @@ npx playwright install chromium
 npx playwright test
 ```
 
-`npm run dev` serves the three screens at `#join`, `#search`, `#detail`. `/?fail=1#detail` starts on a missing book. `/?crash=1#detail` throws with `screens/detail.jb:63`. `shelf:` urls are answered from memory.
+`npm run dev` serves the three screens at `#join`, `#search`, `#detail`. `/?fail=1#detail` starts on a missing book. `/?crash=1#detail` throws with `screens/detail.jb:49`. `shelf:` urls are answered from memory.
 
 compose desktop host (`compose/`):
 
@@ -41,7 +41,7 @@ text hosts, not guis:
 
 ```sh
 clang -O2 -s -o /tmp/jb-render spikes/jcp-0001/native/render.c
-/tmp/jb-render --crash   # exit 70, stderr screens/detail.jb:63
+/tmp/jb-render --crash   # exit 70, stderr screens/detail.jb:49
 
 clang --target=wasm32 -nostdlib -Wl,--no-entry -Wl,--export-all \
   -o /tmp/jb-render.wasm spikes/jcp-0001/native/render_wasm.c

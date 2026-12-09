@@ -20,6 +20,7 @@ KEYWORDS = {
     "some": "SOME", "at": "AT", "text": "TEXT", "yes": "YES", "no": "NO",
     "ok": "OK", "again": "AGAIN", "selects": "SELECTS", "accepted": "ACCEPTED",
     "show": "SHOW", "keep": "KEEP", "arrives": "ARRIVES", "fails": "FAILS", "has": "HAS",
+    "anything": "ANYTHING", "fills": "FILLS", "in": "IN", "order": "ORDER",
 }
 
 GRAMMAR = r"""
@@ -31,13 +32,17 @@ a_tail: IS NEWLINE INDENT slot+ DEDENT -> record
       | IS ONE OF NEWLINE INDENT variant+ DEDENT -> enum
       | STARTS AS NEWLINE INDENT slot+ DEDENT -> startplain
       | STARTS FROM A name AS NEWLINE INDENT slot+ DEDENT -> startfrom
-      | WORD FROM A WORD IS NEWLINE INDENT slot+ DEDENT -> loaded
+      | WORD FROM A WORD KEEPS THE name AND FILLS THE name COMMA THE name COMMA AND THE name FROM THE WORD COMMA IN THAT ORDER COMMA AND THE WORD IS WORD NEWLINE -> loadedline
+      | HAS fields NEWLINE -> hasrecord
       | FOR SOME WORD IS ONE OF NEWLINE INDENT rarm+ DEDENT -> receipt
+fields: named (AND named)*
+named: article name
 an_stmt: AN WORD an_tail
 an_tail: IS NEWLINE INDENT slot+ DEDENT -> record
        | IS ONE OF NEWLINE INDENT variant+ DEDENT -> enum
        | IS OK WHEN IT CONTAINS STRING AND IT CONTAINS STRING NEWLINE -> predicate
        | FOR SOME WORD IS ONE OF NEWLINE INDENT earm+ DEDENT -> effect
+       | HAS fields NEWLINE -> hasrecord
 variant: WORD variant_tail
 variant_tail: A WORD NEWLINE -> rhearing
             | COMMA WITH article name NEWLINE -> rpayload
@@ -48,8 +53,11 @@ value: TEXT -> vtext
      | A YES OR NO -> vbool
      | A WORD -> vnamed
      | STRING -> vstring
+     | NUMBER -> vnumber
      | OFF -> voff
      | NO -> vno
+     | YES -> vyes
+     | ON -> von
      | THAT name -> vthat
      | THE WORD OF THE WORD AT NUMBER -> vpiece
      | THE name -> vcopy
@@ -63,9 +71,10 @@ the_after: IS the_is -> after_is
 the_is: STRING NEWLINE -> cover
       | ACCEPTED WHEN cond NEWLINE -> acceptance
       | NEWLINE INDENT inner DEDENT -> oneblock
-the_rest: A WORD COMMA IGNORING CASE COMMA ARE THE WORD WORD WHOSE WORD OR WORD CONTAINS THE WORD COMMA OR WORD WORD WHEN THE WORD IS BLANK NEWLINE -> collection
-        | ARE THE WORD WORD THE WORD NEWLINE -> found
-        | IS NEWLINE INDENT inner DEDENT -> twoblock
+the_rest: COMMA IGNORING CASE COMMA ARE THE WORD WORD WHOSE WORD OR WORD CONTAINS THE WORD COMMA OR WORD WORD WHEN THE WORD IS BLANK NEWLINE -> foundinline
+        | IS the_is_block -> after_is_block
+the_is_block: NEWLINE INDENT inner DEDENT -> twoblock
+            | STRING WHEN cond NEWLINE -> whenline
 the_of: AN WORD IS THE WORD OF THE WORD WORD WHOSE WORD IS THAT WORD COMMA OR ELSE THE WORD NEWLINE -> lookup
       | A WORD AT AN WORD IS THE WORD WORD ON STRING COMMA AT THAT WORD COMMA OR ELSE STRING NEWLINE -> piece
 inner: arm+ -> arms
@@ -85,7 +94,6 @@ atom: IT WAS WORD -> submitted
     | NOTHING IS WORD -> nothingselected
     | THE WORD IS WORD -> iscase
 result: STRING COMMA OR STRING FOR ONE -> counted
-      | NOTHING -> nothingresult
       | WORD STRING -> callresult
       | STRING -> textresult
 
@@ -93,11 +101,9 @@ opening: WORD A WORD SELECTS IT NEWLINE
 submitting: WORD WORD IT NEWLINE
 updating: WORD IS NEWLINE INDENT uarm+ DEDENT
 uarm: WORD STARTS AGAIN FROM STRING NEWLINE -> uretry
-    | WORD WORD KEEPS IT NEWLINE -> uback
     | WHEN THE WORD ARRIVES COMMA SHOW IT NEWLINE -> uarrive
     | WHEN WORD FAILS COMMA SHOW THE WORD NEWLINE -> ufail
-    | WHEN THE WORD HAS WORD COMMA KEEP IT NEWLINE -> ukeepfailed
-    | WHEN THE WORD IS WORD COMMA KEEP IT NEWLINE -> ukeepready
+    | ANYTHING ELSE KEEPS IT NEWLINE -> uelse
 earm: WORD A WORD AND A WORD FOR THAT WORD NEWLINE -> esave
     | WORD SOME WORD FOR THAT WORD NEWLINE -> ewait
     | WORD A WORD FOR THAT WORD NEWLINE -> eone
@@ -105,7 +111,7 @@ rarm: OK WITH THAT WORD AND A WORD NEWLINE -> rok
     | WORD WITH THAT WORD AND A WORD NEWLINE -> rfail
 
 name: WORD+
-%declare A AN THE IS OF ONE WITH OR AND NOT WHEN OTHERWISE WHOSE CONTAINS IGNORING CASE BY ARE WAS NOTHING BLANK ON OFF STARTS FROM KEEPS IT THAT AS ELSE FOR SOME AT TEXT YES NO OK AGAIN SELECTS ACCEPTED SHOW KEEP ARRIVES FAILS HAS WORD STRING NUMBER NEWLINE INDENT DEDENT COMMA COLON
+%declare A AN THE IS OF ONE WITH OR AND NOT WHEN OTHERWISE WHOSE CONTAINS IGNORING CASE BY ARE WAS NOTHING BLANK ON OFF STARTS FROM KEEPS IT THAT AS ELSE FOR SOME AT TEXT YES NO OK AGAIN SELECTS ACCEPTED SHOW KEEP ARRIVES FAILS HAS ANYTHING FILLS IN ORDER WORD STRING NUMBER NEWLINE INDENT DEDENT COMMA COLON
 """
 
 
@@ -285,8 +291,10 @@ class Build(Transformer):
         tail = dict(tail)
         if tail["k"] == "predicate":
             tail["noun"] = word
-        elif tail["k"] == "loaded":
+        elif tail["k"] == "loadedline":
             tail["words"] = [word, *tail.pop("rest")]
+        elif tail["k"] == "has":
+            tail["name"] = word
         elif tail["k"] in ("effect", "receipt"):
             tail["words"] = [word, tail.pop("param")]
         else:
@@ -325,10 +333,10 @@ class Build(Transformer):
             return tail
         if kind == "word":
             second, tail = after[1], dict(after[2])
-            if tail["k"] == "block":
+            if tail["k"] in ("block", "whenline"):
                 tail["name"] = (first, second)
             else:
-                tail["words"] = [first, second, *tail["words"]]
+                tail["words"] = [first, second, *tail.get("words", [])]
             return tail
         tail = dict(after[1])
         tail["words"] = [first, *tail["words"]]
@@ -349,6 +357,21 @@ class Build(Transformer):
     def twoblock(self, items):
         return {"k": "block", "body": items[0]}
 
+    def after_is_block(self, items):
+        return items[0]
+
+    def whenline(self, items):
+        return {"k": "whenline", "text": items[0], "cond": items[1]}
+
+    def hasrecord(self, items):
+        return {"k": "has", "fields": items[0]}
+
+    def fields(self, items):
+        return list(items)
+
+    def named(self, items):
+        return items[0]
+
     def slot(self, items):
         return {"name": camel(items[0]), "value": items[1]}
 
@@ -364,11 +387,20 @@ class Build(Transformer):
     def vstring(self, items):
         return ("string", fill_holes(items[0]))
 
+    def vnumber(self, items):
+        return ("number", items[0])
+
     def voff(self, _):
-        return ("bool", "false")
+        return ("bool", "false", "off")
 
     def vno(self, _):
-        return ("bool", "false")
+        return ("bool", "false", "no")
+
+    def vyes(self, _):
+        return ("bool", "true", "yes")
+
+    def von(self, _):
+        return ("bool", "true", "on")
 
     def vthat(self, items):
         return ("param", camel(items[0]))
@@ -440,9 +472,6 @@ class Build(Transformer):
     def counted(self, items):
         return ("counted", items[0], items[1])
 
-    def nothingresult(self, _):
-        return ("nothing",)
-
     def callresult(self, items):
         return ("call", items[0], items[1])
 
@@ -455,11 +484,8 @@ class Build(Transformer):
     def acceptance(self, items):
         return {"k": "acceptance", "cond": items[0]}
 
-    def collection(self, items):
-        return {"k": "collection", "words": list(items)}
-
-    def found(self, items):
-        return {"k": "found", "words": list(items)}
+    def foundinline(self, items):
+        return {"k": "foundinline", "words": list(items)}
 
     def lookup(self, items):
         return {"k": "lookup", "words": list(items)}
@@ -482,23 +508,17 @@ class Build(Transformer):
     def uretry(self, items):
         return ("retry", items[0], items[1])
 
-    def uback(self, items):
-        return ("back", items[0], items[1])
-
     def uarrive(self, items):
         return ("arrive", items[0])
 
     def ufail(self, items):
         return ("fail", items[0], items[1])
 
-    def ukeepfailed(self, items):
-        return ("keepfailed", items[0], items[1])
+    def uelse(self, _):
+        return ("else",)
 
-    def ukeepready(self, items):
-        return ("keepready", items[0], items[1])
-
-    def loaded(self, items):
-        return {"k": "loaded", "rest": list(items[:2]), "slots": list(items[2:])}
+    def loadedline(self, items):
+        return {"k": "loadedline", "rest": list(items[:2]), "parts": list(items[2:])}
 
     def startplain(self, items):
         return {"k": "start", "param": None, "slots": list(items)}
@@ -589,8 +609,6 @@ def lower_cond(node):
 def lower_result(node, style):
     if node[0] == "text":
         return '"' + fill_holes(node[1]) + '"'
-    if node[0] == "nothing" and style == "match":
-        return "[]"
     if node[0] == "call" and node[1] == "get" and style == "match":
         return f'[Effect.get(url: "{fill_holes(node[2])}", reply: Reply.book)]'
     raise LogicError("that result is not a phrase for this definition")
@@ -637,6 +655,8 @@ def slot_expr(value):
         return '"' + value[1] + '"'
     if kind == "bool":
         return value[1]
+    if kind == "number":
+        return value[1]
     if kind == "word":
         word = value[1]
         if word in ("loading", "ready"):
@@ -651,8 +671,62 @@ def slot_expr(value):
     raise LogicError(f"{kind} is not a slot value here")
 
 
+def case_word(variant):
+    if len(variant) == 2 and isinstance(variant[0], str):
+        return variant[0]
+    return variant[0][0]
+
+
+def infer_type(value, enums):
+    """A start value has one type, or the field has to say the type itself."""
+    kind = value[0]
+    if kind == "string":
+        return "Text"
+    if kind == "number":
+        return "Int"
+    if kind == "param":
+        return "Text"
+    if kind == "bool":
+        word = value[2]
+        owners = [name for name, variants in enums.items() if any(case_word(variant) == word for variant in variants)]
+        if owners:
+            raise LogicError(f"{word} needs a type")
+        return "Bool"
+    if kind == "word":
+        word = value[1]
+        owners = [name for name, variants in enums.items() if any(case_word(variant) == word for variant in variants)]
+        if len(owners) != 1:
+            raise LogicError(f"{word} needs a type")
+        return type_name(owners[0])
+    raise LogicError(f"cannot infer a type from {kind}")
+
+
+def resolve_records(items):
+    enums = {item["name"]: item["variants"] for item in items if item["k"] == "enum"}
+    starts = {item["name"]: item for item in items if item["k"] == "start"}
+    for item in items:
+        if item["k"] != "has":
+            continue
+        start = starts.get(item["name"])
+        if start is None:
+            raise LogicError(f"a {item['name']} has fields but does not start")
+        wanted = [camel(field) for field in item["fields"]]
+        got = [slot["name"] for slot in start["slots"]]
+        if wanted != got:
+            raise LogicError(f"a {item['name']} names {' '.join(wanted)} and starts as {' '.join(got)}")
+        item["k"] = "record"
+        item["slots"] = [
+            {"name": camel(field), "value": ("type", infer_type(slot["value"], enums))}
+            for field, slot in zip(item["fields"], start["slots"])
+        ]
+        del item["fields"]
+    return items
+
+
 def lower_items(items):
+    items = resolve_records(items)
     state = None
+    status_cases = None
     out = []
     for item in items:
         kind = item["k"]
@@ -666,12 +740,16 @@ def lower_items(items):
                 lines.append(f"  {slot['name']}: {slot['value'][1]}")
             out.append("\n".join(lines))
         elif kind == "enum":
+            if item["name"] == "status":
+                status_cases = item["variants"]
             lines = [f"type {type_name(item['name'])} is one of"]
             for variant in item["variants"]:
                 lines.append(f"  {variant_source(variant)}")
             out.append("\n".join(lines))
         elif kind == "block":
-            out.append(lower_block(item))
+            out.append(lower_block(item, status_cases))
+        elif kind == "whenline":
+            out.append(lower_whenline(item))
         elif kind == "predicate":
             need([item["noun"]], ["email"], "an email is ok")
             out.append(
@@ -684,15 +762,17 @@ def lower_items(items):
                 "to accepted(state: Join) gives Bool\n"
                 f"  {lower_cond(item['cond'])}"
             )
-        elif kind == "collection":
-            need(item["words"], ["books", "matching", "query", "catalog", "books", "title", "author", "query", "every", "book", "query"], "books matching")
+        elif kind == "foundinline":
+            need(
+                item["words"],
+                ["found", "books", "catalog", "books", "title", "author", "query", "every", "book", "query"],
+                "found books",
+            )
             out.append(
                 "to matches(query: Text) gives List of Book\n"
                 "  let needle be query.trimmed.lower\n"
                 "  catalog.filter(book => needle.isEmpty or book.title.lower.contains(needle) or book.author.lower.contains(needle))"
             )
-        elif kind == "found":
-            need(item["words"], ["found", "books", "books", "matching", "query"], "found books")
             out.append("to found(state: Search) gives List of Book\n  matches(state.query)")
         elif kind == "lookup":
             need(item["words"], ["title", "id", "title", "catalog", "book", "id", "id", "id"], "title of an id")
@@ -731,10 +811,16 @@ def lower_items(items):
         elif kind == "updating":
             need([item["name"]], ["updating"], "updating")
             out.append(lower_updating(item["arms"]))
-        elif kind == "loaded":
+        elif kind == "loadedline":
             need(item["words"], ["loaded", "book", "body"], "a loaded book")
-            body = emit_slots("detail", item["slots"], None)
-            out.append(f"to loaded(state: Detail, body: Text) gives Detail\n  {body}")
+            parts = item["parts"]
+            names = [camel(part) if isinstance(part, list) else part for part in parts]
+            if names != ["bookId", "title", "author", "summary", "body", "status", "ready"]:
+                raise LogicError("a loaded book keeps the book id and fills the title, the author, and the summary")
+            out.append(
+                "to loaded(state: Detail, body: Text) gives Detail\n"
+                "  Detail(bookId: state.bookId, title: piece(body, 0), author: piece(body, 1), summary: piece(body, 2), status: Status.ready)"
+            )
         elif kind == "start":
             out.append(lower_start(item))
         elif kind == "effect":
@@ -746,7 +832,18 @@ def lower_items(items):
     return "\n".join(out) + "\n"
 
 
-def lower_block(item):
+def lower_whenline(item):
+    name = BLOCKS.get(item["name"])
+    if name not in ("nameError", "emailError"):
+        raise LogicError("that sentence is a when list")
+    built = [
+        ("when", lower_cond(item["cond"]), '"' + item["text"] + '"'),
+        ("else", None, '""'),
+    ]
+    return emit_if(name, "Join", "Text", built, "")
+
+
+def lower_block(item, status_cases=None):
     name = BLOCKS.get(item["name"])
     if name is None:
         raise LogicError(f"{' '.join(item['name'])} is not a definition")
@@ -763,16 +860,28 @@ def lower_block(item):
         raise LogicError(f"the {name} definition is a when list")
     arms = body[1]
     if name == "request":
-        lines = ["to request(state: Detail) gives List of (Effect of Reply)", "  match state.status"]
+        if not status_cases:
+            raise LogicError("a request needs the status cases")
+        written = {}
         for arm in arms:
             if arm[0] != "when":
                 raise LogicError("a request arm is a when")
             case = lower_cond(arm[1])
-            # "status loading" from the case atom, we want the case word only
             if not case.startswith("status "):
                 raise LogicError("a request arm tests the status")
             word = case.split()[1]
-            result = lower_result(arm[2], "match")
+            if word in written:
+                raise LogicError(f"the status {word} is already a request")
+            written[word] = lower_result(arm[2], "match")
+        known = [case_word(variant) for variant in status_cases]
+        if any(word not in known for word in written):
+            raise LogicError("a request arm is not a status")
+        if not written:
+            raise LogicError("a request names the status that asks")
+        lines = ["to request(state: Detail) gives List of (Effect of Reply)", "  match state.status"]
+        for variant in status_cases:
+            word = case_word(variant)
+            result = written.get(word, "[]")
             if word == "failed":
                 lines.append(f"    failed(detail) => {result}")
             else:
@@ -810,21 +919,15 @@ def lower_start(item):
 
 
 def lower_updating(arms):
-    if len(arms) != 6:
-        raise LogicError("updating has six arms")
-    retry, back, arrive, fail, failed, ready = arms
+    if [arm[0] for arm in arms] != ["retry", "arrive", "fail", "else"]:
+        raise LogicError("updating is retrying, then the book arriving, then loading failing, then anything else keeps it")
+    retry, arrive, fail, _default = arms
     if retry[0] != "retry" or retry[1] != "retrying":
         raise LogicError("retrying starts again from a book")
-    if back != ("back", "going", "back"):
-        raise LogicError("going back keeps it")
     if arrive != ("arrive", "book"):
         raise LogicError("when the book arrives, show it")
     if fail != ("fail", "loading", "reason"):
         raise LogicError("when loading fails, show the reason")
-    if failed != ("keepfailed", "book", "failed"):
-        raise LogicError("when the book has failed, keep it")
-    if ready != ("keepready", "book", "ready"):
-        raise LogicError("when the book is ready, keep it")
     river = retry[2]
     return (
         "to update(state: Detail, action: Action) gives Detail\n"
@@ -930,9 +1033,10 @@ VOCABULARY = [
     "ready",
     "book",
     "the catalog is / <id>, \"<title>\", by <author>",
-    "the books matching a query, ignoring case, are the catalog books whose title or author contains the query, or every book when the query is blank",
-    "the found books are the books matching the query",
+    "a <name> has the <field> and the <field>",
+    "the found books, ignoring case, are the catalog books whose title or author contains the query, or every book when the query is blank",
     "the <name> is / when <condition>: <result> / otherwise: <result>",
+    "the <name> error is \"...\" when <condition>",
     "when no book was found",
     "otherwise: \"{the count} books\", or \"1 book\" for one",
     "when nothing is selected",
@@ -941,21 +1045,19 @@ VOCABULARY = [
     "when the news is on",
     "when the status is <case>",
     "get \"...\"",
-    "nothing",
+    "an unlisted status asks for nothing",
     "the title of an id is the title of the catalog book whose id is that id, or else the id",
     "an email is ok when it contains \"...\" and it contains \"...\"",
     "the join is accepted when <condition>",
     "the piece of a body at an index is the body split on \"...\", at that index, or else \"...\"",
-    "a loaded book from a body is",
-    "the piece of the body at <number>",
+    "a loaded book from a body keeps the book id and fills the title, the author, and the summary from the body, in that order, and the status is ready",
     "the cover is \"...\"",
     "opening a book selects it",
     "submitting records it",
-    "updating is / retrying starts again from \"...\" / going back keeps it",
+    "updating is / retrying starts again from \"...\"",
     "when the book arrives, show it",
     "when loading fails, show the reason",
-    "when the book has failed, keep it",
-    "when the book is ready, keep it",
+    "anything else keeps it",
     "a <screen> starts as",
     "a detail starts from a book id as",
     "an effect for some reply is one of",

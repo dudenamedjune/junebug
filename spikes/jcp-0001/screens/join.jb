@@ -1,22 +1,14 @@
 -- a form. validation is a value. submit does not throw.
-a join is
-  the name, text
-  the email, text
-  the news, a yes or no
-  the submitted, a yes or no
+a join has the name and the email and the news and the submitted
 
 an action is one of
   submitting
 
 an email is ok when it contains "@" and it contains "."
 
-the name error is
-  when it was submitted and the name is blank: "name is required"
-  otherwise: ""
+the name error is "name is required" when it was submitted and the name is blank
 
-the email error is
-  when it was submitted and the email is not ok: "email needs an @ and a dot"
-  otherwise: ""
+the email error is "email needs an @ and a dot" when it was submitted and the email is not ok
 
 the join is accepted when it was submitted and the name is not blank and the email is ok
 
