@@ -7,6 +7,7 @@
     "AGAIN",
     "AN",
     "AND",
+    "ANYTHING",
     "ARE",
     "ARRIVES",
     "AS",
@@ -20,14 +21,15 @@
     "DEDENT",
     "ELSE",
     "FAILS",
+    "FILLS",
     "FOR",
     "FROM",
     "HAS",
     "IGNORING",
+    "IN",
     "INDENT",
     "IS",
     "IT",
-    "KEEP",
     "KEEPS",
     "NEWLINE",
     "NO",
@@ -40,6 +42,7 @@
     "ON",
     "ONE",
     "OR",
+    "ORDER",
     "OTHERWISE",
     "SELECTS",
     "SHOW",
@@ -167,11 +170,42 @@
         "FROM",
         "A",
         "WORD",
+        "KEEPS",
+        "THE",
+        "name",
+        "AND",
+        "FILLS",
+        "THE",
+        "name",
+        "COMMA",
+        "THE",
+        "name",
+        "COMMA",
+        "AND",
+        "THE",
+        "name",
+        "FROM",
+        "THE",
+        "WORD",
+        "COMMA",
+        "IN",
+        "THAT",
+        "ORDER",
+        "COMMA",
+        "AND",
+        "THE",
+        "WORD",
         "IS",
-        "NEWLINE",
-        "INDENT",
-        "__a_tail_plus_1",
-        "DEDENT"
+        "WORD",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "a_tail",
+      "rhs": [
+        "HAS",
+        "fields",
+        "NEWLINE"
       ]
     },
     {
@@ -187,6 +221,26 @@
         "INDENT",
         "__a_tail_plus_3",
         "DEDENT"
+      ]
+    },
+    {
+      "lhs": "fields",
+      "rhs": [
+        "named",
+        "__fields_star_4"
+      ]
+    },
+    {
+      "lhs": "fields",
+      "rhs": [
+        "named"
+      ]
+    },
+    {
+      "lhs": "named",
+      "rhs": [
+        "article",
+        "name"
       ]
     },
     {
@@ -246,8 +300,16 @@
         "OF",
         "NEWLINE",
         "INDENT",
-        "__an_tail_plus_4",
+        "__an_tail_plus_5",
         "DEDENT"
+      ]
+    },
+    {
+      "lhs": "an_tail",
+      "rhs": [
+        "HAS",
+        "fields",
+        "NEWLINE"
       ]
     },
     {
@@ -329,6 +391,12 @@
     {
       "lhs": "value",
       "rhs": [
+        "NUMBER"
+      ]
+    },
+    {
+      "lhs": "value",
+      "rhs": [
         "OFF"
       ]
     },
@@ -336,6 +404,18 @@
       "lhs": "value",
       "rhs": [
         "NO"
+      ]
+    },
+    {
+      "lhs": "value",
+      "rhs": [
+        "YES"
+      ]
+    },
+    {
+      "lhs": "value",
+      "rhs": [
+        "ON"
       ]
     },
     {
@@ -445,8 +525,6 @@
     {
       "lhs": "the_rest",
       "rhs": [
-        "A",
-        "WORD",
         "COMMA",
         "IGNORING",
         "CASE",
@@ -477,23 +555,26 @@
     {
       "lhs": "the_rest",
       "rhs": [
-        "ARE",
-        "THE",
-        "WORD",
-        "WORD",
-        "THE",
-        "WORD",
-        "NEWLINE"
+        "IS",
+        "the_is_block"
       ]
     },
     {
-      "lhs": "the_rest",
+      "lhs": "the_is_block",
       "rhs": [
-        "IS",
         "NEWLINE",
         "INDENT",
         "inner",
         "DEDENT"
+      ]
+    },
+    {
+      "lhs": "the_is_block",
+      "rhs": [
+        "STRING",
+        "WHEN",
+        "cond",
+        "NEWLINE"
       ]
     },
     {
@@ -549,13 +630,13 @@
     {
       "lhs": "inner",
       "rhs": [
-        "__inner_plus_5"
+        "__inner_plus_6"
       ]
     },
     {
       "lhs": "inner",
       "rhs": [
-        "__inner_plus_6"
+        "__inner_plus_7"
       ]
     },
     {
@@ -698,12 +779,6 @@
     {
       "lhs": "result",
       "rhs": [
-        "NOTHING"
-      ]
-    },
-    {
-      "lhs": "result",
-      "rhs": [
         "WORD",
         "STRING"
       ]
@@ -741,7 +816,7 @@
         "IS",
         "NEWLINE",
         "INDENT",
-        "__updating_plus_7",
+        "__updating_plus_8",
         "DEDENT"
       ]
     },
@@ -753,16 +828,6 @@
         "AGAIN",
         "FROM",
         "STRING",
-        "NEWLINE"
-      ]
-    },
-    {
-      "lhs": "uarm",
-      "rhs": [
-        "WORD",
-        "WORD",
-        "KEEPS",
-        "IT",
         "NEWLINE"
       ]
     },
@@ -795,27 +860,9 @@
     {
       "lhs": "uarm",
       "rhs": [
-        "WHEN",
-        "THE",
-        "WORD",
-        "HAS",
-        "WORD",
-        "COMMA",
-        "KEEP",
-        "IT",
-        "NEWLINE"
-      ]
-    },
-    {
-      "lhs": "uarm",
-      "rhs": [
-        "WHEN",
-        "THE",
-        "WORD",
-        "IS",
-        "WORD",
-        "COMMA",
-        "KEEP",
+        "ANYTHING",
+        "ELSE",
+        "KEEPS",
         "IT",
         "NEWLINE"
       ]
@@ -888,7 +935,7 @@
     {
       "lhs": "name",
       "rhs": [
-        "__name_plus_8"
+        "__name_plus_9"
       ]
     },
     {
@@ -944,67 +991,82 @@
       ]
     },
     {
-      "lhs": "__an_tail_plus_4",
+      "lhs": "__fields_star_4",
+      "rhs": [
+        "AND",
+        "named"
+      ]
+    },
+    {
+      "lhs": "__fields_star_4",
+      "rhs": [
+        "__fields_star_4",
+        "AND",
+        "named"
+      ]
+    },
+    {
+      "lhs": "__an_tail_plus_5",
       "rhs": [
         "earm"
       ]
     },
     {
-      "lhs": "__an_tail_plus_4",
+      "lhs": "__an_tail_plus_5",
       "rhs": [
-        "__an_tail_plus_4",
+        "__an_tail_plus_5",
         "earm"
-      ]
-    },
-    {
-      "lhs": "__inner_plus_5",
-      "rhs": [
-        "arm"
-      ]
-    },
-    {
-      "lhs": "__inner_plus_5",
-      "rhs": [
-        "__inner_plus_5",
-        "arm"
       ]
     },
     {
       "lhs": "__inner_plus_6",
       "rhs": [
-        "row"
+        "arm"
       ]
     },
     {
       "lhs": "__inner_plus_6",
       "rhs": [
         "__inner_plus_6",
+        "arm"
+      ]
+    },
+    {
+      "lhs": "__inner_plus_7",
+      "rhs": [
         "row"
       ]
     },
     {
-      "lhs": "__updating_plus_7",
+      "lhs": "__inner_plus_7",
+      "rhs": [
+        "__inner_plus_7",
+        "row"
+      ]
+    },
+    {
+      "lhs": "__updating_plus_8",
       "rhs": [
         "uarm"
       ]
     },
     {
-      "lhs": "__updating_plus_7",
+      "lhs": "__updating_plus_8",
       "rhs": [
-        "__updating_plus_7",
+        "__updating_plus_8",
         "uarm"
       ]
     },
     {
-      "lhs": "__name_plus_8",
+      "lhs": "__name_plus_9",
       "rhs": [
         "WORD"
       ]
     },
     {
-      "lhs": "__name_plus_8",
+      "lhs": "__name_plus_9",
       "rhs": [
-        "__name_plus_8",
+        "__name_plus_9",
         "WORD"
       ]
     }

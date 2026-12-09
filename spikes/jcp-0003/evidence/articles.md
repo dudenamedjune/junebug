@@ -12,9 +12,7 @@ Articles outside strings are removed. The grammar still requires them, so the st
 | `  a title, text` | `  title, text` |
 | `  an author, text` | `  author, text` |
 | `` | `` |
-| `a search is` | `search is` |
-| `  the query, text` | `  query, text` |
-| `  the selected, text` | `  selected, text` |
+| `a search has the query and the selected` | `search has query and selected` |
 | `` | `` |
 | `an action is one of` | `action is one of` |
 | `  opening, with an id` | `  opening, with id` |
@@ -25,9 +23,7 @@ Articles outside strings are removed. The grammar still requires them, so the st
 | `  salt, "salt and paper", by june` | `  salt, "salt and paper", by june` |
 | `  quiet, "quiet hours", by ada` | `  quiet, "quiet hours", by ada` |
 | `` | `` |
-| `the books matching a query, ignoring case, are the catalog books whose title or author contains the query, or every book when the query is blank` | `books matching query, ignoring case, are catalog books whose title or author contains query, or every book when query is blank` |
-| `` | `` |
-| `the found books are the books matching the query` | `found books are books matching query` |
+| `the found books, ignoring case, are the catalog books whose title or author contains the query, or every book when the query is blank` | `found books, ignoring case, are catalog books whose title or author contains query, or every book when query is blank` |
 | `` | `` |
 | `the status line is` | `status line is` |
 | `  when no book was found: "no books match"` | `  when no book was found: "no books match"` |

@@ -4,9 +4,7 @@ a book is
   a title, text
   an author, text
 
-a search is
-  the query, text
-  the selected, text
+a search has the query and the selected
 
 an action is one of
   opening, with an id
@@ -17,9 +15,7 @@ the catalog is
   salt, "salt and paper", by june
   quiet, "quiet hours", by ada
 
-the books matching a query, ignoring case, are the catalog books whose title or author contains the query, or every book when the query is blank
-
-the found books are the books matching the query
+the found books, ignoring case, are the catalog books whose title or author contains the query, or every book when the query is blank
 
 the status line is
   when no book was found: "no books match"
