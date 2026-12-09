@@ -45,10 +45,10 @@ the cover is "shelf:/books/{the book id}/cover"
 updating is
   retrying starts again from "river"
   going back keeps it
-  when loading and the receipt is ok: a loaded book from the value
-  when loading and the receipt failed: the status fails with the detail
-  when failed: keeps it
-  when ready: keeps it
+  when the book arrives, show it
+  when loading fails, show the reason
+  when the book has failed, keep it
+  when the book is ready, keep it
 the detail screen shows
   when the status is loading
     waiting on "loading the book"

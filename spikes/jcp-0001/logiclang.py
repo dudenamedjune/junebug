@@ -19,6 +19,7 @@ KEYWORDS = {
     "it": "IT", "that": "THAT", "as": "AS", "else": "ELSE", "for": "FOR",
     "some": "SOME", "at": "AT", "text": "TEXT", "yes": "YES", "no": "NO",
     "ok": "OK", "again": "AGAIN", "selects": "SELECTS", "accepted": "ACCEPTED",
+    "show": "SHOW", "keep": "KEEP", "arrives": "ARRIVES", "fails": "FAILS", "has": "HAS",
 }
 
 GRAMMAR = r"""
@@ -81,10 +82,9 @@ atom: IT WAS WORD -> submitted
     | THE WORD IS OK -> isok
     | THE WORD IS ON -> ison
     | NO WORD WAS WORD -> nonefound
-    | ONE WORD WAS WORD -> onefound
     | NOTHING IS WORD -> nothingselected
     | THE WORD IS WORD -> iscase
-result: THE WORD AND STRING -> countresult
+result: STRING COMMA OR STRING FOR ONE -> counted
       | NOTHING -> nothingresult
       | WORD STRING -> callresult
       | STRING -> textresult
@@ -94,9 +94,10 @@ submitting: WORD WORD IT NEWLINE
 updating: WORD IS NEWLINE INDENT uarm+ DEDENT
 uarm: WORD STARTS AGAIN FROM STRING NEWLINE -> uretry
     | WORD WORD KEEPS IT NEWLINE -> uback
-    | WHEN WORD AND THE WORD IS OK COLON A WORD WORD FROM THE WORD NEWLINE -> uok
-    | WHEN WORD AND THE WORD WORD COLON THE WORD WORD WITH THE WORD NEWLINE -> ufail
-    | WHEN WORD COLON KEEPS IT NEWLINE -> ukeep
+    | WHEN THE WORD ARRIVES COMMA SHOW IT NEWLINE -> uarrive
+    | WHEN WORD FAILS COMMA SHOW THE WORD NEWLINE -> ufail
+    | WHEN THE WORD HAS WORD COMMA KEEP IT NEWLINE -> ukeepfailed
+    | WHEN THE WORD IS WORD COMMA KEEP IT NEWLINE -> ukeepready
 earm: WORD A WORD AND A WORD FOR THAT WORD NEWLINE -> esave
     | WORD SOME WORD FOR THAT WORD NEWLINE -> ewait
     | WORD A WORD FOR THAT WORD NEWLINE -> eone
@@ -104,7 +105,7 @@ rarm: OK WITH THAT WORD AND A WORD NEWLINE -> rok
     | WORD WITH THAT WORD AND A WORD NEWLINE -> rfail
 
 name: WORD+
-%declare A AN THE IS OF ONE WITH OR AND NOT WHEN OTHERWISE WHOSE CONTAINS IGNORING CASE BY ARE WAS NOTHING BLANK ON OFF STARTS FROM KEEPS IT THAT AS ELSE FOR SOME AT TEXT YES NO OK AGAIN SELECTS ACCEPTED WORD STRING NUMBER NEWLINE INDENT DEDENT COMMA COLON
+%declare A AN THE IS OF ONE WITH OR AND NOT WHEN OTHERWISE WHOSE CONTAINS IGNORING CASE BY ARE WAS NOTHING BLANK ON OFF STARTS FROM KEEPS IT THAT AS ELSE FOR SOME AT TEXT YES NO OK AGAIN SELECTS ACCEPTED SHOW KEEP ARRIVES FAILS HAS WORD STRING NUMBER NEWLINE INDENT DEDENT COMMA COLON
 """
 
 
@@ -219,12 +220,12 @@ HOLES = {
 
 # Phrase variants that are not the junebug constructor spelled the same way.
 VARIANTS = {
-    ("opening", "id"): "open(id: Text)",
+    ("opening", "id"): "opening(id: Text)",
     ("failed", "detail"): "failed(detail: Text)",
-    ("submitting",): "submit",
-    ("retrying",): "retry",
-    ("going", "back"): "back",
-    ("hearing", "receipt"): "host(receipt: Receipt of Reply)",
+    ("submitting",): "submitting",
+    ("retrying",): "retrying",
+    ("going", "back"): "goingBack",
+    ("hearing", "receipt"): "hearing(receipt: Receipt of Reply)",
     ("loading",): "loading",
     ("ready",): "ready",
     ("book",): "book",
@@ -430,17 +431,14 @@ class Build(Transformer):
     def nonefound(self, items):
         return ("none", items[0], items[1])
 
-    def onefound(self, items):
-        return ("one", items[0], items[1])
-
     def nothingselected(self, items):
         return ("nothing", items[0])
 
     def iscase(self, items):
         return ("case", items[0], items[1])
 
-    def countresult(self, items):
-        return ("count", items[0], items[1])
+    def counted(self, items):
+        return ("counted", items[0], items[1])
 
     def nothingresult(self, _):
         return ("nothing",)
@@ -487,14 +485,17 @@ class Build(Transformer):
     def uback(self, items):
         return ("back", items[0], items[1])
 
-    def uok(self, items):
-        return ("ok", items)
+    def uarrive(self, items):
+        return ("arrive", items[0])
 
     def ufail(self, items):
-        return ("fail", items)
+        return ("fail", items[0], items[1])
 
-    def ukeep(self, items):
-        return ("keep", items[0])
+    def ukeepfailed(self, items):
+        return ("keepfailed", items[0], items[1])
+
+    def ukeepready(self, items):
+        return ("keepready", items[0], items[1])
 
     def loaded(self, items):
         return {"k": "loaded", "rest": list(items[:2]), "slots": list(items[2:])}
@@ -578,8 +579,6 @@ def lower_cond(node):
         return "state.news"
     if kind == "none" and node[1:] == ("book", "found"):
         return "found.isEmpty"
-    if kind == "one" and node[1:] == ("book", "found"):
-        return "found.count is 1"
     if kind == "nothing" and node[1] == "selected":
         return "state.selected.isEmpty"
     if kind == "case":
@@ -590,11 +589,6 @@ def lower_cond(node):
 def lower_result(node, style):
     if node[0] == "text":
         return '"' + fill_holes(node[1]) + '"'
-    if node[0] == "count" and node[1] == "count":
-        suffix = node[2]
-        if not suffix.startswith(" "):
-            raise LogicError("the count is followed by the rest of the text, including its space")
-        return '"{{found.count}}{}"'.format(suffix).replace("{{", "{").replace("}}", "}")
     if node[0] == "nothing" and style == "match":
         return "[]"
     if node[0] == "call" and node[1] == "get" and style == "match":
@@ -612,6 +606,17 @@ def emit_if(fn, state, ret, arms, prelude=""):
             word = "if" if not seen_if else "else if"
             seen_if = True
             lines.append(f"  {word} {cond}")
+        elif kind == "counted":
+            plural, singular = result[1], result[2]
+            if (plural, singular) != ("{the count} books", "1 book"):
+                raise LogicError('the counted phrase is "{the count} books", or "1 book" for one')
+            word = "if" if not seen_if else "else if"
+            seen_if = True
+            lines.append(f"  {word} found.count is 1")
+            lines.append(f'    "{singular}"')
+            lines.append("  else")
+            lines.append('    "{found.count} books"')
+            continue
         else:
             lines.append("  else")
         lines.append(f"    {result}")
@@ -642,7 +647,7 @@ def slot_expr(value):
     if kind == "copy":
         return f"state.{value[1]}"
     if kind == "piece":
-        return f"part(body, {value[1]})"
+        return f"piece(body, {value[1]})"
     raise LogicError(f"{kind} is not a slot value here")
 
 
@@ -701,7 +706,7 @@ def lower_items(items):
                 raise LogicError("the piece of a body at an index")
             sep, fallback = words[5], words[7]
             out.append(
-                "to part(body: Text, index: Int) gives Text\n"
+                "to piece(body: Text, index: Int) gives Text\n"
                 f'  body.split("{sep}").at(index) or else "{fallback}"'
             )
         elif kind == "cover":
@@ -714,14 +719,14 @@ def lower_items(items):
             out.append(
                 "to update(state: Search, action: Action) gives Search\n"
                 "  match action\n"
-                "    open(id) => state with (selected: id)"
+                "    opening(id) => state with (selected: id)"
             )
         elif kind == "submitting":
             need(item["words"], ["submitting", "records"], "submitting records it")
             out.append(
                 "to update(state: Join, action: Action) gives Join\n"
                 "  match action\n"
-                "    submit => state with (submitted: true)"
+                "    submitting => state with (submitted: true)"
             )
         elif kind == "updating":
             need([item["name"]], ["updating"], "updating")
@@ -784,6 +789,10 @@ def lower_block(item):
     for arm in arms:
         if arm[0] == "when":
             built.append(("when", lower_cond(arm[1]), lower_result(arm[2], "if")))
+        elif arm[2][0] == "counted":
+            if name != "statusLine":
+                raise LogicError("a counted phrase belongs to the status line")
+            built.append(("counted", None, arm[2]))
         else:
             built.append(("else", None, lower_result(arm[2], "if")))
     return emit_if(name, spec[0], spec[1], built, spec[2])
@@ -803,24 +812,26 @@ def lower_start(item):
 def lower_updating(arms):
     if len(arms) != 6:
         raise LogicError("updating has six arms")
-    retry, back, ok, fail, failed, ready = arms
+    retry, back, arrive, fail, failed, ready = arms
     if retry[0] != "retry" or retry[1] != "retrying":
         raise LogicError("retrying starts again from a book")
     if back != ("back", "going", "back"):
         raise LogicError("going back keeps it")
-    if ok[0] != "ok" or list(ok[1]) != ["loading", "receipt", "loaded", "book", "value"]:
-        raise LogicError("the ok receipt arm is not the loaded book")
-    if fail[0] != "fail" or list(fail[1]) != ["loading", "receipt", "failed", "status", "fails", "detail"]:
-        raise LogicError("the failed receipt arm is not the phrase")
-    if failed != ("keep", "failed") or ready != ("keep", "ready"):
-        raise LogicError("a finished detail keeps its state")
+    if arrive != ("arrive", "book"):
+        raise LogicError("when the book arrives, show it")
+    if fail != ("fail", "loading", "reason"):
+        raise LogicError("when loading fails, show the reason")
+    if failed != ("keepfailed", "book", "failed"):
+        raise LogicError("when the book has failed, keep it")
+    if ready != ("keepready", "book", "ready"):
+        raise LogicError("when the book is ready, keep it")
     river = retry[2]
     return (
         "to update(state: Detail, action: Action) gives Detail\n"
         "  match action\n"
-        f'    retry => start("{river}")\n'
-        "    back => state\n"
-        "    host(receipt) =>\n"
+        f'    retrying => start("{river}")\n'
+        "    goingBack => state\n"
+        "    hearing(receipt) =>\n"
         "      match state.status\n"
         "        loading =>\n"
         "          match receipt\n"
@@ -833,7 +844,7 @@ def lower_updating(arms):
 
 def lower_effect(item):
     need(item["words"], ["effect", "reply"], "an effect for some reply")
-    lines = ["export type Effect of R is one of"]
+    lines = ["export type Effect of Reply is one of"]
     seen = []
     for arm in item["arms"]:
         if arm[0] == "one":
@@ -841,10 +852,10 @@ def lower_effect(item):
             if reply != "reply":
                 raise LogicError("an effect is for that reply")
             if (verb, noun) == ("get", "url"):
-                lines.append("  get(url: Text, reply: R)")
+                lines.append("  get(url: Text, reply: Reply)")
                 seen.append("get")
             elif (verb, noun) == ("load", "key"):
-                lines.append("  load(key: Text, reply: R)")
+                lines.append("  load(key: Text, reply: Reply)")
                 seen.append("load")
             else:
                 raise LogicError(f"{verb} a {noun} is not an effect")
@@ -852,35 +863,35 @@ def lower_effect(item):
             verb, noun, reply = arm[1]
             if (verb, noun, reply) != ("wait", "millis", "reply"):
                 raise LogicError("wait some millis for that reply")
-            lines.append("  delay(millis: Int, reply: R)")
-            seen.append("delay")
+            lines.append("  wait(millis: Int, reply: Reply)")
+            seen.append("wait")
         elif arm[0] == "save":
             verb, key, value, reply = arm[1]
             if (verb, key, value, reply) != ("save", "key", "value", "reply"):
                 raise LogicError("save a key and a value for that reply")
-            lines.append("  save(key: Text, value: Text, reply: R)")
+            lines.append("  save(key: Text, value: Text, reply: Reply)")
             seen.append("save")
-    if seen != ["get", "delay", "save", "load"]:
+    if seen != ["get", "wait", "save", "load"]:
         raise LogicError("the effect phrases are get, wait, save, load, in that order")
     return "\n".join(lines)
 
 
 def lower_receipt(item):
     need(item["words"], ["receipt", "reply"], "a receipt for some reply")
-    lines = ["export type Receipt of R is one of"]
+    lines = ["export type Receipt of Reply is one of"]
     seen = []
     for arm in item["arms"]:
         if arm[0] == "ok":
             reply, last = arm[1]
             if (reply, last) != ("reply", "value"):
                 raise LogicError("ok with that reply and a value")
-            lines.append("  ok(reply: R, value: Text)")
+            lines.append("  ok(reply: Reply, value: Text)")
             seen.append("ok")
         else:
             verb, reply, last = arm[1]
             if (verb, reply, last) != ("failed", "reply", "detail"):
                 raise LogicError("failed with that reply and a detail")
-            lines.append("  failed(reply: R, detail: Text)")
+            lines.append("  failed(reply: Reply, detail: Text)")
             seen.append("failed")
     if seen != ["ok", "failed"]:
         raise LogicError("the receipt phrases are ok, then failed")
@@ -923,8 +934,7 @@ VOCABULARY = [
     "the found books are the books matching the query",
     "the <name> is / when <condition>: <result> / otherwise: <result>",
     "when no book was found",
-    "when one book was found",
-    "otherwise: the count and \" ...\"",
+    "otherwise: \"{the count} books\", or \"1 book\" for one",
     "when nothing is selected",
     "when it was submitted and the name is blank",
     "when it was submitted and the email is not ok",
@@ -942,10 +952,10 @@ VOCABULARY = [
     "opening a book selects it",
     "submitting records it",
     "updating is / retrying starts again from \"...\" / going back keeps it",
-    "when loading and the receipt is ok: a loaded book from the value",
-    "when loading and the receipt failed: the status fails with the detail",
-    "when failed: keeps it",
-    "when ready: keeps it",
+    "when the book arrives, show it",
+    "when loading fails, show the reason",
+    "when the book has failed, keep it",
+    "when the book is ready, keep it",
     "a <screen> starts as",
     "a detail starts from a book id as",
     "an effect for some reply is one of",

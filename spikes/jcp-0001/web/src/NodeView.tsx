@@ -3,9 +3,9 @@ import type { Node } from "./node.ts";
 
 /** Declarative engine plugin: one function from a node kind to a host widget. */
 export type Emit<A> = {
-  press(action: A): void;
-  edit(field: string, value: string): void;
-  toggle(field: string, value: boolean): void;
+  pressing(action: A): void;
+  typing(field: string, value: string): void;
+  switching(field: string, value: boolean): void;
 };
 
 export function NodeView<A>({ node, emit }: { node: Node<A>; emit: Emit<A> }): ReactNode {
@@ -28,7 +28,7 @@ export function NodeView<A>({ node, emit }: { node: Node<A>; emit: Emit<A> }): R
         <ul>
           {node.rows.map((row) => (
             <li key={row.key}>
-              <button type="button" aria-label={row.title} onClick={() => emit.press(row.action)}>
+              <button type="button" aria-label={row.title} onClick={() => emit.pressing(row.action)}>
                 {row.title}
                 <span>{row.subtitle}</span>
               </button>
@@ -38,39 +38,39 @@ export function NodeView<A>({ node, emit }: { node: Node<A>; emit: Emit<A> }): R
       );
     case "button":
       return (
-        <button type="button" disabled={!node.enabled} onClick={() => emit.press(node.action)}>
+        <button type="button" disabled={!node.enabled} onClick={() => emit.pressing(node.action)}>
           {node.label}
         </button>
       );
-    case "input":
+    case "field":
       return (
         <input
           aria-label={node.field}
-          placeholder={node.placeholder}
+          placeholder={node.hint}
           value={node.value}
-          onChange={(event) => emit.edit(node.field, event.target.value)}
+          onChange={(event) => emit.typing(node.field, event.target.value)}
         />
       );
-    case "image":
+    case "picture":
       return <img alt={node.description} src={node.source} />;
-    case "space":
+    case "gap":
       return <div style={{ height: node.size }} />;
-    case "scroll":
+    case "scrolling":
       return (
-        <div className="scroll">
+        <div className="scrolling">
           <NodeView node={node.child} emit={emit} />
         </div>
       );
-    case "busy":
-      return <p role="progressbar">{node.caption}</p>;
-    case "toggle":
+    case "waiting":
+      return <p role="progressbar">{node.text}</p>;
+    case "switch":
       return (
         <label>
           <input
             type="checkbox"
             aria-label={node.label}
             checked={node.value}
-            onChange={(event) => emit.toggle(node.field, event.target.checked)}
+            onChange={(event) => emit.switching(node.field, event.target.checked)}
           />
           {node.label}
         </label>
@@ -81,13 +81,13 @@ export function NodeView<A>({ node, emit }: { node: Node<A>; emit: Emit<A> }): R
           href="#search"
           onClick={(event) => {
             event.preventDefault();
-            emit.press(node.action);
+            emit.pressing(node.action);
           }}
         >
           {node.label}
         </a>
       );
-    case "divider":
+    case "rule":
       return <hr />;
   }
 }

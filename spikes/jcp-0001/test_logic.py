@@ -82,12 +82,33 @@ def logic_of(src):
     return src
 
 
+def as_previous(name, src):
+    """Fold glossary names back to the JCP-0001 spellings. The tree must still match."""
+    src = (
+        src.replace("to piece(", "to part(")
+        .replace("piece(body", "part(body")
+        .replace("wait(millis", "delay(millis")
+        .replace("opening(id", "open(id")
+        .replace("goingBack", "back")
+        .replace("hearing(", "host(")
+        .replace("submitting", "submit")
+        .replace("retrying", "retry")
+    )
+    if name == "effects.jb":
+        src = (
+            src.replace("Effect of Reply", "Effect of R")
+            .replace("Receipt of Reply", "Receipt of R")
+            .replace("reply: Reply", "reply: R")
+        )
+    return src
+
+
 def main():
     for name in ("search.jb", "join.jb", "detail.jb", "effects.jb"):
         new = logiclang.lower_logic(logic_of((SCREENS / name).read_text()))
         old = logic_of((TOKENS / f"phrase-{name}").read_text())
-        if semantic(new) != semantic(old):
-            raise SystemExit(f"{name} does not lower to the previous logic")
+        if semantic(as_previous(name, new)) != semantic(old):
+            raise SystemExit(f"{name} does not lower to the previous logic\n{new}")
     try:
         logiclang.lower_logic('the books eating a query, ignoring case, are the catalog books whose title or author contains the query, or every book when the query is blank\n')
     except logiclang.LogicError:
@@ -103,7 +124,7 @@ def main():
     Lark(LEDGER, parser="lalr").parse((CANDIDATES / "logic-ledger.jb").read_text())
     Lark(QUESTIONS, parser="lalr").parse((CANDIDATES / "logic-questions.jb").read_text())
     expanded = viewlang.expand_text((SCREENS / "search.jb").read_text())
-    if "edit(query: Text) => state with (query: query)" not in expanded:
+    if "typing(query: Text) => state with (query: query)" not in expanded:
         raise SystemExit(expanded)
     print("logic phrases: 4 modules lower to the previous junebug, two other candidates parse")
 
