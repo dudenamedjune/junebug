@@ -1,0 +1,5 @@
+-- expect: clean
+to main
+  let lines be [1, 2].map(number => "{number}")
+  for each line in lines
+    print(line)

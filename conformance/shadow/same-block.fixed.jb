@@ -1,0 +1,4 @@
+to main
+  let count be 1
+  let count2 be 2
+  print("{count2}")

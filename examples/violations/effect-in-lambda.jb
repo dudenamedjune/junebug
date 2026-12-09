@@ -1,0 +1,4 @@
+-- breaks junebug.pure-lambdas (opt-in profile): a lambda that prints can't be cached or replayed
+to main
+  let lines be [1, 2, 3].map(number => print("line {number}"))
+  print("{lines.count}")

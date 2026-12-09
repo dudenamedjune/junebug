@@ -1,0 +1,9 @@
+-- breaks june.derive-dont-store: count is a second copy of a fact items already holds
+type Cart has
+  items: List of Int
+  let count be items.count
+
+to main
+  let items be [3, 4, 5]
+  let cart be Cart(items: items)
+  print("{cart.count} items")

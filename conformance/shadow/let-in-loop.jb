@@ -1,0 +1,6 @@
+-- expect: JB2012
+to main
+  let total be 0
+  for each n in [1, 2, 3]
+    let total be total + n
+  print("{total}")

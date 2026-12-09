@@ -1,0 +1,5 @@
+-- expect: JB2012
+to main
+  let count be 1
+  let count be 2
+  print("{count}")

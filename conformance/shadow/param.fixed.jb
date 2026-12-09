@@ -1,0 +1,6 @@
+to scaled(factor: Int) gives Int
+  let doubled be factor * 2
+  doubled
+
+to main
+  print("{scaled(3)}")

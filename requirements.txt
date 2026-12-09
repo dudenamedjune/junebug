@@ -1,0 +1,6 @@
+# Direct dependencies of the throwaway tools (README, tools/, experiments/tokens.py).
+# Node is also required: conformance runs the TypeScript twins with `node`.
+lark==1.3.1
+tiktoken==0.12.0
+tokenizers==0.22.2
+huggingface_hub==1.2.4

@@ -1,0 +1,4 @@
+-- expect: JB1002
+to main
+  let n be 1
+  n be 2

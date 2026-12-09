@@ -1,0 +1,7 @@
+-- module shapes.main
+use shapes.geometry
+
+to main
+  let origin be geometry.Point(x: 0.0, y: 0.0)
+  let corner be geometry.Point(x: 3.0, y: 4.0)
+  print("distance: {geometry.distance(origin, corner).fixed(1)}")

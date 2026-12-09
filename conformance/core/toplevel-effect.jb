@@ -1,0 +1,5 @@
+-- expect: JB2011
+let greeting be fs.read("hello.txt")
+
+to main
+  print("x")

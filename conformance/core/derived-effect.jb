@@ -1,0 +1,7 @@
+-- expect: JB2011
+type Noisy has
+  value: Int
+  let loud be print("{value}")
+
+to main
+  print("x")

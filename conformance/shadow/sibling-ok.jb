@@ -1,0 +1,5 @@
+-- expect: clean
+to main
+  let a be [1, 2].map(x => x + 1)
+  let b be [3, 4].map(x => x * 2)
+  print("{a.count + b.count}")

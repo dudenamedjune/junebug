@@ -1,0 +1,29 @@
+(* junebug v0.1 lexical grammar *)
+token          = LNAME | UNAME | INT | FLOAT | TEXT | TEXT_HEAD | TEXT_MID | TEXT_TAIL
+               | COMMENT | NEWLINE | INDENT | DEDENT | BLANK | keyword | phrase | punct ;
+LNAME          = lower { letter | digit } ;
+UNAME          = upper { letter | digit } ;
+letter         = lower | upper ;
+lower          = ? ASCII a to z ? ;
+upper          = ? ASCII A to Z ? ;
+digit          = ? ASCII 0 to 9 ? ;
+INT            = digit { digit } ;
+FLOAT          = digit { digit } "." digit { digit } ;
+TEXT           = '"' { text_char } '"' ;
+TEXT_HEAD      = '"' { text_char } "{" ;
+TEXT_MID       = "}" { text_char } "{" ;
+TEXT_TAIL      = "}" { text_char } '"' ;
+text_char      = ? any scalar except '"', "\", "{", "}", LF ? | escape ;
+escape         = "\" ( "n" | "t" | "\" | '"' | "{" | "}" ) ;
+COMMENT        = "--" { ? any scalar except LF ? } ;
+NEWLINE        = ? end of a logical line (see §4.6) ? ;
+INDENT         = ? indentation increase (see §4.6) ? ;
+DEDENT         = ? indentation decrease (see §4.6) ? ;
+BLANK          = ? one or more blank lines, emitted once (see §4.7) ? ;
+keyword        = "and" | "as" | "be" | "else" | "export" | "fail" | "false" | "gives"
+               | "has" | "if" | "in" | "is" | "let" | "match" | "mod" | "not"
+               | "nothing" | "of" | "or" | "protocol" | "self" | "test" | "then"
+               | "to" | "true" | "try" | "type" | "use" | "where" | "with" | "guard" ;
+phrase         = "is one of" | "is not" | "for each" | "or else" ;
+punct          = "(" | ")" | "[" | "]" | "," | "." | ":" | "=>" | "+" | "-" | "*"
+               | "/" | "<" | "<=" | ">" | ">=" | "_" ;

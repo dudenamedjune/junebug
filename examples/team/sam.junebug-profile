@@ -1,0 +1,37 @@
+# a second engineer, to show composition and conflict resolution (SPEC §13.6)
+format = "junebug-profile/1"
+engineer = "sam"
+display_name = "Sam (example teammate)"
+
+[[rule]]
+id = "sam.nested-if-ok"
+belief = "a small nested if is fine when it mirrors the spec"
+severity = "allow"
+pattern = "if  >>  if"
+because = "two-level decisions copied from a product spec read better nested."
+good = """
+to fee(member: Bool, total: Int) gives Int
+  if member
+    if total > 100
+      0
+    else
+      5
+  else
+    10
+"""
+bad = """
+-- allow rule: nothing is rejected
+"""
+
+[[rule]]
+id = "sam.prefer-explicit-types"
+belief = "types on every let help reviewers"
+severity = "prefer"
+pattern = "let:untyped"
+because = "reviewers read diffs without an IDE."
+good = """
+let limit: Int be 10
+"""
+bad = """
+let limit be 10
+"""

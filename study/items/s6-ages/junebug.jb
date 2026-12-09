@@ -1,0 +1,14 @@
+type AgeError is one of
+  notNumber(text: Text)
+  tooOld(age: Int)
+
+to parseAge(text: Text) gives Int or AgeError
+  let age be Int.parse(text) or else fail AgeError.notNumber(text: text)
+  guard age < 130 else fail AgeError.tooOld(age: age)
+  age
+
+to main
+  for each input in ["42", "abc", "200"]
+    match parseAge(input)
+      ok(age) => print("age {age}")
+      failed(error) => print("rejected {input}")

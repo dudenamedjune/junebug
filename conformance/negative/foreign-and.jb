@@ -1,0 +1,3 @@
+-- expect: JB0002
+to f(a: Bool, b: Bool) gives Bool
+  a && b

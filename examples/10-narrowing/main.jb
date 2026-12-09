@@ -1,0 +1,20 @@
+-- a check narrows the type: after `is not nothing`, the maybe is a plain value (nothing can change it)
+type User has
+  name: Text
+  email: Text or nothing
+  age: Int or nothing
+
+to contact(user: User) gives Text
+  if user.email is not nothing and user.age is not nothing and user.age >= 18
+    "{user.name} <{user.email}>"
+  else
+    "{user.name}: no contact"
+
+to domain(user: User) gives Text
+  guard user.email is not nothing else "none"
+  user.email.split("@").last or else "none"
+
+to main
+  let users be [User(name: "ana", email: "ana@mail.com", age: 31), User(name: "bo", email: "bo@mail.com", age: 15), User(name: "cy", email: nothing, age: 40)]
+  for each user in users
+    print("{contact(user)} / {domain(user)}")

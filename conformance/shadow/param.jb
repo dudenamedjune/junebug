@@ -1,0 +1,7 @@
+-- expect: JB2012
+to scaled(factor: Int) gives Int
+  let factor be factor * 2
+  factor
+
+to main
+  print("{scaled(3)}")

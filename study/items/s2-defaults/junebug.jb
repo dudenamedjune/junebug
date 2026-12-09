@@ -1,0 +1,5 @@
+to main
+  let ages be Map.empty.set("ana", 31).set("bo", 25)
+  let ana be ages.get("ana") or else 0
+  let cy be ages.get("cy") or else 0
+  print("{ana + cy}")

@@ -1,0 +1,4 @@
+-- expect: JB2011
+to main
+  let lines be [1, 2].map(number => print("{number}"))
+  print("{lines.count}")

@@ -1,0 +1,7 @@
+-- the fix for the intent: reduce, which gives the total one name
+to total(prices: List of Int) gives Int
+  let sum be prices.reduce(0, (sum, price) => sum + price)
+  sum
+
+to main
+  print("{total([3, 4, 5])}")

@@ -1,0 +1,10 @@
+-- module shapes.geometry: only exported names are visible to other modules
+export type Point has
+  x: Float
+  y: Float
+
+export to distance(start: Point, end: Point) gives Float
+  (square(start.x - end.x) + square(start.y - end.y)).squareRoot
+
+to square(value: Float) gives Float
+  value * value

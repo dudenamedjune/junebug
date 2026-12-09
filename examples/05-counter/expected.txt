@@ -1,0 +1,8 @@
+count 0 (step 1, ok)
+count 1 (step 1, ok)
+count 1 (step 5, ok)
+count 6 (step 5, ok)
+count 1 (step 5, ok)
+count -4 (step 5, below zero)
+count -9 (step 5, below zero)
+count 0 (step 1, ok)

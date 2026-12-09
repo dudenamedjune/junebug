@@ -1,0 +1,14 @@
+-- module std.store: one state, changed only by actions, replayable (redux, as a value)
+export type Store of S and A has
+  start: S
+  update: (S, A) gives S
+  actions: List of A
+  let state be actions.reduce(start, update)
+  let history be actions.scan(start, update)
+  to send(action: A) gives Store of S and A
+    self with (actions: actions + [action])
+  to rewound(step: Int) gives Store of S and A
+    self with (actions: actions.take(step))
+
+export to create(start: S, update: (S, A) gives S) gives Store of S and A where S: Plain, A: Plain
+  Store(start: start, update: update, actions: [])

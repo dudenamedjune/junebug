@@ -1,0 +1,4 @@
+to main
+  let price be 10
+  let doubled be [1, 2].map(each => each * 2)
+  print("{doubled.count} items, price {price}")

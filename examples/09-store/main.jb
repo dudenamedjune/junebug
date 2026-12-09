@@ -1,0 +1,50 @@
+-- state is one value, actions are plain data, the reducer is pure, and history is free
+-- nextKey is real state: it can't be derived once todos are cleared, or keys would be reused
+use std.store
+
+type Todo has
+  key: Int
+  text: Text
+  done: Bool
+
+type Filter is one of
+  everything
+  active
+  completed
+
+type Todos has
+  items: List of Todo
+  filter: Filter
+  nextKey: Int
+  let visible be items.filter(todo => shows(filter, todo))
+  let remaining be items.filter(todo => not todo.done).count
+
+type Action is one of
+  add(text: Text)
+  toggle(key: Int)
+  show(filter: Filter)
+  clearCompleted
+
+to shows(filter: Filter, todo: Todo) gives Bool
+  match filter
+    everything => true
+    active => not todo.done
+    completed => todo.done
+
+to update(state: Todos, action: Action) gives Todos
+  match action
+    add(text) => state with (items: state.items + [Todo(key: state.nextKey, text: text, done: false)], nextKey: state.nextKey + 1)
+    toggle(key) => state with (items: state.items.map(todo => if todo.key is key then todo with (done: not todo.done) else todo))
+    show(filter) => state with (filter: filter)
+    clearCompleted => state with (items: state.items.filter(todo => not todo.done))
+
+to describe(state: Todos) gives Text
+  "{state.remaining} left {state.visible.map(todo => todo.text)}"
+
+to main
+  let actions be [Action.add(text: "write spec"), Action.add(text: "read redux docs"), Action.toggle(key: 1), Action.show(filter: Filter.active), Action.clearCompleted]
+  let first be store.create(start: Todos(items: [], filter: Filter.everything, nextKey: 1), update: update)
+  let session be actions.reduce(first, (current, action) => current.send(action))
+  for each state in session.history
+    print(describe(state))
+  print("rewound to 2: {describe(session.rewound(2).state)}")

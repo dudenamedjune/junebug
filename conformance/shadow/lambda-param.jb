@@ -1,0 +1,5 @@
+-- expect: JB2012
+to main
+  let price be 10
+  let doubled be [1, 2].map(price => price * 2)
+  print("{doubled.count} items, price {price}")

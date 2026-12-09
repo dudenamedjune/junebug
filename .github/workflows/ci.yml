@@ -1,0 +1,27 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: install python tools
+        run: pip install -r requirements.txt
+      - name: conformance suite
+        run: |
+          set -o pipefail
+          python tools/conformance.py | tee conformance-out.txt
+          grep -q "105 passed, 0 failed" conformance-out.txt
+      - name: SPEC.md matches spec/SPEC.src.md
+        run: python tools/build_spec.py --check

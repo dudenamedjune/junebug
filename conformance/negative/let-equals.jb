@@ -1,0 +1,3 @@
+-- expect: JB0002
+to main
+  let x = 1

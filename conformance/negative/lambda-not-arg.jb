@@ -1,0 +1,4 @@
+-- expect: JB1001
+to f gives Int
+  let g be x => x + 1
+  0

@@ -1,0 +1,107 @@
+PASS  §16      SPEC.md is up to date with grammar, examples and results
+PASS  §5.2     all 26 `junebug` blocks in SPEC.md parse (2 negative examples expected to fail)
+PASS  §5.2     EBNF: no undefined/unused nonterminals, SPEC embeds grammar verbatim
+PASS  §5.2     every example parses unambiguously
+PASS  §7.2     formatter: examples are canonical, formatting is idempotent, keeps comments, never changes the tree
+PASS  §4/11.5  negative cmp-nonassoc.jb fails with JB1001
+PASS  §4/11.5  negative foreign-and.jb fails with JB0002
+PASS  §4/11.5  negative foreign-class.jb fails with JB1005
+PASS  §4/11.5  negative foreign-const.jb fails with JB1005
+PASS  §4/11.5  negative foreign-eq.jb fails with JB0002
+PASS  §4/11.5  negative foreign-while.jb fails with JB1005
+PASS  §4/11.5  negative lambda-not-arg.jb fails with JB1001
+PASS  §4/11.5  negative let-equals.jb fails with JB0002
+PASS  §4/11.5  negative lex-escape.jb fails with JB0001
+PASS  §4/11.5  negative lex-indent.jb fails with JB0001
+PASS  §4/11.5  negative lex-tab.jb fails with JB0001
+PASS  §4/11.5  negative lex-unterminated.jb fails with JB0001
+PASS  §4/11.5  negative no-return.jb fails with JB1004
+PASS  §4/11.5  negative no-var.jb fails with JB1003
+PASS  §4/11.5  negative reassign.jb fails with JB1002
+PASS  §4/11.5  negative struct-missing-has.jb fails with JB1001
+PASS  §13.8    every must-rule in june.junebug-profile has a failing program
+PASS  §13.5    nested-if.jb fails the build with june.no-nested-if
+PASS  §13.7    applying the suggested fix to nested-if.jb builds clean
+PASS  §7.2     fixed nested-if.jb is formatter output
+PASS  §13.5    two-truths.jb fails the build with june.derive-dont-store
+PASS  §13.7    applying the suggested fix to two-truths.jb builds clean
+PASS  §7.2     fixed two-truths.jb is formatter output
+PASS  §13.2    june.no-nested-if: bad example triggers it
+PASS  §13.2    june.no-nested-if: good example passes every must-rule
+PASS  §13.2    june.derive-dont-store: bad example triggers it
+PASS  §13.2    june.derive-dont-store: good example passes every must-rule
+PASS  §13.2    june.prefer-guard: bad example triggers it
+PASS  §13.2    june.prefer-guard: good example passes every must-rule
+PASS  §13.2    june.prose-names: bad example triggers it
+PASS  §13.2    june.prose-names: good example passes every must-rule
+PASS  §9.7     core derived-effect.jb reports JB2011
+PASS  §9.7     core lambda-effect.jb reports JB2011
+PASS  §9.7     core pure-ok.jb reports clean
+PASS  §9.7     core toplevel-effect.jb reports JB2011
+PASS  §9.7     effect-in-lambda.jb fails the build with JB2011
+PASS  §9.7     no worked program has an effect in a pure position
+PASS  §9.7     the effect fact is in the closed list and is not a profile rule
+PASS  §13.5    01-hello/main.jb has no must violations
+PASS  §13.5    02-config/main.jb has no must violations
+PASS  §13.5    03-shapes/main.jb has no must violations
+PASS  §13.5    04-eval/main.jb has no must violations
+PASS  §13.5    05-counter/main.jb has no must violations
+PASS  §13.5    06-words/main.jb has no must violations
+PASS  §13.5    07-tests/stats.jb has no must violations
+PASS  §13.5    08-modules/geometry.jb has no must violations
+PASS  §13.5    08-modules/main.jb has no must violations
+PASS  §13.5    09-store/main.jb has no must violations
+PASS  §13.5    09-store/store.jb has no must violations
+PASS  §13.5    10-narrowing/main.jb has no must violations
+PASS  §13.4    unknown facts are rejected (JB3103)
+PASS  §11.4    all 20 diagnostics have the fixed field set, and no removed field (view, path, key)
+PASS  §11.4    foreign-eq.jb: applying the suggested span edit gives a program that parses
+PASS  §11.4    foreign-and.jb: applying the suggested span edit gives a program that parses
+PASS  §13.6    conflicting severities without a resolve entry fail with JB3101
+PASS  §13.6    a resolve entry settles the conflict and is recorded in the lock
+PASS  §15      01-hello: TS twin prints expected.txt
+PASS  §15      02-config: TS twin prints expected.txt
+PASS  §15      03-shapes: TS twin prints expected.txt
+PASS  §15      04-eval: TS twin prints expected.txt
+PASS  §15      05-counter: TS twin prints expected.txt
+PASS  §15      06-words: TS twin prints expected.txt
+PASS  §15      08-modules: TS twin prints expected.txt
+PASS  §15      09-store: TS twin prints expected.txt
+PASS  §15      10-narrowing: TS twin prints expected.txt
+PASS  §15      07-tests: TS twin's 3 tests pass
+PASS  §15      study items parse, are canonical, and their ts twins print the answer keys
+PASS  §16      every § reference in SPEC.md names a section of SPEC.md
+PASS  §16      every § reference in june.junebug-profile names a section of SPEC.md
+PASS  §16      every § reference in README.md names a section of SPEC.md
+PASS  §16      every § reference in READABILITY-STUDY.md names a section of SPEC.md
+PASS  §16      no trace of the cut views, agent syntax, tree storage or round-trip contract in docs or tools
+PASS  §16      no .jba or .jbt.json files remain
+PASS  §13.6    the team example's copy of june's profile is the real one
+PASS  §9.2     shadow/let-in-loop.jb fails with JB2012
+PASS  §9.2     shadow/let-in-loop.jb: the rename fix applies and leaves no JB2012
+PASS  §9.2     shadow/let-in-loop.fixed.jb builds clean
+PASS  §9.2     shadow/let-in-if.jb fails with JB2012
+PASS  §9.2     shadow/let-in-if.jb: the rename fix applies and leaves no JB2012
+PASS  §9.2     shadow/let-in-if.fixed.jb builds clean
+PASS  §9.2     shadow/param.jb fails with JB2012
+PASS  §9.2     shadow/param.jb: the rename fix applies and leaves no JB2012
+PASS  §9.2     shadow/param.fixed.jb builds clean
+PASS  §9.2     shadow/for-var.jb fails with JB2012
+PASS  §9.2     shadow/for-var.jb: the rename fix applies and leaves no JB2012
+PASS  §9.2     shadow/for-var.fixed.jb builds clean
+PASS  §9.2     shadow/lambda-param.jb fails with JB2012
+PASS  §9.2     shadow/lambda-param.jb: the rename fix applies and leaves no JB2012
+PASS  §9.2     shadow/lambda-param.fixed.jb builds clean
+PASS  §9.2     shadow/match-binder.jb fails with JB2012
+PASS  §9.2     shadow/match-binder.jb: the rename fix applies and leaves no JB2012
+PASS  §9.2     shadow/match-binder.fixed.jb builds clean
+PASS  §9.2     shadow/same-block.jb fails with JB2012
+PASS  §9.2     shadow/same-block.jb: the rename fix applies and leaves no JB2012
+PASS  §9.2     shadow/same-block.fixed.jb builds clean
+PASS  §9.2     shadow/sibling-ok.jb: sibling scopes may reuse a name
+PASS  §9.2     examples/violations/shadowing.jb fails the build with JB2012
+PASS  §9.2     examples/violations/shadowing.fixed.jb (reduce rewrite) builds clean
+PASS  §9.2     no worked program or study item has a JB2012 finding (23 files, s3 excluded)
+PASS  §13.8    june.no-outer-mutation is a [[native]] belief, not a rule
+
+105 passed, 0 failed

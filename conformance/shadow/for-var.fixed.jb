@@ -1,0 +1,5 @@
+to main
+  let item be 1
+  for each other in [2, 3]
+    print("{other}")
+  print("{item}")
