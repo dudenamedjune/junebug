@@ -1,0 +1,42 @@
+
+screen: THE name SCREEN SHOWS NEWLINE INDENT body DEDENT
+body: item+
+?item: branch | otherwise | scrolling | each | field_line | switch_line | button_line | link_line | plain
+branch: WHEN cond NEWLINE INDENT body DEDENT
+otherwise: OTHERWISE NEWLINE INDENT body DEDENT
+cond: THE name IS name -> matchcond
+    | name -> boolcond
+scrolling: SCROLLING NEWLINE INDENT body DEDENT
+each: EACH WORD WORD AS A ROW COLON ITS nametok COMMA THEN ITS nametok NEWLINE INDENT TAPPING OPENS IT NEWLINE DEDENT
+field_line: field_head NEWLINE INDENT TYPING SETS THE name NEWLINE DEDENT
+field_head: A FIELD FOR THE name COMMA HINTING STRING
+switch_line: switch_head NEWLINE INDENT SWITCHING SETS THE name NEWLINE DEDENT
+switch_head: A SWITCH FOR THE name COMMA STRING
+button_line: button_head NEWLINE INDENT press NEWLINE DEDENT
+button_head: A BUTTON STRING
+link_line: link_head NEWLINE INDENT press NEWLINE DEDENT
+link_head: A LINK STRING
+press: PRESSING SUBMITS -> submit
+     | PRESSING RETRIES -> retry
+     | PRESSING GOES BACK -> goback
+plain: widget NEWLINE
+?widget: title | text | label | picture | gap | rule | waiting
+title: THE TITLE STRING
+text: THE name tail
+tail: COMMA IN SMALL PRINT beside_tail -> caption
+    | COMMA AS THE TITLE beside_tail -> roletitle
+    | COMMA AS A LABEL beside_tail -> rolelabel
+    | COMMA AS AN ERROR beside_tail -> roleerror
+    | COMMA AS BODY beside_tail -> rolebody
+    | COMMA BESIDE widget -> onlybeside
+    | -> plainrole
+beside_tail: COMMA BESIDE widget -> hasbeside
+           | -> nobeside
+label: A LABEL STRING
+picture: A PICTURE OF THE name COMMA DESCRIBED AS THE name
+gap: A GAP
+rule: A RULE
+waiting: WAITING ON STRING
+name: nametok+
+nametok: WORD | TITLE | LINE | ERROR
+%declare COMMA COLON THE A AN SCREEN SHOWS FIELD FOR HINTING TYPING SETS IN SMALL PRINT AS ERROR LABEL BODY BESIDE EACH ROW ITS THEN TAPPING OPENS IT BUTTON PRESSING SUBMITS RETRIES GOES BACK SWITCH SWITCHING WAITING ON PICTURE OF DESCRIBED GAP BETWEEN LINK WHEN OTHERWISE SCROLLING IS RULE TITLE LINE WORD STRING NEWLINE INDENT DEDENT

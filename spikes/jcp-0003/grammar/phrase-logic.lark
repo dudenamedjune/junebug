@@ -1,0 +1,84 @@
+
+program: stmt+
+?stmt: a_stmt | an_stmt | the_stmt | opening | submitting | updating
+
+a_stmt: A WORD a_tail
+a_tail: IS NEWLINE INDENT slot+ DEDENT -> record
+      | IS ONE OF NEWLINE INDENT variant+ DEDENT -> enum
+      | STARTS AS NEWLINE INDENT slot+ DEDENT -> startplain
+      | STARTS FROM A name AS NEWLINE INDENT slot+ DEDENT -> startfrom
+      | WORD FROM A WORD IS NEWLINE INDENT slot+ DEDENT -> loaded
+      | FOR SOME WORD IS ONE OF NEWLINE INDENT rarm+ DEDENT -> receipt
+an_stmt: AN WORD an_tail
+an_tail: IS NEWLINE INDENT slot+ DEDENT -> record
+       | IS ONE OF NEWLINE INDENT variant+ DEDENT -> enum
+       | IS OK WHEN IT CONTAINS STRING AND IT CONTAINS STRING NEWLINE -> predicate
+       | FOR SOME WORD IS ONE OF NEWLINE INDENT earm+ DEDENT -> effect
+variant: WORD variant_tail
+variant_tail: A WORD NEWLINE -> rhearing
+            | COMMA WITH article name NEWLINE -> rpayload
+            | WORD NEWLINE -> rtwo
+            | NEWLINE -> rbare
+slot: article name COMMA value NEWLINE
+value: TEXT -> vtext
+     | A YES OR NO -> vbool
+     | A WORD -> vnamed
+     | STRING -> vstring
+     | OFF -> voff
+     | NO -> vno
+     | THAT name -> vthat
+     | THE WORD OF THE WORD AT NUMBER -> vpiece
+     | THE name -> vcopy
+     | WORD -> vword
+article: A | AN | THE
+
+the_stmt: THE WORD the_after
+the_after: IS the_is -> after_is
+         | WORD the_rest -> after_word
+         | OF the_of -> after_of
+the_is: STRING NEWLINE -> cover
+      | ACCEPTED WHEN cond NEWLINE -> acceptance
+      | NEWLINE INDENT inner DEDENT -> oneblock
+the_rest: A WORD COMMA IGNORING CASE COMMA ARE THE WORD WORD WHOSE WORD OR WORD CONTAINS THE WORD COMMA OR WORD WORD WHEN THE WORD IS BLANK NEWLINE -> collection
+        | ARE THE WORD WORD THE WORD NEWLINE -> found
+        | IS NEWLINE INDENT inner DEDENT -> twoblock
+the_of: AN WORD IS THE WORD OF THE WORD WORD WHOSE WORD IS THAT WORD COMMA OR ELSE THE WORD NEWLINE -> lookup
+      | A WORD AT AN WORD IS THE WORD WORD ON STRING COMMA AT THAT WORD COMMA OR ELSE STRING NEWLINE -> piece
+inner: arm+ -> arms
+     | row+ -> rows
+arm: WHEN cond COLON result NEWLINE -> whenarm
+   | OTHERWISE COLON result NEWLINE -> elsearm
+row: WORD COMMA STRING COMMA BY WORD NEWLINE
+cond: atom
+    | cond AND atom -> both
+atom: IT WAS WORD -> submitted
+    | THE WORD IS NOT BLANK -> notblank
+    | THE WORD IS BLANK -> blank
+    | THE WORD IS NOT OK -> notok
+    | THE WORD IS OK -> isok
+    | THE WORD IS ON -> ison
+    | NO WORD WAS WORD -> nonefound
+    | NOTHING IS WORD -> nothingselected
+    | THE WORD IS WORD -> iscase
+result: STRING COMMA OR STRING FOR ONE -> counted
+      | NOTHING -> nothingresult
+      | WORD STRING -> callresult
+      | STRING -> textresult
+
+opening: WORD A WORD SELECTS IT NEWLINE
+submitting: WORD WORD IT NEWLINE
+updating: WORD IS NEWLINE INDENT uarm+ DEDENT
+uarm: WORD STARTS AGAIN FROM STRING NEWLINE -> uretry
+    | WORD WORD KEEPS IT NEWLINE -> uback
+    | WHEN THE WORD ARRIVES COMMA SHOW IT NEWLINE -> uarrive
+    | WHEN WORD FAILS COMMA SHOW THE WORD NEWLINE -> ufail
+    | WHEN THE WORD HAS WORD COMMA KEEP IT NEWLINE -> ukeepfailed
+    | WHEN THE WORD IS WORD COMMA KEEP IT NEWLINE -> ukeepready
+earm: WORD A WORD AND A WORD FOR THAT WORD NEWLINE -> esave
+    | WORD SOME WORD FOR THAT WORD NEWLINE -> ewait
+    | WORD A WORD FOR THAT WORD NEWLINE -> eone
+rarm: OK WITH THAT WORD AND A WORD NEWLINE -> rok
+    | WORD WITH THAT WORD AND A WORD NEWLINE -> rfail
+
+name: WORD+
+%declare A AN THE IS OF ONE WITH OR AND NOT WHEN OTHERWISE WHOSE CONTAINS IGNORING CASE BY ARE WAS NOTHING BLANK ON OFF STARTS FROM KEEPS IT THAT AS ELSE FOR SOME AT TEXT YES NO OK AGAIN SELECTS ACCEPTED SHOW KEEP ARRIVES FAILS HAS WORD STRING NUMBER NEWLINE INDENT DEDENT COMMA COLON

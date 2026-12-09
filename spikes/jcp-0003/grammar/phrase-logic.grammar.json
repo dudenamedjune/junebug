@@ -1,0 +1,1012 @@
+{
+  "start": "root",
+  "language": "program",
+  "terminals": [
+    "A",
+    "ACCEPTED",
+    "AGAIN",
+    "AN",
+    "AND",
+    "ARE",
+    "ARRIVES",
+    "AS",
+    "AT",
+    "BLANK",
+    "BY",
+    "CASE",
+    "COLON",
+    "COMMA",
+    "CONTAINS",
+    "DEDENT",
+    "ELSE",
+    "FAILS",
+    "FOR",
+    "FROM",
+    "HAS",
+    "IGNORING",
+    "INDENT",
+    "IS",
+    "IT",
+    "KEEP",
+    "KEEPS",
+    "NEWLINE",
+    "NO",
+    "NOT",
+    "NOTHING",
+    "NUMBER",
+    "OF",
+    "OFF",
+    "OK",
+    "ON",
+    "ONE",
+    "OR",
+    "OTHERWISE",
+    "SELECTS",
+    "SHOW",
+    "SOME",
+    "STARTS",
+    "STRING",
+    "TEXT",
+    "THAT",
+    "THE",
+    "WAS",
+    "WHEN",
+    "WHOSE",
+    "WITH",
+    "WORD",
+    "YES"
+  ],
+  "productions": [
+    {
+      "lhs": "root",
+      "rhs": [
+        "program"
+      ]
+    },
+    {
+      "lhs": "program",
+      "rhs": [
+        "__program_plus_0"
+      ]
+    },
+    {
+      "lhs": "stmt",
+      "rhs": [
+        "a_stmt"
+      ]
+    },
+    {
+      "lhs": "stmt",
+      "rhs": [
+        "an_stmt"
+      ]
+    },
+    {
+      "lhs": "stmt",
+      "rhs": [
+        "the_stmt"
+      ]
+    },
+    {
+      "lhs": "stmt",
+      "rhs": [
+        "opening"
+      ]
+    },
+    {
+      "lhs": "stmt",
+      "rhs": [
+        "submitting"
+      ]
+    },
+    {
+      "lhs": "stmt",
+      "rhs": [
+        "updating"
+      ]
+    },
+    {
+      "lhs": "a_stmt",
+      "rhs": [
+        "A",
+        "WORD",
+        "a_tail"
+      ]
+    },
+    {
+      "lhs": "a_tail",
+      "rhs": [
+        "IS",
+        "NEWLINE",
+        "INDENT",
+        "__a_tail_plus_1",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "a_tail",
+      "rhs": [
+        "IS",
+        "ONE",
+        "OF",
+        "NEWLINE",
+        "INDENT",
+        "__a_tail_plus_2",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "a_tail",
+      "rhs": [
+        "STARTS",
+        "AS",
+        "NEWLINE",
+        "INDENT",
+        "__a_tail_plus_1",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "a_tail",
+      "rhs": [
+        "STARTS",
+        "FROM",
+        "A",
+        "name",
+        "AS",
+        "NEWLINE",
+        "INDENT",
+        "__a_tail_plus_1",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "a_tail",
+      "rhs": [
+        "WORD",
+        "FROM",
+        "A",
+        "WORD",
+        "IS",
+        "NEWLINE",
+        "INDENT",
+        "__a_tail_plus_1",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "a_tail",
+      "rhs": [
+        "FOR",
+        "SOME",
+        "WORD",
+        "IS",
+        "ONE",
+        "OF",
+        "NEWLINE",
+        "INDENT",
+        "__a_tail_plus_3",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "an_stmt",
+      "rhs": [
+        "AN",
+        "WORD",
+        "an_tail"
+      ]
+    },
+    {
+      "lhs": "an_tail",
+      "rhs": [
+        "IS",
+        "NEWLINE",
+        "INDENT",
+        "__a_tail_plus_1",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "an_tail",
+      "rhs": [
+        "IS",
+        "ONE",
+        "OF",
+        "NEWLINE",
+        "INDENT",
+        "__a_tail_plus_2",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "an_tail",
+      "rhs": [
+        "IS",
+        "OK",
+        "WHEN",
+        "IT",
+        "CONTAINS",
+        "STRING",
+        "AND",
+        "IT",
+        "CONTAINS",
+        "STRING",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "an_tail",
+      "rhs": [
+        "FOR",
+        "SOME",
+        "WORD",
+        "IS",
+        "ONE",
+        "OF",
+        "NEWLINE",
+        "INDENT",
+        "__an_tail_plus_4",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "variant",
+      "rhs": [
+        "WORD",
+        "variant_tail"
+      ]
+    },
+    {
+      "lhs": "variant_tail",
+      "rhs": [
+        "A",
+        "WORD",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "variant_tail",
+      "rhs": [
+        "COMMA",
+        "WITH",
+        "article",
+        "name",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "variant_tail",
+      "rhs": [
+        "WORD",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "variant_tail",
+      "rhs": [
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "slot",
+      "rhs": [
+        "article",
+        "name",
+        "COMMA",
+        "value",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "value",
+      "rhs": [
+        "TEXT"
+      ]
+    },
+    {
+      "lhs": "value",
+      "rhs": [
+        "A",
+        "YES",
+        "OR",
+        "NO"
+      ]
+    },
+    {
+      "lhs": "value",
+      "rhs": [
+        "A",
+        "WORD"
+      ]
+    },
+    {
+      "lhs": "value",
+      "rhs": [
+        "STRING"
+      ]
+    },
+    {
+      "lhs": "value",
+      "rhs": [
+        "OFF"
+      ]
+    },
+    {
+      "lhs": "value",
+      "rhs": [
+        "NO"
+      ]
+    },
+    {
+      "lhs": "value",
+      "rhs": [
+        "THAT",
+        "name"
+      ]
+    },
+    {
+      "lhs": "value",
+      "rhs": [
+        "THE",
+        "WORD",
+        "OF",
+        "THE",
+        "WORD",
+        "AT",
+        "NUMBER"
+      ]
+    },
+    {
+      "lhs": "value",
+      "rhs": [
+        "THE",
+        "name"
+      ]
+    },
+    {
+      "lhs": "value",
+      "rhs": [
+        "WORD"
+      ]
+    },
+    {
+      "lhs": "article",
+      "rhs": [
+        "A"
+      ]
+    },
+    {
+      "lhs": "article",
+      "rhs": [
+        "AN"
+      ]
+    },
+    {
+      "lhs": "article",
+      "rhs": [
+        "THE"
+      ]
+    },
+    {
+      "lhs": "the_stmt",
+      "rhs": [
+        "THE",
+        "WORD",
+        "the_after"
+      ]
+    },
+    {
+      "lhs": "the_after",
+      "rhs": [
+        "IS",
+        "the_is"
+      ]
+    },
+    {
+      "lhs": "the_after",
+      "rhs": [
+        "WORD",
+        "the_rest"
+      ]
+    },
+    {
+      "lhs": "the_after",
+      "rhs": [
+        "OF",
+        "the_of"
+      ]
+    },
+    {
+      "lhs": "the_is",
+      "rhs": [
+        "STRING",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "the_is",
+      "rhs": [
+        "ACCEPTED",
+        "WHEN",
+        "cond",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "the_is",
+      "rhs": [
+        "NEWLINE",
+        "INDENT",
+        "inner",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "the_rest",
+      "rhs": [
+        "A",
+        "WORD",
+        "COMMA",
+        "IGNORING",
+        "CASE",
+        "COMMA",
+        "ARE",
+        "THE",
+        "WORD",
+        "WORD",
+        "WHOSE",
+        "WORD",
+        "OR",
+        "WORD",
+        "CONTAINS",
+        "THE",
+        "WORD",
+        "COMMA",
+        "OR",
+        "WORD",
+        "WORD",
+        "WHEN",
+        "THE",
+        "WORD",
+        "IS",
+        "BLANK",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "the_rest",
+      "rhs": [
+        "ARE",
+        "THE",
+        "WORD",
+        "WORD",
+        "THE",
+        "WORD",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "the_rest",
+      "rhs": [
+        "IS",
+        "NEWLINE",
+        "INDENT",
+        "inner",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "the_of",
+      "rhs": [
+        "AN",
+        "WORD",
+        "IS",
+        "THE",
+        "WORD",
+        "OF",
+        "THE",
+        "WORD",
+        "WORD",
+        "WHOSE",
+        "WORD",
+        "IS",
+        "THAT",
+        "WORD",
+        "COMMA",
+        "OR",
+        "ELSE",
+        "THE",
+        "WORD",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "the_of",
+      "rhs": [
+        "A",
+        "WORD",
+        "AT",
+        "AN",
+        "WORD",
+        "IS",
+        "THE",
+        "WORD",
+        "WORD",
+        "ON",
+        "STRING",
+        "COMMA",
+        "AT",
+        "THAT",
+        "WORD",
+        "COMMA",
+        "OR",
+        "ELSE",
+        "STRING",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "inner",
+      "rhs": [
+        "__inner_plus_5"
+      ]
+    },
+    {
+      "lhs": "inner",
+      "rhs": [
+        "__inner_plus_6"
+      ]
+    },
+    {
+      "lhs": "arm",
+      "rhs": [
+        "WHEN",
+        "cond",
+        "COLON",
+        "result",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "arm",
+      "rhs": [
+        "OTHERWISE",
+        "COLON",
+        "result",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "row",
+      "rhs": [
+        "WORD",
+        "COMMA",
+        "STRING",
+        "COMMA",
+        "BY",
+        "WORD",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "cond",
+      "rhs": [
+        "atom"
+      ]
+    },
+    {
+      "lhs": "cond",
+      "rhs": [
+        "cond",
+        "AND",
+        "atom"
+      ]
+    },
+    {
+      "lhs": "atom",
+      "rhs": [
+        "IT",
+        "WAS",
+        "WORD"
+      ]
+    },
+    {
+      "lhs": "atom",
+      "rhs": [
+        "THE",
+        "WORD",
+        "IS",
+        "NOT",
+        "BLANK"
+      ]
+    },
+    {
+      "lhs": "atom",
+      "rhs": [
+        "THE",
+        "WORD",
+        "IS",
+        "BLANK"
+      ]
+    },
+    {
+      "lhs": "atom",
+      "rhs": [
+        "THE",
+        "WORD",
+        "IS",
+        "NOT",
+        "OK"
+      ]
+    },
+    {
+      "lhs": "atom",
+      "rhs": [
+        "THE",
+        "WORD",
+        "IS",
+        "OK"
+      ]
+    },
+    {
+      "lhs": "atom",
+      "rhs": [
+        "THE",
+        "WORD",
+        "IS",
+        "ON"
+      ]
+    },
+    {
+      "lhs": "atom",
+      "rhs": [
+        "NO",
+        "WORD",
+        "WAS",
+        "WORD"
+      ]
+    },
+    {
+      "lhs": "atom",
+      "rhs": [
+        "NOTHING",
+        "IS",
+        "WORD"
+      ]
+    },
+    {
+      "lhs": "atom",
+      "rhs": [
+        "THE",
+        "WORD",
+        "IS",
+        "WORD"
+      ]
+    },
+    {
+      "lhs": "result",
+      "rhs": [
+        "STRING",
+        "COMMA",
+        "OR",
+        "STRING",
+        "FOR",
+        "ONE"
+      ]
+    },
+    {
+      "lhs": "result",
+      "rhs": [
+        "NOTHING"
+      ]
+    },
+    {
+      "lhs": "result",
+      "rhs": [
+        "WORD",
+        "STRING"
+      ]
+    },
+    {
+      "lhs": "result",
+      "rhs": [
+        "STRING"
+      ]
+    },
+    {
+      "lhs": "opening",
+      "rhs": [
+        "WORD",
+        "A",
+        "WORD",
+        "SELECTS",
+        "IT",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "submitting",
+      "rhs": [
+        "WORD",
+        "WORD",
+        "IT",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "updating",
+      "rhs": [
+        "WORD",
+        "IS",
+        "NEWLINE",
+        "INDENT",
+        "__updating_plus_7",
+        "DEDENT"
+      ]
+    },
+    {
+      "lhs": "uarm",
+      "rhs": [
+        "WORD",
+        "STARTS",
+        "AGAIN",
+        "FROM",
+        "STRING",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "uarm",
+      "rhs": [
+        "WORD",
+        "WORD",
+        "KEEPS",
+        "IT",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "uarm",
+      "rhs": [
+        "WHEN",
+        "THE",
+        "WORD",
+        "ARRIVES",
+        "COMMA",
+        "SHOW",
+        "IT",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "uarm",
+      "rhs": [
+        "WHEN",
+        "WORD",
+        "FAILS",
+        "COMMA",
+        "SHOW",
+        "THE",
+        "WORD",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "uarm",
+      "rhs": [
+        "WHEN",
+        "THE",
+        "WORD",
+        "HAS",
+        "WORD",
+        "COMMA",
+        "KEEP",
+        "IT",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "uarm",
+      "rhs": [
+        "WHEN",
+        "THE",
+        "WORD",
+        "IS",
+        "WORD",
+        "COMMA",
+        "KEEP",
+        "IT",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "earm",
+      "rhs": [
+        "WORD",
+        "A",
+        "WORD",
+        "AND",
+        "A",
+        "WORD",
+        "FOR",
+        "THAT",
+        "WORD",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "earm",
+      "rhs": [
+        "WORD",
+        "SOME",
+        "WORD",
+        "FOR",
+        "THAT",
+        "WORD",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "earm",
+      "rhs": [
+        "WORD",
+        "A",
+        "WORD",
+        "FOR",
+        "THAT",
+        "WORD",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "rarm",
+      "rhs": [
+        "OK",
+        "WITH",
+        "THAT",
+        "WORD",
+        "AND",
+        "A",
+        "WORD",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "rarm",
+      "rhs": [
+        "WORD",
+        "WITH",
+        "THAT",
+        "WORD",
+        "AND",
+        "A",
+        "WORD",
+        "NEWLINE"
+      ]
+    },
+    {
+      "lhs": "name",
+      "rhs": [
+        "__name_plus_8"
+      ]
+    },
+    {
+      "lhs": "__program_plus_0",
+      "rhs": [
+        "stmt"
+      ]
+    },
+    {
+      "lhs": "__program_plus_0",
+      "rhs": [
+        "__program_plus_0",
+        "stmt"
+      ]
+    },
+    {
+      "lhs": "__a_tail_plus_1",
+      "rhs": [
+        "slot"
+      ]
+    },
+    {
+      "lhs": "__a_tail_plus_1",
+      "rhs": [
+        "__a_tail_plus_1",
+        "slot"
+      ]
+    },
+    {
+      "lhs": "__a_tail_plus_2",
+      "rhs": [
+        "variant"
+      ]
+    },
+    {
+      "lhs": "__a_tail_plus_2",
+      "rhs": [
+        "__a_tail_plus_2",
+        "variant"
+      ]
+    },
+    {
+      "lhs": "__a_tail_plus_3",
+      "rhs": [
+        "rarm"
+      ]
+    },
+    {
+      "lhs": "__a_tail_plus_3",
+      "rhs": [
+        "__a_tail_plus_3",
+        "rarm"
+      ]
+    },
+    {
+      "lhs": "__an_tail_plus_4",
+      "rhs": [
+        "earm"
+      ]
+    },
+    {
+      "lhs": "__an_tail_plus_4",
+      "rhs": [
+        "__an_tail_plus_4",
+        "earm"
+      ]
+    },
+    {
+      "lhs": "__inner_plus_5",
+      "rhs": [
+        "arm"
+      ]
+    },
+    {
+      "lhs": "__inner_plus_5",
+      "rhs": [
+        "__inner_plus_5",
+        "arm"
+      ]
+    },
+    {
+      "lhs": "__inner_plus_6",
+      "rhs": [
+        "row"
+      ]
+    },
+    {
+      "lhs": "__inner_plus_6",
+      "rhs": [
+        "__inner_plus_6",
+        "row"
+      ]
+    },
+    {
+      "lhs": "__updating_plus_7",
+      "rhs": [
+        "uarm"
+      ]
+    },
+    {
+      "lhs": "__updating_plus_7",
+      "rhs": [
+        "__updating_plus_7",
+        "uarm"
+      ]
+    },
+    {
+      "lhs": "__name_plus_8",
+      "rhs": [
+        "WORD"
+      ]
+    },
+    {
+      "lhs": "__name_plus_8",
+      "rhs": [
+        "__name_plus_8",
+        "WORD"
+      ]
+    }
+  ]
+}

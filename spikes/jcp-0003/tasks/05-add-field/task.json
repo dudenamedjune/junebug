@@ -1,0 +1,16 @@
+{
+  "id": "05-add-field",
+  "title": "Add a city field and its check",
+  "kind": "core",
+  "ui": false,
+  "brief": "A member has a name. Add a city field, and a function cityMissing that is true when the city is blank after trimming. A city of spaces is missing. A city of ada is not.",
+  "solution": "solution.jb",
+  "start": "start.jb",
+  "has_case": [],
+  "jb_tests": [
+    "solution.test.jb"
+  ],
+  "ts_tests": [
+    "solution.test.ts"
+  ]
+}

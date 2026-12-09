@@ -1,0 +1,21 @@
+{
+  "id": "02-catalog-book",
+  "title": "Add a book to the catalog",
+  "kind": "phrase-screen",
+  "ui": true,
+  "brief": "Add one book to the search catalog: id moss, title \"moss\", author ada. Leave the four books that are already there.",
+  "solution": "solution.jb",
+  "start": "start.jb",
+  "contains": [
+    "id: \"moss\"",
+    "title: \"moss\"",
+    "author: \"ada\""
+  ],
+  "absent": [],
+  "jb_tests": [
+    "solution.test.jb"
+  ],
+  "ts_tests": [
+    "solution.test.ts"
+  ]
+}

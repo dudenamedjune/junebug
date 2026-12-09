@@ -1,0 +1,1 @@
+On the detail screen, retrying starts again from "river". Make retrying start again from "lamp". Leave the other updating sentences as they are.

@@ -1,0 +1,6 @@
+type Book has
+  title: Text
+
+to kept(books: List of Book, query: Text) gives List of Book
+  let needle be query.lower
+  books.filter(book => needle.isEmpty or book.title.lower.contains(needle))

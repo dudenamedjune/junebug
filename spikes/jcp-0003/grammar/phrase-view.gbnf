@@ -1,0 +1,36 @@
+# token-level GBNF for llama.cpp. Terminals are lexer token names.
+# The indentation lexer is not in this file: it emits INDENT, DEDENT, NEWLINE.
+# inventory view phrases, glossary kinds
+root ::= screen
+screen ::= THE name SCREEN SHOWS NEWLINE INDENT body DEDENT
+body ::= __body_plus_0
+item ::= branch | otherwise | scrolling | each | field_line | switch_line | button_line | link_line | plain
+branch ::= WHEN cond NEWLINE INDENT body DEDENT
+otherwise ::= OTHERWISE NEWLINE INDENT body DEDENT
+cond ::= THE name IS name | name
+scrolling ::= SCROLLING NEWLINE INDENT body DEDENT
+each ::= EACH WORD WORD AS A ROW COLON ITS nametok COMMA THEN ITS nametok NEWLINE INDENT TAPPING OPENS IT NEWLINE DEDENT
+field_line ::= field_head NEWLINE INDENT TYPING SETS THE name NEWLINE DEDENT
+field_head ::= A FIELD FOR THE name COMMA HINTING STRING
+switch_line ::= switch_head NEWLINE INDENT SWITCHING SETS THE name NEWLINE DEDENT
+switch_head ::= A SWITCH FOR THE name COMMA STRING
+button_line ::= button_head NEWLINE INDENT press NEWLINE DEDENT
+button_head ::= A BUTTON STRING
+link_line ::= link_head NEWLINE INDENT press NEWLINE DEDENT
+link_head ::= A LINK STRING
+press ::= PRESSING SUBMITS | PRESSING RETRIES | PRESSING GOES BACK
+plain ::= widget NEWLINE
+widget ::= title | text | label | picture | gap | rule | waiting
+title ::= THE TITLE STRING
+text ::= THE name tail
+tail ::= COMMA IN SMALL PRINT beside_tail | COMMA AS THE TITLE beside_tail | COMMA AS A LABEL beside_tail | COMMA AS AN ERROR beside_tail | COMMA AS BODY beside_tail | COMMA BESIDE widget | 
+beside_tail ::= COMMA BESIDE widget | 
+label ::= A LABEL STRING
+picture ::= A PICTURE OF THE name COMMA DESCRIBED AS THE name
+gap ::= A GAP
+rule ::= A RULE
+waiting ::= WAITING ON STRING
+name ::= __name_plus_1
+nametok ::= WORD | TITLE | LINE | ERROR
+__body_plus_0 ::= item | __body_plus_0 item
+__name_plus_1 ::= nametok | __name_plus_1 nametok

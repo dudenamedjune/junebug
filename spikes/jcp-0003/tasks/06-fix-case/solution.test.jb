@@ -1,0 +1,13 @@
+type Save is one of
+  saving
+  failed(detail: Text)
+  saved
+
+to label(state: Save) gives Text
+  match state
+    saving => "saving"
+    failed(detail) => detail
+    saved => "saved"
+
+test "a failure shows its detail"
+  expect(label(Save.failed(detail: "offline")), "offline")

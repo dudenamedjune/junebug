@@ -31,6 +31,32 @@ jobs:
           python spikes/jcp-0001/test_view.py
           python spikes/jcp-0001/test_logic.py
 
+  jcp-0003:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: install python tools
+        run: pip install -r requirements.txt
+      - name: clang and wasm-ld
+        run: sudo apt-get update && sudo apt-get install -y clang lld-18
+      - name: web tools and chromium
+        working-directory: spikes/jcp-0001/web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: task dependencies
+        working-directory: spikes/jcp-0003
+        run: npm ci
+      - name: JCP-0003 proofs and budgets
+        run: python3 spikes/jcp-0003/gate.py
+
   spike-web:
     runs-on: ubuntu-latest
     defaults:

@@ -1,0 +1,8 @@
+to classify(size: Int) gives Text
+  if size > 100
+    if size > 1000
+      "huge"
+    else
+      "big"
+  else
+    "small"

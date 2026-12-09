@@ -1,0 +1,1 @@
+A save is saving, failed with a detail, or saved. afterHearing takes the save and a detail. Hearing while saving becomes failed with that detail. Hearing while failed or saved keeps the save.

@@ -1,0 +1,15 @@
+{
+  "id": "07-list-filter",
+  "title": "Keep books whose title contains the query",
+  "kind": "core",
+  "ui": false,
+  "brief": "Add kept, which takes books and a query and returns the books whose title contains the query, ignoring case. An empty query keeps every book.",
+  "solution": "solution.jb",
+  "start": "start.jb",
+  "jb_tests": [
+    "solution.test.jb"
+  ],
+  "ts_tests": [
+    "solution.test.ts"
+  ]
+}

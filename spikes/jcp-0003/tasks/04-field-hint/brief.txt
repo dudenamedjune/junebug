@@ -1,0 +1,1 @@
+The search field hints "search books". Change the hint to "find a book". Leave the field bound to the query.

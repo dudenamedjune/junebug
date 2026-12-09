@@ -1,0 +1,2605 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "junebug-program",
+  "title": "junebug program token tree",
+  "$ref": "#/$defs/root",
+  "$defs": {
+    "program": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "program"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/__program_plus_0"
+            }
+          ],
+          "minItems": 1,
+          "maxItems": 1
+        }
+      }
+    },
+    "stmt": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "stmt"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/a_stmt"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/an_stmt"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/the_stmt"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/opening"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/submitting"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/updating"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "a_stmt": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "a_stmt"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "A"
+            },
+            {
+              "const": "WORD"
+            },
+            {
+              "$ref": "#/$defs/a_tail"
+            }
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        }
+      }
+    },
+    "a_tail": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "a_tail"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "IS"
+                },
+                {
+                  "const": "NEWLINE"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/__a_tail_plus_1"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 5,
+              "maxItems": 5
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "IS"
+                },
+                {
+                  "const": "ONE"
+                },
+                {
+                  "const": "OF"
+                },
+                {
+                  "const": "NEWLINE"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/__a_tail_plus_2"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 7,
+              "maxItems": 7
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "STARTS"
+                },
+                {
+                  "const": "AS"
+                },
+                {
+                  "const": "NEWLINE"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/__a_tail_plus_1"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 6,
+              "maxItems": 6
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "STARTS"
+                },
+                {
+                  "const": "FROM"
+                },
+                {
+                  "const": "A"
+                },
+                {
+                  "$ref": "#/$defs/name"
+                },
+                {
+                  "const": "AS"
+                },
+                {
+                  "const": "NEWLINE"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/__a_tail_plus_1"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 9,
+              "maxItems": 9
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "FROM"
+                },
+                {
+                  "const": "A"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "IS"
+                },
+                {
+                  "const": "NEWLINE"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/__a_tail_plus_1"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 9,
+              "maxItems": 9
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "FOR"
+                },
+                {
+                  "const": "SOME"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "IS"
+                },
+                {
+                  "const": "ONE"
+                },
+                {
+                  "const": "OF"
+                },
+                {
+                  "const": "NEWLINE"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/__a_tail_plus_3"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 10,
+              "maxItems": 10
+            }
+          ]
+        }
+      }
+    },
+    "an_stmt": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "an_stmt"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "AN"
+            },
+            {
+              "const": "WORD"
+            },
+            {
+              "$ref": "#/$defs/an_tail"
+            }
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        }
+      }
+    },
+    "an_tail": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "an_tail"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "IS"
+                },
+                {
+                  "const": "NEWLINE"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/__a_tail_plus_1"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 5,
+              "maxItems": 5
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "IS"
+                },
+                {
+                  "const": "ONE"
+                },
+                {
+                  "const": "OF"
+                },
+                {
+                  "const": "NEWLINE"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/__a_tail_plus_2"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 7,
+              "maxItems": 7
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "IS"
+                },
+                {
+                  "const": "OK"
+                },
+                {
+                  "const": "WHEN"
+                },
+                {
+                  "const": "IT"
+                },
+                {
+                  "const": "CONTAINS"
+                },
+                {
+                  "const": "STRING"
+                },
+                {
+                  "const": "AND"
+                },
+                {
+                  "const": "IT"
+                },
+                {
+                  "const": "CONTAINS"
+                },
+                {
+                  "const": "STRING"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 11,
+              "maxItems": 11
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "FOR"
+                },
+                {
+                  "const": "SOME"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "IS"
+                },
+                {
+                  "const": "ONE"
+                },
+                {
+                  "const": "OF"
+                },
+                {
+                  "const": "NEWLINE"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/__an_tail_plus_4"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 10,
+              "maxItems": 10
+            }
+          ]
+        }
+      }
+    },
+    "variant": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "variant"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "WORD"
+            },
+            {
+              "$ref": "#/$defs/variant_tail"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "variant_tail": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "variant_tail"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "A"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "COMMA"
+                },
+                {
+                  "const": "WITH"
+                },
+                {
+                  "$ref": "#/$defs/article"
+                },
+                {
+                  "$ref": "#/$defs/name"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 5,
+              "maxItems": 5
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "slot": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "slot"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/article"
+            },
+            {
+              "$ref": "#/$defs/name"
+            },
+            {
+              "const": "COMMA"
+            },
+            {
+              "$ref": "#/$defs/value"
+            },
+            {
+              "const": "NEWLINE"
+            }
+          ],
+          "minItems": 5,
+          "maxItems": 5
+        }
+      }
+    },
+    "value": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "value"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "TEXT"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "A"
+                },
+                {
+                  "const": "YES"
+                },
+                {
+                  "const": "OR"
+                },
+                {
+                  "const": "NO"
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "A"
+                },
+                {
+                  "const": "WORD"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "STRING"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "OFF"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "NO"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "THAT"
+                },
+                {
+                  "$ref": "#/$defs/name"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "THE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "OF"
+                },
+                {
+                  "const": "THE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "AT"
+                },
+                {
+                  "const": "NUMBER"
+                }
+              ],
+              "minItems": 7,
+              "maxItems": 7
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "THE"
+                },
+                {
+                  "$ref": "#/$defs/name"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "WORD"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "article": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "article"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "A"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "AN"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "THE"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "the_stmt": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "the_stmt"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "THE"
+            },
+            {
+              "const": "WORD"
+            },
+            {
+              "$ref": "#/$defs/the_after"
+            }
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        }
+      }
+    },
+    "the_after": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "the_after"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "IS"
+                },
+                {
+                  "$ref": "#/$defs/the_is"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "WORD"
+                },
+                {
+                  "$ref": "#/$defs/the_rest"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "OF"
+                },
+                {
+                  "$ref": "#/$defs/the_of"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "the_is": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "the_is"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "STRING"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "ACCEPTED"
+                },
+                {
+                  "const": "WHEN"
+                },
+                {
+                  "$ref": "#/$defs/cond"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "NEWLINE"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/inner"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4
+            }
+          ]
+        }
+      }
+    },
+    "the_rest": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "the_rest"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "A"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "COMMA"
+                },
+                {
+                  "const": "IGNORING"
+                },
+                {
+                  "const": "CASE"
+                },
+                {
+                  "const": "COMMA"
+                },
+                {
+                  "const": "ARE"
+                },
+                {
+                  "const": "THE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "WHOSE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "OR"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "CONTAINS"
+                },
+                {
+                  "const": "THE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "COMMA"
+                },
+                {
+                  "const": "OR"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "WHEN"
+                },
+                {
+                  "const": "THE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "IS"
+                },
+                {
+                  "const": "BLANK"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 27,
+              "maxItems": 27
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "ARE"
+                },
+                {
+                  "const": "THE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "THE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 7,
+              "maxItems": 7
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "IS"
+                },
+                {
+                  "const": "NEWLINE"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/inner"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 5,
+              "maxItems": 5
+            }
+          ]
+        }
+      }
+    },
+    "the_of": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "the_of"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "AN"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "IS"
+                },
+                {
+                  "const": "THE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "OF"
+                },
+                {
+                  "const": "THE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "WHOSE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "IS"
+                },
+                {
+                  "const": "THAT"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "COMMA"
+                },
+                {
+                  "const": "OR"
+                },
+                {
+                  "const": "ELSE"
+                },
+                {
+                  "const": "THE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 20,
+              "maxItems": 20
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "A"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "AT"
+                },
+                {
+                  "const": "AN"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "IS"
+                },
+                {
+                  "const": "THE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "ON"
+                },
+                {
+                  "const": "STRING"
+                },
+                {
+                  "const": "COMMA"
+                },
+                {
+                  "const": "AT"
+                },
+                {
+                  "const": "THAT"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "COMMA"
+                },
+                {
+                  "const": "OR"
+                },
+                {
+                  "const": "ELSE"
+                },
+                {
+                  "const": "STRING"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 20,
+              "maxItems": 20
+            }
+          ]
+        }
+      }
+    },
+    "inner": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "inner"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__inner_plus_5"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__inner_plus_6"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "arm": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "arm"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "WHEN"
+                },
+                {
+                  "$ref": "#/$defs/cond"
+                },
+                {
+                  "const": "COLON"
+                },
+                {
+                  "$ref": "#/$defs/result"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 5,
+              "maxItems": 5
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "OTHERWISE"
+                },
+                {
+                  "const": "COLON"
+                },
+                {
+                  "$ref": "#/$defs/result"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4
+            }
+          ]
+        }
+      }
+    },
+    "row": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "row"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "WORD"
+            },
+            {
+              "const": "COMMA"
+            },
+            {
+              "const": "STRING"
+            },
+            {
+              "const": "COMMA"
+            },
+            {
+              "const": "BY"
+            },
+            {
+              "const": "WORD"
+            },
+            {
+              "const": "NEWLINE"
+            }
+          ],
+          "minItems": 7,
+          "maxItems": 7
+        }
+      }
+    },
+    "cond": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "cond"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/atom"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/cond"
+                },
+                {
+                  "const": "AND"
+                },
+                {
+                  "$ref": "#/$defs/atom"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "atom": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "atom"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "IT"
+                },
+                {
+                  "const": "WAS"
+                },
+                {
+                  "const": "WORD"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "THE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "IS"
+                },
+                {
+                  "const": "NOT"
+                },
+                {
+                  "const": "BLANK"
+                }
+              ],
+              "minItems": 5,
+              "maxItems": 5
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "THE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "IS"
+                },
+                {
+                  "const": "BLANK"
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "THE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "IS"
+                },
+                {
+                  "const": "NOT"
+                },
+                {
+                  "const": "OK"
+                }
+              ],
+              "minItems": 5,
+              "maxItems": 5
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "THE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "IS"
+                },
+                {
+                  "const": "OK"
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "THE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "IS"
+                },
+                {
+                  "const": "ON"
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "NO"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "WAS"
+                },
+                {
+                  "const": "WORD"
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "NOTHING"
+                },
+                {
+                  "const": "IS"
+                },
+                {
+                  "const": "WORD"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "THE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "IS"
+                },
+                {
+                  "const": "WORD"
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4
+            }
+          ]
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "result"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "STRING"
+                },
+                {
+                  "const": "COMMA"
+                },
+                {
+                  "const": "OR"
+                },
+                {
+                  "const": "STRING"
+                },
+                {
+                  "const": "FOR"
+                },
+                {
+                  "const": "ONE"
+                }
+              ],
+              "minItems": 6,
+              "maxItems": 6
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "NOTHING"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "STRING"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "STRING"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "opening": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "opening"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "WORD"
+            },
+            {
+              "const": "A"
+            },
+            {
+              "const": "WORD"
+            },
+            {
+              "const": "SELECTS"
+            },
+            {
+              "const": "IT"
+            },
+            {
+              "const": "NEWLINE"
+            }
+          ],
+          "minItems": 6,
+          "maxItems": 6
+        }
+      }
+    },
+    "submitting": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "submitting"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "WORD"
+            },
+            {
+              "const": "WORD"
+            },
+            {
+              "const": "IT"
+            },
+            {
+              "const": "NEWLINE"
+            }
+          ],
+          "minItems": 4,
+          "maxItems": 4
+        }
+      }
+    },
+    "updating": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "updating"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "WORD"
+            },
+            {
+              "const": "IS"
+            },
+            {
+              "const": "NEWLINE"
+            },
+            {
+              "const": "INDENT"
+            },
+            {
+              "$ref": "#/$defs/__updating_plus_7"
+            },
+            {
+              "const": "DEDENT"
+            }
+          ],
+          "minItems": 6,
+          "maxItems": 6
+        }
+      }
+    },
+    "uarm": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "uarm"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "STARTS"
+                },
+                {
+                  "const": "AGAIN"
+                },
+                {
+                  "const": "FROM"
+                },
+                {
+                  "const": "STRING"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 6,
+              "maxItems": 6
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "KEEPS"
+                },
+                {
+                  "const": "IT"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 5,
+              "maxItems": 5
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "WHEN"
+                },
+                {
+                  "const": "THE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "ARRIVES"
+                },
+                {
+                  "const": "COMMA"
+                },
+                {
+                  "const": "SHOW"
+                },
+                {
+                  "const": "IT"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 8,
+              "maxItems": 8
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "WHEN"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "FAILS"
+                },
+                {
+                  "const": "COMMA"
+                },
+                {
+                  "const": "SHOW"
+                },
+                {
+                  "const": "THE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 8,
+              "maxItems": 8
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "WHEN"
+                },
+                {
+                  "const": "THE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "HAS"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "COMMA"
+                },
+                {
+                  "const": "KEEP"
+                },
+                {
+                  "const": "IT"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 9,
+              "maxItems": 9
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "WHEN"
+                },
+                {
+                  "const": "THE"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "IS"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "COMMA"
+                },
+                {
+                  "const": "KEEP"
+                },
+                {
+                  "const": "IT"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 9,
+              "maxItems": 9
+            }
+          ]
+        }
+      }
+    },
+    "earm": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "earm"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "A"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "AND"
+                },
+                {
+                  "const": "A"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "FOR"
+                },
+                {
+                  "const": "THAT"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 10,
+              "maxItems": 10
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "SOME"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "FOR"
+                },
+                {
+                  "const": "THAT"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 7,
+              "maxItems": 7
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "A"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "FOR"
+                },
+                {
+                  "const": "THAT"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 7,
+              "maxItems": 7
+            }
+          ]
+        }
+      }
+    },
+    "rarm": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "rarm"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "OK"
+                },
+                {
+                  "const": "WITH"
+                },
+                {
+                  "const": "THAT"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "AND"
+                },
+                {
+                  "const": "A"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 8,
+              "maxItems": 8
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "WITH"
+                },
+                {
+                  "const": "THAT"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "AND"
+                },
+                {
+                  "const": "A"
+                },
+                {
+                  "const": "WORD"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 8,
+              "maxItems": 8
+            }
+          ]
+        }
+      }
+    },
+    "name": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "name"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/__name_plus_8"
+            }
+          ],
+          "minItems": 1,
+          "maxItems": 1
+        }
+      }
+    },
+    "__program_plus_0": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__program_plus_0"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/stmt"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__program_plus_0"
+                },
+                {
+                  "$ref": "#/$defs/stmt"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "__a_tail_plus_1": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__a_tail_plus_1"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/slot"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__a_tail_plus_1"
+                },
+                {
+                  "$ref": "#/$defs/slot"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "__a_tail_plus_2": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__a_tail_plus_2"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/variant"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__a_tail_plus_2"
+                },
+                {
+                  "$ref": "#/$defs/variant"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "__a_tail_plus_3": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__a_tail_plus_3"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/rarm"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__a_tail_plus_3"
+                },
+                {
+                  "$ref": "#/$defs/rarm"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "__an_tail_plus_4": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__an_tail_plus_4"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/earm"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__an_tail_plus_4"
+                },
+                {
+                  "$ref": "#/$defs/earm"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "__inner_plus_5": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__inner_plus_5"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/arm"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__inner_plus_5"
+                },
+                {
+                  "$ref": "#/$defs/arm"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "__inner_plus_6": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__inner_plus_6"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/row"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__inner_plus_6"
+                },
+                {
+                  "$ref": "#/$defs/row"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "__updating_plus_7": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__updating_plus_7"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/uarm"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__updating_plus_7"
+                },
+                {
+                  "$ref": "#/$defs/uarm"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "__name_plus_8": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__name_plus_8"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "WORD"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__name_plus_8"
+                },
+                {
+                  "const": "WORD"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "root": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "root"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/program"
+            }
+          ],
+          "minItems": 1,
+          "maxItems": 1
+        }
+      }
+    }
+  }
+}

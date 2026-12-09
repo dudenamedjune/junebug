@@ -1,0 +1,12 @@
+to classify(size: Int) gives Text
+  if size > 1000
+    "huge"
+  else if size > 100
+    "big"
+  else
+    "small"
+
+test "the decision is one flat list"
+  expect(classify(1001), "huge")
+  expect(classify(101), "big")
+  expect(classify(10), "small")
