@@ -1,0 +1,20 @@
+book | id text | title text | author text
+search | query text | selected text
+action | open id
+catalog
+river | "the river" | june
+lamp | "a lamp in the stacks" | sam
+salt | "salt and paper" | june
+quiet | "quiet hours" | ada
+books = catalog where title ~ query or author ~ query
+found = books
+status
+0 | "no books match"
+1 | "1 book"
+n | "{n} books"
+title id = title where id else id
+selected
+blank |
+else | selected {title}
+open id -> selected = id
+start | query "" | selected ""

@@ -1,0 +1,20 @@
+what is a book? an id, a title, and an author.
+what does a search remember? the query and the selected id.
+what can happen? opening a book.
+what is on the shelf?
+  "the river" by june, id river.
+  "a lamp in the stacks" by sam, id lamp.
+  "salt and paper" by june, id salt.
+  "quiet hours" by ada, id quiet.
+which books match a query? the shelf books whose title or author contains the query, ignoring case.
+which books are found? the books that match the query.
+what does the status line say?
+  when none match, no books match.
+  when one matches, 1 book.
+  when many match, the count and then books.
+what is the title of an id? the title of the book with that id, or else the id.
+what does the selected line say?
+  when nothing is selected, nothing.
+  otherwise selected, then the title.
+what does opening a book do? it selects that book.
+what is a new search? an empty query and nothing selected.

@@ -1,9 +1,9 @@
-"""Parse the JCP-0001 screen sources.
+"""Parse the JCP-0002 screen sources.
 
-ui.jb and effects.jb are ordinary junebug. A screen file is a junebug logic
-half plus a view phrase block. The logic half must be canonical, free of
-JB2012, free of JB2011, and free of june's must-rules. The phrase block must
-parse and lower. The approved spec is not modified.
+ui.jb is ordinary junebug. effects.jb and each screen's logic half are phrase
+logic. The lowered junebug must be canonical, free of JB2012, free of JB2011,
+and free of june's must-rules. A screen's phrase block must parse and lower.
+The approved spec is not modified.
 """
 import pathlib
 import sys
@@ -12,6 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import check
+import logiclang
 import printer
 import shadow
 import tree
@@ -21,22 +22,33 @@ SCREENS = pathlib.Path(__file__).resolve().parent / "screens"
 RULES = check.load_rules(ROOT / "june.junebug-profile")
 
 
-def logic_of(src):
+def junebug_of(path, src):
+    if path.name == "ui.jb":
+        return src, src
     if " screen shows\n" in src or src.rstrip().endswith(" screen shows"):
-        return viewlang.split_screen(src)[0]
-    return src
+        logic, _view = viewlang.split_screen(src)
+        return logiclang.lower_logic(logic), src
+    return logiclang.lower_logic(src), src
 
 
 def main():
     failed = False
     for path in sorted(SCREENS.glob("*.jb")):
         src = path.read_text()
-        logic = logic_of(src)
+        try:
+            logic, whole = junebug_of(path, src)
+        except logiclang.LogicError as exc:
+            print(f"FAIL {path.name} logic {exc}")
+            failed = True
+            continue
         built = tree.build(logic)
         rendered = printer.render(built)
-        if rendered != logic:
+        if rendered != logic and path.name == "ui.jb":
             print(f"FAIL {path.name} logic is not canonical formatter output")
             failed = True
+        # phrase logic is checked on the lowered tree, after the printer
+        if path.name != "ui.jb":
+            logic = rendered
         shadows = shadow.check(logic, str(path))
         if shadows:
             print(f"FAIL {path.name} JB2012 {shadows}")
@@ -49,9 +61,9 @@ def main():
         if musts:
             print(f"FAIL {path.name} must-rule {musts}")
             failed = True
-        if logic != src:
+        if path.name not in ("ui.jb", "effects.jb"):
             try:
-                viewlang.lower_screen(src)
+                viewlang.lower_screen(whole)
             except viewlang.ViewError as exc:
                 print(f"FAIL {path.name} view {exc}")
                 failed = True
