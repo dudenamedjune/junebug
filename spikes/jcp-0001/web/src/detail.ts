@@ -2,9 +2,9 @@ import type { Effect, Node, Receipt } from "./node.ts";
 
 /**
  * Hand-lowering of screens/detail.jb.
- * The ready title is the phrase `the title, as the title` on screens/detail.jb line 63.
+ * The ready title is the phrase `the title, as the title` on screens/detail.jb line 49.
  */
-export const READY_TITLE = { file: "screens/detail.jb", line: 63 };
+export const READY_TITLE = { file: "screens/detail.jb", line: 49 };
 
 export type Status = { kind: "loading" } | { kind: "failed"; detail: string } | { kind: "ready" };
 
@@ -99,7 +99,7 @@ export function failedView(detail: string): Node<DetailAction> {
 }
 
 export function readyView(state: Detail): Node<DetailAction> {
-  // jb:screens/detail.jb:63
+  // jb:screens/detail.jb:49
   if (crashRequested()) crashNow();
   return {
     kind: "scrolling",

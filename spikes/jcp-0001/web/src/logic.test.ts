@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { request, setCrashForTest, start as startDetail, update as updateDetail, view as viewDetail } from "./detail.ts";
+import { READY_TITLE, request, setCrashForTest, start as startDetail, update as updateDetail, view as viewDetail } from "./detail.ts";
 import { start as startJoin, update as updateJoin, view as viewJoin } from "./join.ts";
 import type { Node } from "./node.ts";
 import { KINDS } from "./node.ts";
@@ -125,7 +125,7 @@ test("an effect that is still in the list is not started again", () => {
 test("a forced crash names the title line in detail.jb", () => {
   const source = readFileSync(new URL("../../screens/detail.jb", import.meta.url), "utf8");
   const line = source.split("\n").findIndex((item) => item.includes("the title, as the title")) + 1;
-  assert.equal(line, 63);
+  assert.equal(line, READY_TITLE.line);
   setCrashForTest(true);
   try {
     const ready = updateDetail(startDetail("river"), {
@@ -133,7 +133,7 @@ test("a forced crash names the title line in detail.jb", () => {
       receipt: { kind: "ok", reply: "book", value: "the river|june|a short book" },
     });
     assert.throws(() => viewDetail(ready), (error: unknown) => {
-      assert.equal((error as Error & { jb?: string }).jb, "screens/detail.jb:63");
+      assert.equal((error as Error & { jb?: string }).jb, `${READY_TITLE.file}:${READY_TITLE.line}`);
       return true;
     });
   } finally {
