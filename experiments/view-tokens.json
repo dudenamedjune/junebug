@@ -1,0 +1,50 @@
+{
+ "tokenizers": [
+  "cl100k_base",
+  "o200k_base",
+  "qwen2.5-coder",
+  "deepseek-v3",
+  "mistral-nemo",
+  "llama-3"
+ ],
+ "counts": {
+  "junebug": {
+   "cl100k_base": 1663,
+   "o200k_base": 1672,
+   "qwen2.5-coder": 1663,
+   "deepseek-v3": 1739,
+   "mistral-nemo": 1703,
+   "llama-3": 1663
+  },
+  "JSX": {
+   "cl100k_base": 1077,
+   "o200k_base": 1119,
+   "qwen2.5-coder": 1077,
+   "deepseek-v3": 1111,
+   "mistral-nemo": 1141,
+   "llama-3": 1077
+  },
+  "SwiftUI": {
+   "cl100k_base": 941,
+   "o200k_base": 958,
+   "qwen2.5-coder": 941,
+   "deepseek-v3": 982,
+   "mistral-nemo": 978,
+   "llama-3": 941
+  },
+  "Compose": {
+   "cl100k_base": 1093,
+   "o200k_base": 1108,
+   "qwen2.5-coder": 1093,
+   "deepseek-v3": 1223,
+   "mistral-nemo": 1142,
+   "llama-3": 1093
+  }
+ },
+ "chars": {
+  "junebug": 6369,
+  "JSX": 4002,
+  "SwiftUI": 4322,
+  "Compose": 5146
+ }
+}

@@ -23,4 +23,6 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python experiments/tokens.py     # token tables (downloads tokenizer files on first run)
 ```
 
-github actions runs `tools/conformance.py` and `tools/build_spec.py --check` on every push and pull request (`.github/workflows/ci.yml`). the suite is 105 checks, and a red run does not merge.
+github actions runs `tools/conformance.py` and `tools/build_spec.py --check` on every push and pull request (`.github/workflows/ci.yml`). the suite is 107 checks, and a red run does not merge.
+
+JCP-0001 is a draft in `changes/JCP-0001.md`. it is not part of the approved spec. the evidence is under `spikes/jcp-0001`.

@@ -1,0 +1,55 @@
+-- a searchable list. the query is state. the rows are derived.
+type Book has
+  id: Text
+  title: Text
+  author: Text
+
+type Search has
+  query: Text
+  selected: Text
+
+type Action is one of
+  edit(field: Text, value: Text)
+  open(id: Text)
+
+let catalog be [Book(id: "river", title: "the river", author: "june"), Book(id: "lamp", title: "a lamp in the stacks", author: "sam"), Book(id: "salt", title: "salt and paper", author: "june"), Book(id: "quiet", title: "quiet hours", author: "ada")]
+
+to matches(query: Text) gives List of Book
+  let needle be query.trimmed.lower
+  catalog.filter(book => needle.isEmpty or book.title.lower.contains(needle) or book.author.lower.contains(needle))
+
+to row(book: Book) gives Row of Action
+  Row(key: book.id, title: book.title, subtitle: book.author, action: Action.open(id: book.id))
+
+to statusLine(found: List of Book) gives Text
+  if found.isEmpty
+    "no books match"
+  else if found.count is 1
+    "1 book"
+  else
+    "{found.count} books"
+
+to titleOf(id: Text) gives Text
+  catalog.filter(book => book.id is id).first.map(book => book.title) or else id
+
+to selectedLine(state: Search) gives Text
+  if state.selected.isEmpty
+    ""
+  else
+    "selected: {titleOf(state.selected)}"
+
+to view(state: Search) gives Node of Action
+  let found be matches(state.query)
+  Node.stack(axis: Axis.down, children: [Node.text(value: "shelf", role: Role.title), Node.input(field: "query", value: state.query, placeholder: "search books"), Node.stack(axis: Axis.across, children: [Node.text(value: statusLine(found), role: Role.caption), Node.text(value: selectedLine(state), role: Role.body)]), Node.scroll(child: Node.list(rows: found.map(book => row(book))))])
+
+to update(state: Search, action: Action) gives Search
+  match action
+    edit(field, value) =>
+      if field is "query"
+        state with (query: value)
+      else
+        state
+    open(id) => state with (selected: id)
+
+to start gives Search
+  Search(query: "", selected: "")
