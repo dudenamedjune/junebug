@@ -472,6 +472,23 @@ def logic_names(logic, screen):
     return {"fields": fields, "functions": functions, "payloads": set(), "state": screen}
 
 
+def expand_text(src):
+    """Print the update arms a phrase declares and the source does not write."""
+    lowered = lower_screen(src)
+    lines = [f"derived for {lowered['screen']}"]
+    if not lowered["derived"]:
+        lines.append("  (none)")
+    for arm in lowered["derived"]:
+        field = arm["field"]
+        if arm["action"] == "edit":
+            lines.append(f"  edit({field}: Text) => state with ({field}: {field})")
+        elif arm["action"] == "toggle":
+            lines.append(f"  toggle({field}: Bool) => state with ({field}: {field})")
+        else:
+            raise ViewError(f"cannot expand {arm['action']}")
+    return "\n".join(lines) + "\n"
+
+
 def lower_screen(src):
     logic, view = split_screen(src)
     tree = parse_view(view)
@@ -532,3 +549,11 @@ VOCABULARY = [
     "when the <field> is <case>",
     "otherwise",
 ]
+
+
+if __name__ == "__main__":
+    import sys
+    if len(sys.argv) == 3 and sys.argv[1] == "--expand":
+        sys.stdout.write(expand_text(open(sys.argv[2], encoding="utf-8").read()))
+    else:
+        raise SystemExit("usage: viewlang.py --expand FILE")

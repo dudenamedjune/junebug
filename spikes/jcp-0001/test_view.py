@@ -76,6 +76,15 @@ def main():
     sentences.parse((CANDIDATES / "search-sentences.jb").read_text())
     stage = Lark(STAGE, parser="lalr")
     stage.parse((CANDIDATES / "search-stage.jb").read_text())
+    expanded = viewlang.expand_text(search)
+    if "edit(query: Text) => state with (query: query)" not in expanded:
+        raise SystemExit(expanded)
+    join = viewlang.expand_text(load("join.jb"))
+    for arm in ("edit(name: Text)", "edit(email: Text)", "toggle(news: Bool)"):
+        if arm not in join:
+            raise SystemExit(join)
+    if viewlang.expand_text(load("detail.jb")).strip().endswith("(none)") is False:
+        raise SystemExit("detail has no derived arm")
     print("view phrases: 3 screens lower, golden matches, effect word rejected, two other candidates parse")
 
 
