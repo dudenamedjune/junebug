@@ -7,13 +7,13 @@ fun startJoin() = Join("", "", false, false)
 private fun emailOk(email: String) = email.contains("@") && email.contains(".")
 
 fun updateJoin(state: Join, kind: String, field: String = "", value: String = "", flag: Boolean = false): Join = when (kind) {
-    "edit" -> when (field) {
+    "typing" -> when (field) {
         "name" -> state.copy(name = value)
         "email" -> state.copy(email = value)
         else -> state
     }
-    "toggle" -> if (field == "news") state.copy(news = flag) else state
-    "submit" -> state.copy(submitted = true)
+    "switching" -> if (field == "news") state.copy(news = flag) else state
+    "submitting" -> state.copy(submitted = true)
     else -> state
 }
 
@@ -24,7 +24,7 @@ fun viewJoin(state: Join): Node {
         return Node.Stack("down", listOf(
             Node.Text("you are on the list", "title"),
             Node.Text(state.name, "body"),
-            Node.Text(news, "caption"),
+            Node.Text(news, "smallPrint"),
         ))
     }
     val nameError = if (state.submitted && state.name.trim().isEmpty()) "name is required" else ""
@@ -32,13 +32,13 @@ fun viewJoin(state: Join): Node {
     return Node.Stack("down", listOf(
         Node.Text("join the shelf", "title"),
         Node.Text("name", "label"),
-        Node.Input("name", state.name, "ada lovelace"),
+        Node.Field("name", state.name, "ada lovelace"),
         Node.Text(nameError, "error"),
         Node.Text("email", "label"),
-        Node.Input("email", state.email, "ada@shelf.test"),
+        Node.Field("email", state.email, "ada@shelf.test"),
         Node.Text(emailError, "error"),
-        Node.Toggle("news", state.news, "write to me"),
-        Node.Space(8),
+        Node.Switch("news", state.news, "write to me"),
+        Node.Gap(8),
         Node.Button("join", true),
     ))
 }
@@ -67,9 +67,9 @@ fun viewSearch(state: Search): Node {
     val selected = if (state.selected.isEmpty()) "" else "selected: ${catalog.find { it.id == state.selected }?.title ?: state.selected}"
     return Node.Stack("down", listOf(
         Node.Text("shelf", "title"),
-        Node.Input("query", state.query, "search books"),
-        Node.Stack("across", listOf(Node.Text(status, "caption"), Node.Text(selected, "body"))),
-        Node.Scroll(Node.ListRows(found.map { Node.Row(it.id, it.title, it.author) })),
+        Node.Field("query", state.query, "search books"),
+        Node.Stack("beside", listOf(Node.Text(status, "smallPrint"), Node.Text(selected, "body"))),
+        Node.Scrolling(Node.ListRows(found.map { Node.Row(it.id, it.title, it.author) })),
     ))
 }
 
@@ -80,17 +80,17 @@ fun startDetail(bookId: String) = Detail(bookId, "", "", "", "loading", "")
 fun requestUrl(state: Detail): String? = if (state.status == "loading") "shelf:/books/${state.bookId}" else null
 
 fun viewDetail(state: Detail): Node = when (state.status) {
-    "loading" -> Node.Stack("down", listOf(Node.Busy("loading"), Node.Text("loading the book", "caption")))
+    "loading" -> Node.Stack("down", listOf(Node.Waiting("loading"), Node.Text("loading the book", "smallPrint")))
     "failed" -> Node.Stack("down", listOf(
         Node.Text("could not load the book", "title"),
         Node.Text(state.error, "error"),
         Node.Button("retry", true),
     ))
-    else -> Node.Scroll(Node.Stack("down", listOf(
-        Node.Image("shelf:/books/${state.bookId}/cover", state.title),
+    else -> Node.Scrolling(Node.Stack("down", listOf(
+        Node.Picture("shelf:/books/${state.bookId}/cover", state.title),
         Node.Text(state.title, "title"),
         Node.Text(state.author, "body"),
-        Node.Divider,
+        Node.Rule,
         Node.Text(state.summary, "body"),
         Node.Link("back to the shelf"),
     )))

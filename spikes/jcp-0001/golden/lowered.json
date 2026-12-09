@@ -27,7 +27,7 @@
             "value": {
               "call": "newsLine"
             },
-            "role": "caption"
+            "role": "smallPrint"
           }
         ]
       },
@@ -50,12 +50,12 @@
             "role": "label"
           },
           {
-            "kind": "input",
+            "kind": "field",
             "field": "name",
             "value": {
               "state": "name"
             },
-            "placeholder": "ada lovelace"
+            "hint": "ada lovelace"
           },
           {
             "kind": "text",
@@ -72,12 +72,12 @@
             "role": "label"
           },
           {
-            "kind": "input",
+            "kind": "field",
             "field": "email",
             "value": {
               "state": "email"
             },
-            "placeholder": "ada@shelf.test"
+            "hint": "ada@shelf.test"
           },
           {
             "kind": "text",
@@ -87,7 +87,7 @@
             "role": "error"
           },
           {
-            "kind": "toggle",
+            "kind": "switch",
             "field": "news",
             "value": {
               "state": "news"
@@ -95,7 +95,7 @@
             "label": "write to me"
           },
           {
-            "kind": "space",
+            "kind": "gap",
             "size": 8
           },
           {
@@ -103,7 +103,7 @@
             "label": "join",
             "enabled": true,
             "action": {
-              "action": "submit"
+              "action": "submitting"
             }
           }
         ]
@@ -111,17 +111,17 @@
     },
     "derived": [
       {
-        "action": "edit",
+        "action": "typing",
         "field": "name",
         "type": "Text"
       },
       {
-        "action": "edit",
+        "action": "typing",
         "field": "email",
         "type": "Text"
       },
       {
-        "action": "toggle",
+        "action": "switching",
         "field": "news",
         "type": "Bool"
       }
@@ -141,23 +141,23 @@
           "role": "title"
         },
         {
-          "kind": "input",
+          "kind": "field",
           "field": "query",
           "value": {
             "state": "query"
           },
-          "placeholder": "search books"
+          "hint": "search books"
         },
         {
           "kind": "stack",
-          "axis": "across",
+          "axis": "beside",
           "children": [
             {
               "kind": "text",
               "value": {
                 "call": "statusLine"
               },
-              "role": "caption"
+              "role": "smallPrint"
             },
             {
               "kind": "text",
@@ -169,7 +169,7 @@
           ]
         },
         {
-          "kind": "scroll",
+          "kind": "scrolling",
           "child": {
             "kind": "list",
             "list": "found",
@@ -178,7 +178,7 @@
             "title": "title",
             "subtitle": "author",
             "action": {
-              "action": "open",
+              "action": "opening",
               "id": "id"
             }
           }
@@ -187,7 +187,7 @@
     },
     "derived": [
       {
-        "action": "edit",
+        "action": "typing",
         "field": "query",
         "type": "Text"
       }
@@ -206,15 +206,15 @@
             "axis": "down",
             "children": [
               {
-                "kind": "busy",
-                "caption": "loading"
+                "kind": "waiting",
+                "text": "loading"
               },
               {
                 "kind": "text",
                 "value": {
                   "lit": "loading the book"
                 },
-                "role": "caption"
+                "role": "smallPrint"
               }
             ]
           }
@@ -245,7 +245,7 @@
                 "label": "retry",
                 "enabled": true,
                 "action": {
-                  "action": "retry"
+                  "action": "retrying"
                 }
               }
             ]
@@ -255,13 +255,13 @@
           "field": "status",
           "case": "ready",
           "body": {
-            "kind": "scroll",
+            "kind": "scrolling",
             "child": {
               "kind": "stack",
               "axis": "down",
               "children": [
                 {
-                  "kind": "image",
+                  "kind": "picture",
                   "source": {
                     "call": "cover"
                   },
@@ -284,7 +284,7 @@
                   "role": "body"
                 },
                 {
-                  "kind": "divider"
+                  "kind": "rule"
                 },
                 {
                   "kind": "text",
@@ -297,7 +297,7 @@
                   "kind": "link",
                   "label": "back to the shelf",
                   "action": {
-                    "action": "back"
+                    "action": "goingBack"
                   }
                 }
               ]

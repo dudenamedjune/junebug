@@ -16,7 +16,7 @@ int main(int argc, char **argv) {
         return 70;
     }
     screen("join", "title: join the shelf\n");
-    screen("search", "title: shelf\ncaption: 4 books\n");
-    screen("detail", "busy: loading\ncaption: loading the book\n");
+    screen("search", "title: shelf\nsmallPrint: 4 books\n");
+    screen("detail", "waiting: loading\nsmallPrint: loading the book\n");
     return 0;
 }

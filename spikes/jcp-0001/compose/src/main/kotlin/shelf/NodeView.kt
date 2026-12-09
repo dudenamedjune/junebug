@@ -21,45 +21,45 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun NodeView(
     node: Node,
-    onEdit: (String, String) -> Unit,
-    onToggle: (String, Boolean) -> Unit,
-    onPress: (String) -> Unit,
+    onTyping: (String, String) -> Unit,
+    onSwitching: (String, Boolean) -> Unit,
+    onPressing: (String) -> Unit,
 ) {
     when (node) {
         is Node.Text -> if (node.value.isNotEmpty()) Text(node.value)
         is Node.Stack -> {
-            if (node.axis == "across") {
-                Row { node.children.forEach { NodeView(it, onEdit, onToggle, onPress) } }
+            if (node.axis == "beside") {
+                Row { node.children.forEach { NodeView(it, onTyping, onSwitching, onPressing) } }
             } else {
-                Column { node.children.forEach { NodeView(it, onEdit, onToggle, onPress) } }
+                Column { node.children.forEach { NodeView(it, onTyping, onSwitching, onPressing) } }
             }
         }
         is Node.ListRows -> Column {
             node.rows.forEach { row ->
-                Button(onClick = { onPress(row.key) }) { Text(row.title) }
+                Button(onClick = { onPressing(row.key) }) { Text(row.title) }
                 Text(row.subtitle)
             }
         }
-        is Node.Button -> Button(onClick = { onPress(node.label) }, enabled = node.enabled) { Text(node.label) }
-        is Node.Input -> OutlinedTextField(
+        is Node.Button -> Button(onClick = { onPressing(node.label) }, enabled = node.enabled) { Text(node.label) }
+        is Node.Field -> OutlinedTextField(
             value = node.value,
-            onValueChange = { onEdit(node.field, it) },
-            label = { Text(node.placeholder) },
+            onValueChange = { onTyping(node.field, it) },
+            label = { Text(node.hint) },
         )
-        is Node.Image -> Text(node.description)
-        is Node.Space -> Spacer(Modifier.height(node.size.dp))
-        is Node.Scroll -> Column(Modifier.verticalScroll(rememberScrollState())) {
-            NodeView(node.child, onEdit, onToggle, onPress)
+        is Node.Picture -> Text(node.description)
+        is Node.Gap -> Spacer(Modifier.height(node.size.dp))
+        is Node.Scrolling -> Column(Modifier.verticalScroll(rememberScrollState())) {
+            NodeView(node.child, onTyping, onSwitching, onPressing)
         }
-        is Node.Busy -> Column {
+        is Node.Waiting -> Column {
             CircularProgressIndicator()
-            Text(node.caption)
+            Text(node.text)
         }
-        is Node.Toggle -> Row(Modifier.padding(0.dp)) {
-            Checkbox(checked = node.value, onCheckedChange = { onToggle(node.field, it) })
+        is Node.Switch -> Row(Modifier.padding(0.dp)) {
+            Checkbox(checked = node.value, onCheckedChange = { onSwitching(node.field, it) })
             Text(node.label)
         }
-        is Node.Link -> TextButton(onClick = { onPress(node.label) }) { Text(node.label) }
-        Node.Divider -> HorizontalDivider()
+        is Node.Link -> TextButton(onClick = { onPressing(node.label) }) { Text(node.label) }
+        Node.Rule -> HorizontalDivider()
     }
 }

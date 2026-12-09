@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 SCREENS = ROOT / "screens"
 GOLDEN = ROOT / "golden" / "lowered.json"
 CANDIDATES = ROOT / "candidates"
-PRIMITIVES = {"text", "stack", "list", "button", "input", "image", "space", "scroll", "busy", "toggle", "link", "divider"}
+PRIMITIVES = {"text", "stack", "list", "button", "field", "picture", "gap", "scrolling", "waiting", "switch", "link", "rule"}
 
 SENTENCES = r"""
 start: sentence+
@@ -77,14 +77,26 @@ def main():
     stage = Lark(STAGE, parser="lalr")
     stage.parse((CANDIDATES / "search-stage.jb").read_text())
     expanded = viewlang.expand_text(search)
-    if "edit(query: Text) => state with (query: query)" not in expanded:
+    if "typing(query: Text) => state with (query: query)" not in expanded:
+        raise SystemExit(expanded)
+    if "opening(id) => state with (selected: id)" not in expanded:
         raise SystemExit(expanded)
     join = viewlang.expand_text(load("join.jb"))
-    for arm in ("edit(name: Text)", "edit(email: Text)", "toggle(news: Bool)"):
+    for arm in ("typing(name: Text)", "typing(email: Text)", "switching(news: Bool)"):
         if arm not in join:
             raise SystemExit(join)
-    if viewlang.expand_text(load("detail.jb")).strip().endswith("(none)") is False:
+    detail = viewlang.expand_text(load("detail.jb"))
+    if not detail.split("update arms", 1)[0].rstrip().endswith("(none)"):
         raise SystemExit("detail has no derived arm")
+    for arm in (
+        'retrying => start("river")',
+        "goingBack => state",
+        "hearing(receipt) =>",
+        "ok(reply, value) => loaded(state, value)",
+        "failed(reply, detail) => state with (status: Status.failed(detail: detail))",
+    ):
+        if arm not in detail:
+            raise SystemExit(detail)
     print("view phrases: 3 screens lower, golden matches, effect word rejected, two other candidates parse")
 
 

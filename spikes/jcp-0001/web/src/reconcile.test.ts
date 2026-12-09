@@ -15,15 +15,15 @@ test("mount then edit a field, then reorder keyed rows", () => {
   const recording = new Recording();
   let state = start();
   let hosted = mount(recording, form(state), 0);
-  state = update(state, { kind: "edit", field: "name", value: "ada" });
+  state = update(state, { kind: "typing", field: "name", value: "ada" });
   hosted = reconcile(recording, hosted, form(state));
-  const input = hosted.children.find((child) => child.node.kind === "input");
-  if (!input || input.node.kind !== "input") throw new Error("missing input");
+  const input = hosted.children.find((child) => child.node.kind === "field");
+  if (!input || input.node.kind !== "field") throw new Error("missing field");
   assert.equal(input.node.value, "ada");
 
   const rows = (titles: string[]): Node<JoinAction> => ({
     kind: "list",
-    rows: titles.map((title) => ({ key: title, title, subtitle: "s", action: { kind: "submit" } })),
+    rows: titles.map((title) => ({ key: title, title, subtitle: "s", action: { kind: "submitting" } })),
   });
   const listHost = new Recording();
   let list = mount(listHost, rows(["river", "lamp"]), 0);

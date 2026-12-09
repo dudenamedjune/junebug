@@ -10,7 +10,7 @@ tokenizers: cl100k_base, o200k_base, qwen2.5-coder, deepseek-v3, mistral-nemo, l
 |---|---|---|---|---|---|---|---|---|---|
 | junebug, node tree | 1663 | 1672 | 1663 | 1739 | 1703 | 1663 | 1684 | +53% | 6369 |
 | junebug, phrases | 1243 | 1252 | 1243 | 1275 | 1272 | 1243 | 1255 | +14% | 4697 |
-| junebug, JCP-0002 | 1087 | 1090 | 1087 | 1096 | 1097 | 1087 | 1091 | -1% | 4012 |
+| junebug, JCP-0002 | 1077 | 1080 | 1077 | 1086 | 1087 | 1077 | 1081 | -2% | 3949 |
 | JSX useState | 1077 | 1119 | 1077 | 1111 | 1141 | 1077 | 1100 | +0% | 4002 |
 | TS + Redux Toolkit | 1696 | 1736 | 1696 | 1766 | 1775 | 1696 | 1728 | +57% | 6604 |
 | SwiftUI | 941 | 958 | 941 | 982 | 978 | 941 | 957 | -13% | 4322 |
@@ -27,7 +27,7 @@ the node-tree view is every function that gives `Node` or `Row`. the phrase view
 | junebug phrases, view | 325 | 326 | 325 | 328 | 330 | 325 | 326 | +0% | 1277 |
 | junebug phrases, logic | 918 | 926 | 918 | 947 | 942 | 918 | 928 | +184% | 3420 |
 | junebug JCP-0002, view | 325 | 326 | 325 | 328 | 330 | 325 | 326 | +0% | 1277 |
-| junebug JCP-0002, logic | 762 | 764 | 762 | 768 | 767 | 762 | 764 | +134% | 2735 |
+| junebug JCP-0002, logic | 752 | 754 | 752 | 758 | 757 | 752 | 754 | +131% | 2672 |
 
 ## candidate search screens, view text only
 
@@ -41,6 +41,6 @@ the node-tree view is every function that gives `Node` or `Row`. the phrase view
 
 | form | cl100k_base | o200k_base | qwen2.5-coder | deepseek-v3 | mistral-nemo | llama-3 | mean | vs definitions (chosen) | chars |
 |---|---|---|---|---|---|---|---|---|---|
-| definitions (chosen) | 247 | 245 | 247 | 248 | 248 | 247 | 247 | +0% | 901 |
-| ledger | 139 | 137 | 139 | 141 | 142 | 139 | 140 | -44% | 481 |
-| questions | 230 | 228 | 230 | 230 | 231 | 230 | 230 | -7% | 900 |
+| definitions (chosen) | 244 | 242 | 244 | 245 | 245 | 244 | 244 | +0% | 883 |
+| ledger | 139 | 137 | 139 | 141 | 142 | 139 | 140 | -43% | 481 |
+| questions | 230 | 228 | 230 | 230 | 231 | 230 | 230 | -6% | 900 |

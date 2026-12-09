@@ -23,8 +23,7 @@ the found books are the books matching the query
 
 the status line is
   when no book was found: "no books match"
-  when one book was found: "1 book"
-  otherwise: the count and " books"
+  otherwise: "{the count} books", or "1 book" for one
 
 the title of an id is the title of the catalog book whose id is that id, or else the id
 

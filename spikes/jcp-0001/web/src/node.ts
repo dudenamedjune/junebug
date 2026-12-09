@@ -5,19 +5,19 @@ export const KINDS = [
   "stack",
   "list",
   "button",
-  "input",
-  "image",
-  "space",
-  "scroll",
-  "busy",
-  "toggle",
+  "field",
+  "picture",
+  "gap",
+  "scrolling",
+  "waiting",
+  "switch",
   "link",
-  "divider",
+  "rule",
 ] as const;
 
 export type Kind = (typeof KINDS)[number];
-export type Role = "title" | "body" | "label" | "error" | "caption";
-export type Axis = "down" | "across";
+export type Role = "title" | "body" | "label" | "error" | "smallPrint";
+export type Axis = "down" | "beside";
 export type Props = Record<string, string | number | boolean>;
 
 export type Row<A> = { key: string; title: string; subtitle: string; action: A };
@@ -27,14 +27,14 @@ export type Node<A> =
   | { kind: "stack"; axis: Axis; children: Node<A>[] }
   | { kind: "list"; rows: Row<A>[] }
   | { kind: "button"; label: string; enabled: boolean; action: A }
-  | { kind: "input"; field: string; value: string; placeholder: string }
-  | { kind: "image"; source: string; description: string }
-  | { kind: "space"; size: number }
-  | { kind: "scroll"; child: Node<A> }
-  | { kind: "busy"; caption: string }
-  | { kind: "toggle"; field: string; value: boolean; label: string }
+  | { kind: "field"; field: string; value: string; hint: string }
+  | { kind: "picture"; source: string; description: string }
+  | { kind: "gap"; size: number }
+  | { kind: "scrolling"; child: Node<A> }
+  | { kind: "waiting"; text: string }
+  | { kind: "switch"; field: string; value: boolean; label: string }
   | { kind: "link"; label: string; action: A }
-  | { kind: "divider" };
+  | { kind: "rule" };
 
 export type Effect = { kind: "get"; url: string; reply: string };
 
@@ -53,21 +53,21 @@ export function propsOf<A>(node: Node<A>): Props {
       return { count: node.rows.length };
     case "button":
       return { label: node.label, enabled: node.enabled };
-    case "input":
-      return { field: node.field, value: node.value, placeholder: node.placeholder };
-    case "image":
+    case "field":
+      return { field: node.field, value: node.value, hint: node.hint };
+    case "picture":
       return { source: node.source, description: node.description };
-    case "space":
+    case "gap":
       return { size: node.size };
-    case "scroll":
+    case "scrolling":
       return {};
-    case "busy":
-      return { caption: node.caption };
-    case "toggle":
+    case "waiting":
+      return { text: node.text };
+    case "switch":
       return { field: node.field, value: node.value, label: node.label };
     case "link":
       return { label: node.label };
-    case "divider":
+    case "rule":
       return {};
   }
 }
@@ -79,7 +79,7 @@ export function slotsOf<A>(node: Node<A>): Slot<A>[] {
   switch (node.kind) {
     case "stack":
       return node.children.map((child, index) => ({ key: String(index), node: child }));
-    case "scroll":
+    case "scrolling":
       return [{ key: "child", node: node.child }];
     case "list":
       return node.rows.map((row) => ({
@@ -89,7 +89,7 @@ export function slotsOf<A>(node: Node<A>): Slot<A>[] {
           axis: "down",
           children: [
             { kind: "button", label: row.title, enabled: true, action: row.action },
-            { kind: "text", value: row.subtitle, role: "caption" },
+            { kind: "text", value: row.subtitle, role: "smallPrint" },
           ],
         },
       }));

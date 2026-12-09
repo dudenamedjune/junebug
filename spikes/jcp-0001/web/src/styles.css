@@ -18,14 +18,14 @@ nav {
   align-items: flex-start;
 }
 
-.across {
+.beside {
   display: flex;
   flex-direction: row;
   gap: 12px;
   align-items: baseline;
 }
 
-.scroll {
+.scrolling {
   overflow: auto;
   max-height: 280px;
   width: 100%;
