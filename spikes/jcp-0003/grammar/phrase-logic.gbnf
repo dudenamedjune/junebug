@@ -1,0 +1,46 @@
+# token-level GBNF for llama.cpp. Terminals are lexer token names.
+# The indentation lexer is not in this file: it emits INDENT, DEDENT, NEWLINE.
+# phrase logic, JCP-0002 candidate A
+root ::= program
+program ::= __program_plus_0
+stmt ::= a_stmt | an_stmt | the_stmt | opening | submitting | updating
+a_stmt ::= A WORD a_tail
+a_tail ::= IS NEWLINE INDENT __a_tail_plus_1 DEDENT | IS ONE OF NEWLINE INDENT __a_tail_plus_2 DEDENT | STARTS AS NEWLINE INDENT __a_tail_plus_1 DEDENT | STARTS FROM A name AS NEWLINE INDENT __a_tail_plus_1 DEDENT | WORD FROM A WORD KEEPS THE name AND FILLS THE name COMMA THE name COMMA AND THE name FROM THE WORD COMMA IN THAT ORDER COMMA AND THE WORD IS WORD NEWLINE | HAS fields NEWLINE | FOR SOME WORD IS ONE OF NEWLINE INDENT __a_tail_plus_3 DEDENT
+fields ::= named __fields_star_4 | named
+named ::= article name
+an_stmt ::= AN WORD an_tail
+an_tail ::= IS NEWLINE INDENT __a_tail_plus_1 DEDENT | IS ONE OF NEWLINE INDENT __a_tail_plus_2 DEDENT | IS OK WHEN IT CONTAINS STRING AND IT CONTAINS STRING NEWLINE | FOR SOME WORD IS ONE OF NEWLINE INDENT __an_tail_plus_5 DEDENT | HAS fields NEWLINE
+variant ::= WORD variant_tail
+variant_tail ::= A WORD NEWLINE | COMMA WITH article name NEWLINE | WORD NEWLINE | NEWLINE
+slot ::= article name COMMA value NEWLINE
+value ::= TEXT | A YES OR NO | A WORD | STRING | NUMBER | OFF | NO | YES | ON | THAT name | THE WORD OF THE WORD AT NUMBER | THE name | WORD
+article ::= A | AN | THE
+the_stmt ::= THE WORD the_after
+the_after ::= IS the_is | WORD the_rest | OF the_of
+the_is ::= STRING NEWLINE | ACCEPTED WHEN cond NEWLINE | NEWLINE INDENT inner DEDENT
+the_rest ::= COMMA IGNORING CASE COMMA ARE THE WORD WORD WHOSE WORD OR WORD CONTAINS THE WORD COMMA OR WORD WORD WHEN THE WORD IS BLANK NEWLINE | IS the_is_block
+the_is_block ::= NEWLINE INDENT inner DEDENT | STRING WHEN cond NEWLINE
+the_of ::= AN WORD IS THE WORD OF THE WORD WORD WHOSE WORD IS THAT WORD COMMA OR ELSE THE WORD NEWLINE | A WORD AT AN WORD IS THE WORD WORD ON STRING COMMA AT THAT WORD COMMA OR ELSE STRING NEWLINE
+inner ::= __inner_plus_6 | __inner_plus_7
+arm ::= WHEN cond COLON result NEWLINE | OTHERWISE COLON result NEWLINE
+row ::= WORD COMMA STRING COMMA BY WORD NEWLINE
+cond ::= atom | cond AND atom
+atom ::= IT WAS WORD | THE WORD IS NOT BLANK | THE WORD IS BLANK | THE WORD IS NOT OK | THE WORD IS OK | THE WORD IS ON | NO WORD WAS WORD | NOTHING IS WORD | THE WORD IS WORD
+result ::= STRING COMMA OR STRING FOR ONE | WORD STRING | STRING
+opening ::= WORD A WORD SELECTS IT NEWLINE
+submitting ::= WORD WORD IT NEWLINE
+updating ::= WORD IS NEWLINE INDENT __updating_plus_8 DEDENT
+uarm ::= WORD STARTS AGAIN FROM STRING NEWLINE | WHEN THE WORD ARRIVES COMMA SHOW IT NEWLINE | WHEN WORD FAILS COMMA SHOW THE WORD NEWLINE | ANYTHING ELSE KEEPS IT NEWLINE
+earm ::= WORD A WORD AND A WORD FOR THAT WORD NEWLINE | WORD SOME WORD FOR THAT WORD NEWLINE | WORD A WORD FOR THAT WORD NEWLINE
+rarm ::= OK WITH THAT WORD AND A WORD NEWLINE | WORD WITH THAT WORD AND A WORD NEWLINE
+name ::= __name_plus_9
+__program_plus_0 ::= stmt | __program_plus_0 stmt
+__a_tail_plus_1 ::= slot | __a_tail_plus_1 slot
+__a_tail_plus_2 ::= variant | __a_tail_plus_2 variant
+__a_tail_plus_3 ::= rarm | __a_tail_plus_3 rarm
+__fields_star_4 ::= AND named | __fields_star_4 AND named
+__an_tail_plus_5 ::= earm | __an_tail_plus_5 earm
+__inner_plus_6 ::= arm | __inner_plus_6 arm
+__inner_plus_7 ::= row | __inner_plus_7 row
+__updating_plus_8 ::= uarm | __updating_plus_8 uarm
+__name_plus_9 ::= WORD | __name_plus_9 WORD

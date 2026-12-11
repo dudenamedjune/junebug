@@ -1,0 +1,10 @@
+type Save is one of
+  saving
+  failed(detail: Text)
+  saved
+
+to afterHearing(state: Save, detail: Text) gives Save
+  match state
+    saving => Save.failed(detail: detail)
+    failed(detail) => state
+    saved => state

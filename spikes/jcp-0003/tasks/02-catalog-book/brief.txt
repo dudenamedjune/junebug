@@ -1,0 +1,1 @@
+Add one book to the search catalog: id moss, title "moss", author ada. Leave the four books that are already there.

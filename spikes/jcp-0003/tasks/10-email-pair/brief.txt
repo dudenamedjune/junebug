@@ -1,0 +1,1 @@
+An email is ok when it contains "@" and ".". Change the second part so an email is ok when it contains "@" and "shelf". Change the email error sentence to "use a shelf address".

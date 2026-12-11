@@ -1,0 +1,20 @@
+{
+  "id": "08-effect-error",
+  "title": "Add the failed state of a hearing",
+  "kind": "core",
+  "ui": false,
+  "brief": "A save is saving, failed with a detail, or saved. afterHearing takes the save and a detail. Hearing while saving becomes failed with that detail. Hearing while failed or saved keeps the save.",
+  "solution": "solution.jb",
+  "start": "start.jb",
+  "has_case": [
+    "saving",
+    "failed",
+    "saved"
+  ],
+  "jb_tests": [
+    "solution.test.jb"
+  ],
+  "ts_tests": [
+    "solution.test.ts"
+  ]
+}

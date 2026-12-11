@@ -1,0 +1,111 @@
+{
+  "mode": "dry-run",
+  "agent_numbers": "unmeasured",
+  "agent_tokens": null,
+  "first_try_pass": null,
+  "note": "No model was called. Prompt tokens, output tokens, retries, and first-try pass are unmeasured.",
+  "tasks": [
+    {
+      "id": "01-status-sentence",
+      "title": "Change the empty-search sentence",
+      "kind": "phrase-screen",
+      "ui": true,
+      "junebug_pass": true,
+      "typescript_pass": true,
+      "reference_pass": true,
+      "notes": []
+    },
+    {
+      "id": "02-catalog-book",
+      "title": "Add a book to the catalog",
+      "kind": "phrase-screen",
+      "ui": true,
+      "junebug_pass": true,
+      "typescript_pass": true,
+      "reference_pass": true,
+      "notes": []
+    },
+    {
+      "id": "03-retry-start",
+      "title": "Retry from a different book",
+      "kind": "phrase-screen",
+      "ui": false,
+      "junebug_pass": true,
+      "typescript_pass": true,
+      "reference_pass": true,
+      "notes": []
+    },
+    {
+      "id": "04-field-hint",
+      "title": "Change the search field hint",
+      "kind": "phrase-screen",
+      "ui": true,
+      "junebug_pass": true,
+      "typescript_pass": true,
+      "reference_pass": true,
+      "notes": []
+    },
+    {
+      "id": "05-add-field",
+      "title": "Add a city field and its check",
+      "kind": "core",
+      "ui": false,
+      "junebug_pass": true,
+      "typescript_pass": true,
+      "reference_pass": true,
+      "notes": []
+    },
+    {
+      "id": "06-fix-case",
+      "title": "Fix the match that drops the failed case",
+      "kind": "core",
+      "ui": false,
+      "junebug_pass": true,
+      "typescript_pass": true,
+      "reference_pass": true,
+      "notes": []
+    },
+    {
+      "id": "07-list-filter",
+      "title": "Keep books whose title contains the query",
+      "kind": "core",
+      "ui": false,
+      "junebug_pass": true,
+      "typescript_pass": true,
+      "reference_pass": true,
+      "notes": []
+    },
+    {
+      "id": "08-effect-error",
+      "title": "Add the failed state of a hearing",
+      "kind": "core",
+      "ui": false,
+      "junebug_pass": true,
+      "typescript_pass": true,
+      "reference_pass": true,
+      "notes": []
+    },
+    {
+      "id": "09-when-list",
+      "title": "Flatten a nested decision into one list",
+      "kind": "core",
+      "ui": false,
+      "junebug_pass": true,
+      "typescript_pass": true,
+      "reference_pass": true,
+      "notes": []
+    },
+    {
+      "id": "10-email-pair",
+      "title": "Require a shelf address",
+      "kind": "phrase-screen",
+      "ui": true,
+      "junebug_pass": true,
+      "typescript_pass": true,
+      "reference_pass": true,
+      "notes": []
+    }
+  ],
+  "reference_passed": 10,
+  "reference_failed": 0
+}

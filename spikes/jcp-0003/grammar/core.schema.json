@@ -1,0 +1,5491 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "junebug-module",
+  "title": "junebug module token tree",
+  "$ref": "#/$defs/root",
+  "$defs": {
+    "module": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "module"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__module_star_0"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [],
+              "minItems": 0,
+              "maxItems": 0
+            }
+          ]
+        }
+      }
+    },
+    "top_line": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "top_line"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/trivia"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/item"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "trivia": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "trivia"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "COMMENT"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "BLANK"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "end_line": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "end_line"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "COMMENT"
+                },
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "NEWLINE"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "item"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T0"
+                },
+                {
+                  "$ref": "#/$defs/decl"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/decl"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/use_decl"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/test_decl"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "decl": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "decl"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/fn_decl"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/struct_decl"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/enum_decl"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/protocol_decl"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/let_decl"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "use_decl": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "use_decl"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T1"
+                },
+                {
+                  "$ref": "#/$defs/module_path"
+                },
+                {
+                  "const": "T2"
+                },
+                {
+                  "const": "LNAME"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                }
+              ],
+              "minItems": 5,
+              "maxItems": 5
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T1"
+                },
+                {
+                  "$ref": "#/$defs/module_path"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "module_path": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "module_path"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "LNAME"
+                },
+                {
+                  "$ref": "#/$defs/__module_path_star_1"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "LNAME"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "let_decl": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "let_decl"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T4"
+                },
+                {
+                  "const": "LNAME"
+                },
+                {
+                  "const": "T5"
+                },
+                {
+                  "$ref": "#/$defs/type"
+                },
+                {
+                  "const": "T6"
+                },
+                {
+                  "$ref": "#/$defs/expr"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                }
+              ],
+              "minItems": 7,
+              "maxItems": 7
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T4"
+                },
+                {
+                  "const": "LNAME"
+                },
+                {
+                  "const": "T6"
+                },
+                {
+                  "$ref": "#/$defs/expr"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                }
+              ],
+              "minItems": 5,
+              "maxItems": 5
+            }
+          ]
+        }
+      }
+    },
+    "fn_decl": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "fn_decl"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/fn_head"
+            },
+            {
+              "$ref": "#/$defs/end_line"
+            },
+            {
+              "$ref": "#/$defs/block"
+            }
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        }
+      }
+    },
+    "fn_req": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "fn_req"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/fn_head"
+            },
+            {
+              "$ref": "#/$defs/end_line"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "fn_head": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "fn_head"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T7"
+                },
+                {
+                  "const": "LNAME"
+                },
+                {
+                  "const": "T8"
+                },
+                {
+                  "$ref": "#/$defs/params"
+                },
+                {
+                  "const": "T9"
+                },
+                {
+                  "const": "T10"
+                },
+                {
+                  "$ref": "#/$defs/type"
+                },
+                {
+                  "$ref": "#/$defs/where_clause"
+                }
+              ],
+              "minItems": 8,
+              "maxItems": 8
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T7"
+                },
+                {
+                  "const": "LNAME"
+                },
+                {
+                  "const": "T8"
+                },
+                {
+                  "$ref": "#/$defs/params"
+                },
+                {
+                  "const": "T9"
+                },
+                {
+                  "const": "T10"
+                },
+                {
+                  "$ref": "#/$defs/type"
+                }
+              ],
+              "minItems": 7,
+              "maxItems": 7
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T7"
+                },
+                {
+                  "const": "LNAME"
+                },
+                {
+                  "const": "T8"
+                },
+                {
+                  "$ref": "#/$defs/params"
+                },
+                {
+                  "const": "T9"
+                },
+                {
+                  "$ref": "#/$defs/where_clause"
+                }
+              ],
+              "minItems": 6,
+              "maxItems": 6
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T7"
+                },
+                {
+                  "const": "LNAME"
+                },
+                {
+                  "const": "T8"
+                },
+                {
+                  "$ref": "#/$defs/params"
+                },
+                {
+                  "const": "T9"
+                }
+              ],
+              "minItems": 5,
+              "maxItems": 5
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T7"
+                },
+                {
+                  "const": "LNAME"
+                },
+                {
+                  "const": "T8"
+                },
+                {
+                  "const": "T9"
+                },
+                {
+                  "const": "T10"
+                },
+                {
+                  "$ref": "#/$defs/type"
+                },
+                {
+                  "$ref": "#/$defs/where_clause"
+                }
+              ],
+              "minItems": 7,
+              "maxItems": 7
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T7"
+                },
+                {
+                  "const": "LNAME"
+                },
+                {
+                  "const": "T8"
+                },
+                {
+                  "const": "T9"
+                },
+                {
+                  "const": "T10"
+                },
+                {
+                  "$ref": "#/$defs/type"
+                }
+              ],
+              "minItems": 6,
+              "maxItems": 6
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T7"
+                },
+                {
+                  "const": "LNAME"
+                },
+                {
+                  "const": "T8"
+                },
+                {
+                  "const": "T9"
+                },
+                {
+                  "$ref": "#/$defs/where_clause"
+                }
+              ],
+              "minItems": 5,
+              "maxItems": 5
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T7"
+                },
+                {
+                  "const": "LNAME"
+                },
+                {
+                  "const": "T8"
+                },
+                {
+                  "const": "T9"
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T7"
+                },
+                {
+                  "const": "LNAME"
+                },
+                {
+                  "const": "T10"
+                },
+                {
+                  "$ref": "#/$defs/type"
+                },
+                {
+                  "$ref": "#/$defs/where_clause"
+                }
+              ],
+              "minItems": 5,
+              "maxItems": 5
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T7"
+                },
+                {
+                  "const": "LNAME"
+                },
+                {
+                  "const": "T10"
+                },
+                {
+                  "$ref": "#/$defs/type"
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T7"
+                },
+                {
+                  "const": "LNAME"
+                },
+                {
+                  "$ref": "#/$defs/where_clause"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T7"
+                },
+                {
+                  "const": "LNAME"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "params": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "params"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/param"
+                },
+                {
+                  "$ref": "#/$defs/__params_star_2"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/param"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "param": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "param"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "LNAME"
+            },
+            {
+              "const": "T5"
+            },
+            {
+              "$ref": "#/$defs/type"
+            }
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        }
+      }
+    },
+    "where_clause": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "where_clause"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T12"
+                },
+                {
+                  "$ref": "#/$defs/constraint"
+                },
+                {
+                  "$ref": "#/$defs/__where_clause_star_3"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T12"
+                },
+                {
+                  "$ref": "#/$defs/constraint"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "constraint": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "constraint"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "const": "T5"
+                },
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "$ref": "#/$defs/__constraint_star_4"
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "const": "T5"
+                },
+                {
+                  "const": "UNAME"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "struct_decl": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "struct_decl"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T14"
+                },
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "$ref": "#/$defs/type_vars"
+                },
+                {
+                  "$ref": "#/$defs/conformance"
+                },
+                {
+                  "const": "T15"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/member_line"
+                },
+                {
+                  "$ref": "#/$defs/__struct_decl_star_5"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 10,
+              "maxItems": 10
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T14"
+                },
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "$ref": "#/$defs/type_vars"
+                },
+                {
+                  "$ref": "#/$defs/conformance"
+                },
+                {
+                  "const": "T15"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/member_line"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 9,
+              "maxItems": 9
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T14"
+                },
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "$ref": "#/$defs/type_vars"
+                },
+                {
+                  "const": "T15"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/member_line"
+                },
+                {
+                  "$ref": "#/$defs/__struct_decl_star_5"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 9,
+              "maxItems": 9
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T14"
+                },
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "$ref": "#/$defs/type_vars"
+                },
+                {
+                  "const": "T15"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/member_line"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 8,
+              "maxItems": 8
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T14"
+                },
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "$ref": "#/$defs/conformance"
+                },
+                {
+                  "const": "T15"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/member_line"
+                },
+                {
+                  "$ref": "#/$defs/__struct_decl_star_5"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 9,
+              "maxItems": 9
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T14"
+                },
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "$ref": "#/$defs/conformance"
+                },
+                {
+                  "const": "T15"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/member_line"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 8,
+              "maxItems": 8
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T14"
+                },
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "const": "T15"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/member_line"
+                },
+                {
+                  "$ref": "#/$defs/__struct_decl_star_5"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 8,
+              "maxItems": 8
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T14"
+                },
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "const": "T15"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/member_line"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 7,
+              "maxItems": 7
+            }
+          ]
+        }
+      }
+    },
+    "enum_decl": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "enum_decl"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T14"
+                },
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "$ref": "#/$defs/type_vars"
+                },
+                {
+                  "$ref": "#/$defs/conformance"
+                },
+                {
+                  "const": "T16"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/case_line"
+                },
+                {
+                  "$ref": "#/$defs/__enum_decl_star_6"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 10,
+              "maxItems": 10
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T14"
+                },
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "$ref": "#/$defs/type_vars"
+                },
+                {
+                  "$ref": "#/$defs/conformance"
+                },
+                {
+                  "const": "T16"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/case_line"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 9,
+              "maxItems": 9
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T14"
+                },
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "$ref": "#/$defs/type_vars"
+                },
+                {
+                  "const": "T16"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/case_line"
+                },
+                {
+                  "$ref": "#/$defs/__enum_decl_star_6"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 9,
+              "maxItems": 9
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T14"
+                },
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "$ref": "#/$defs/type_vars"
+                },
+                {
+                  "const": "T16"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/case_line"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 8,
+              "maxItems": 8
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T14"
+                },
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "$ref": "#/$defs/conformance"
+                },
+                {
+                  "const": "T16"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/case_line"
+                },
+                {
+                  "$ref": "#/$defs/__enum_decl_star_6"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 9,
+              "maxItems": 9
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T14"
+                },
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "$ref": "#/$defs/conformance"
+                },
+                {
+                  "const": "T16"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/case_line"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 8,
+              "maxItems": 8
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T14"
+                },
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "const": "T16"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/case_line"
+                },
+                {
+                  "$ref": "#/$defs/__enum_decl_star_6"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 8,
+              "maxItems": 8
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T14"
+                },
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "const": "T16"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/case_line"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 7,
+              "maxItems": 7
+            }
+          ]
+        }
+      }
+    },
+    "type_vars": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "type_vars"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T17"
+                },
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "$ref": "#/$defs/__constraint_star_4"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T17"
+                },
+                {
+                  "const": "UNAME"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "conformance": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "conformance"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T5"
+                },
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "$ref": "#/$defs/__conformance_star_7"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T5"
+                },
+                {
+                  "const": "UNAME"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "member_line": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "member_line"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/trivia"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/field_decl"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/let_decl"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/fn_decl"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "field_decl": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "field_decl"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "LNAME"
+            },
+            {
+              "const": "T5"
+            },
+            {
+              "$ref": "#/$defs/type"
+            },
+            {
+              "$ref": "#/$defs/end_line"
+            }
+          ],
+          "minItems": 4,
+          "maxItems": 4
+        }
+      }
+    },
+    "case_line": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "case_line"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/trivia"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/case_decl"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "case_decl": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "case_decl"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "LNAME"
+                },
+                {
+                  "const": "T8"
+                },
+                {
+                  "$ref": "#/$defs/params"
+                },
+                {
+                  "const": "T9"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                }
+              ],
+              "minItems": 5,
+              "maxItems": 5
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "LNAME"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "protocol_decl": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "protocol_decl"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T18"
+                },
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "$ref": "#/$defs/conformance"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/req_line"
+                },
+                {
+                  "$ref": "#/$defs/__protocol_decl_star_8"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 8,
+              "maxItems": 8
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T18"
+                },
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "$ref": "#/$defs/conformance"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/req_line"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 7,
+              "maxItems": 7
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T18"
+                },
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/req_line"
+                },
+                {
+                  "$ref": "#/$defs/__protocol_decl_star_8"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 7,
+              "maxItems": 7
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T18"
+                },
+                {
+                  "const": "UNAME"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/req_line"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 6,
+              "maxItems": 6
+            }
+          ]
+        }
+      }
+    },
+    "req_line": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "req_line"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/trivia"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/field_decl"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/fn_req"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/fn_decl"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "test_decl": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "test_decl"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "T19"
+            },
+            {
+              "const": "TEXT"
+            },
+            {
+              "$ref": "#/$defs/end_line"
+            },
+            {
+              "$ref": "#/$defs/block"
+            }
+          ],
+          "minItems": 4,
+          "maxItems": 4
+        }
+      }
+    },
+    "block": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "block"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/stmt_line"
+                },
+                {
+                  "$ref": "#/$defs/__block_star_9"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/stmt_line"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "stmt_line": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "stmt_line"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/trivia"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/stmt"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "stmt": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "stmt"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/let_decl"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/guard_stmt"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/for_stmt"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/if_stmt"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/match_stmt"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/expr_stmt"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "guard_stmt": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "guard_stmt"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "T20"
+            },
+            {
+              "$ref": "#/$defs/expr"
+            },
+            {
+              "const": "T21"
+            },
+            {
+              "$ref": "#/$defs/expr"
+            },
+            {
+              "$ref": "#/$defs/end_line"
+            }
+          ],
+          "minItems": 5,
+          "maxItems": 5
+        }
+      }
+    },
+    "for_stmt": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "for_stmt"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "T22"
+            },
+            {
+              "const": "LNAME"
+            },
+            {
+              "const": "T23"
+            },
+            {
+              "$ref": "#/$defs/expr"
+            },
+            {
+              "$ref": "#/$defs/end_line"
+            },
+            {
+              "$ref": "#/$defs/block"
+            }
+          ],
+          "minItems": 6,
+          "maxItems": 6
+        }
+      }
+    },
+    "if_stmt": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "if_stmt"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T24"
+                },
+                {
+                  "$ref": "#/$defs/expr"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "$ref": "#/$defs/block"
+                },
+                {
+                  "$ref": "#/$defs/__if_stmt_star_10"
+                },
+                {
+                  "$ref": "#/$defs/else_part"
+                }
+              ],
+              "minItems": 6,
+              "maxItems": 6
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T24"
+                },
+                {
+                  "$ref": "#/$defs/expr"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "$ref": "#/$defs/block"
+                },
+                {
+                  "$ref": "#/$defs/__if_stmt_star_10"
+                }
+              ],
+              "minItems": 5,
+              "maxItems": 5
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T24"
+                },
+                {
+                  "$ref": "#/$defs/expr"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "$ref": "#/$defs/block"
+                },
+                {
+                  "$ref": "#/$defs/else_part"
+                }
+              ],
+              "minItems": 5,
+              "maxItems": 5
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T24"
+                },
+                {
+                  "$ref": "#/$defs/expr"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "$ref": "#/$defs/block"
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4
+            }
+          ]
+        }
+      }
+    },
+    "else_if": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "else_if"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "T21"
+            },
+            {
+              "const": "T24"
+            },
+            {
+              "$ref": "#/$defs/expr"
+            },
+            {
+              "$ref": "#/$defs/end_line"
+            },
+            {
+              "$ref": "#/$defs/block"
+            }
+          ],
+          "minItems": 5,
+          "maxItems": 5
+        }
+      }
+    },
+    "else_part": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "else_part"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "T21"
+            },
+            {
+              "$ref": "#/$defs/end_line"
+            },
+            {
+              "$ref": "#/$defs/block"
+            }
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        }
+      }
+    },
+    "match_stmt": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "match_stmt"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T25"
+                },
+                {
+                  "$ref": "#/$defs/expr"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/arm_line"
+                },
+                {
+                  "$ref": "#/$defs/__match_stmt_star_11"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 7,
+              "maxItems": 7
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T25"
+                },
+                {
+                  "$ref": "#/$defs/expr"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "const": "INDENT"
+                },
+                {
+                  "$ref": "#/$defs/arm_line"
+                },
+                {
+                  "const": "DEDENT"
+                }
+              ],
+              "minItems": 6,
+              "maxItems": 6
+            }
+          ]
+        }
+      }
+    },
+    "arm_line": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "arm_line"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/trivia"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/arm"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "arm": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "arm"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/pattern"
+                },
+                {
+                  "const": "T24"
+                },
+                {
+                  "$ref": "#/$defs/expr"
+                },
+                {
+                  "const": "T26"
+                },
+                {
+                  "$ref": "#/$defs/arm_body"
+                }
+              ],
+              "minItems": 5,
+              "maxItems": 5
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/pattern"
+                },
+                {
+                  "const": "T26"
+                },
+                {
+                  "$ref": "#/$defs/arm_body"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "arm_body": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "arm_body"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/expr"
+                },
+                {
+                  "$ref": "#/$defs/end_line"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/end_line"
+                },
+                {
+                  "$ref": "#/$defs/block"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "expr_stmt": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "expr_stmt"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/expr"
+            },
+            {
+              "$ref": "#/$defs/end_line"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "expr": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "expr"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/fail_expr"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/inline_if"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/orelse_expr"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "fail_expr": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "fail_expr"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "T27"
+            },
+            {
+              "$ref": "#/$defs/expr"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "inline_if": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "inline_if"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "T24"
+            },
+            {
+              "$ref": "#/$defs/expr"
+            },
+            {
+              "const": "T28"
+            },
+            {
+              "$ref": "#/$defs/expr"
+            },
+            {
+              "const": "T21"
+            },
+            {
+              "$ref": "#/$defs/expr"
+            }
+          ],
+          "minItems": 6,
+          "maxItems": 6
+        }
+      }
+    },
+    "orelse_expr": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "orelse_expr"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/or_expr"
+                },
+                {
+                  "const": "T29"
+                },
+                {
+                  "$ref": "#/$defs/expr"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/or_expr"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "or_expr": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "or_expr"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/and_expr"
+                },
+                {
+                  "$ref": "#/$defs/__or_expr_star_12"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/and_expr"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "and_expr": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "and_expr"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/not_expr"
+                },
+                {
+                  "$ref": "#/$defs/__and_expr_star_13"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/not_expr"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "not_expr": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "not_expr"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T31"
+                },
+                {
+                  "$ref": "#/$defs/not_expr"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/cmp_expr"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "cmp_expr": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "cmp_expr"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/add_expr"
+                },
+                {
+                  "$ref": "#/$defs/cmp_op"
+                },
+                {
+                  "$ref": "#/$defs/add_expr"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/add_expr"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "cmp_op": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "cmp_op"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T32"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T33"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T34"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T35"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T36"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T37"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "add_expr": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "add_expr"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/mul_expr"
+                },
+                {
+                  "$ref": "#/$defs/__add_expr_star_14"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/mul_expr"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "add_op": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "add_op"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T38"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T39"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "mul_expr": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "mul_expr"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/unary_expr"
+                },
+                {
+                  "$ref": "#/$defs/__mul_expr_star_15"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/unary_expr"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "mul_op": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "mul_op"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T40"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T41"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T42"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "unary_expr": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "unary_expr"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T39"
+                },
+                {
+                  "$ref": "#/$defs/unary_expr"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T43"
+                },
+                {
+                  "$ref": "#/$defs/unary_expr"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/postfix_expr"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "postfix_expr": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "postfix_expr"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/primary"
+                },
+                {
+                  "$ref": "#/$defs/__postfix_expr_star_16"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/primary"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "postfix": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "postfix"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T3"
+                },
+                {
+                  "const": "LNAME"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T3"
+                },
+                {
+                  "const": "UNAME"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T8"
+                },
+                {
+                  "$ref": "#/$defs/args"
+                },
+                {
+                  "const": "T9"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T8"
+                },
+                {
+                  "const": "T9"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T44"
+                },
+                {
+                  "$ref": "#/$defs/expr"
+                },
+                {
+                  "const": "T45"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T46"
+                },
+                {
+                  "const": "T8"
+                },
+                {
+                  "$ref": "#/$defs/field_args"
+                },
+                {
+                  "const": "T9"
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4
+            }
+          ]
+        }
+      }
+    },
+    "args": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "args"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/arg"
+                },
+                {
+                  "$ref": "#/$defs/__args_star_17"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/arg"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "arg": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "arg"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "LNAME"
+                },
+                {
+                  "const": "T5"
+                },
+                {
+                  "$ref": "#/$defs/expr"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "LNAME"
+                },
+                {
+                  "const": "T5"
+                },
+                {
+                  "$ref": "#/$defs/lambda"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/expr"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/lambda"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "lambda": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "lambda"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/lambda_params"
+            },
+            {
+              "const": "T26"
+            },
+            {
+              "$ref": "#/$defs/expr"
+            }
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        }
+      }
+    },
+    "lambda_params": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "lambda_params"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "LNAME"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T8"
+                },
+                {
+                  "const": "LNAME"
+                },
+                {
+                  "$ref": "#/$defs/__lambda_params_star_18"
+                },
+                {
+                  "const": "T9"
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T8"
+                },
+                {
+                  "const": "LNAME"
+                },
+                {
+                  "const": "T9"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "field_args": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "field_args"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/field_arg"
+                },
+                {
+                  "$ref": "#/$defs/__field_args_star_19"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/field_arg"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "field_arg": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "field_arg"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "LNAME"
+            },
+            {
+              "const": "T5"
+            },
+            {
+              "$ref": "#/$defs/expr"
+            }
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        }
+      }
+    },
+    "primary": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "primary"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "INT"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "FLOAT"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/text"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T47"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T48"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T49"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T50"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "LNAME"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "UNAME"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/list_lit"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T8"
+                },
+                {
+                  "$ref": "#/$defs/expr"
+                },
+                {
+                  "const": "T9"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "text": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "text"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "TEXT"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "TEXT_HEAD"
+                },
+                {
+                  "$ref": "#/$defs/expr"
+                },
+                {
+                  "$ref": "#/$defs/__text_star_20"
+                },
+                {
+                  "const": "TEXT_TAIL"
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "TEXT_HEAD"
+                },
+                {
+                  "$ref": "#/$defs/expr"
+                },
+                {
+                  "const": "TEXT_TAIL"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "list_lit": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "list_lit"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T44"
+                },
+                {
+                  "$ref": "#/$defs/expr"
+                },
+                {
+                  "$ref": "#/$defs/__list_lit_star_21"
+                },
+                {
+                  "const": "T45"
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T44"
+                },
+                {
+                  "$ref": "#/$defs/expr"
+                },
+                {
+                  "const": "T45"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T44"
+                },
+                {
+                  "const": "T45"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "pattern": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "pattern"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T51"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T49"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/literal_pat"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "LNAME"
+                },
+                {
+                  "const": "T8"
+                },
+                {
+                  "$ref": "#/$defs/binder"
+                },
+                {
+                  "$ref": "#/$defs/__pattern_star_22"
+                },
+                {
+                  "const": "T9"
+                }
+              ],
+              "minItems": 5,
+              "maxItems": 5
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "LNAME"
+                },
+                {
+                  "const": "T8"
+                },
+                {
+                  "$ref": "#/$defs/binder"
+                },
+                {
+                  "const": "T9"
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "LNAME"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "binder": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "binder"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "LNAME"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T51"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "literal_pat": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "literal_pat"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T39"
+                },
+                {
+                  "const": "INT"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "INT"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "TEXT"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T47"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T48"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "type": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "type"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/fn_type"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/base_type"
+                },
+                {
+                  "const": "T30"
+                },
+                {
+                  "$ref": "#/$defs/or_rhs"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/base_type"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "or_rhs": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "or_rhs"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T49"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/base_type"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "base_type": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "base_type"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/type_name"
+                },
+                {
+                  "const": "T17"
+                },
+                {
+                  "$ref": "#/$defs/type_arg"
+                },
+                {
+                  "$ref": "#/$defs/__base_type_star_23"
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/type_name"
+                },
+                {
+                  "const": "T17"
+                },
+                {
+                  "$ref": "#/$defs/type_arg"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/type_name"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T8"
+                },
+                {
+                  "$ref": "#/$defs/type"
+                },
+                {
+                  "const": "T9"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "type_arg": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "type_arg"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/type_name"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T8"
+                },
+                {
+                  "$ref": "#/$defs/type"
+                },
+                {
+                  "const": "T9"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "type_name": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "type_name"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "LNAME"
+                },
+                {
+                  "const": "T3"
+                },
+                {
+                  "const": "UNAME"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "UNAME"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "fn_type": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "fn_type"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T8"
+                },
+                {
+                  "$ref": "#/$defs/type"
+                },
+                {
+                  "$ref": "#/$defs/__fn_type_star_24"
+                },
+                {
+                  "const": "T9"
+                },
+                {
+                  "const": "T10"
+                },
+                {
+                  "$ref": "#/$defs/type"
+                }
+              ],
+              "minItems": 6,
+              "maxItems": 6
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T8"
+                },
+                {
+                  "$ref": "#/$defs/type"
+                },
+                {
+                  "const": "T9"
+                },
+                {
+                  "const": "T10"
+                },
+                {
+                  "$ref": "#/$defs/type"
+                }
+              ],
+              "minItems": 5,
+              "maxItems": 5
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T8"
+                },
+                {
+                  "const": "T9"
+                },
+                {
+                  "const": "T10"
+                },
+                {
+                  "$ref": "#/$defs/type"
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4
+            }
+          ]
+        }
+      }
+    },
+    "__module_star_0": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__module_star_0"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/top_line"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__module_star_0"
+                },
+                {
+                  "$ref": "#/$defs/top_line"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "__module_path_star_1": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__module_path_star_1"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T3"
+                },
+                {
+                  "const": "LNAME"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__module_path_star_1"
+                },
+                {
+                  "const": "T3"
+                },
+                {
+                  "const": "LNAME"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "__params_star_2": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__params_star_2"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T11"
+                },
+                {
+                  "$ref": "#/$defs/param"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__params_star_2"
+                },
+                {
+                  "const": "T11"
+                },
+                {
+                  "$ref": "#/$defs/param"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "__where_clause_star_3": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__where_clause_star_3"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T11"
+                },
+                {
+                  "$ref": "#/$defs/constraint"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__where_clause_star_3"
+                },
+                {
+                  "const": "T11"
+                },
+                {
+                  "$ref": "#/$defs/constraint"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "__constraint_star_4": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__constraint_star_4"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T13"
+                },
+                {
+                  "const": "UNAME"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__constraint_star_4"
+                },
+                {
+                  "const": "T13"
+                },
+                {
+                  "const": "UNAME"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "__struct_decl_star_5": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__struct_decl_star_5"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/member_line"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__struct_decl_star_5"
+                },
+                {
+                  "$ref": "#/$defs/member_line"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "__enum_decl_star_6": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__enum_decl_star_6"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/case_line"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__enum_decl_star_6"
+                },
+                {
+                  "$ref": "#/$defs/case_line"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "__conformance_star_7": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__conformance_star_7"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T11"
+                },
+                {
+                  "const": "UNAME"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__conformance_star_7"
+                },
+                {
+                  "const": "T11"
+                },
+                {
+                  "const": "UNAME"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "__protocol_decl_star_8": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__protocol_decl_star_8"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/req_line"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__protocol_decl_star_8"
+                },
+                {
+                  "$ref": "#/$defs/req_line"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "__block_star_9": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__block_star_9"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/stmt_line"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__block_star_9"
+                },
+                {
+                  "$ref": "#/$defs/stmt_line"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "__if_stmt_star_10": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__if_stmt_star_10"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/else_if"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__if_stmt_star_10"
+                },
+                {
+                  "$ref": "#/$defs/else_if"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "__match_stmt_star_11": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__match_stmt_star_11"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/arm_line"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__match_stmt_star_11"
+                },
+                {
+                  "$ref": "#/$defs/arm_line"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "__or_expr_star_12": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__or_expr_star_12"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T30"
+                },
+                {
+                  "$ref": "#/$defs/and_expr"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__or_expr_star_12"
+                },
+                {
+                  "const": "T30"
+                },
+                {
+                  "$ref": "#/$defs/and_expr"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "__and_expr_star_13": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__and_expr_star_13"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T13"
+                },
+                {
+                  "$ref": "#/$defs/not_expr"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__and_expr_star_13"
+                },
+                {
+                  "const": "T13"
+                },
+                {
+                  "$ref": "#/$defs/not_expr"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "__add_expr_star_14": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__add_expr_star_14"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/add_op"
+                },
+                {
+                  "$ref": "#/$defs/mul_expr"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__add_expr_star_14"
+                },
+                {
+                  "$ref": "#/$defs/add_op"
+                },
+                {
+                  "$ref": "#/$defs/mul_expr"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "__mul_expr_star_15": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__mul_expr_star_15"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/mul_op"
+                },
+                {
+                  "$ref": "#/$defs/unary_expr"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__mul_expr_star_15"
+                },
+                {
+                  "$ref": "#/$defs/mul_op"
+                },
+                {
+                  "$ref": "#/$defs/unary_expr"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "__postfix_expr_star_16": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__postfix_expr_star_16"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/postfix"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__postfix_expr_star_16"
+                },
+                {
+                  "$ref": "#/$defs/postfix"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      }
+    },
+    "__args_star_17": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__args_star_17"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T11"
+                },
+                {
+                  "$ref": "#/$defs/arg"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__args_star_17"
+                },
+                {
+                  "const": "T11"
+                },
+                {
+                  "$ref": "#/$defs/arg"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "__lambda_params_star_18": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__lambda_params_star_18"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T11"
+                },
+                {
+                  "const": "LNAME"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__lambda_params_star_18"
+                },
+                {
+                  "const": "T11"
+                },
+                {
+                  "const": "LNAME"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "__field_args_star_19": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__field_args_star_19"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T11"
+                },
+                {
+                  "$ref": "#/$defs/field_arg"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__field_args_star_19"
+                },
+                {
+                  "const": "T11"
+                },
+                {
+                  "$ref": "#/$defs/field_arg"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "__text_star_20": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__text_star_20"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "TEXT_MID"
+                },
+                {
+                  "$ref": "#/$defs/expr"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__text_star_20"
+                },
+                {
+                  "const": "TEXT_MID"
+                },
+                {
+                  "$ref": "#/$defs/expr"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "__list_lit_star_21": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__list_lit_star_21"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T11"
+                },
+                {
+                  "$ref": "#/$defs/expr"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__list_lit_star_21"
+                },
+                {
+                  "const": "T11"
+                },
+                {
+                  "$ref": "#/$defs/expr"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "__pattern_star_22": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__pattern_star_22"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T11"
+                },
+                {
+                  "$ref": "#/$defs/binder"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__pattern_star_22"
+                },
+                {
+                  "const": "T11"
+                },
+                {
+                  "$ref": "#/$defs/binder"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "__base_type_star_23": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__base_type_star_23"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T13"
+                },
+                {
+                  "$ref": "#/$defs/type_arg"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__base_type_star_23"
+                },
+                {
+                  "const": "T13"
+                },
+                {
+                  "$ref": "#/$defs/type_arg"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "__fn_type_star_24": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "__fn_type_star_24"
+        },
+        "c": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "T11"
+                },
+                {
+                  "$ref": "#/$defs/type"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__fn_type_star_24"
+                },
+                {
+                  "const": "T11"
+                },
+                {
+                  "$ref": "#/$defs/type"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "root": {
+      "type": "object",
+      "required": [
+        "r",
+        "c"
+      ],
+      "properties": {
+        "r": {
+          "const": "root"
+        },
+        "c": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/module"
+            }
+          ],
+          "minItems": 1,
+          "maxItems": 1
+        }
+      }
+    }
+  }
+}

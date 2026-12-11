@@ -1,0 +1,10 @@
+{
+  "name": "jcp-0003",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "solid-js": "^1.9.10"
+  }
+}

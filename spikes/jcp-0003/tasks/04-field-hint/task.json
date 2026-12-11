@@ -1,0 +1,21 @@
+{
+  "id": "04-field-hint",
+  "title": "Change the search field hint",
+  "kind": "phrase-screen",
+  "ui": true,
+  "brief": "The search field hints \"search books\". Change the hint to \"find a book\". Leave the field bound to the query.",
+  "solution": "solution.jb",
+  "start": "start.jb",
+  "contains": [
+    "find a book"
+  ],
+  "absent": [
+    "search books"
+  ],
+  "jb_tests": [
+    "solution.test.jb"
+  ],
+  "ts_tests": [
+    "solution.test.ts"
+  ]
+}

@@ -1,0 +1,127 @@
+module: (top_line)*
+top_line: (trivia | item)
+trivia: (COMMENT NEWLINE | BLANK)
+end_line: [COMMENT] NEWLINE
+item: ([T0] decl | use_decl | test_decl)
+decl: (fn_decl | struct_decl | enum_decl | protocol_decl | let_decl)
+use_decl: T1 module_path [T2 LNAME] end_line
+module_path: LNAME (T3 LNAME)*
+let_decl: T4 LNAME [T5 type] T6 expr end_line
+fn_decl: fn_head end_line block
+fn_req: fn_head end_line
+fn_head: T7 LNAME [T8 [params] T9] [T10 type] [where_clause]
+params: param (T11 param)*
+param: LNAME T5 type
+where_clause: T12 constraint (T11 constraint)*
+constraint: UNAME T5 UNAME (T13 UNAME)*
+struct_decl: T14 UNAME [type_vars] [conformance] T15 end_line INDENT member_line (member_line)* DEDENT
+enum_decl: T14 UNAME [type_vars] [conformance] T16 end_line INDENT case_line (case_line)* DEDENT
+type_vars: T17 UNAME (T13 UNAME)*
+conformance: T5 UNAME (T11 UNAME)*
+member_line: (trivia | field_decl | let_decl | fn_decl)
+field_decl: LNAME T5 type end_line
+case_line: (trivia | case_decl)
+case_decl: LNAME [T8 params T9] end_line
+protocol_decl: T18 UNAME [conformance] end_line INDENT req_line (req_line)* DEDENT
+req_line: (trivia | field_decl | fn_req | fn_decl)
+test_decl: T19 TEXT end_line block
+block: INDENT stmt_line (stmt_line)* DEDENT
+stmt_line: (trivia | stmt)
+stmt: (let_decl | guard_stmt | for_stmt | if_stmt | match_stmt | expr_stmt)
+guard_stmt: T20 expr T21 expr end_line
+for_stmt: T22 LNAME T23 expr end_line block
+if_stmt: T24 expr end_line block (else_if)* [else_part]
+else_if: T21 T24 expr end_line block
+else_part: T21 end_line block
+match_stmt: T25 expr end_line INDENT arm_line (arm_line)* DEDENT
+arm_line: (trivia | arm)
+arm: pattern [T24 expr] T26 arm_body
+arm_body: (expr end_line | end_line block)
+expr_stmt: expr end_line
+expr: (fail_expr | inline_if | orelse_expr)
+fail_expr: T27 expr
+inline_if: T24 expr T28 expr T21 expr
+orelse_expr: or_expr [T29 expr]
+or_expr: and_expr (T30 and_expr)*
+and_expr: not_expr (T13 not_expr)*
+not_expr: (T31 not_expr | cmp_expr)
+cmp_expr: add_expr [cmp_op add_expr]
+cmp_op: (T32 | T33 | T34 | T35 | T36 | T37)
+add_expr: mul_expr (add_op mul_expr)*
+add_op: (T38 | T39)
+mul_expr: unary_expr (mul_op unary_expr)*
+mul_op: (T40 | T41 | T42)
+unary_expr: (T39 unary_expr | T43 unary_expr | postfix_expr)
+postfix_expr: primary (postfix)*
+postfix: (T3 (LNAME | UNAME) | T8 [args] T9 | T44 expr T45 | T46 T8 field_args T9)
+args: arg (T11 arg)*
+arg: [LNAME T5] (expr | lambda)
+lambda: lambda_params T26 expr
+lambda_params: (LNAME | T8 LNAME (T11 LNAME)* T9)
+field_args: field_arg (T11 field_arg)*
+field_arg: LNAME T5 expr
+primary: (INT | FLOAT | text | T47 | T48 | T49 | T50 | LNAME | UNAME | list_lit | T8 expr T9)
+text: (TEXT | TEXT_HEAD expr (TEXT_MID expr)* TEXT_TAIL)
+list_lit: T44 [expr (T11 expr)*] T45
+pattern: (T51 | T49 | literal_pat | LNAME [T8 binder (T11 binder)* T9])
+binder: (LNAME | T51)
+literal_pat: ([T39] INT | TEXT | T47 | T48)
+type: (fn_type | base_type [T30 or_rhs])
+or_rhs: (T49 | base_type)
+base_type: (type_name [T17 type_arg (T13 type_arg)*] | T8 type T9)
+type_arg: (type_name | T8 type T9)
+type_name: [LNAME T3] UNAME
+fn_type: T8 [type (T11 type)*] T9 T10 type
+T0: "export"
+T1: "use"
+T2: "as"
+T3: "."
+T4: "let"
+T5: ":"
+T6: "be"
+T7: "to"
+T8: "("
+T9: ")"
+T10: "gives"
+T11: ","
+T12: "where"
+T13: "and"
+T14: "type"
+T15: "has"
+T16: "is one of"
+T17: "of"
+T18: "protocol"
+T19: "test"
+T20: "guard"
+T21: "else"
+T22: "for each"
+T23: "in"
+T24: "if"
+T25: "match"
+T26: "=>"
+T27: "fail"
+T28: "then"
+T29: "or else"
+T30: "or"
+T31: "not"
+T32: "is"
+T33: "is not"
+T34: "<"
+T35: "<="
+T36: ">"
+T37: ">="
+T38: "+"
+T39: "-"
+T40: "*"
+T41: "/"
+T42: "mod"
+T43: "try"
+T44: "["
+T45: "]"
+T46: "with"
+T47: "true"
+T48: "false"
+T49: "nothing"
+T50: "self"
+T51: "_"
+%declare LNAME UNAME INT FLOAT TEXT TEXT_HEAD TEXT_MID TEXT_TAIL COMMENT NEWLINE INDENT DEDENT BLANK

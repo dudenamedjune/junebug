@@ -1,0 +1,95 @@
+[
+  {
+    "file": "join.jb",
+    "summary": "module join\ngives Join, Action, emailOk, nameError, emailError, accepted, newsLine, update, start\nneeds none\neffects none\ncapabilities pure\nprofile june.no-nested-if clean; june.derive-dont-store clean; june.prefer-guard clean; june.prose-names clean; JB2011 clean; JB2012 clean\nview button, field, gap, stack, switch, text\n",
+    "summary_tokens": {
+      "cl100k_base": 91,
+      "o200k_base": 90,
+      "qwen2.5-coder": 95,
+      "deepseek-v3": 95,
+      "mistral-nemo": 102,
+      "llama-3": 91
+    },
+    "full_tokens": {
+      "cl100k_base": 309,
+      "o200k_base": 310,
+      "qwen2.5-coder": 309,
+      "deepseek-v3": 310,
+      "mistral-nemo": 312,
+      "llama-3": 309
+    },
+    "saved": {
+      "cl100k_base": 218,
+      "o200k_base": 220,
+      "qwen2.5-coder": 214,
+      "deepseek-v3": 215,
+      "mistral-nemo": 210,
+      "llama-3": 218
+    },
+    "summary_mean": 94.0,
+    "full_mean": 309.8333333333333,
+    "saved_mean": 215.83333333333331
+  },
+  {
+    "file": "search.jb",
+    "summary": "module search\ngives Book, Search, Action, catalog, matches, found, statusLine, titleOf, selectedLine, update, start\nneeds none\neffects none\ncapabilities pure\nprofile june.no-nested-if clean; june.derive-dont-store clean; june.prefer-guard clean; june.prose-names fired; JB2011 clean; JB2012 clean\nview field, list, scrolling, stack, text\n",
+    "summary_tokens": {
+      "cl100k_base": 92,
+      "o200k_base": 91,
+      "qwen2.5-coder": 96,
+      "deepseek-v3": 96,
+      "mistral-nemo": 103,
+      "llama-3": 92
+    },
+    "full_tokens": {
+      "cl100k_base": 292,
+      "o200k_base": 291,
+      "qwen2.5-coder": 292,
+      "deepseek-v3": 294,
+      "mistral-nemo": 294,
+      "llama-3": 292
+    },
+    "saved": {
+      "cl100k_base": 200,
+      "o200k_base": 200,
+      "qwen2.5-coder": 196,
+      "deepseek-v3": 198,
+      "mistral-nemo": 191,
+      "llama-3": 200
+    },
+    "summary_mean": 95.0,
+    "full_mean": 292.5,
+    "saved_mean": 197.5
+  },
+  {
+    "file": "detail.jb",
+    "summary": "module detail\ngives Status, Detail, Reply, Action, start, request, piece, loaded, cover, update\nneeds Receipt\neffects get\ncapabilities get\nprofile june.no-nested-if clean; june.derive-dont-store clean; june.prefer-guard clean; june.prose-names clean; JB2011 clean; JB2012 clean\nview button, link, picture, rule, scrolling, stack, text, waiting\n",
+    "summary_tokens": {
+      "cl100k_base": 93,
+      "o200k_base": 92,
+      "qwen2.5-coder": 97,
+      "deepseek-v3": 98,
+      "mistral-nemo": 105,
+      "llama-3": 93
+    },
+    "full_tokens": {
+      "cl100k_base": 344,
+      "o200k_base": 347,
+      "qwen2.5-coder": 344,
+      "deepseek-v3": 350,
+      "mistral-nemo": 349,
+      "llama-3": 344
+    },
+    "saved": {
+      "cl100k_base": 251,
+      "o200k_base": 255,
+      "qwen2.5-coder": 247,
+      "deepseek-v3": 252,
+      "mistral-nemo": 244,
+      "llama-3": 251
+    },
+    "summary_mean": 96.33333333333333,
+    "full_mean": 346.3333333333333,
+    "saved_mean": 250.0
+  }
+]

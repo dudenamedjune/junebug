@@ -1,0 +1,22 @@
+{
+  "id": "10-email-pair",
+  "title": "Require a shelf address",
+  "kind": "phrase-screen",
+  "ui": true,
+  "brief": "An email is ok when it contains \"@\" and \".\". Change the second part so an email is ok when it contains \"@\" and \"shelf\". Change the email error sentence to \"use a shelf address\".",
+  "solution": "solution.jb",
+  "start": "start.jb",
+  "contains": [
+    "email.contains(\"shelf\")",
+    "use a shelf address"
+  ],
+  "absent": [
+    "email needs an @ and a dot"
+  ],
+  "jb_tests": [
+    "solution.test.jb"
+  ],
+  "ts_tests": [
+    "solution.test.ts"
+  ]
+}

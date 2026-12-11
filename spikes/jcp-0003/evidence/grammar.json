@@ -1,0 +1,204 @@
+{
+  "rows": [
+    {
+      "label": "spikes/jcp-0001/screens/join.jb [phrase-logic]",
+      "tokens": 139,
+      "lark": true,
+      "gbnf": true,
+      "schema": true,
+      "lark_error": null
+    },
+    {
+      "label": "spikes/jcp-0001/screens/join.jb [phrase-view]",
+      "tokens": 118,
+      "lark": true,
+      "gbnf": true,
+      "schema": true,
+      "lark_error": null
+    },
+    {
+      "label": "spikes/jcp-0001/screens/search.jb [phrase-logic]",
+      "tokens": 194,
+      "lark": true,
+      "gbnf": true,
+      "schema": true,
+      "lark_error": null
+    },
+    {
+      "label": "spikes/jcp-0001/screens/search.jb [phrase-view]",
+      "tokens": 64,
+      "lark": true,
+      "gbnf": true,
+      "schema": true,
+      "lark_error": null
+    },
+    {
+      "label": "spikes/jcp-0001/screens/detail.jb [phrase-logic]",
+      "tokens": 213,
+      "lark": true,
+      "gbnf": true,
+      "schema": true,
+      "lark_error": null
+    },
+    {
+      "label": "spikes/jcp-0001/screens/detail.jb [phrase-view]",
+      "tokens": 96,
+      "lark": true,
+      "gbnf": true,
+      "schema": true,
+      "lark_error": null
+    },
+    {
+      "label": "spikes/jcp-0001/screens/effects.jb [phrase-logic]",
+      "tokens": 69,
+      "lark": true,
+      "gbnf": true,
+      "schema": true,
+      "lark_error": null
+    },
+    {
+      "label": "bad-phrase",
+      "tokens": 3,
+      "lark": false,
+      "gbnf": false,
+      "schema": false,
+      "lark_error": "Unexpected token Token('STRING', 'no') at line 7, column None."
+    },
+    {
+      "label": "examples/01-hello/main.jb",
+      "tokens": 12,
+      "lark": true,
+      "gbnf": true,
+      "schema": true,
+      "lark_error": null
+    },
+    {
+      "label": "examples/02-config/main.jb",
+      "tokens": 354,
+      "lark": true,
+      "gbnf": true,
+      "schema": true,
+      "lark_error": null
+    },
+    {
+      "label": "examples/03-shapes/main.jb",
+      "tokens": 216,
+      "lark": true,
+      "gbnf": true,
+      "schema": true,
+      "lark_error": null
+    },
+    {
+      "label": "examples/04-eval/main.jb",
+      "tokens": 454,
+      "lark": true,
+      "gbnf": true,
+      "schema": true,
+      "lark_error": null
+    },
+    {
+      "label": "examples/05-counter/main.jb",
+      "tokens": 235,
+      "lark": true,
+      "gbnf": true,
+      "schema": true,
+      "lark_error": null
+    },
+    {
+      "label": "examples/06-words/main.jb",
+      "tokens": 114,
+      "lark": true,
+      "gbnf": true,
+      "schema": true,
+      "lark_error": null
+    },
+    {
+      "label": "examples/07-tests/stats.jb",
+      "tokens": 176,
+      "lark": true,
+      "gbnf": true,
+      "schema": true,
+      "lark_error": null
+    },
+    {
+      "label": "examples/08-modules/geometry.jb",
+      "tokens": 78,
+      "lark": true,
+      "gbnf": true,
+      "schema": true,
+      "lark_error": null
+    },
+    {
+      "label": "examples/08-modules/main.jb",
+      "tokens": 64,
+      "lark": true,
+      "gbnf": true,
+      "schema": true,
+      "lark_error": null
+    },
+    {
+      "label": "examples/09-store/main.jb",
+      "tokens": 478,
+      "lark": true,
+      "gbnf": true,
+      "schema": true,
+      "lark_error": null
+    },
+    {
+      "label": "examples/09-store/store.jb",
+      "tokens": 166,
+      "lark": true,
+      "gbnf": true,
+      "schema": true,
+      "lark_error": null
+    },
+    {
+      "label": "examples/10-narrowing/main.jb",
+      "tokens": 191,
+      "lark": true,
+      "gbnf": true,
+      "schema": true,
+      "lark_error": null
+    },
+    {
+      "label": "spikes/jcp-0001/screens/ui.jb",
+      "tokens": 202,
+      "lark": true,
+      "gbnf": true,
+      "schema": true,
+      "lark_error": null
+    },
+    {
+      "label": "bad-core",
+      "tokens": 5,
+      "lark": false,
+      "gbnf": false,
+      "schema": false,
+      "lark_error": "Unexpected token Token('LNAME', 'var') at line 1, column 1."
+    }
+  ],
+  "failures": [],
+  "golden_phrase": [
+    "spikes/jcp-0001/screens/join.jb",
+    "spikes/jcp-0001/screens/search.jb",
+    "spikes/jcp-0001/screens/detail.jb",
+    "spikes/jcp-0001/screens/effects.jb"
+  ],
+  "golden_core": [
+    "examples/01-hello/main.jb",
+    "examples/02-config/main.jb",
+    "examples/03-shapes/main.jb",
+    "examples/04-eval/main.jb",
+    "examples/05-counter/main.jb",
+    "examples/06-words/main.jb",
+    "examples/07-tests/stats.jb",
+    "examples/08-modules/geometry.jb",
+    "examples/08-modules/main.jb",
+    "examples/09-store/main.jb",
+    "examples/09-store/store.jb",
+    "examples/10-narrowing/main.jb",
+    "spikes/jcp-0001/screens/ui.jb"
+  ],
+  "bad_phrase": "print \"no\"",
+  "bad_core": "var count be 1"
+}

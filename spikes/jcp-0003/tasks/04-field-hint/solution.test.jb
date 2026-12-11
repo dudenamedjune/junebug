@@ -1,0 +1,5 @@
+to queryHint() gives Text
+  "find a book"
+
+test "the field hints find a book"
+  expect(queryHint(), "find a book")
