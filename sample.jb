@@ -1,0 +1,8 @@
+-- Prototype only. Not junebug v0.1.2. SPEC.md is unchanged.
+-- Word spelling, in the same shape as `and`.
+to keep(flags: Int, mask: Int) gives Int
+  flags bit and mask
+
+-- Symbol spelling of the same line.
+to keep_symbol(flags: Int, mask: Int) gives Int
+  flags & mask
