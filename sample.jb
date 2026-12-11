@@ -1,0 +1,12 @@
+-- Prototype only. Not junebug v0.1.2. SPEC.md is unchanged.
+to scale_up(n: Int, k: Int) gives Int
+  n shifted left by k
+
+to scale_up_symbol(n: Int, k: Int) gives Int
+  n << k
+
+to scale_down(n: Int, k: Int) gives Int
+  n shifted right by k
+
+to scale_down_symbol(n: Int, k: Int) gives Int
+  n >> k
