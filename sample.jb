@@ -1,0 +1,6 @@
+-- Prototype only. Not junebug v0.1.2. SPEC.md is unchanged.
+to raise(n: Int, k: Int) gives Int
+  n to the power k
+
+to raise_symbol(n: Int, k: Int) gives Int
+  n ** k
