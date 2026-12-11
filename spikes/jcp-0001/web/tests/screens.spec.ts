@@ -46,5 +46,5 @@ test("detail failure retries into the loaded book", async ({ page }) => {
 
 test("a forced crash maps to the title line in detail.jb", async ({ page }) => {
   await page.goto("/?crash=1#detail");
-  await expect(page.getByRole("alert")).toHaveText("screens/detail.jb:63");
+  await expect(page.getByRole("alert")).toHaveText("screens/detail.jb:49");
 });

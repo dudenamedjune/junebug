@@ -29,6 +29,7 @@ jobs:
         run: |
           python spikes/jcp-0001/check_screens.py
           python spikes/jcp-0001/test_view.py
+          python spikes/jcp-0001/test_logic.py
 
   spike-web:
     runs-on: ubuntu-latest
@@ -63,7 +64,7 @@ jobs:
           code=$?
           set -e
           test "$code" = 70
-          grep -q "screens/detail.jb:63" /tmp/crash.err
+          grep -q "screens/detail.jb:49" /tmp/crash.err
       - name: wasm32 freestanding module
         run: |
           sudo apt-get update
@@ -77,7 +78,7 @@ jobs:
             const len = instance.exports.line_len();
             let s = "";
             for (let i = 0; i < len; i++) s += String.fromCharCode(instance.exports.line_at(i));
-            if (s !== "screens/detail.jb:63") process.exit(1);
+            if (s !== "screens/detail.jb:49") process.exit(1);
           '
 
   spike-compose:

@@ -6,7 +6,7 @@ export type Book = { id: string; title: string; author: string };
 
 export type Search = { query: string; selected: string };
 
-export type SearchAction = { kind: "edit"; field: string; value: string } | { kind: "open"; id: string };
+export type SearchAction = { kind: "typing"; field: string; value: string } | { kind: "opening"; id: string };
 
 export const catalog: Book[] = [
   { id: "river", title: "the river", author: "june" },
@@ -30,7 +30,7 @@ export function matches(query: string): Book[] {
 }
 
 export function row(book: Book): Row<SearchAction> {
-  return { key: book.id, title: book.title, subtitle: book.author, action: { kind: "open", id: book.id } };
+  return { key: book.id, title: book.title, subtitle: book.author, action: { kind: "opening", id: book.id } };
 }
 
 export function statusLine(found: Book[]): string {
@@ -55,26 +55,26 @@ export function view(state: Search): Node<SearchAction> {
     axis: "down",
     children: [
       { kind: "text", value: "shelf", role: "title" },
-      { kind: "input", field: "query", value: state.query, placeholder: "search books" },
+      { kind: "field", field: "query", value: state.query, hint: "search books" },
       {
         kind: "stack",
-        axis: "across",
+        axis: "beside",
         children: [
-          { kind: "text", value: statusLine(found), role: "caption" },
+          { kind: "text", value: statusLine(found), role: "smallPrint" },
           { kind: "text", value: selectedLine(state), role: "body" },
         ],
       },
-      { kind: "scroll", child: { kind: "list", rows: found.map(row) } },
+      { kind: "scrolling", child: { kind: "list", rows: found.map(row) } },
     ],
   };
 }
 
 export function update(state: Search, action: SearchAction): Search {
   switch (action.kind) {
-    case "edit":
+    case "typing":
       if (action.field === "query") return { ...state, query: action.value };
       return state;
-    case "open":
+    case "opening":
       return { ...state, selected: action.id };
   }
 }

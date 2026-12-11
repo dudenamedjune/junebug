@@ -35,12 +35,12 @@ function JoinScreen() {
     update: updateJoin,
     request: () => [],
     perform,
-    toHost: () => ({ kind: "submit" }),
+    toHost: () => ({ kind: "submitting" }),
   });
   const emit: Emit<JoinAction> = {
-    press: send,
-    edit: (field, value) => send({ kind: "edit", field, value }),
-    toggle: (field, value) => send({ kind: "toggle", field, value }),
+    pressing: send,
+    typing: (field, value) => send({ kind: "typing", field, value }),
+    switching: (field, value) => send({ kind: "switching", field, value }),
   };
   return <NodeView node={viewJoin(state)} emit={emit} />;
 }
@@ -51,12 +51,12 @@ function SearchScreen() {
     update: updateSearch,
     request: () => [],
     perform,
-    toHost: () => ({ kind: "open", id: "" }),
+    toHost: () => ({ kind: "opening", id: "" }),
   });
   const emit: Emit<SearchAction> = {
-    press: send,
-    edit: (field, value) => send({ kind: "edit", field, value }),
-    toggle: () => undefined,
+    pressing: send,
+    typing: (field, value) => send({ kind: "typing", field, value }),
+    switching: () => undefined,
   };
   return <NodeView node={viewSearch(state)} emit={emit} />;
 }
@@ -68,12 +68,12 @@ function DetailScreen() {
     update: updateDetail,
     request,
     perform,
-    toHost: (receipt) => ({ kind: "host", receipt }),
+    toHost: (receipt) => ({ kind: "hearing", receipt }),
   });
   const emit: Emit<DetailAction> = {
-    press: send,
-    edit: () => undefined,
-    toggle: () => undefined,
+    pressing: send,
+    typing: () => undefined,
+    switching: () => undefined,
   };
   return <NodeView node={viewDetail(state)} emit={emit} />;
 }

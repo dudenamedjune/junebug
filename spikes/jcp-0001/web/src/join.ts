@@ -5,9 +5,9 @@ import type { Node } from "./node.ts";
 export type Join = { name: string; email: string; news: boolean; submitted: boolean };
 
 export type JoinAction =
-  | { kind: "edit"; field: string; value: string }
-  | { kind: "toggle"; field: string; value: boolean }
-  | { kind: "submit" };
+  | { kind: "typing"; field: string; value: string }
+  | { kind: "switching"; field: string; value: boolean }
+  | { kind: "submitting" };
 
 export function start(): Join {
   return { name: "", email: "", news: false, submitted: false };
@@ -42,7 +42,7 @@ export function confirmation(state: Join): Node<JoinAction> {
     children: [
       { kind: "text", value: "you are on the list", role: "title" },
       { kind: "text", value: state.name, role: "body" },
-      { kind: "text", value: newsLine(state), role: "caption" },
+      { kind: "text", value: newsLine(state), role: "smallPrint" },
     ],
   };
 }
@@ -55,14 +55,14 @@ export function form(state: Join): Node<JoinAction> {
     children: [
       { kind: "text", value: "join the shelf", role: "title" },
       { kind: "text", value: "name", role: "label" },
-      { kind: "input", field: "name", value: state.name, placeholder: "ada lovelace" },
+      { kind: "field", field: "name", value: state.name, hint: "ada lovelace" },
       { kind: "text", value: nameError(state), role: "error" },
       { kind: "text", value: "email", role: "label" },
-      { kind: "input", field: "email", value: state.email, placeholder: "ada@shelf.test" },
+      { kind: "field", field: "email", value: state.email, hint: "ada@shelf.test" },
       { kind: "text", value: emailError(state), role: "error" },
-      { kind: "toggle", field: "news", value: state.news, label: "write to me" },
-      { kind: "space", size: 8 },
-      { kind: "button", label: "join", enabled: true, action: { kind: "submit" } },
+      { kind: "switch", field: "news", value: state.news, label: "write to me" },
+      { kind: "gap", size: 8 },
+      { kind: "button", label: "join", enabled: true, action: { kind: "submitting" } },
     ],
   };
 }
@@ -73,14 +73,14 @@ export function view(state: Join): Node<JoinAction> {
 
 export function update(state: Join, action: JoinAction): Join {
   switch (action.kind) {
-    case "edit":
+    case "typing":
       if (action.field === "name") return { ...state, name: action.value };
       if (action.field === "email") return { ...state, email: action.value };
       return state;
-    case "toggle":
+    case "switching":
       if (action.field === "news") return { ...state, news: action.value };
       return state;
-    case "submit":
+    case "submitting":
       return { ...state, submitted: true };
   }
 }

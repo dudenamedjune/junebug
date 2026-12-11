@@ -1,43 +1,28 @@
 -- a form. validation is a value. submit does not throw.
-type Join has
-  name: Text
-  email: Text
-  news: Bool
-  submitted: Bool
+a join has the name and the email and the news and the submitted
 
-type Action is one of
-  submit
+an action is one of
+  submitting
 
-to emailOk(email: Text) gives Bool
-  email.contains("@") and email.contains(".")
+an email is ok when it contains "@" and it contains "."
 
-to nameError(state: Join) gives Text
-  if state.submitted and state.name.trimmed.isEmpty
-    "name is required"
-  else
-    ""
+the name error is "name is required" when it was submitted and the name is blank
 
-to emailError(state: Join) gives Text
-  if state.submitted and not emailOk(state.email)
-    "email needs an @ and a dot"
-  else
-    ""
+the email error is "email needs an @ and a dot" when it was submitted and the email is not ok
 
-to accepted(state: Join) gives Bool
-  state.submitted and state.name.trimmed.isEmpty is false and emailOk(state.email)
+the join is accepted when it was submitted and the name is not blank and the email is ok
 
-to newsLine(state: Join) gives Text
-  if state.news
-    "we will write to you"
-  else
-    "we will not write to you"
+the news line is
+  when the news is on: "we will write to you"
+  otherwise: "we will not write to you"
 
-to update(state: Join, action: Action) gives Join
-  match action
-    submit => state with (submitted: true)
+submitting records it
 
-to start gives Join
-  Join(name: "", email: "", news: false, submitted: false)
+a join starts as
+  the name, ""
+  the email, ""
+  the news, off
+  the submitted, no
 the join screen shows
   when accepted
     the title "you are on the list"

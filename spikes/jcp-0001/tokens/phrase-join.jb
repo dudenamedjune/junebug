@@ -1,0 +1,60 @@
+-- a form. validation is a value. submit does not throw.
+type Join has
+  name: Text
+  email: Text
+  news: Bool
+  submitted: Bool
+
+type Action is one of
+  submit
+
+to emailOk(email: Text) gives Bool
+  email.contains("@") and email.contains(".")
+
+to nameError(state: Join) gives Text
+  if state.submitted and state.name.trimmed.isEmpty
+    "name is required"
+  else
+    ""
+
+to emailError(state: Join) gives Text
+  if state.submitted and not emailOk(state.email)
+    "email needs an @ and a dot"
+  else
+    ""
+
+to accepted(state: Join) gives Bool
+  state.submitted and state.name.trimmed.isEmpty is false and emailOk(state.email)
+
+to newsLine(state: Join) gives Text
+  if state.news
+    "we will write to you"
+  else
+    "we will not write to you"
+
+to update(state: Join, action: Action) gives Join
+  match action
+    submit => state with (submitted: true)
+
+to start gives Join
+  Join(name: "", email: "", news: false, submitted: false)
+the join screen shows
+  when accepted
+    the title "you are on the list"
+    the name
+    the news line, in small print
+  otherwise
+    the title "join the shelf"
+    a label "name"
+    a field for the name, hinting "ada lovelace"
+      typing sets the name
+    the name error, as an error
+    a label "email"
+    a field for the email, hinting "ada@shelf.test"
+      typing sets the email
+    the email error, as an error
+    a switch for the news, "write to me"
+      switching sets the news
+    a gap
+    a button "join"
+      pressing submits

@@ -12,11 +12,11 @@ static void screen(const char *name, const char *body) {
 
 int main(int argc, char **argv) {
     if (argc > 1 && strcmp(argv[1], "--crash") == 0) {
-        fputs("screens/detail.jb:63\n", stderr);
+        fputs("screens/detail.jb:49\n", stderr);
         return 70;
     }
     screen("join", "title: join the shelf\n");
-    screen("search", "title: shelf\ncaption: 4 books\n");
-    screen("detail", "busy: loading\ncaption: loading the book\n");
+    screen("search", "title: shelf\nsmallPrint: 4 books\n");
+    screen("detail", "waiting: loading\nsmallPrint: loading the book\n");
     return 0;
 }

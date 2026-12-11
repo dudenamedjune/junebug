@@ -1,49 +1,37 @@
--- a searchable list. the query is state. the rows are derived.
-type Book has
-  id: Text
-  title: Text
-  author: Text
+-- a searchable list. the query is the state. the rows are derived.
+a book is
+  an id, text
+  a title, text
+  an author, text
 
-type Search has
-  query: Text
-  selected: Text
+a search has the query and the selected
 
-type Action is one of
-  open(id: Text)
+an action is one of
+  opening, with an id
 
-let catalog be [Book(id: "river", title: "the river", author: "june"), Book(id: "lamp", title: "a lamp in the stacks", author: "sam"), Book(id: "salt", title: "salt and paper", author: "june"), Book(id: "quiet", title: "quiet hours", author: "ada")]
+the catalog is
+  river, "the river", by june
+  lamp, "a lamp in the stacks", by sam
+  salt, "salt and paper", by june
+  quiet, "quiet hours", by ada
 
-to matches(query: Text) gives List of Book
-  let needle be query.trimmed.lower
-  catalog.filter(book => needle.isEmpty or book.title.lower.contains(needle) or book.author.lower.contains(needle))
+the found books, ignoring case, are the catalog books whose title or author contains the query, or every book when the query is blank
 
-to found(state: Search) gives List of Book
-  matches(state.query)
+the status line is
+  when no book was found: "no books match"
+  otherwise: "{the count} books", or "1 book" for one
 
-to statusLine(state: Search) gives Text
-  let found be matches(state.query)
-  if found.isEmpty
-    "no books match"
-  else if found.count is 1
-    "1 book"
-  else
-    "{found.count} books"
+the title of an id is the title of the catalog book whose id is that id, or else the id
 
-to titleOf(id: Text) gives Text
-  catalog.filter(book => book.id is id).first.map(book => book.title) or else id
+the selected line is
+  when nothing is selected: ""
+  otherwise: "selected: {the title of the selected}"
 
-to selectedLine(state: Search) gives Text
-  if state.selected.isEmpty
-    ""
-  else
-    "selected: {titleOf(state.selected)}"
+opening a book selects it
 
-to update(state: Search, action: Action) gives Search
-  match action
-    open(id) => state with (selected: id)
-
-to start gives Search
-  Search(query: "", selected: "")
+a search starts as
+  the query, ""
+  the selected, ""
 the search screen shows
   the title "shelf"
   a field for the query, hinting "search books"

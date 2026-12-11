@@ -253,13 +253,13 @@ class Build(Transformer):
         return items[0]
 
     def submit(self, _):
-        return "submit"
+        return "submitting"
 
     def retry(self, _):
-        return "retry"
+        return "retrying"
 
     def goback(self, _):
-        return "back"
+        return "goingBack"
 
     def plain(self, items):
         return items[0]
@@ -275,7 +275,7 @@ class Build(Transformer):
         return node
 
     def caption(self, items):
-        return ("caption", items[0])
+        return ("smallPrint", items[0])
 
     def roletitle(self, items):
         return ("title", items[0])
@@ -353,31 +353,31 @@ def lower_widget(node, ctx):
     if kind == "text":
         return node_text(resolve_ref(node["name"], ctx), node["role"])
     if kind == "beside":
-        return {"kind": "stack", "axis": "across", "children": [lower_widget(node["left"], ctx), lower_widget(node["right"], ctx)]}
+        return {"kind": "stack", "axis": "beside", "children": [lower_widget(node["left"], ctx), lower_widget(node["right"], ctx)]}
     if kind == "picture":
-        return {"kind": "image", "source": resolve_ref(node["source"], ctx), "description": resolve_ref(node["description"], ctx)}
+        return {"kind": "picture", "source": resolve_ref(node["source"], ctx), "description": resolve_ref(node["description"], ctx)}
     if kind == "gap":
-        return {"kind": "space", "size": 8}
+        return {"kind": "gap", "size": 8}
     if kind == "rule":
-        return {"kind": "divider"}
+        return {"kind": "rule"}
     if kind == "waiting":
         return {"kind": "stack", "axis": "down", "children": [
-            {"kind": "busy", "caption": "loading"},
-            node_text({"lit": node["text"]}, "caption"),
+            {"kind": "waiting", "text": "loading"},
+            node_text({"lit": node["text"]}, "smallPrint"),
         ]}
     if kind == "field":
-        return {"kind": "input", "field": node["field"], "value": {"state": node["field"]}, "placeholder": node["hint"]}
+        return {"kind": "field", "field": node["field"], "value": {"state": node["field"]}, "hint": node["hint"]}
     if kind == "switch":
-        return {"kind": "toggle", "field": node["field"], "value": {"state": node["field"]}, "label": node["label"]}
+        return {"kind": "switch", "field": node["field"], "value": {"state": node["field"]}, "label": node["label"]}
     if kind == "button":
         return {"kind": "button", "label": node["label"], "enabled": True, "action": {"action": node["action"]}}
     if kind == "link":
         return {"kind": "link", "label": node["label"], "action": {"action": node["action"]}}
     if kind == "scrolling":
-        return {"kind": "scroll", "child": lower_body(node["body"], ctx)}
+        return {"kind": "scrolling", "child": lower_body(node["body"], ctx)}
     if kind == "each":
         return {"kind": "list", "list": node["list"], "item": node["item"], "key": "id",
-                "title": node["title"], "subtitle": node["subtitle"], "action": {"action": "open", "id": "id"}}
+                "title": node["title"], "subtitle": node["subtitle"], "action": {"action": "opening", "id": "id"}}
     raise ViewError(f"cannot lower {kind}")
 
 
@@ -437,11 +437,11 @@ def derived_actions(tree):
             if kind == "field":
                 if item["sets"] != item["field"]:
                     raise ViewError(f"typing sets {item['sets']} but the field is {item['field']}")
-                found.append({"action": "edit", "field": item["field"], "type": "Text"})
+                found.append({"action": "typing", "field": item["field"], "type": "Text"})
             elif kind == "switch":
                 if item["sets"] != item["field"]:
                     raise ViewError(f"switching sets {item['sets']} but the switch is {item['field']}")
-                found.append({"action": "toggle", "field": item["field"], "type": "Bool"})
+                found.append({"action": "switching", "field": item["field"], "type": "Bool"})
             elif kind in ("scrolling",):
                 walk(item["body"])
             elif kind == "when":
@@ -480,18 +480,37 @@ def expand_text(src):
         lines.append("  (none)")
     for arm in lowered["derived"]:
         field = arm["field"]
-        if arm["action"] == "edit":
-            lines.append(f"  edit({field}: Text) => state with ({field}: {field})")
-        elif arm["action"] == "toggle":
-            lines.append(f"  toggle({field}: Bool) => state with ({field}: {field})")
+        if arm["action"] == "typing":
+            lines.append(f"  typing({field}: Text) => state with ({field}: {field})")
+        elif arm["action"] == "switching":
+            lines.append(f"  switching({field}: Bool) => state with ({field}: {field})")
         else:
             raise ViewError(f"cannot expand {arm['action']}")
+    logic, _view = split_screen(src)
+    if "type " not in logic and not logic.lstrip().startswith("to "):
+        import logiclang
+        core = logiclang.lower_logic(logic)
+    else:
+        core = logic
+    marker = "to update("
+    start = core.find(marker)
+    if start >= 0:
+        rest = core[start:].split("\n", 1)[1]
+        lines.append("update arms")
+        for line in rest.split("\n"):
+            if line.startswith("to "):
+                break
+            if line.strip():
+                lines.append(line)
     return "\n".join(lines) + "\n"
 
 
 def lower_screen(src):
     logic, view = split_screen(src)
     tree = parse_view(view)
+    if "type " not in logic and not logic.lstrip().startswith("to "):
+        import logiclang
+        logic = logiclang.lower_logic(logic)
     ctx = logic_names(logic, tree["screen"])
     return {"screen": tree["screen"], "tree": lower_body(tree["body"], ctx), "derived": derived_actions(tree)}
 
@@ -508,7 +527,7 @@ def kinds_of(node, found=None):
     found = found if found is not None else set()
     if isinstance(node, dict):
         kind = node.get("kind")
-        if kind in ("text", "stack", "list", "button", "input", "image", "space", "scroll", "busy", "toggle", "link", "divider"):
+        if kind in ("text", "stack", "list", "button", "field", "picture", "gap", "scrolling", "waiting", "switch", "link", "rule"):
             found.add(kind)
         for value in node.values():
             kinds_of(value, found)

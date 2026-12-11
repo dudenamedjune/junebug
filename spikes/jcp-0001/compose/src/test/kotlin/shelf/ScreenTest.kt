@@ -12,16 +12,16 @@ class ScreenTest {
     @Test
     fun joinShowsErrorsThenConfirmation() = runComposeUiTest {
         var state = startJoin()
-        setContent { NodeView(viewJoin(state), onEdit = { _, _ -> }, onToggle = { _, _ -> }, onPress = {}) }
+        setContent { NodeView(viewJoin(state), onTyping = { _, _ -> }, onSwitching = { _, _ -> }, onPressing = {}) }
         onNodeWithText("join the shelf").assertIsDisplayed()
-        state = updateJoin(state, "submit")
-        setContent { NodeView(viewJoin(state), onEdit = { _, _ -> }, onToggle = { _, _ -> }, onPress = {}) }
+        state = updateJoin(state, "submitting")
+        setContent { NodeView(viewJoin(state), onTyping = { _, _ -> }, onSwitching = { _, _ -> }, onPressing = {}) }
         onNodeWithText("name is required").assertIsDisplayed()
         onNodeWithText("email needs an @ and a dot").assertIsDisplayed()
-        state = updateJoin(state, "edit", field = "name", value = "ada")
-        state = updateJoin(state, "edit", field = "email", value = "ada@shelf.test")
-        state = updateJoin(state, "toggle", field = "news", flag = true)
-        setContent { NodeView(viewJoin(state), onEdit = { _, _ -> }, onToggle = { _, _ -> }, onPress = {}) }
+        state = updateJoin(state, "typing", field = "name", value = "ada")
+        state = updateJoin(state, "typing", field = "email", value = "ada@shelf.test")
+        state = updateJoin(state, "switching", field = "news", flag = true)
+        setContent { NodeView(viewJoin(state), onTyping = { _, _ -> }, onSwitching = { _, _ -> }, onPressing = {}) }
         onNodeWithText("you are on the list").assertIsDisplayed()
         onNodeWithText("we will write to you").assertIsDisplayed()
     }
@@ -30,7 +30,7 @@ class ScreenTest {
     @Test
     fun searchFilters() = runComposeUiTest {
         val state = Search("river", "")
-        setContent { NodeView(viewSearch(state), onEdit = { _, _ -> }, onToggle = { _, _ -> }, onPress = {}) }
+        setContent { NodeView(viewSearch(state), onTyping = { _, _ -> }, onSwitching = { _, _ -> }, onPressing = {}) }
         onNodeWithText("the river").assertIsDisplayed()
         onNodeWithText("1 book").assertIsDisplayed()
     }
@@ -40,11 +40,11 @@ class ScreenTest {
     fun detailFailureThenRetry() = runComposeUiTest {
         var state = startDetail("missing").copy(status = "failed", error = "not found")
         setContent {
-            NodeView(viewDetail(state), onEdit = { _, _ -> }, onToggle = { _, _ -> }, onPress = { state = startDetail("river") })
+            NodeView(viewDetail(state), onTyping = { _, _ -> }, onSwitching = { _, _ -> }, onPressing = { state = startDetail("river") })
         }
         onNodeWithText("not found").assertIsDisplayed()
         onNodeWithText("retry").performClick()
-        setContent { NodeView(viewDetail(startDetail("river")), onEdit = { _, _ -> }, onToggle = { _, _ -> }, onPress = {}) }
+        setContent { NodeView(viewDetail(startDetail("river")), onTyping = { _, _ -> }, onSwitching = { _, _ -> }, onPressing = {}) }
         onNodeWithText("loading the book").assertIsDisplayed()
     }
 }

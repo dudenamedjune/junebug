@@ -2,9 +2,9 @@ import type { Effect, Node, Receipt } from "./node.ts";
 
 /**
  * Hand-lowering of screens/detail.jb.
- * The ready title is the phrase `the title, as the title` on screens/detail.jb line 63.
+ * The ready title is the phrase `the title, as the title` on screens/detail.jb line 49.
  */
-export const READY_TITLE = { file: "screens/detail.jb", line: 63 };
+export const READY_TITLE = { file: "screens/detail.jb", line: 49 };
 
 export type Status = { kind: "loading" } | { kind: "failed"; detail: string } | { kind: "ready" };
 
@@ -17,9 +17,9 @@ export type Detail = {
 };
 
 export type DetailAction =
-  | { kind: "retry" }
-  | { kind: "back" }
-  | { kind: "host"; receipt: Receipt };
+  | { kind: "retrying" }
+  | { kind: "goingBack" }
+  | { kind: "hearing"; receipt: Receipt };
 
 let crashFlag = false;
 
@@ -48,27 +48,27 @@ export function request(state: Detail): Effect[] {
   return [{ kind: "get", url: `shelf:/books/${state.bookId}`, reply: "book" }];
 }
 
-export function part(body: string, index: number): string {
+export function piece(body: string, index: number): string {
   return body.split("|")[index] ?? "";
 }
 
 export function loaded(state: Detail, body: string): Detail {
   return {
     bookId: state.bookId,
-    title: part(body, 0),
-    author: part(body, 1),
-    summary: part(body, 2),
+    title: piece(body, 0),
+    author: piece(body, 1),
+    summary: piece(body, 2),
     status: { kind: "ready" },
   };
 }
 
 export function update(state: Detail, action: DetailAction): Detail {
   switch (action.kind) {
-    case "retry":
+    case "retrying":
       return start("river");
-    case "back":
+    case "goingBack":
       return state;
-    case "host":
+    case "hearing":
       if (state.status.kind !== "loading") return state;
       if (action.receipt.kind === "ok") return loaded(state, action.receipt.value);
       return { ...state, status: { kind: "failed", detail: action.receipt.detail } };
@@ -80,8 +80,8 @@ export function loadingView(): Node<DetailAction> {
     kind: "stack",
     axis: "down",
     children: [
-      { kind: "busy", caption: "loading" },
-      { kind: "text", value: "loading the book", role: "caption" },
+      { kind: "waiting", text: "loading" },
+      { kind: "text", value: "loading the book", role: "smallPrint" },
     ],
   };
 }
@@ -93,26 +93,26 @@ export function failedView(detail: string): Node<DetailAction> {
     children: [
       { kind: "text", value: "could not load the book", role: "title" },
       { kind: "text", value: detail, role: "error" },
-      { kind: "button", label: "retry", enabled: true, action: { kind: "retry" } },
+      { kind: "button", label: "retry", enabled: true, action: { kind: "retrying" } },
     ],
   };
 }
 
 export function readyView(state: Detail): Node<DetailAction> {
-  // jb:screens/detail.jb:63
+  // jb:screens/detail.jb:49
   if (crashRequested()) crashNow();
   return {
-    kind: "scroll",
+    kind: "scrolling",
     child: {
       kind: "stack",
       axis: "down",
       children: [
-        { kind: "image", source: `shelf:/books/${state.bookId}/cover`, description: state.title },
+        { kind: "picture", source: `shelf:/books/${state.bookId}/cover`, description: state.title },
         { kind: "text", value: state.title, role: "title" },
         { kind: "text", value: state.author, role: "body" },
-        { kind: "divider" },
+        { kind: "rule" },
         { kind: "text", value: state.summary, role: "body" },
-        { kind: "link", label: "back to the shelf", action: { kind: "back" } },
+        { kind: "link", label: "back to the shelf", action: { kind: "goingBack" } },
       ],
     },
   };
