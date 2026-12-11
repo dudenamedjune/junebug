@@ -1751,6 +1751,8 @@ fn remove_extra(root: &Path, dir: &Path, files: &BTreeMap<String, String>) -> Re
             .replace('\\', "/");
         if rel == "docs/study"
             || rel.starts_with("docs/study/")
+            || rel == "docs/adr"
+            || rel.starts_with("docs/adr/")
             || rel == "docs/prototype/last-run.txt"
             || rel.starts_with("site-prototype/mdbook/book")
         {
