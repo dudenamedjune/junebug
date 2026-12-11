@@ -1,0 +1,9 @@
+-- Prototype only. Not junebug v0.1.2. SPEC.md is unchanged.
+-- Boolean xor. `is not` is already in the language and is the same relation on Bool.
+to differs(a: Bool, b: Bool) gives Bool
+  a xor b
+
+to differs_existing(a: Bool, b: Bool) gives Bool
+  a is not b
+
+-- `a != b` is not junebug. The token measurement compared it anyway.
