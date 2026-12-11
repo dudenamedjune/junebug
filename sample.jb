@@ -1,0 +1,6 @@
+-- Prototype only. Not junebug v0.1.2. SPEC.md is unchanged.
+to join(flags: Int, mask: Int) gives Int
+  flags bit or mask
+
+to join_symbol(flags: Int, mask: Int) gives Int
+  flags | mask
