@@ -1,0 +1,199 @@
+{
+  "items": [
+    {
+      "body": [
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    {
+                      "k": "bin",
+                      "l": {
+                        "k": "float",
+                        "v": "1.0"
+                      },
+                      "op": "add",
+                      "r": {
+                        "k": "float",
+                        "v": "2.0"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    {
+                      "k": "bin",
+                      "l": {
+                        "k": "float",
+                        "v": "1.0"
+                      },
+                      "op": "div",
+                      "r": {
+                        "k": "float",
+                        "v": "0.0"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    {
+                      "k": "bin",
+                      "l": {
+                        "k": "float",
+                        "v": "0.0"
+                      },
+                      "op": "div",
+                      "r": {
+                        "k": "float",
+                        "v": "0.0"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    {
+                      "k": "neg",
+                      "x": {
+                        "k": "float",
+                        "v": "0.0"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    {
+                      "k": "bin",
+                      "l": {
+                        "k": "neg",
+                        "x": {
+                          "k": "float",
+                          "v": "5.0"
+                        }
+                      },
+                      "op": "mod",
+                      "r": {
+                        "k": "float",
+                        "v": "2.0"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    {
+                      "k": "bin",
+                      "l": {
+                        "k": "float",
+                        "v": "0.0"
+                      },
+                      "op": "eq",
+                      "r": {
+                        "k": "neg",
+                        "x": {
+                          "k": "float",
+                          "v": "0.0"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        }
+      ],
+      "k": "fn",
+      "name": "main",
+      "params": []
+    }
+  ],
+  "k": "module"
+}

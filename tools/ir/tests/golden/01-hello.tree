@@ -1,0 +1,36 @@
+{
+  "items": [
+    {
+      "k": "comment",
+      "text": "the smallest program"
+    },
+    {
+      "body": [
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    "hello, world"
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        }
+      ],
+      "k": "fn",
+      "name": "main",
+      "params": []
+    }
+  ],
+  "k": "module"
+}

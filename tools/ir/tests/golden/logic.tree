@@ -1,0 +1,150 @@
+{
+  "items": [
+    {
+      "body": [
+        {
+          "k": "let",
+          "name": "t",
+          "value": {
+            "k": "bin",
+            "l": {
+              "k": "bin",
+              "l": {
+                "k": "bool",
+                "v": true
+              },
+              "op": "and",
+              "r": {
+                "k": "not",
+                "x": {
+                  "k": "bool",
+                  "v": false
+                }
+              }
+            },
+            "op": "or",
+            "r": {
+              "k": "bool",
+              "v": false
+            }
+          }
+        },
+        {
+          "k": "let",
+          "name": "n",
+          "value": {
+            "branches": [
+              {
+                "body": [
+                  {
+                    "expr": {
+                      "k": "int",
+                      "v": 1
+                    },
+                    "k": "do"
+                  }
+                ],
+                "cond": {
+                  "k": "name",
+                  "v": "t"
+                }
+              }
+            ],
+            "else": [
+              {
+                "expr": {
+                  "k": "int",
+                  "v": 0
+                },
+                "k": "do"
+              }
+            ],
+            "k": "if"
+          }
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    {
+                      "k": "name",
+                      "v": "n"
+                    }
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        },
+        {
+          "branches": [
+            {
+              "body": [
+                {
+                  "expr": {
+                    "args": [
+                      {
+                        "value": {
+                          "k": "text",
+                          "parts": [
+                            "yes"
+                          ]
+                        }
+                      }
+                    ],
+                    "fn": {
+                      "k": "name",
+                      "v": "print"
+                    },
+                    "k": "call"
+                  },
+                  "k": "do"
+                }
+              ],
+              "cond": {
+                "k": "name",
+                "v": "t"
+              }
+            }
+          ],
+          "else": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "value": {
+                      "k": "text",
+                      "parts": [
+                        "no"
+                      ]
+                    }
+                  }
+                ],
+                "fn": {
+                  "k": "name",
+                  "v": "print"
+                },
+                "k": "call"
+              },
+              "k": "do"
+            }
+          ],
+          "k": "if"
+        }
+      ],
+      "k": "fn",
+      "name": "main",
+      "params": []
+    }
+  ],
+  "k": "module"
+}

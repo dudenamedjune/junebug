@@ -1,0 +1,5 @@
+fn main.lam0(n: Int) gives Int
+fn main() gives Nothing
+  xs: List of Int
+  bonus: Int
+  ys: List of Int

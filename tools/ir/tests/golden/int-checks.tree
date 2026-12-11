@@ -1,0 +1,235 @@
+{
+  "items": [
+    {
+      "body": [
+        {
+          "k": "let",
+          "name": "a",
+          "value": {
+            "k": "int",
+            "v": 7
+          }
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    {
+                      "k": "bin",
+                      "l": {
+                        "k": "int",
+                        "v": 1
+                      },
+                      "op": "add",
+                      "r": {
+                        "k": "int",
+                        "v": 2
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    {
+                      "k": "bin",
+                      "l": {
+                        "k": "int",
+                        "v": 5
+                      },
+                      "op": "sub",
+                      "r": {
+                        "k": "int",
+                        "v": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    {
+                      "k": "bin",
+                      "l": {
+                        "k": "int",
+                        "v": 3
+                      },
+                      "op": "mul",
+                      "r": {
+                        "k": "int",
+                        "v": 4
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    {
+                      "k": "neg",
+                      "x": {
+                        "k": "name",
+                        "v": "a"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    {
+                      "k": "bin",
+                      "l": {
+                        "k": "int",
+                        "v": 7
+                      },
+                      "op": "div",
+                      "r": {
+                        "k": "int",
+                        "v": 2
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    {
+                      "k": "bin",
+                      "l": {
+                        "k": "neg",
+                        "x": {
+                          "k": "int",
+                          "v": 5
+                        }
+                      },
+                      "op": "mod",
+                      "r": {
+                        "k": "int",
+                        "v": 2
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    {
+                      "k": "bin",
+                      "l": {
+                        "k": "int",
+                        "v": 1
+                      },
+                      "op": "div",
+                      "r": {
+                        "k": "int",
+                        "v": 0
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        }
+      ],
+      "k": "fn",
+      "name": "main",
+      "params": []
+    }
+  ],
+  "k": "module"
+}

@@ -1,0 +1,94 @@
+{
+  "items": [
+    {
+      "body": [
+        {
+          "k": "let",
+          "name": "m",
+          "type": {
+            "args": [
+              {
+                "k": "tname",
+                "name": "Text"
+              },
+              {
+                "k": "tname",
+                "name": "Int"
+              }
+            ],
+            "k": "tname",
+            "name": "Map"
+          },
+          "value": {
+            "k": "member",
+            "name": "empty",
+            "obj": {
+              "k": "tref",
+              "v": "Map"
+            }
+          }
+        },
+        {
+          "k": "let",
+          "name": "n",
+          "value": {
+            "k": "bin",
+            "l": {
+              "args": [
+                {
+                  "value": {
+                    "k": "text",
+                    "parts": [
+                      "a"
+                    ]
+                  }
+                }
+              ],
+              "fn": {
+                "k": "member",
+                "name": "get",
+                "obj": {
+                  "k": "name",
+                  "v": "m"
+                }
+              },
+              "k": "call"
+            },
+            "op": "orelse",
+            "r": {
+              "k": "int",
+              "v": 0
+            }
+          }
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    {
+                      "k": "name",
+                      "v": "n"
+                    }
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        }
+      ],
+      "k": "fn",
+      "name": "main",
+      "params": []
+    }
+  ],
+  "k": "module"
+}

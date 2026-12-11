@@ -1,0 +1,5 @@
+to main
+  let m be Map.empty.set("b", 1).set("a", 2).set("b", 9)
+  print(m.keys.join(", "))
+  let s be Set.empty.add("a").add("a").add("b")
+  print(s.items.join(", "))

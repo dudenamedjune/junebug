@@ -1,0 +1,6 @@
+type Color
+  red
+  green
+  blue(n: Int)
+fn main() gives Nothing
+  c: Color

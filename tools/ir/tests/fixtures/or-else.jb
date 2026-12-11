@@ -1,0 +1,4 @@
+to main
+  let m: Map of Text and Int be Map.empty
+  let n be m.get("a") or else 0
+  print("{n}")

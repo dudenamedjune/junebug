@@ -1,0 +1,5 @@
+type E
+  boom
+fn parse(v: Int or nothing) gives Int or nothing
+fn f(n: Int) gives Int or E
+fn main() gives Nothing

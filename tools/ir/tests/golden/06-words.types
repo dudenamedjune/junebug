@@ -1,0 +1,8 @@
+fn main.lam0(seen: Map of Text and Int, word: Text) gives Map of Text and Int
+fn main.lam1(entry: Entry of Text and Int) gives Bool
+fn main.lam2(entry: Entry of Text and Int) gives Int
+fn main.lam3(entry: Entry of Text and Int) gives Text
+fn main() gives Nothing
+  source: Text
+  counts: Map of Text and Int
+  repeated: List of Text

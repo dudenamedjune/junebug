@@ -1,0 +1,138 @@
+{
+  "items": [
+    {
+      "body": [
+        {
+          "k": "let",
+          "name": "xs",
+          "value": {
+            "items": [
+              {
+                "k": "int",
+                "v": 1
+              },
+              {
+                "k": "int",
+                "v": 2
+              },
+              {
+                "k": "int",
+                "v": 3
+              }
+            ],
+            "k": "list"
+          }
+        },
+        {
+          "body": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "value": {
+                      "k": "text",
+                      "parts": [
+                        {
+                          "k": "name",
+                          "v": "x"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "fn": {
+                  "k": "name",
+                  "v": "print"
+                },
+                "k": "call"
+              },
+              "k": "do"
+            }
+          ],
+          "iter": {
+            "k": "name",
+            "v": "xs"
+          },
+          "k": "for",
+          "var": "x"
+        },
+        {
+          "k": "let",
+          "name": "bonus",
+          "value": {
+            "k": "int",
+            "v": 2
+          }
+        },
+        {
+          "k": "let",
+          "name": "ys",
+          "value": {
+            "args": [
+              {
+                "value": {
+                  "body": {
+                    "k": "bin",
+                    "l": {
+                      "k": "name",
+                      "v": "n"
+                    },
+                    "op": "add",
+                    "r": {
+                      "k": "name",
+                      "v": "bonus"
+                    }
+                  },
+                  "k": "lambda",
+                  "params": [
+                    "n"
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "member",
+              "name": "map",
+              "obj": {
+                "k": "name",
+                "v": "xs"
+              }
+            },
+            "k": "call"
+          }
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    {
+                      "k": "member",
+                      "name": "count",
+                      "obj": {
+                        "k": "name",
+                        "v": "ys"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        }
+      ],
+      "k": "fn",
+      "name": "main",
+      "params": []
+    }
+  ],
+  "k": "module"
+}

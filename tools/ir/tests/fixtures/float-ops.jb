@@ -1,0 +1,7 @@
+to main
+  print("{1.0 + 2.0}")
+  print("{1.0 / 0.0}")
+  print("{0.0 / 0.0}")
+  print("{-0.0}")
+  print("{-5.0 mod 2.0}")
+  print("{0.0 is -0.0}")

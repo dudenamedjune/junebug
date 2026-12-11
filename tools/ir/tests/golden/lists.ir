@@ -1,0 +1,84 @@
+module tools/ir/tests/fixtures/lists.jb
+;
+; checked Int: add, sub, mul, and neg trap JB5001 on overflow
+; checked Int: divisor 0 traps JB5003 before any divide or remainder
+; checked Int: minimum Int divided by -1 traps JB5001 and does not divide
+; checked Int: minimum Int modulo -1 is 0 and does not take a remainder
+; Float is IEEE 754 binary64 with no fast-math flags
+; float mod truncates toward zero and stores one quiet NaN
+; Map and Set walk in insertion order. `is` ignores that order
+; jb_paint and jb_event are the adapter boundary, not language ffi
+; the painted value is List of (Node of A). a backend encodes the list
+
+adapter jb_paint(nodes: List of (Node of A)) gives Nothing
+adapter jb_event(event: Text) gives Nothing
+
+type Role
+  title
+  body
+  label
+  error
+  smallPrint
+
+type Axis
+  down
+  beside
+
+type Row of A
+  key: Text
+  title: Text
+  subtitle: Text
+  action: A
+
+type Node of A
+  text(value: Text, role: Role)
+  stack(axis: Axis, children: List of (Node of A))
+  list(rows: List of (Row of A))
+  button(label: Text, enabled: Bool, action: A)
+  field(field: Text, value: Text, hint: Text)
+  picture(source: Text, description: Text)
+  gap(size: Int)
+  scrolling(child: Node of A)
+  waiting(text: Text)
+  switch(field: Text, value: Bool, label: Text)
+  link(label: Text, action: A)
+  rule
+
+fn main.lam0(bonus: Int, n: Int) gives Int {
+b0:
+  v2 = int.add v1, v0 -> Int ! overflow:JB5001 @6
+  return v2
+}
+
+fn main() gives Nothing {
+b0:
+  v0 = list.empty -> List of Int @2
+  v1 = int 1 -> Int @2
+  v2 = list.push v0, v1 -> List of Int @2
+  v3 = int 2 -> Int @2
+  v4 = list.push v2, v3 -> List of Int @2
+  v5 = int 3 -> Int @2
+  v6 = list.push v4, v5 -> List of Int @2
+  v7 = list.len v6 -> Int @3
+  v8 = int 0 -> Int @3
+  jump b1(v8)
+b1(v9: Int):
+  v10 = cmp.lt v9, v7 -> Bool @3
+  branch v10, b2, b3
+b2:
+  v11 = list.get v6, v9 -> Int ! oob:JB5002 @3
+  v12 = show v11 -> Text @4
+  v13 = call.rt jb_print(v12) -> Nothing @4
+  v14 = int 1 -> Int @4
+  v15 = int.add v9, v14 -> Int ! overflow:JB5001 @4
+  jump b1(v15)
+b3:
+  v16 = int 2 -> Int @5
+  v17 = func @main.lam0 -> (Int) gives Int @6
+  v18 = list.map v6, v17, v16 -> List of Int @6
+  v19 = list.len v18 -> Int @7
+  v20 = show v19 -> Text @7
+  v21 = call.rt jb_print(v20) -> Nothing @7
+  return v21
+}
+

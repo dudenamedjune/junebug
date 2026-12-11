@@ -1,0 +1,115 @@
+{
+  "items": [
+    {
+      "body": [
+        {
+          "cond": {
+            "k": "bin",
+            "l": {
+              "k": "name",
+              "v": "v"
+            },
+            "op": "ne",
+            "r": {
+              "k": "nothing"
+            }
+          },
+          "else": {
+            "k": "text",
+            "parts": [
+              "none"
+            ]
+          },
+          "k": "guard"
+        },
+        {
+          "expr": {
+            "k": "text",
+            "parts": [
+              {
+                "k": "name",
+                "v": "v"
+              }
+            ]
+          },
+          "k": "do"
+        }
+      ],
+      "gives": {
+        "k": "tname",
+        "name": "Text"
+      },
+      "k": "fn",
+      "name": "show",
+      "params": [
+        {
+          "name": "v",
+          "type": {
+            "k": "tmaybe",
+            "of": {
+              "k": "tname",
+              "name": "Int"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "k": "blank"
+    },
+    {
+      "body": [
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "args": [
+                    {
+                      "value": {
+                        "args": [
+                          {
+                            "value": {
+                              "k": "text",
+                              "parts": [
+                                "3"
+                              ]
+                            }
+                          }
+                        ],
+                        "fn": {
+                          "k": "member",
+                          "name": "parse",
+                          "obj": {
+                            "k": "tref",
+                            "v": "Int"
+                          }
+                        },
+                        "k": "call"
+                      }
+                    }
+                  ],
+                  "fn": {
+                    "k": "name",
+                    "v": "show"
+                  },
+                  "k": "call"
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        }
+      ],
+      "k": "fn",
+      "name": "main",
+      "params": []
+    }
+  ],
+  "k": "module"
+}

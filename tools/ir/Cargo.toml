@@ -1,0 +1,10 @@
+[package]
+name = "jb-ir"
+version = "0.2.0"
+edition = "2021"
+publish = false
+description = "Backend-neutral typed IR for the junebug frontend"
+
+[dependencies]
+jb-check = { path = "../checker" }
+serde_json = { version = "1", features = ["preserve_order"] }
