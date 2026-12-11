@@ -1,5 +1,8 @@
 .venv/
 tools/target/
+spikes/jcp-0009/target/
+spikes/jcp-0009/target-ct/
+spikes/jcp-0009/vectors/
 __pycache__/
 *.pyc
 .pytest_cache/

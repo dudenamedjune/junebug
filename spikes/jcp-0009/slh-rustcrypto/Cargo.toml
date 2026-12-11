@@ -1,0 +1,12 @@
+[package]
+name = "slh-rustcrypto"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "slh-rustcrypto"
+path = "src/main.rs"
+
+[dependencies]
+slh-dsa = "0.2.0"

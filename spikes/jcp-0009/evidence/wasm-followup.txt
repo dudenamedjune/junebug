@@ -1,0 +1,11 @@
+--- slh ---
+{"bin":"slh-rustcrypto","op":"keygen","n":8,"mean_ns":205430366.8,"stdev_ns":1659206.9,"checksum":13061822852512434528}
+{"bin":"slh-rustcrypto","op":"sign","n":8,"mean_ns":2452566637.9,"stdev_ns":11120934.7,"checksum":0}
+{"bin":"slh-rustcrypto","op":"verify","n":8,"mean_ns":3413857.4,"stdev_ns":26461.2,"checksum":0}
+EXIT:0
+--- bundle-libcrux ---
+246
+EXIT:0
+--- bundle-rustcrypto ---
+61
+EXIT:0

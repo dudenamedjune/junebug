@@ -1,0 +1,12 @@
+[package]
+name = "dsa-rustcrypto"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "dsa-rustcrypto"
+path = "src/main.rs"
+
+[dependencies]
+ml-dsa = { version = "0.1.3", default-features = false, features = ["alloc"] }

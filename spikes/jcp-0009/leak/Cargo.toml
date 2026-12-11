@@ -1,0 +1,14 @@
+[package]
+name = "leak"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "leak"
+path = "src/main.rs"
+
+[dependencies]
+libcrux-ml-kem = { version = "0.0.13", default-features = false, features = ["mlkem768"] }
+ml-kem = { version = "0.3.7", default-features = false, features = ["alloc"] }
+zeroize = "1.9.2"

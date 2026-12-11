@@ -1,0 +1,15 @@
+[package]
+name = "kem-libcrux"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "kem-libcrux"
+path = "src/main.rs"
+
+[dependencies]
+libcrux-ml-kem = { version = "0.0.13", default-features = false, features = ["mlkem768"] }
+
+[features]
+simd = ["libcrux-ml-kem/simd256"]

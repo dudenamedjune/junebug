@@ -1,0 +1,27 @@
+[workspace]
+resolver = "2"
+members = [
+    "hello",
+    "hello-unused",
+    "kem-libcrux",
+    "kem-rustcrypto",
+    "dsa-libcrux",
+    "dsa-rustcrypto",
+    "slh-rustcrypto",
+    "aead-xchacha",
+    "aead-aes",
+    "kem-touch",
+    "leak",
+    "bundle-libcrux",
+    "bundle-rustcrypto",
+    "kats",
+]
+
+[profile.release]
+opt-level = 3
+lto = false
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+overflow-checks = false
+incremental = false
