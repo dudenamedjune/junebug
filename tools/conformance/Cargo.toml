@@ -1,0 +1,9 @@
+[package]
+name = "jb-conformance"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+jb-check = { path = "../checker" }
+serde_json = { version = "1", features = ["preserve_order"] }
+regex = "1"

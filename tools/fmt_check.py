@@ -1,18 +1,44 @@
-"""The formatter contract (SPEC §7.2), checked on every example:
-  1. canonical: every example is already formatter output (fmt(src) == src).
-  2. idempotent: fmt(fmt(x)) == fmt(x), also for deliberately messy input.
-  3. comments and blank-line structure survive formatting.
-  4. the formatter never changes meaning: the syntax tree of fmt(x) equals the tree of x."""
-import glob, pathlib, sys
-sys.path.insert(0, str(pathlib.Path(__file__).parent))
-import tree as T, printer, parser as P
+"""Formatter contract (SPEC §7.2), on jb-check's parser and formatter."""
+import json, os, pathlib, subprocess, sys, tempfile
 
 root = pathlib.Path(__file__).resolve().parent.parent
-fmt = lambda src: printer.render(T.build(src))
+
+
+def bin():
+    for name in ("debug", "release"):
+        path = root / "tools/target" / name / "jb-check"
+        if path.exists():
+            return str(path)
+    raise SystemExit("jb-check is not built")
+
+
+def run(cmd, src):
+    fd, name = tempfile.mkstemp(suffix=".jb")
+    os.write(fd, src.encode())
+    os.close(fd)
+    try:
+        proc = subprocess.run([bin(), cmd, name], capture_output=True, text=True)
+    finally:
+        os.unlink(name)
+    return proc
+
+
+def fmt(src):
+    proc = run("fmt", src)
+    if proc.returncode != 0:
+        raise RuntimeError(proc.stdout.strip() or proc.stderr)
+    return proc.stdout
+
+
+def tree(src):
+    proc = run("parse", src)
+    if proc.returncode != 0:
+        data = json.loads(proc.stdout)
+        raise RuntimeError(f"{data['code']} {data['message']}")
+    return json.loads(proc.stdout)
 
 
 def messy(src):
-    """same program, non-canonical layout: trailing spaces on code lines, and blank-line runs of three."""
     out = []
     for line in src.split("\n"):
         if not line.strip():
@@ -25,34 +51,31 @@ def messy(src):
 
 
 ok, n = True, 0
-for f in sorted(glob.glob(str(root / "examples/**/*.jb"), recursive=True)):
-    src = open(f).read()
-    rel = pathlib.Path(f).relative_to(root)
+for f in sorted(root.joinpath("examples").rglob("*.jb")):
+    src = f.read_text()
+    rel = f.relative_to(root)
     try:
-        t = T.build(src)
-    except P.ParseError as e:
-        if "reassign" in f:
-            print(f"expected-fail {rel}: {e.code} {e}"); continue
-        print(f"FAIL parse {rel}: {e.code} {e} at {e.line}:{e.col}"); ok = False; continue
+        t = tree(src)
+    except RuntimeError as e:
+        if "reassign" in str(f):
+            print(f"expected-fail {rel}: {e}"); continue
+        print(f"FAIL parse {rel}: {e}"); ok = False; continue
     n += 1
-    out = printer.render(t)
+    out = fmt(src)
     if out != src:
         ok = False
         print(f"FAIL not canonical {rel}")
-        for a, b in zip(src.splitlines(), out.splitlines()):
-            if a != b:
-                print("   src:", a); print("   out:", b); break
     m = messy(src)
     try:
-        tm = T.build(m)
-    except P.ParseError as e:
+        tm = tree(m)
+    except RuntimeError as e:
         print(f"FAIL messy variant of {rel} does not parse: {e}"); ok = False; continue
-    fm = printer.render(tm)
+    fm = fmt(m)
     if fm != src:
         ok = False; print(f"FAIL messy input does not format to the canonical text: {rel}")
     if fmt(fm) != fm:
         ok = False; print(f"FAIL not idempotent: {rel}")
-    if tm != t:  # blank-line runs collapse to one in both, so the trees are equal
+    if tm != t:
         ok = False; print(f"FAIL formatting changed the tree: {rel}")
     comments = lambda s: [l.strip() for l in s.splitlines() if l.strip().startswith("--")]
     if comments(src) != comments(fm):

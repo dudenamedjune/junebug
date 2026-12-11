@@ -148,22 +148,42 @@ int main(void) {
     return data
 
 
+def _jb_check():
+    for name in ("debug", "release"):
+        path = ROOT / "tools/target" / name / "jb-check"
+        if path.exists():
+            return str(path)
+    raise RuntimeError("jb-check is not built")
+
+
 def budget_recheck():
-    import check as C
-    import shadow as SH
-    import tree as T
     import logiclang
     import viewlang
-    src = (ROOT / "examples/05-counter/main.jb").read_text()
-    edited = src.replace('"below zero"', '"under zero"', 1)
-    if edited == src:
-        raise RuntimeError("the one-line edit did not apply")
-    rules = C.load_rules(ROOT / "june.junebug-profile")
+    proc = subprocess.run([_jb_check(), "recheck"], check=True, capture_output=True, text=True)
+    fields = dict(part.split("=", 1) for part in proc.stdout.split() if "=" in part)
 
-    def full():
-        C.check(edited, rules, "counter")
-        C.core_check(edited, "counter")
-        SH.check(edited, "counter")
+    def one(mean):
+        return {"n": 20, "mean": mean, "stdev": None, "min": None, "max": None, "samples": []}
+
+    full_stats = {
+        "n": int(fields["n"]),
+        "mean": float(fields["mean_ms"]),
+        "stdev": float(fields["stdev_ms"]),
+        "min": float(fields["min_ms"]),
+        "max": float(fields["max_ms"]),
+        "samples": [],
+    }
+    parts = {
+        "profile": one(float(fields["profile_ms"])),
+        "purity": one(float(fields["purity_ms"])),
+        "shadow": one(float(fields["shadow_ms"])),
+    }
+    screen = (ROOT / "spikes/jcp-0001/screens/search.jb").read_text()
+    screen_edit = screen.replace("no books match", "nothing on the shelf", 1)
+
+    def relower():
+        logiclang.lower_logic(viewlang.split_screen(screen_edit)[0])
+        viewlang.lower_screen(screen_edit)
 
     def time_it(fn, runs=30, warm=5):
         for _ in range(warm):
@@ -175,27 +195,13 @@ def budget_recheck():
             samples.append((time.perf_counter() - t0) * 1000)
         return stats(samples)
 
-    full_stats = time_it(full)
-    parts = {
-        "parse": time_it(lambda: T.build(edited), runs=20),
-        "profile": time_it(lambda: C.check(edited, rules, "counter"), runs=20),
-        "purity": time_it(lambda: C.core_check(edited, "counter"), runs=20),
-        "shadow": time_it(lambda: SH.check(edited, "counter"), runs=20),
-    }
-    screen = (ROOT / "spikes/jcp-0001/screens/search.jb").read_text()
-    screen_edit = screen.replace("no books match", "nothing on the shelf", 1)
-
-    def relower():
-        logiclang.lower_logic(viewlang.split_screen(screen_edit)[0])
-        viewlang.lower_screen(screen_edit)
-
     phrase = time_it(relower, runs=20)
     return {
         "method": (
             "Warm in-process re-check of examples/05-counter/main.jb after changing the string "
-            "\"below zero\" to \"under zero\". Timed work is check.check (parse + profile rules) "
-            "+ core_check (JB2011) + shadow.check (JB2012). 5 warmup, 30 measured. "
-            "Python 3, the reference tools, not a separate incremental compiler."
+            "\"below zero\" to \"under zero\". Timed work is jb-check: profile rules, JB2011, and JB2012. "
+            "5 warmup, 30 measured, inside one process. The 10 ms limit is unchanged. "
+            "Phrase relowering is still the Python phrase tools; it is not part of the 10 ms budget."
         ),
         "file": "examples/05-counter/main.jb",
         "edit": 'below zero -> under zero',
