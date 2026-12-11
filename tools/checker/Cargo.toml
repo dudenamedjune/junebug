@@ -1,0 +1,17 @@
+[package]
+name = "jb-check"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "jb-check"
+path = "src/main.rs"
+
+[[bin]]
+name = "jb-fuzz"
+path = "src/bin/jb-fuzz.rs"
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
+toml = "0.8"
+proptest = "1"

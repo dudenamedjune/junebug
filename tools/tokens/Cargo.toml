@@ -1,0 +1,9 @@
+[package]
+name = "jb-tokens"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde_json = "1"
+tiktoken-rs = "0.6.0"
+tokenizers = { version = "=0.22.2", default-features = false, features = ["fancy-regex"] }
