@@ -1,0 +1,8 @@
+[package]
+name = "junebug-eval"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Spec-derived operator grid and a minimal expression evaluator for junebug v0.1.2. tools/ does not evaluate expressions."
+
+[dependencies]

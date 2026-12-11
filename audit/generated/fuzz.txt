@@ -1,0 +1,5 @@
+`cargo +nightly fuzz run expr -- -max_total_time=45 -timeout=10 -rss_limit_mb=2048` from `audit/fuzz`. cargo-fuzz 0.13.2, libFuzzer, address sanitizer, rustc 1.102.0-nightly (e25a27c33 2026-12-10). Exit 0. `Done 799203 runs in 46 second(s)`. Final line: `#799203 DONE cov: 602 ft: 2517 corp: 732/113Kb lim: 2974 exec/s: 17373 rss: 527Mb`. No crash, no sanitizer report.
+
+The C++ standard library was not on clang's default search path for `--target=x86_64-unknown-linux-gnu`. The run used `CPLUS_INCLUDE_PATH=/usr/include/c++/13:/usr/include/x86_64-linux-gnu/c++/13` and `LIBRARY_PATH=/usr/lib/gcc/x86_64-linux-gnu/13:/usr/lib/x86_64-linux-gnu`. An earlier `cargo +nightly fuzz run` without those paths failed to compile (`cstdint` not found) and is not this count.
+
+The in-process loop inside `run_proofs` (50000 executions) is a different run.
