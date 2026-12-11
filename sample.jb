@@ -1,0 +1,6 @@
+-- Prototype only. Not junebug v0.1.2. SPEC.md is unchanged.
+to follows(a: Bool, b: Bool) gives Bool
+  a implies b
+
+-- `a => b` is the lambda arrow already (`match` and lambdas use `=>`).
+-- `a -> b` is the foreign spelling the spec rejects for `gives`.
