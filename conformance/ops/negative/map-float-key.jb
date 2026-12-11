@@ -1,0 +1,3 @@
+-- expect: JB2017
+to f(m: Map of Float and Text) gives Int
+  1

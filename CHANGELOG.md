@@ -1,6 +1,21 @@
 # changelog
 
-pre-approval edits (SPEC §16.1). after approval, changes go through numbered JCP proposals only.
+0.1.2 was approved on 2026-12-09 (SPEC §16.1). 0.2.0 folds JCP-0001 through JCP-0004. further changes go through numbered JCP proposals only.
+
+## 0.2.0, 2026-12-11: JCP-0001 through JCP-0004 folded in
+
+june's decisions, recorded in `changes/JCP-0004.md`.
+
+- the release path is native code through llvm, and wasm. react is an optional host plugin, not the host (§2.6, §14.8). JCP-0001's typescript-to-react primary path is superseded. cranelift did not run.
+- `is` and `is not` are strict structural equality. `1 is 1.0` is JB2003. `and`, `or` and `not` take `Bool` only (JB2016). `and` skips its right operand on `false`. `or` skips on `true`. `or else` handles `nothing` and failures.
+- float `+ - * /` and unary `-` follow ieee 754 and do not panic. ordered compares with nan are false. `-0.0 < 0.0` is false. float `mod` truncates toward zero. a `Map` or `Set` key that contains a `Float` is JB2017.
+- `Map` and `Set` equality ignores order. iteration is insertion order. the memoization key is `is` plus that order (§10.1, §10.6).
+- the minimum `Int` divided by `-1` panics (JB5001). the minimum `Int` modulo `-1` is `0`. `mod` by `0` panics (JB5003).
+- payload-less enums order by declaration order, first declared lowest. `try` on a non-or value is JB2018. `or else` on a non-or left operand is JB2019. an `or else` with no result type is JB2020. JB2007 stays the enclosing `gives`.
+- `std.ui` (§14.6) and `std.effect` (§14.7) use the JCP-0002 names. a function that gives `Node` or `Node of A` is a pure position (JB2011). phrase grammar is not in `grammar/*.ebnf`.
+- not added: bitwise operators, shifts, power, unsigned integers, `xor`, `implies`. `hinting` stays as it was. nested patterns stay deferred (§17 q8). concurrency stays open. the effect half of q9 is `Effect` values.
+- language version in `junebug.toml` is `"0.2"`.
+- the operator rules are checked by `tools/checker` (`conformance/ops/`).
 
 ## 0.1.2, 2026-12-09: approved by June Lara. Frozen baseline; further changes go through JCP-NNNN proposals.
 june's decision on q15: yes.

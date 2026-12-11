@@ -1,0 +1,3 @@
+-- expect: JB2017
+to f(s: Set of Float) gives Int
+  1

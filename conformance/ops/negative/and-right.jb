@@ -1,0 +1,3 @@
+-- expect: JB2016
+to f(a: Bool, n: Int) gives Bool
+  a and n

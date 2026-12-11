@@ -1,6 +1,6 @@
-# junebug v0.1.2 conformance plan
+# junebug v0.2.0 conformance plan
 
-every normative statement in SPEC.md maps to at least one test here. a conforming implementation passes all of them. **built** tests run today with `tools/conformance.py` (last run: `conformance/last-run.txt`, 107 passed, 0 failed). **planned** tests need the type checker, interpreter or package manager, which don't exist yet (SPEC §1.4).
+every normative statement in SPEC.md maps to at least one test here. a conforming implementation passes all of them. **built** tests run today with `tools/conformance.py` (last run: `conformance/last-run.txt`, 223 passed, 0 failed). **planned** tests need the rest of the compiler, the interpreter or the package manager (SPEC §1.4). the operator rules are built in `tools/checker` and `conformance/ops/`.
 
 ## test kinds
 
@@ -46,7 +46,9 @@ every normative statement in SPEC.md maps to at least one test here. a conformin
 | 7.4 | `==`, `&&` and the other foreign operators → JB0002 with the junebug word | negative/foreign-eq.jb, foreign-and.jb, let-equals.jb | built |
 | 7.4 | the span edit of a foreign operator makes the program parse | runner: foreign-eq, foreign-and | built |
 | 7.4 | `const`, `class`, `while` → JB1005 with a hint | negative/foreign-const.jb, foreign-class.jb, foreign-while.jb | built |
-| 8.1 | int overflow panics JB5001, `/` truncates, `mod` sign | run/int-edges.jb | planned |
+| 8.1 | int overflow panics JB5001, `/` truncates toward zero, `mod` takes the sign of the dividend, minimum `Int` divided by `-1` is JB5001, minimum `Int` modulo `-1` is 0, `mod` by 0 is JB5003 | conformance/ops/golden.json, ops/value/int-mod.jb | built |
+| 8.1 | float arithmetic does not panic. nan compares false. `-0.0 < 0.0` is false. float `mod` truncates toward zero | conformance/ops/golden.json, ops/value/float-div.jb, float-nan-cmp.jb, float-negzero.jb, float-mod.jb | built |
+| 8.4 | a payload-less enum orders by declaration order, first case lowest | conformance/ops/golden.json, ops/value/enum-order.jb, enum-later.jb | built |
 | 8.1 | no int → float conversion → JB2003 | negative/int-to-float.jb | planned |
 | 8.2.2 | passing a derived `let` to a constructor → JB2009 | negative/ctor-derived.jb | planned |
 | 8.3 | enum construction is qualified, patterns are bare | run: 04-eval, 05-counter | built (ts twin) |
@@ -63,14 +65,18 @@ every normative statement in SPEC.md maps to at least one test here. a conformin
 | 9.2 | sibling scopes may reuse a name | shadow/sibling-ok.jb (clean) | built |
 | 9.2 | the rename fix renames the later binding and its uses, and the result has no JB2012 | runner: apply the span edits of every shadow finding | built |
 | 9.2 | no worked program or study item has a JB2012 finding (except study item s3, which is retired) | runner | built |
-| 9.3 | left-to-right evaluation, short circuit | run/eval-order.jb (prints the order of effects) | planned |
+| 9.3 | `and` skips on false, `or` skips on true. a non-`Bool` operand is JB2016 | conformance/ops/negative/and-int.jb, and-right.jb, or-text.jb, not-float.jb, or-nothing.jb, and-failure.jb, not-maybe.jb, ops/golden.json | built |
+| 9.3 | left-to-right evaluation of effects | run/eval-order.jb | planned |
 | 9.4 | `guard`, `try`, `fail`, `or else` | run: 02-config, 04-eval, 07-tests | built (ts twin) |
+| 9.4 | `try` of a non-or value is JB2018 and is not also JB2007. a mismatched enclosing `gives` is JB2007 | conformance/ops/negative/try-int.jb, try-int-gives-or.jb, try-gives-plain.jb, try-wrong-failure.jb | built |
+| 9.4 | `or else` on a non-or left is JB2019. a pair with no result type is JB2020. the result types of §9.4 hold | conformance/ops/negative/orelse-int.jb, orelse-text.jb, orelse-failures.jb, orelse-unwrap.jb, orelse-fail.jb, orelse-maybe.jb, orelse-to-result.jb, try-ok.jb | built |
 | 9.4 | `try` in a function that can't fail → JB2007 | negative/try-nofail.jb | planned |
 | 9.5 | non-exhaustive match → JB2001 with the missing cases listed. unreachable arm → JB2002 | negative/match-missing.jb, negative/match-dead.jb | planned |
 | 9.7 | effect in a lambda, a derived let or a top-level let → JB2011 | core/lambda-effect.jb, derived-effect.jb, toplevel-effect.jb, examples/violations/effect-in-lambda.jb | built |
 | 9.7 | a pure lambda is clean, and no worked program has an effect in a pure position | core/pure-ok.jb, runner: every example | built |
 | 9.7 | an effectful named function passed as a callback → JB2011 | negative/callback-effect.jb | planned |
-| 9.7 | a function that gives `Node` and performs an effect → JB2011. a pure one is clean. prototype of JCP-0001, spec text unchanged until that proposal is accepted | core/view-effect.jb, core/view-pure.jb | built |
+| 9.6 | `is` is strict. `1 is 1.0` is JB2003. `nan is nan` is false. `-0.0 is 0.0` is true. `Map` and `Set` equality ignores order | conformance/ops/negative/is-int-float.jb, is-nothing.jb, cmp-payload.jb, ops/golden.json, ops/value/float-nan-is.jb, float-zero-is.jb | built |
+| 9.7 | a function that gives `Node` and performs an effect → JB2011. a pure one is clean | core/view-effect.jb, core/view-pure.jb | built |
 | 9.8 | out-of-range index → JB5002, exit code 70 | run/index-panic.jb | planned |
 | 9.9 | `jb test` output format | run: 07-tests (`expected.txt`), ts twin with `node --test` | built (ts twin) |
 | 10 | no observable identity; `with` shares structure invisibly | run/value-semantics.jb | planned |
@@ -92,6 +98,10 @@ every normative statement in SPEC.md maps to at least one test here. a conformin
 | 13.8 | every must-rule in june's profile has a program that fails to build | runner: 3 of 3 | built |
 | 14 | every stdlib surface block parses | runner: SPEC block check | built |
 | 14.3 | `scan` includes start. `sortedBy` is stable. maps iterate in insertion order. `take` | run: 05-counter, 06-words, 09-store | built (ts twin) |
+| 14.3 | a `Float` key, including a struct, enum, list, maybe or derived `let` that contains one, is JB2017. a function key is JB2003. a `Float` value is allowed. updating a key does not move it | conformance/ops/negative/map-float-key.jb, set-float.jb, map-struct-float.jb, set-enum-float.jb, map-nested.jb, map-list-float.jb, map-maybe-float.jb, field-map-float.jb, map-derived-float.jb, map-fn-key.jb, map-float-value.jb, ops/golden.json | built |
+| 14.6 | the twelve node kinds parse, and a function that gives `Node of A` stays pure | SPEC block check, core/view-pure.jb, core/view-effect.jb | built |
+| 14.7 | `Effect` and `Receipt` parse. the runtime action is `hearing`, and the wait effect is `wait` | SPEC block check | built |
+| 14.8 | no bitwise token. `&` is JB0001 | conformance/negative/no-bitwise.jb | built |
 | 14.5 | the store derives `state` and `history` from the action log, and `rewound` restores an earlier state | run: 09-store (expected.txt, 7 lines), ts twin | built (ts twin) |
 | 15 | every worked program has a ts twin that prints `expected.txt` | runner: 10 programs | built |
 | 16 | SPEC.md is regenerated from its sources | `tools/build_spec.py --check` | built |

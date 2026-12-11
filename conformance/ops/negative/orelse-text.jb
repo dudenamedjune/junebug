@@ -1,0 +1,3 @@
+-- expect: JB2020
+to f(m: Int or nothing) gives Int
+  m or else "no"

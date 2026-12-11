@@ -1,0 +1,4 @@
+-- expect: clean
+-- type: Bool
+to f(m: Int or nothing) gives Bool
+  m is nothing

@@ -1,0 +1,9 @@
+-- expect: JB2017
+type Wrap has
+  n: Float
+
+type Pair has
+  inner: Wrap
+
+to f(m: Map of Pair and Int) gives Int
+  0

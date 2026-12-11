@@ -1,0 +1,4 @@
+-- expect: clean
+-- type: Bool
+to f(a: Bool, b: Bool) gives Bool
+  a and b or not a

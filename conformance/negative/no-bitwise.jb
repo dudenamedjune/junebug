@@ -1,0 +1,3 @@
+-- expect: JB0001
+to f(a: Int, b: Int) gives Int
+  a & b

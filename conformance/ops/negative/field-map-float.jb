@@ -1,0 +1,6 @@
+-- expect: JB2017
+type Bad has
+  m: Map of Float and Int
+
+to f() gives Int
+  1

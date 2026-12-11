@@ -1,0 +1,4 @@
+-- expect: clean
+-- type: Int
+to f(s: Set of Text) gives Int
+  1

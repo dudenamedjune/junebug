@@ -1,0 +1,3 @@
+-- expect: JB2019
+to f(n: Int) gives Int
+  n or else 0

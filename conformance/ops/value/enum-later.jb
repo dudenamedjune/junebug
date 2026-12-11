@@ -1,0 +1,7 @@
+-- value: false
+type Color is one of
+  red
+  green
+
+to later() gives Bool
+  Color.green < Color.red

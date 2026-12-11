@@ -1,0 +1,4 @@
+-- expect: clean
+-- type: Int
+to f(m: Int or nothing) gives Int or nothing
+  try m

@@ -1,4 +1,5 @@
-(* junebug v0.1 syntactic grammar. start symbol: module *)
+(* junebug v0.2 syntactic grammar. start symbol: module.
+   v0.2 adds no bitwise, shift, power, xor or implies token. *)
 module         = { top_line } ;
 top_line       = trivia | item ;
 trivia         = COMMENT NEWLINE | BLANK ;

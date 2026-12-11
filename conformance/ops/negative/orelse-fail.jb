@@ -1,0 +1,7 @@
+-- expect: clean
+-- type: Int
+type E is one of
+  boom
+
+to f(m: Int or nothing) gives Int or E
+  m or else fail E.boom

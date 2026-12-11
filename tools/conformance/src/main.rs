@@ -1,6 +1,6 @@
 //! The conformance suite. Language checks run in this crate. Grammar export,
 //! the Lark ambiguity scan, the TS twins, and the study materials stay where they are.
-use jb_check::{check, parse, print, shadow};
+use jb_check::{check, parse, print, shadow, total};
 use regex::Regex;
 use serde_json::Value;
 use std::fs;
@@ -517,6 +517,15 @@ print("ok" if (not errs and nested and nested[0]["severity"] == "must" and neste
     let before = parts.next().unwrap_or("");
     let native = parts.next().unwrap_or("");
     s.case("13.8", "june.no-outer-mutation is a [[native]] belief, not a rule", !before.contains("no-outer-mutation") && native.contains("no-outer-mutation"), "");
+
+    match total::suite(&root) {
+        Ok(rows) => {
+            for row in rows {
+                s.case(row.section, &row.name, row.ok, &row.detail);
+            }
+        }
+        Err(e) => s.case("8.1", "operator suite", false, &e),
+    }
 
     println!("\n{} passed, {} failed", s.pass, s.fail);
     if s.fail > 0 {
