@@ -1,0 +1,8 @@
+-- Prototype only. Not junebug v0.1.2. SPEC.md is unchanged.
+-- `UInt` is the short word. There is no symbol that won the token count.
+to size(count: UInt) gives UInt
+  count
+
+-- The other two spellings, not used above:
+--   count: u64
+--   count: unsigned Int
