@@ -1,0 +1,10 @@
+{
+  "mode": "off",
+  "prompt_tokens": 349,
+  "sampled_tokens": 200,
+  "jumped_tokens": 0,
+  "eog": false,
+  "ttft_s": 6.648425,
+  "total_s": 55.076397,
+  "text": "```junebug\na book is\n  an id, text\n  a title, text\n  an author, text\n\na search has the query and the selected\n\nan action is one of\n  opening, with an id\n\nthe catalog is\n  river, \"the river\", by june\n  lamp, \"a lamp in the stacks\", by sam\n  salt, \"salt and paper\", by june\n  quiet, \"quiet hours\", by ada\n\nthe found books, ignoring case, are the catalog books whose title or author contains the query, or every book when the query is blank\n\nthe status line is\n  when no book was found: \"nothing on the shelf\"\n  otherwise: \"{the count} books\", or \"1 book\" for one\n\nthe title of an id is the title of the catalog book whose id is that id, or else the id\n\nthe selected line is\n  when nothing is selected: \"\"\n  otherwise:"
+}

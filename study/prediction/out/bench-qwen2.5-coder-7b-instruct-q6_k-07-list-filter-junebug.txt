@@ -1,0 +1,18 @@
+type Book has
+  title: Text
+
+type Library has
+  books: List of Book
+
+  method addBook(book: Book) is
+    books.add(book)
+
+  method getBooks(query: Text): List of Book is
+    result: List of Book
+    for book in books:
+      if query == "" or book.title.contains(query, ignoreCase: true):
+        result.add(book)
+    return result
+
+  method kept(query: Text): List of Book is
+    return getBooks(query)

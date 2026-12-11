@@ -1,0 +1,22 @@
+-- a searchable list. the query is the state. the rows are derived.
+a book is
+  an id, text
+  a title, text
+  an author, text
+
+a search has the query and the selected
+
+an action is one of
+  opening, with an id
+
+the catalog is
+  river, "the river", by june
+  lamp, "a lamp in the stacks", by sam
+  salt, "salt and paper", by june
+  quiet, "quiet hours", by ada
+
+the found books, ignoring case, are the catalog books whose title or author contains the query, or every book when the query is blank
+
+the status line is
+  when no book was found: "nothing on the shelf"
+  otherwise:

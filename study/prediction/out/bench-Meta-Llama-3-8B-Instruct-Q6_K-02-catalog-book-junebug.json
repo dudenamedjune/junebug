@@ -1,0 +1,36 @@
+{
+  "model": "Meta-Llama-3-8B-Instruct-Q6_K",
+  "task": "02-catalog-book",
+  "kind": "phrase-screen",
+  "lang": "junebug",
+  "pass_at_1": false,
+  "retries": 1,
+  "solved": false,
+  "tokens": 1388,
+  "seconds": 191.307649,
+  "first": {
+    "ok": false,
+    "notes": [
+      "LogicError: unexpected 'H'"
+    ],
+    "prompt_tokens": 370,
+    "sampled_tokens": 320,
+    "eog": false,
+    "prefill_us": 7584603,
+    "gen_us": 86669632,
+    "seconds": 94.254235
+  },
+  "retry": {
+    "ok": false,
+    "notes": [
+      "LogicError: unexpected 'H'"
+    ],
+    "prompt_tokens": 370,
+    "sampled_tokens": 328,
+    "eog": true,
+    "prefill_us": 8130957,
+    "gen_us": 88922457,
+    "seconds": 97.053414
+  },
+  "wall_s": 191.5995545387268
+}

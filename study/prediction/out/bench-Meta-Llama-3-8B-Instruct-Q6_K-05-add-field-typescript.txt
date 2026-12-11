@@ -1,0 +1,14 @@
+Here is the solution in TypeScript:
+```
+interface Member {
+  name: string;
+  city: string;
+}
+
+function cityMissing(member: Member): boolean {
+  return member.city.trim() === "";
+}
+
+export { cityMissing };
+```
+This solution defines an interface `Member` with two properties: `name` and `city`. The `cityMissing` function takes a `Member` object as an argument and returns a boolean indicating whether the city is missing (i.e., blank after trimming). The function is exported so that it can be used in the tests.

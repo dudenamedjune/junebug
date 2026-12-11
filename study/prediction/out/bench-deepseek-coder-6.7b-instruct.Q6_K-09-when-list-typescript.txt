@@ -1,0 +1,24 @@
+Here is the TypeScript code that solves the problem:
+
+```typescript
+// solution.ts
+export function classify(n: number): string {
+  if (n > 1000) {
+    return "huge";
+  } else if (n > 100) {
+    return "big";
+  } else {
+    return "small";
+  }
+}
+```
+
+And here are the tests:
+
+```typescript
+// tests.ts
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { classify } from "./solution.ts";
+
+test("the decision is one flat list", () => {

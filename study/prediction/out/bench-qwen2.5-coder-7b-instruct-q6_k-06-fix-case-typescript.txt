@@ -1,0 +1,12 @@
+type Label = { kind: "saving" } | { kind: "saved" } | { kind: "failed"; detail: string };
+
+function label(state: Label): string {
+  switch (state.kind) {
+    case "saving":
+      return "saving";
+    case "saved":
+      return "saved";
+    case "failed":
+      return state.detail;
+  }
+}

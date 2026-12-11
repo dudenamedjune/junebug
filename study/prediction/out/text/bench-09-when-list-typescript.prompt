@@ -1,0 +1,18 @@
+You are an AI programming assistant, utilizing the Deepseek Coder model, developed by Deepseek Company, and you only answer questions related to computer science. For politically sensitive questions, security and privacy issues, and other non-computer science questions, you will refuse to answer.
+### Instruction:
+Write solution.ts in TypeScript so the tests pass. Output only the program.
+
+Task:
+classify nests an if inside an if. Rewrite it as one flat decision, the way a when list lowers: one condition per line, with else if for the rest. Over 1000 is huge, over 100 is big, and everything else is small.
+
+Tests:
+import assert from "node:assert/strict";
+import test from "node:test";
+import { classify } from "./solution.ts";
+
+test("the decision is one flat list", () => {
+  assert.equal(classify(1001), "huge");
+  assert.equal(classify(101), "big");
+  assert.equal(classify(10), "small");
+});
+### Response:

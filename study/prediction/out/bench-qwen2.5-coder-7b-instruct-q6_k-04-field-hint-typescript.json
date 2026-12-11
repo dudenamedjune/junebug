@@ -1,0 +1,23 @@
+{
+  "model": "qwen2.5-coder-7b-instruct-q6_k",
+  "task": "04-field-hint",
+  "kind": "phrase-screen",
+  "lang": "typescript",
+  "pass_at_1": true,
+  "retries": 0,
+  "solved": true,
+  "tokens": 184,
+  "seconds": 8.318269,
+  "first": {
+    "ok": true,
+    "notes": [],
+    "prompt_tokens": 165,
+    "sampled_tokens": 19,
+    "eog": true,
+    "prefill_us": 3597624,
+    "gen_us": 4720645,
+    "seconds": 8.318269
+  },
+  "retry": null,
+  "wall_s": 8.742515563964844
+}

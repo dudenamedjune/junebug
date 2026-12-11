@@ -1,0 +1,1273 @@
+{
+  "model": "/tmp/prediction-models/Meta-Llama-3-8B-Instruct-Q6_K.gguf",
+  "rows": [
+    {
+      "form": "junebug",
+      "screen": "search",
+      "bytes": 1082,
+      "read": {
+        "form": "junebug",
+        "screen": "search",
+        "n_tokens_with_bos": 293,
+        "content_tokens": 292,
+        "n_scored": 292,
+        "bits_per_token": 3.54516,
+        "perplexity": 11.6734,
+        "boundary": "full",
+        "seconds": 37.3293,
+        "n_params": 8030261248,
+        "model_bytes": 6588170240
+      },
+      "write": {
+        "form": "junebug",
+        "screen": "search",
+        "n_tokens_with_bos": 556,
+        "content_tokens": 555,
+        "n_scored": 292,
+        "bits_per_token": 1.49587,
+        "perplexity": 2.82033,
+        "boundary": "aligned",
+        "seconds": 63.9807,
+        "n_params": 8030261248,
+        "model_bytes": 6588170240
+      },
+      "top_bits": [
+        {
+          "text": " river",
+          "bits": 26.6209,
+          "i": 50
+        },
+        {
+          "text": "the",
+          "bits": 16.5621,
+          "i": 45
+        },
+        {
+          "text": " line",
+          "bits": 16.0291,
+          "i": 182
+        },
+        {
+          "text": " ignoring",
+          "bits": 15.9349,
+          "i": 99
+        },
+        {
+          "text": " hint",
+          "bits": 15.6381,
+          "i": 244
+        },
+        {
+          "text": " selected",
+          "bits": 15.5618,
+          "i": 267
+        },
+        {
+          "text": "shelf",
+          "bits": 15.0853,
+          "i": 235
+        },
+        {
+          "text": " found",
+          "bits": 15.0093,
+          "i": 96
+        }
+      ]
+    },
+    {
+      "form": "junebug",
+      "screen": "join",
+      "bytes": 1175,
+      "read": {
+        "form": "junebug",
+        "screen": "join",
+        "n_tokens_with_bos": 310,
+        "content_tokens": 309,
+        "n_scored": 309,
+        "bits_per_token": 3.07907,
+        "perplexity": 8.45068,
+        "boundary": "full",
+        "seconds": 35.0068,
+        "n_params": 8030261248,
+        "model_bytes": 6588170240
+      },
+      "write": {
+        "form": "junebug",
+        "screen": "join",
+        "n_tokens_with_bos": 575,
+        "content_tokens": 574,
+        "n_scored": 309,
+        "bits_per_token": 1.5335,
+        "perplexity": 2.89488,
+        "boundary": "aligned",
+        "seconds": 60.9288,
+        "n_params": 8030261248,
+        "model_bytes": 6588170240
+      },
+      "top_bits": [
+        {
+          "text": " shelf",
+          "bits": 25.7213,
+          "i": 204
+        },
+        {
+          "text": "ada",
+          "bits": 24.0369,
+          "i": 222
+        },
+        {
+          "text": " typing",
+          "bits": 19.4261,
+          "i": 228
+        },
+        {
+          "text": " gap",
+          "bits": 18.7017,
+          "i": 298
+        },
+        {
+          "text": " records",
+          "bits": 18.0447,
+          "i": 133
+        },
+        {
+          "text": " join",
+          "bits": 17.4671,
+          "i": 2
+        },
+        {
+          "text": " submitting",
+          "bits": 17.0095,
+          "i": 23
+        },
+        {
+          "text": " sets",
+          "bits": 16.5901,
+          "i": 229
+        }
+      ]
+    },
+    {
+      "form": "junebug",
+      "screen": "detail",
+      "bytes": 1331,
+      "read": {
+        "form": "junebug",
+        "screen": "detail",
+        "n_tokens_with_bos": 345,
+        "content_tokens": 344,
+        "n_scored": 344,
+        "bits_per_token": 3.62823,
+        "perplexity": 12.3653,
+        "boundary": "full",
+        "seconds": 35.6772,
+        "n_params": 8030261248,
+        "model_bytes": 6588170240
+      },
+      "write": {
+        "form": "junebug",
+        "screen": "detail",
+        "n_tokens_with_bos": 638,
+        "content_tokens": 637,
+        "n_scored": 344,
+        "bits_per_token": 1.40215,
+        "perplexity": 2.64295,
+        "boundary": "aligned",
+        "seconds": 65.4436,
+        "n_params": 8030261248,
+        "model_bytes": 6588170240
+      },
+      "top_bits": [
+        {
+          "text": "river",
+          "bits": 25.733,
+          "i": 208
+        },
+        {
+          "text": " loading",
+          "bits": 21.5206,
+          "i": 8
+        },
+        {
+          "text": " book",
+          "bits": 20.7386,
+          "i": 24
+        },
+        {
+          "text": " hearing",
+          "bits": 19.142,
+          "i": 63
+        },
+        {
+          "text": " piece",
+          "bits": 19.1029,
+          "i": 128
+        },
+        {
+          "text": " keeps",
+          "bits": 17.9606,
+          "i": 155
+        },
+        {
+          "text": " \"\"\n",
+          "bits": 17.179,
+          "i": 89
+        },
+        {
+          "text": " status",
+          "bits": 17.015,
+          "i": 2
+        }
+      ]
+    },
+    {
+      "form": "jsx-usestate",
+      "screen": "search",
+      "bytes": 1291,
+      "read": {
+        "form": "jsx-usestate",
+        "screen": "search",
+        "n_tokens_with_bos": 350,
+        "content_tokens": 349,
+        "n_scored": 349,
+        "bits_per_token": 1.44976,
+        "perplexity": 2.73163,
+        "boundary": "full",
+        "seconds": 38.4517,
+        "n_params": 8030261248,
+        "model_bytes": 6588170240
+      },
+      "write": {
+        "form": "jsx-usestate",
+        "screen": "search",
+        "n_tokens_with_bos": 619,
+        "content_tokens": 618,
+        "n_scored": 349,
+        "bits_per_token": 0.655059,
+        "perplexity": 1.57468,
+        "boundary": "aligned",
+        "seconds": 66.1457,
+        "n_params": 8030261248,
+        "model_bytes": 6588170240
+      },
+      "top_bits": [
+        {
+          "text": "river",
+          "bits": 25.5739,
+          "i": 18
+        },
+        {
+          "text": "shelf",
+          "bits": 19.7758,
+          "i": 223
+        },
+        {
+          "text": " needle",
+          "bits": 19.0324,
+          "i": 142
+        },
+        {
+          "text": " catalog",
+          "bits": 18.6483,
+          "i": 10
+        },
+        {
+          "text": " needle",
+          "bits": 17.1331,
+          "i": 125
+        },
+        {
+          "text": " stacks",
+          "bits": 16.3898,
+          "i": 47
+        },
+        {
+          "text": "ada",
+          "bits": 15.8893,
+          "i": 92
+        },
+        {
+          "text": "Screen",
+          "bits": 15.423,
+          "i": 99
+        }
+      ]
+    },
+    {
+      "form": "jsx-usestate",
+      "screen": "join",
+      "bytes": 1382,
+      "read": {
+        "form": "jsx-usestate",
+        "screen": "join",
+        "n_tokens_with_bos": 369,
+        "content_tokens": 368,
+        "n_scored": 368,
+        "bits_per_token": 1.27337,
+        "perplexity": 2.41725,
+        "boundary": "full",
+        "seconds": 37.103,
+        "n_params": 8030261248,
+        "model_bytes": 6588170240
+      },
+      "write": {
+        "form": "jsx-usestate",
+        "screen": "join",
+        "n_tokens_with_bos": 640,
+        "content_tokens": 639,
+        "n_scored": 368,
+        "bits_per_token": 0.775197,
+        "perplexity": 1.71142,
+        "boundary": "aligned",
+        "seconds": 62.2643,
+        "n_params": 8030261248,
+        "model_bytes": 6588170240
+      },
+      "top_bits": [
+        {
+          "text": " shelf",
+          "bits": 21.3367,
+          "i": 169
+        },
+        {
+          "text": "news",
+          "bits": 20.5211,
+          "i": 38
+        },
+        {
+          "text": "ada",
+          "bits": 20.5203,
+          "i": 195
+        },
+        {
+          "text": " role",
+          "bits": 18.5151,
+          "i": 227
+        },
+        {
+          "text": "Ok",
+          "bits": 18.4611,
+          "i": 62
+        },
+        {
+          "text": " aria",
+          "bits": 18.0445,
+          "i": 184
+        },
+        {
+          "text": " accepted",
+          "bits": 16.0557,
+          "i": 74
+        },
+        {
+          "text": " email",
+          "bits": 14.0773,
+          "i": 61
+        }
+      ]
+    },
+    {
+      "form": "jsx-usestate",
+      "screen": "detail",
+      "bytes": 1329,
+      "read": {
+        "form": "jsx-usestate",
+        "screen": "detail",
+        "n_tokens_with_bos": 361,
+        "content_tokens": 360,
+        "n_scored": 360,
+        "bits_per_token": 1.44636,
+        "perplexity": 2.7252,
+        "boundary": "full",
+        "seconds": 39.186,
+        "n_params": 8030261248,
+        "model_bytes": 6588170240
+      },
+      "write": {
+        "form": "jsx-usestate",
+        "screen": "detail",
+        "n_tokens_with_bos": 660,
+        "content_tokens": 659,
+        "n_scored": 360,
+        "bits_per_token": 0.982323,
+        "perplexity": 1.97564,
+        "boundary": "aligned",
+        "seconds": 74.4255,
+        "n_params": 8030261248,
+        "model_bytes": 6588170240
+      },
+      "top_bits": [
+        {
+          "text": " role",
+          "bits": 22.7523,
+          "i": 196
+        },
+        {
+          "text": " live",
+          "bits": 19.9574,
+          "i": 76
+        },
+        {
+          "text": " the",
+          "bits": 18.3367,
+          "i": 201
+        },
+        {
+          "text": "img",
+          "bits": 16.3853,
+          "i": 289
+        },
+        {
+          "text": "status",
+          "bits": 16.2037,
+          "i": 25
+        },
+        {
+          "text": "export",
+          "bits": 16.1528,
+          "i": 11
+        },
+        {
+          "text": " Detail",
+          "bits": 15.6745,
+          "i": 13
+        },
+        {
+          "text": "body",
+          "bits": 14.5847,
+          "i": 94
+        }
+      ]
+    },
+    {
+      "form": "jsx-same-behavior",
+      "screen": "search",
+      "bytes": 2082,
+      "read": {
+        "form": "jsx-same-behavior",
+        "screen": "search",
+        "n_tokens_with_bos": 543,
+        "content_tokens": 542,
+        "n_scored": 542,
+        "bits_per_token": 1.35946,
+        "perplexity": 2.56589,
+        "boundary": "full",
+        "seconds": 59.9493,
+        "n_params": 8030261248,
+        "model_bytes": 6588170240
+      },
+      "write": {
+        "form": "jsx-same-behavior",
+        "screen": "search",
+        "n_tokens_with_bos": 819,
+        "content_tokens": 818,
+        "n_scored": 542,
+        "bits_per_token": 0.615146,
+        "perplexity": 1.53171,
+        "boundary": "aligned",
+        "seconds": 84.8468,
+        "n_params": 8030261248,
+        "model_bytes": 6588170240
+      },
+      "top_bits": [
+        {
+          "text": "river",
+          "bits": 26.3251,
+          "i": 73
+        },
+        {
+          "text": "opening",
+          "bits": 20.8523,
+          "i": 44
+        },
+        {
+          "text": " found",
+          "bits": 18.9238,
+          "i": 152
+        },
+        {
+          "text": "type",
+          "bits": 17.6088,
+          "i": 9
+        },
+        {
+          "text": "shelf",
+          "bits": 17.2325,
+          "i": 390
+        },
+        {
+          "text": " stacks",
+          "bits": 16.1237,
+          "i": 102
+        },
+        {
+          "text": " aria",
+          "bits": 15.7347,
+          "i": 398
+        },
+        {
+          "text": "ada",
+          "bits": 15.5101,
+          "i": 147
+        }
+      ]
+    },
+    {
+      "form": "jsx-same-behavior",
+      "screen": "join",
+      "bytes": 2468,
+      "read": {
+        "form": "jsx-same-behavior",
+        "screen": "join",
+        "n_tokens_with_bos": 647,
+        "content_tokens": 646,
+        "n_scored": 646,
+        "bits_per_token": 1.06152,
+        "perplexity": 2.08712,
+        "boundary": "full",
+        "seconds": 61.3824,
+        "n_params": 8030261248,
+        "model_bytes": 6588170240
+      },
+      "write": {
+        "form": "jsx-same-behavior",
+        "screen": "join",
+        "n_tokens_with_bos": 925,
+        "content_tokens": 924,
+        "n_scored": 646,
+        "bits_per_token": 0.734753,
+        "perplexity": 1.66411,
+        "boundary": "aligned",
+        "seconds": 88.9645,
+        "n_params": 8030261248,
+        "model_bytes": 6588170240
+      },
+      "top_bits": [
+        {
+          "text": " shelf",
+          "bits": 22.6406,
+          "i": 397
+        },
+        {
+          "text": "ada",
+          "bits": 20.7239,
+          "i": 424
+        },
+        {
+          "text": "typing",
+          "bits": 19.8337,
+          "i": 45
+        },
+        {
+          "text": " news",
+          "bits": 19.3812,
+          "i": 21
+        },
+        {
+          "text": "Ok",
+          "bits": 18.634,
+          "i": 74
+        },
+        {
+          "text": "Error",
+          "bits": 18.3501,
+          "i": 94
+        },
+        {
+          "text": "Line",
+          "bits": 18.1516,
+          "i": 185
+        },
+        {
+          "text": "type",
+          "bits": 17.6088,
+          "i": 9
+        }
+      ]
+    },
+    {
+      "form": "jsx-same-behavior",
+      "screen": "detail",
+      "bytes": 2922,
+      "read": {
+        "form": "jsx-same-behavior",
+        "screen": "detail",
+        "n_tokens_with_bos": 805,
+        "content_tokens": 804,
+        "n_scored": 804,
+        "bits_per_token": 1.29107,
+        "perplexity": 2.44709,
+        "boundary": "full",
+        "seconds": 79.1464,
+        "n_params": 8030261248,
+        "model_bytes": 6588170240
+      },
+      "write": {
+        "form": "jsx-same-behavior",
+        "screen": "detail",
+        "n_tokens_with_bos": 1111,
+        "content_tokens": 1110,
+        "n_scored": 804,
+        "bits_per_token": 0.812604,
+        "perplexity": 1.75638,
+        "boundary": "aligned",
+        "seconds": 119.21,
+        "n_params": 8030261248,
+        "model_bytes": 6588170240
+      },
+      "top_bits": [
+        {
+          "text": "river",
+          "bits": 24.4066,
+          "i": 361
+        },
+        {
+          "text": " role",
+          "bits": 21.6182,
+          "i": 617
+        },
+        {
+          "text": " cover",
+          "bits": 20.5662,
+          "i": 315
+        },
+        {
+          "text": "type",
+          "bits": 20.3782,
+          "i": 11
+        },
+        {
+          "text": "shelf",
+          "bits": 20.3053,
+          "i": 219
+        },
+        {
+          "text": "he",
+          "bits": 19.1665,
+          "i": 128
+        },
+        {
+          "text": " piece",
+          "bits": 17.8315,
+          "i": 235
+        },
+        {
+          "text": "ing",
+          "bits": 16.4858,
+          "i": 111
+        }
+      ]
+    }
+  ],
+  "words": [
+    {
+      "word": "a",
+      "n": 1,
+      "pieces": [
+        "a"
+      ]
+    },
+    {
+      "word": "accepted",
+      "n": 1,
+      "pieces": [
+        "accepted"
+      ]
+    },
+    {
+      "word": "again",
+      "n": 1,
+      "pieces": [
+        "again"
+      ]
+    },
+    {
+      "word": "an",
+      "n": 1,
+      "pieces": [
+        "an"
+      ]
+    },
+    {
+      "word": "and",
+      "n": 1,
+      "pieces": [
+        "and"
+      ]
+    },
+    {
+      "word": "anything",
+      "n": 1,
+      "pieces": [
+        "anything"
+      ]
+    },
+    {
+      "word": "are",
+      "n": 1,
+      "pieces": [
+        "are"
+      ]
+    },
+    {
+      "word": "arrives",
+      "n": 2,
+      "pieces": [
+        "arr",
+        "ives"
+      ]
+    },
+    {
+      "word": "as",
+      "n": 1,
+      "pieces": [
+        "as"
+      ]
+    },
+    {
+      "word": "at",
+      "n": 1,
+      "pieces": [
+        "at"
+      ]
+    },
+    {
+      "word": "back",
+      "n": 1,
+      "pieces": [
+        "back"
+      ]
+    },
+    {
+      "word": "beside",
+      "n": 2,
+      "pieces": [
+        "bes",
+        "ide"
+      ]
+    },
+    {
+      "word": "between",
+      "n": 1,
+      "pieces": [
+        "between"
+      ]
+    },
+    {
+      "word": "blank",
+      "n": 1,
+      "pieces": [
+        "blank"
+      ]
+    },
+    {
+      "word": "body",
+      "n": 1,
+      "pieces": [
+        "body"
+      ]
+    },
+    {
+      "word": "button",
+      "n": 1,
+      "pieces": [
+        "button"
+      ]
+    },
+    {
+      "word": "by",
+      "n": 1,
+      "pieces": [
+        "by"
+      ]
+    },
+    {
+      "word": "case",
+      "n": 1,
+      "pieces": [
+        "case"
+      ]
+    },
+    {
+      "word": "contains",
+      "n": 1,
+      "pieces": [
+        "contains"
+      ]
+    },
+    {
+      "word": "described",
+      "n": 2,
+      "pieces": [
+        "des",
+        "cribed"
+      ]
+    },
+    {
+      "word": "each",
+      "n": 1,
+      "pieces": [
+        "each"
+      ]
+    },
+    {
+      "word": "else",
+      "n": 1,
+      "pieces": [
+        "else"
+      ]
+    },
+    {
+      "word": "error",
+      "n": 1,
+      "pieces": [
+        "error"
+      ]
+    },
+    {
+      "word": "fails",
+      "n": 1,
+      "pieces": [
+        "fails"
+      ]
+    },
+    {
+      "word": "field",
+      "n": 1,
+      "pieces": [
+        "field"
+      ]
+    },
+    {
+      "word": "fills",
+      "n": 1,
+      "pieces": [
+        "fills"
+      ]
+    },
+    {
+      "word": "for",
+      "n": 1,
+      "pieces": [
+        "for"
+      ]
+    },
+    {
+      "word": "from",
+      "n": 1,
+      "pieces": [
+        "from"
+      ]
+    },
+    {
+      "word": "gap",
+      "n": 1,
+      "pieces": [
+        "gap"
+      ]
+    },
+    {
+      "word": "goes",
+      "n": 2,
+      "pieces": [
+        "go",
+        "es"
+      ]
+    },
+    {
+      "word": "has",
+      "n": 1,
+      "pieces": [
+        "has"
+      ]
+    },
+    {
+      "word": "hinting",
+      "n": 2,
+      "pieces": [
+        "hint",
+        "ing"
+      ]
+    },
+    {
+      "word": "ignoring",
+      "n": 2,
+      "pieces": [
+        "ign",
+        "oring"
+      ]
+    },
+    {
+      "word": "in",
+      "n": 1,
+      "pieces": [
+        "in"
+      ]
+    },
+    {
+      "word": "is",
+      "n": 1,
+      "pieces": [
+        "is"
+      ]
+    },
+    {
+      "word": "it",
+      "n": 1,
+      "pieces": [
+        "it"
+      ]
+    },
+    {
+      "word": "its",
+      "n": 1,
+      "pieces": [
+        "its"
+      ]
+    },
+    {
+      "word": "keep",
+      "n": 1,
+      "pieces": [
+        "keep"
+      ]
+    },
+    {
+      "word": "keeps",
+      "n": 2,
+      "pieces": [
+        "ke",
+        "eps"
+      ]
+    },
+    {
+      "word": "label",
+      "n": 1,
+      "pieces": [
+        "label"
+      ]
+    },
+    {
+      "word": "line",
+      "n": 1,
+      "pieces": [
+        "line"
+      ]
+    },
+    {
+      "word": "link",
+      "n": 1,
+      "pieces": [
+        "link"
+      ]
+    },
+    {
+      "word": "no",
+      "n": 1,
+      "pieces": [
+        "no"
+      ]
+    },
+    {
+      "word": "not",
+      "n": 1,
+      "pieces": [
+        "not"
+      ]
+    },
+    {
+      "word": "nothing",
+      "n": 1,
+      "pieces": [
+        "nothing"
+      ]
+    },
+    {
+      "word": "of",
+      "n": 1,
+      "pieces": [
+        "of"
+      ]
+    },
+    {
+      "word": "off",
+      "n": 1,
+      "pieces": [
+        "off"
+      ]
+    },
+    {
+      "word": "ok",
+      "n": 1,
+      "pieces": [
+        "ok"
+      ]
+    },
+    {
+      "word": "on",
+      "n": 1,
+      "pieces": [
+        "on"
+      ]
+    },
+    {
+      "word": "one",
+      "n": 1,
+      "pieces": [
+        "one"
+      ]
+    },
+    {
+      "word": "opens",
+      "n": 1,
+      "pieces": [
+        "opens"
+      ]
+    },
+    {
+      "word": "or",
+      "n": 1,
+      "pieces": [
+        "or"
+      ]
+    },
+    {
+      "word": "order",
+      "n": 1,
+      "pieces": [
+        "order"
+      ]
+    },
+    {
+      "word": "otherwise",
+      "n": 1,
+      "pieces": [
+        "otherwise"
+      ]
+    },
+    {
+      "word": "picture",
+      "n": 1,
+      "pieces": [
+        "picture"
+      ]
+    },
+    {
+      "word": "pressing",
+      "n": 2,
+      "pieces": [
+        "press",
+        "ing"
+      ]
+    },
+    {
+      "word": "print",
+      "n": 1,
+      "pieces": [
+        "print"
+      ]
+    },
+    {
+      "word": "retries",
+      "n": 2,
+      "pieces": [
+        "re",
+        "tries"
+      ]
+    },
+    {
+      "word": "row",
+      "n": 1,
+      "pieces": [
+        "row"
+      ]
+    },
+    {
+      "word": "rule",
+      "n": 1,
+      "pieces": [
+        "rule"
+      ]
+    },
+    {
+      "word": "screen",
+      "n": 1,
+      "pieces": [
+        "screen"
+      ]
+    },
+    {
+      "word": "scrolling",
+      "n": 2,
+      "pieces": [
+        "scroll",
+        "ing"
+      ]
+    },
+    {
+      "word": "selects",
+      "n": 2,
+      "pieces": [
+        "select",
+        "s"
+      ]
+    },
+    {
+      "word": "sets",
+      "n": 1,
+      "pieces": [
+        "sets"
+      ]
+    },
+    {
+      "word": "show",
+      "n": 1,
+      "pieces": [
+        "show"
+      ]
+    },
+    {
+      "word": "shows",
+      "n": 1,
+      "pieces": [
+        "shows"
+      ]
+    },
+    {
+      "word": "small",
+      "n": 1,
+      "pieces": [
+        "small"
+      ]
+    },
+    {
+      "word": "some",
+      "n": 1,
+      "pieces": [
+        "some"
+      ]
+    },
+    {
+      "word": "starts",
+      "n": 1,
+      "pieces": [
+        "starts"
+      ]
+    },
+    {
+      "word": "submits",
+      "n": 2,
+      "pieces": [
+        "sub",
+        "mits"
+      ]
+    },
+    {
+      "word": "switch",
+      "n": 1,
+      "pieces": [
+        "switch"
+      ]
+    },
+    {
+      "word": "switching",
+      "n": 2,
+      "pieces": [
+        "switch",
+        "ing"
+      ]
+    },
+    {
+      "word": "tapping",
+      "n": 2,
+      "pieces": [
+        "t",
+        "apping"
+      ]
+    },
+    {
+      "word": "text",
+      "n": 1,
+      "pieces": [
+        "text"
+      ]
+    },
+    {
+      "word": "that",
+      "n": 1,
+      "pieces": [
+        "that"
+      ]
+    },
+    {
+      "word": "the",
+      "n": 1,
+      "pieces": [
+        "the"
+      ]
+    },
+    {
+      "word": "then",
+      "n": 1,
+      "pieces": [
+        "then"
+      ]
+    },
+    {
+      "word": "title",
+      "n": 1,
+      "pieces": [
+        "title"
+      ]
+    },
+    {
+      "word": "typing",
+      "n": 1,
+      "pieces": [
+        "typing"
+      ]
+    },
+    {
+      "word": "waiting",
+      "n": 1,
+      "pieces": [
+        "waiting"
+      ]
+    },
+    {
+      "word": "was",
+      "n": 1,
+      "pieces": [
+        "was"
+      ]
+    },
+    {
+      "word": "when",
+      "n": 1,
+      "pieces": [
+        "when"
+      ]
+    },
+    {
+      "word": "whose",
+      "n": 1,
+      "pieces": [
+        "whose"
+      ]
+    },
+    {
+      "word": "with",
+      "n": 1,
+      "pieces": [
+        "with"
+      ]
+    },
+    {
+      "word": "yes",
+      "n": 1,
+      "pieces": [
+        "yes"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "form": "junebug",
+  "screen": "search",
+  "max_tokens": 308,
+  "prompt_tokens": 273,
+  "sampled_tokens": 93,
+  "eog": true,
+  "prefill_us": 7609805,
+  "first_us": 200,
+  "gen_us": 27272774,
+  "ttft_s": 7.610005,
+  "total_s": 34.882579,
+  "parsed": false,
+  "error": "a screen file needs `the <name> screen shows`",
+  "text": "Here is the program in Junebug phrase form:\n\n`shelf: {title} \n  query: {hint} \n    {query} \n  status: {status} \n  selected: {selected} \n  list: \n    {foreach book in found} \n      {book.title} by {book.author} \n    {end} \n  tap: \n    {foreach book in found} \n      {book.id} \n    {end}`\n"
+}

@@ -1,0 +1,14 @@
+Here is the solution in TypeScript:
+```
+function emailOk(email: string): boolean {
+  return email.includes("@") && email.includes("shelf");
+}
+
+function emailError(submitted: boolean, email: string): string {
+  if (submitted) {
+    return "use a shelf address";
+  }
+  return "";
+}
+```
+This solution defines two functions: `emailOk` and `emailError`. The `emailOk` function checks if an email address contains both "@" and "shelf", and returns a boolean indicating whether the email is valid. The `emailError` function returns a string indicating an error message, which is "use a shelf address" if the email is submitted and invalid.

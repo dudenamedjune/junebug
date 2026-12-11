@@ -1,0 +1,16 @@
+{
+  "form": "jsx-same-behavior",
+  "screen": "join",
+  "max_tokens": 384,
+  "prompt_tokens": 340,
+  "sampled_tokens": 384,
+  "eog": false,
+  "prefill_us": 7216939,
+  "first_us": 44,
+  "gen_us": 95099871,
+  "ttft_s": 7.216983,
+  "total_s": 102.31681,
+  "parsed": false,
+  "error": "pred-check/Program.tsx(1,1): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,6): error TS1228: A type predicate is only allowed in return type position for functions and methods.\npred-check/Program.tsx(1,9): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,11): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,17): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,32): error TS1434: Unexpected keyword ",
+  "text": "Here is a basic implementation of the form in TypeScript React:\n\n```tsx\nimport React, { useState } from 'react';\n\nconst JoinForm: React.FC = () => {\n  const [name, setName] = useState('');\n  const [email, setEmail] = useState('');\n  const [news, setNews] = useState(false);\n  const [submitted, setSubmitted] = useState(false);\n  const [nameError, setNameError] = useState('');\n  const [emailError, setEmailError] = useState('');\n\n  const validateEmail = (email: string) => {\n    const re = /^(([^<>()[\\]\\\\.,;:\\s@\"]+(\\.[^<>()[\\]\\\\.,;:\\s@\"]+)*)|(\".+\"))@((\\[[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\])|(([a-zA-Z\\-0-9]+\\.)+[a-zA-Z]{2,}))$/;\n    return re.test(String(email).toLowerCase());\n  };\n\n  const handleSubmit = (event: React.FormEvent) => {\n    event.preventDefault();\n    setSubmitted(true);\n    if (name === '') {\n      setNameError('name is required');\n    } else if (!validateEmail(email)) {\n      setEmailError('email needs an @ and a dot');\n    } else {\n      setNameError('');\n      setEmailError('');\n    }\n"
+}

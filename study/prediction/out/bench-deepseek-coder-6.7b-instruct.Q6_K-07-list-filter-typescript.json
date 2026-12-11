@@ -1,0 +1,36 @@
+{
+  "model": "deepseek-coder-6.7b-instruct.Q6_K",
+  "task": "07-list-filter",
+  "kind": "core",
+  "lang": "typescript",
+  "pass_at_1": false,
+  "retries": 1,
+  "solved": false,
+  "tokens": 878,
+  "seconds": 80.031095,
+  "first": {
+    "ok": false,
+    "notes": [
+      "solution.test.ts failed: commons:189:23) {\n#   name: 'TransformError'\n# }\n# Node.js v22.24.0\n# Subtest: solution.test.ts\nnot ok 1 - solution.test.ts\n  ---\n  duration_ms: 111.355227\n  type: 'test'\n  location: '/agent/repos/junebug/study/prediction/out/submit/07-list-filter/typescript/solution.test.ts:1:1'\n  failureType: 'testCodeFailure'\n  exitCode: 1\n  signal: ~\n  error: 'test failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 117.243247\n"
+    ],
+    "prompt_tokens": 298,
+    "sampled_tokens": 141,
+    "eog": true,
+    "prefill_us": 5758019,
+    "gen_us": 34422621,
+    "seconds": 40.18064
+  },
+  "retry": {
+    "ok": false,
+    "notes": [
+      "solution.test.ts failed: _commons:189:23) {\n#   name: 'TransformError'\n# }\n# Node.js v22.24.0\n# Subtest: solution.test.ts\nnot ok 1 - solution.test.ts\n  ---\n  duration_ms: 109.68271\n  type: 'test'\n  location: '/agent/repos/junebug/study/prediction/out/submit/07-list-filter/typescript/solution.test.ts:1:1'\n  failureType: 'testCodeFailure'\n  exitCode: 1\n  signal: ~\n  error: 'test failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 115.780835\n"
+    ],
+    "prompt_tokens": 298,
+    "sampled_tokens": 141,
+    "eog": true,
+    "prefill_us": 5710364,
+    "gen_us": 34140091,
+    "seconds": 39.850455
+  },
+  "wall_s": 81.01185488700867
+}

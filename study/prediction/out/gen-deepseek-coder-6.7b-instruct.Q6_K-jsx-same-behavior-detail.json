@@ -1,0 +1,16 @@
+{
+  "form": "jsx-same-behavior",
+  "screen": "detail",
+  "max_tokens": 384,
+  "prompt_tokens": 411,
+  "sampled_tokens": 384,
+  "eog": false,
+  "prefill_us": 8206684,
+  "first_us": 57,
+  "gen_us": 95458570,
+  "ttft_s": 8.206741,
+  "total_s": 103.665254,
+  "parsed": false,
+  "error": "pred-check/Program.tsx(1,1): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,6): error TS1228: A type predicate is only allowed in return type position for functions and methods.\npred-check/Program.tsx(1,9): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,11): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,17): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,32): error TS1434: Unexpected keyword ",
+  "text": "Here is a basic implementation of the screen you described in TypeScript React. This code assumes that you have a function `fetchBook` that fetches a book by its id and returns a promise.\n\n```tsx\nimport React, { useEffect, useState } from 'react';\n\nconst BookDetailScreen: React.FC = () => {\n  const [bookId, setBookId] = useState<string>('');\n  const [title, setTitle] = useState<string>('');\n  const [author, setAuthor] = useState<string>('');\n  const [summary, setSummary] = useState<string>('');\n  const [status, setStatus] = useState<'loading' | 'failed' | 'ready'>('loading');\n\n  const fetchBook = async (id: string) => {\n    // Implement your fetch logic here\n  };\n\n  const loadBook = async (id: string) => {\n    setStatus('loading');\n    try {\n      const book = await fetchBook(id);\n      const body = book.split('|');\n      setBookId(bookId);\n      setTitle(body[0] || '');\n      setAuthor(body[1] || '');\n      setSummary(body[2] || '');\n      setStatus('ready');\n    } catch (error) {\n      setStatus('failed');\n    }\n  };\n\n  useEffect(() => {\n    if (bookId) {\n      loadBook(bookId);\n    }\n  }, [bookId]);\n\n  const handleRetry = () => {\n    loadBook(bookId);\n  };\n\n  const handleBack = ()\n"
+}

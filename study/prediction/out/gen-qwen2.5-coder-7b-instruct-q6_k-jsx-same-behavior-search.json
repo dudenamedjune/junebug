@@ -1,0 +1,16 @@
+{
+  "form": "jsx-same-behavior",
+  "screen": "search",
+  "max_tokens": 384,
+  "prompt_tokens": 284,
+  "sampled_tokens": 384,
+  "eog": false,
+  "prefill_us": 6000014,
+  "first_us": 177,
+  "gen_us": 93539884,
+  "ttft_s": 6.000191,
+  "total_s": 99.539898,
+  "parsed": false,
+  "error": "pred-check/Program.tsx(56,26): error TS1109: Expression expected.\npred-check/Program.tsx(57,1): error TS1005: '}' expected.",
+  "text": "import React, { useState } from 'react';\n\ninterface Book {\n  id: string;\n  title: string;\n  author: string;\n}\n\nconst catalog: Book[] = [\n  { id: 'river', title: 'The River', author: 'June' },\n  { id: 'lamp', title: 'A Lamp in the Stacks', author: 'Sam' },\n  { id: 'salt', title: 'Salt and Paper', author: 'June' },\n  { id: 'quiet', title: 'Quiet Hours', author: 'Ada' },\n];\n\nconst ShelfSearchScreen: React.FC = () => {\n  const [query, setQuery] = useState('');\n  const [selectedId, setSelectedId] = useState<string | null>(null);\n\n  const handleQueryChange = (event: React.ChangeEvent<HTMLInputElement>) => {\n    setQuery(event.target.value);\n  };\n\n  const handleBookSelect = (id: string) => {\n    setSelectedId(id);\n  };\n\n  const getFoundBooks = (): Book[] => {\n    if (query === '') {\n      return catalog;\n    }\n    const lowerQuery = query.toLowerCase();\n    return catalog.filter(\n      (book) =>\n        book.title.toLowerCase().includes(lowerQuery) ||\n        book.author.toLowerCase().includes(lowerQuery)\n    );\n  };\n\n  const getBookTitle = (id: string): string => {\n    const book = catalog.find((book) => book.id === id);\n    return book ? book.title : id;\n  };\n\n  const getStatusText = (): string => {\n    const foundBooks = getFoundBooks();\n    if (foundBooks.length === 0) {\n      return 'no books match';\n    }\n    if (foundBooks.length === 1) {\n      return '1 book';\n    }\n    return `${foundBooks.length} books`;\n  };\n\n  const getSelectedText =\n"
+}

@@ -1,0 +1,23 @@
+You are an AI programming assistant, utilizing the Deepseek Coder model, developed by Deepseek Company, and you only answer questions related to computer science. For politically sensitive questions, security and privacy issues, and other non-computer science questions, you will refuse to answer.
+### Instruction:
+Write solution.ts in TypeScript so the tests pass. Output only the program.
+
+Task:
+The search field hints "search books". Change the hint to "find a book". Leave the field bound to the query.
+
+Tests:
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { queryHint } from "./solution.ts";
+
+function QueryField() {
+  return createElement("input", { placeholder: queryHint(), "aria-label": "query" });
+}
+
+test("the field hints find a book", () => {
+  const html = renderToStaticMarkup(createElement(QueryField));
+  assert.ok(html.includes('placeholder="find a book"'));
+});
+### Response:

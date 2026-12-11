@@ -1,0 +1,16 @@
+{
+  "form": "junebug",
+  "screen": "join",
+  "max_tokens": 325,
+  "prompt_tokens": 275,
+  "sampled_tokens": 180,
+  "eog": true,
+  "prefill_us": 7749856,
+  "first_us": 154,
+  "gen_us": 50234969,
+  "ttft_s": 7.75001,
+  "total_s": 57.984825,
+  "parsed": false,
+  "error": "a screen file needs `the <name> screen shows`",
+  "text": "Here is the program in Junebug phrase form:\n\n`join-form`\n  `name` \"\" `hint` \"your name\"\n  `email` \"\" `hint` \"you@example.com\"\n  `news` `off`\n  `submit` `button` \"join\"\n  `state` `name` \"\" `email` \"\" `news` `off` `submitted` `no`\n  `validate` `name` `required` `email` `@` `.` `news` `off`\n  `accept` `name` `not` `blank` `email` `ok`\n  `title` `submitted` `yes` \"you are on the list\" `no` \"join the shelf\"\n  `output` `title` `small` `name` `small` `news` `small`\n  `submit` `record` `state`\n"
+}

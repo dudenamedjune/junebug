@@ -1,0 +1,11 @@
+{
+  "mode": "speculative",
+  "sampled_tokens": 96,
+  "ttft_s": null,
+  "total_s": 41.148413999999995,
+  "draft_n": null,
+  "draft_n_accepted": null,
+  "acceptance": null,
+  "text": "Here is the modified Junebug program:\n\n```\n-- a searchable list. the query is the state. the rows are derived.\na book is\n  an id, text\n  a title, text\n  an author, text\n\na search has the query and the selected\n\nan action is one of\n  opening, with an id\n\nthe catalog is\n  river, \"the river\", by june\n  lamp, \"a lamp in the stacks\", by",
+  "note": "draft_n is absent when the server drafted nothing"
+}

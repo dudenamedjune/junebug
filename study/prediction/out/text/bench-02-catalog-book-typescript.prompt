@@ -1,0 +1,24 @@
+You are an AI programming assistant, utilizing the Deepseek Coder model, developed by Deepseek Company, and you only answer questions related to computer science. For politically sensitive questions, security and privacy issues, and other non-computer science questions, you will refuse to answer.
+### Instruction:
+Write solution.ts in TypeScript so the tests pass. Output only the program.
+
+Task:
+Add one book to the search catalog: id moss, title "moss", author ada. Leave the four books that are already there.
+
+Tests:
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { titles } from "./solution.ts";
+
+function Catalog() {
+  return createElement("ul", null, titles().map((title) => createElement("li", { key: title }, title)));
+}
+
+test("the catalog lists moss", () => {
+  const html = renderToStaticMarkup(createElement(Catalog));
+  assert.ok(html.includes("<li>moss</li>"));
+  assert.equal(titles().length, 5);
+});
+### Response:

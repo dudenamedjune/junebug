@@ -1,0 +1,36 @@
+{
+  "model": "deepseek-coder-6.7b-instruct.Q6_K",
+  "task": "08-effect-error",
+  "kind": "core",
+  "lang": "junebug",
+  "pass_at_1": false,
+  "retries": 1,
+  "solved": false,
+  "tokens": 683,
+  "seconds": 128.712961,
+  "first": {
+    "ok": false,
+    "notes": [
+      "parse: unexpected character \"'\""
+    ],
+    "prompt_tokens": 153,
+    "sampled_tokens": 160,
+    "eog": false,
+    "prefill_us": 3210730,
+    "gen_us": 52512421,
+    "seconds": 55.723151
+  },
+  "retry": {
+    "ok": false,
+    "notes": [
+      "parse: unexpected character '`'"
+    ],
+    "prompt_tokens": 153,
+    "sampled_tokens": 217,
+    "eog": true,
+    "prefill_us": 4790854,
+    "gen_us": 68198956,
+    "seconds": 72.98981
+  },
+  "wall_s": 454.97752141952515
+}

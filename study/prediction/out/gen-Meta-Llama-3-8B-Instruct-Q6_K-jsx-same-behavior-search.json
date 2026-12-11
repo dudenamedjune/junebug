@@ -1,0 +1,16 @@
+{
+  "form": "jsx-same-behavior",
+  "screen": "search",
+  "max_tokens": 384,
+  "prompt_tokens": 286,
+  "sampled_tokens": 384,
+  "eog": false,
+  "prefill_us": 6576651,
+  "first_us": 161,
+  "gen_us": 102458986,
+  "ttft_s": 6.576812,
+  "total_s": 109.035637,
+  "parsed": false,
+  "error": "pred-check/Program.tsx(1,1): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,6): error TS1228: A type predicate is only allowed in return type position for functions and methods.\npred-check/Program.tsx(1,9): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,13): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,24): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,30): error TS1434: Unexpected keyword ",
+  "text": "Here is the TypeScript React program for the shelf search screen:\n```\nimport React, { useState } from 'react';\nimport { View, Text, TextInput, FlatList, TouchableOpacity } from 'react-native';\n\ninterface Book {\n  id: string;\n  title: string;\n  author: string;\n}\n\nconst catalog: Book[] = [\n  { id: 'river', title: 'The River', author: 'June' },\n  { id: 'lamp', title: 'A Lamp in the Stacks', author: 'Sam' },\n  { id: 'salt', title: 'Salt and Paper', author: 'June' },\n  { id: 'quiet', title: 'Quiet Hours', author: 'Ada' },\n];\n\nconst ShelfScreen = () => {\n  const [query, setQuery] = useState('');\n  const [selectedId, setSelectedId] = useState('');\n  const [foundBooks, setFoundBooks] = useState<Book[]>([]);\n  const [selectedBook, setSelectedBook] = useState<Book | null>(null);\n\n  const handleQueryChange = (text: string) => {\n    setQuery(text.toLowerCase());\n    const found = catalog.filter((book) => {\n      return book.title.toLowerCase().includes(text) || book.author.toLowerCase().includes(text);\n    });\n    setFoundBooks(found);\n  };\n\n  const handleBookSelect = (id: string) => {\n    setSelectedId(id);\n    const selectedBook = catalog.find((book) => book.id === id);\n    setSelectedBook(selectedBook);\n  };\n\n  const getStatusText = () => {\n    if (foundBooks.length === 0) {\n      return 'No books match';\n    } else if (foundBooks.length === 1) {\n      return '1 book';\n    } else {\n      return `${foundBooks.length} books`;\n    }\n  };\n\n  const getSelectedText = () => {\n    if\n"
+}

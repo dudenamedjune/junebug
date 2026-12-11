@@ -1,0 +1,16 @@
+{
+  "form": "junebug",
+  "screen": "search",
+  "max_tokens": 308,
+  "prompt_tokens": 271,
+  "sampled_tokens": 259,
+  "eog": true,
+  "prefill_us": 6061720,
+  "first_us": 221,
+  "gen_us": 64135971,
+  "ttft_s": 6.061941,
+  "total_s": 70.197691,
+  "parsed": false,
+  "error": "a screen file needs `the <name> screen shows`",
+  "text": "shelf screen\nstate: query string, selected id\nquery: \"\"\nselected: \"\"\n\ncatalog: [\n  {id: \"river\", title: \"the river\", author: \"june\"},\n  {id: \"lamp\", title: \"a lamp in the stacks\", author: \"sam\"},\n  {id: \"salt\", title: \"salt and paper\", author: \"june\"},\n  {id: \"quiet\", title: \"quiet hours\", author: \"ada\"}\n]\n\nfound books: filter(catalog, book => book.title.toLowerCase().includes(query.toLowerCase()) || book.author.toLowerCase().includes(query.toLowerCase()))\n\nstatus line: if found books.length === 0 then \"no books match\" else if found books.length === 1 then \"1 book\" else \"{found books.length} books\"\n\ntitle of id: find(catalog, book => book.id === id)?.title || id\n\nselected line: if selected then \"selected: {title of selected}\" else \"\"\n\nopening a book: set selected to that book's id\n\ntitle: \"shelf\"\n\nfield: query with hint \"search books\"\nstatus line: small text beside selected line\nscrolling list: each found book as a row of title then author\ntapping a row: opens that book\n"
+}

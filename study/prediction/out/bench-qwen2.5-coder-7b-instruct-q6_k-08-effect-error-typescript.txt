@@ -1,0 +1,8 @@
+type Save = { kind: "saving" } | { kind: "failed"; detail: string } | { kind: "saved" };
+
+function afterHearing(save: Save, detail: string): Save {
+  if (save.kind === "saving") {
+    return { kind: "failed", detail };
+  }
+  return save;
+}

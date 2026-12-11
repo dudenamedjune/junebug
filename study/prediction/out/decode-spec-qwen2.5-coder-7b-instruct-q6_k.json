@@ -1,0 +1,11 @@
+{
+  "mode": "speculative",
+  "sampled_tokens": 96,
+  "ttft_s": null,
+  "total_s": 11.787865,
+  "draft_n": 91,
+  "draft_n_accepted": 91,
+  "acceptance": 1.0,
+  "text": "```junebug\na book is\n  an id, text\n  a title, text\n  an author, text\n\na search has the query and the selected\n\nan action is one of\n  opening, with an id\n\nthe catalog is\n  river, \"the river\", by june\n  lamp, \"a lamp in the stacks\", by sam\n  salt, \"salt and paper\", by june\n  quiet, \"quiet hours\",",
+  "note": "draft_n is absent when the server drafted nothing"
+}

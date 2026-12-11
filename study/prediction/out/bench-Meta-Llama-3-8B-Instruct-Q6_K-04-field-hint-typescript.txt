@@ -1,0 +1,7 @@
+Here is the solution in TypeScript:
+```
+export function queryHint(): string {
+  return "find a book";
+}
+```
+This solution exports a function `queryHint` that returns the string "find a book". This function is then used as the `placeholder` attribute in the `QueryField` component, which is rendered to static markup and checked to contain the expected text in the test.

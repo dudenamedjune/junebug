@@ -1,0 +1,22 @@
+You are an AI programming assistant, utilizing the Deepseek Coder model, developed by Deepseek Company, and you only answer questions related to computer science. For politically sensitive questions, security and privacy issues, and other non-computer science questions, you will refuse to answer.
+### Instruction:
+Write solution.ts in TypeScript so the tests pass. Output only the program.
+
+Task:
+Add kept, which takes books and a query and returns the books whose title contains the query, ignoring case. An empty query keeps every book.
+
+Tests:
+import assert from "node:assert/strict";
+import test from "node:test";
+import { kept } from "./solution.ts";
+
+const books = [{ title: "The River" }, { title: "A Lamp" }, { title: "Salt" }];
+
+test("the query keeps matching titles, ignoring case", () => {
+  assert.deepEqual(kept(books, "RIVER").map((book) => book.title), ["The River"]);
+});
+
+test("a blank query keeps every book", () => {
+  assert.equal(kept(books, "").length, 3);
+});
+### Response:

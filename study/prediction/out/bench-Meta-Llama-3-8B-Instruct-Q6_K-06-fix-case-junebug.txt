@@ -1,0 +1,12 @@
+Here is the edited program:
+
+type Save is one of
+  saving
+  saved
+  failed(detail: Text)
+
+to label(state: Save) gives Text
+  match state
+    saving => "saving"
+    saved => "saved"
+    failed => "failed: " & detail

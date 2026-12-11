@@ -1,0 +1,7 @@
+type Member has
+  name: Text
+  city: Text
+
+function cityMissing(m: Member): Bool is
+  return Trim(m.city) = ""
+end cityMissing

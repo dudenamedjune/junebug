@@ -1,0 +1,20 @@
+You are an AI programming assistant, utilizing the Deepseek Coder model, developed by Deepseek Company, and you only answer questions related to computer science. For politically sensitive questions, security and privacy issues, and other non-computer science questions, you will refuse to answer.
+### Instruction:
+Write this screen. Output only the program, in React JSX, one function component, useState for the state.
+
+A book detail screen. Loading and failure are state. The fetch is an effect.
+A status is loading, failed with a detail, or ready.
+The state is book id, title, author, summary, and status.
+A reply is a book. Actions are retrying, going back, and hearing a receipt.
+A detail starts from a book id with that id, empty title, author, and summary, and status loading.
+While the status is loading, the request is get "shelf:/books/{the book id}".
+The piece of a body at an index is the body split on "|", at that index, or else "".
+A loaded book keeps the book id and fills title, author, and summary from the body in that order, and the status is ready.
+The cover is "shelf:/books/{the book id}/cover".
+Updating: retrying starts again from "river"; when the book arrives, show it; when loading fails, show the reason; anything else keeps the current state.
+While loading, the screen waits on "loading the book".
+When failed, the title is "could not load", the detail is shown, and a button "try again" retries.
+When ready, the title is the book title, the cover image is shown, then the author, then the summary, and a button "back" goes back.
+
+Program:
+### Response:

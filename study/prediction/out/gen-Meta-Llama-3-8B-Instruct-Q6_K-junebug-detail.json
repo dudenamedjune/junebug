@@ -1,0 +1,16 @@
+{
+  "form": "junebug",
+  "screen": "detail",
+  "max_tokens": 360,
+  "prompt_tokens": 303,
+  "sampled_tokens": 360,
+  "eog": false,
+  "prefill_us": 6975259,
+  "first_us": 164,
+  "gen_us": 98601521,
+  "ttft_s": 6.975423,
+  "total_s": 105.57678,
+  "parsed": false,
+  "error": "a screen file needs `the <name> screen shows`",
+  "text": "Here is the program in Junebug phrase form:\n\n```\nScreen BookDetail {\n  State {\n    bookId: String\n    title: String\n    author: String\n    summary: String\n    status: Loading | Failed | Ready\n  }\n\n  Effect {\n    fetchBook: (bookId: String) => fetch(`shelf:/books/${bookId}`)\n  }\n\n  Reply {\n    book: Book\n  }\n\n  Actions {\n    retry: () => fetchBook(bookId)\n    goBack: () => goBack()\n    hearReceipt: (book: Book) => updateState({ book, status: Ready })\n  }\n\n  Detail {\n    Start {\n      bookId: String\n      title: \"\"\n      author: \"\"\n      summary: \"\"\n      status: Loading\n    }\n\n    While (status == Loading) {\n      request: fetchBook(bookId)\n      body: request.body.split(\"|\")[0] || \"\"\n    }\n\n    Loaded {\n      book: Book\n      bookId: book.bookId\n      title: book.title\n      author: book.author\n      summary: book.summary\n      status: Ready\n    }\n  }\n\n  Cover {\n    request: fetch(`shelf:/books/${bookId}/cover`)\n  }\n\n  Updating {\n    retry: () => {\n      if (status == Loading) {\n        waitOn(\"loading the book\")\n      } else if (status == Failed) {\n        showReason()\n      } else {\n        keepCurrentState()\n      }\n    }\n  }\n\n  While (status == Loading) {\n    waitOn(\"loading the book\")\n  }\n\n  When (status == Failed) {\n    title: \"Could not load\"\n    detail: showReason()\n    button: \"Try again\" => retry()\n  }\n\n  When\n"
+}

@@ -1,0 +1,16 @@
+{
+  "form": "jsx-same-behavior",
+  "screen": "join",
+  "max_tokens": 384,
+  "prompt_tokens": 288,
+  "sampled_tokens": 384,
+  "eog": false,
+  "prefill_us": 6311984,
+  "first_us": 147,
+  "gen_us": 99298272,
+  "ttft_s": 6.312131,
+  "total_s": 105.610256,
+  "parsed": false,
+  "error": "pred-check/Program.tsx(1,1): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,6): error TS1228: A type predicate is only allowed in return type position for functions and methods.\npred-check/Program.tsx(1,9): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,13): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,24): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(68,1): error TS1160: Unterminated templa",
+  "text": "Here is the TypeScript React program:\n```\nimport React, { useState } from 'react';\n\ninterface JoinFormProps {\n  title: string;\n}\n\nconst JoinForm: React.FC<JoinFormProps> = ({ title }) => {\n  const [name, setName] = useState('');\n  const [email, setEmail] = useState('');\n  const [news, setNews] = useState(true);\n  const [submitted, setSubmitted] = useState(false);\n\n  const validateEmail = (email: string) => {\n    return email.includes('@') && email.includes('.');\n  };\n\n  const handleSubmit = () => {\n    setSubmitted(true);\n  };\n\n  const handleNameChange = (event: React.ChangeEvent<HTMLInputElement>) => {\n    setName(event.target.value);\n  };\n\n  const handleEmailChange = (event: React.ChangeEvent<HTMLInputElement>) => {\n    setEmail(event.target.value);\n  };\n\n  const handleNewsChange = () => {\n    setNews(!news);\n  };\n\n  const getError = () => {\n    if (submitted && !name) {\n      return 'Name is required';\n    } else if (submitted && !validateEmail(email)) {\n      return 'Email needs an @ and a dot';\n    } else {\n      return '';\n    }\n  };\n\n  const getJoinText = () => {\n    if (submitted && name && validateEmail(email)) {\n      return 'You are on the list';\n    } else {\n      return 'Join the shelf';\n    }\n  };\n\n  const getNewsLine = () => {\n    return news ? 'We will write to you' : 'We will not write to you';\n  };\n\n  return (\n    <div>\n      <h1>{getJoinText()}</h1>\n      <form>\n        <label>\n          Name:\n          <input\n            type=\"text\"\n            value={name}\n            onChange={handleNameChange}\n            placeholder=\"Your\n"
+}

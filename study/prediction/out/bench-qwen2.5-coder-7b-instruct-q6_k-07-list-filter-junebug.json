@@ -1,0 +1,36 @@
+{
+  "model": "qwen2.5-coder-7b-instruct-q6_k",
+  "task": "07-list-filter",
+  "kind": "core",
+  "lang": "junebug",
+  "pass_at_1": false,
+  "retries": 1,
+  "solved": false,
+  "tokens": 350,
+  "seconds": 56.022221,
+  "first": {
+    "ok": false,
+    "notes": [
+      "parse: `==` is another language's spelling"
+    ],
+    "prompt_tokens": 71,
+    "sampled_tokens": 104,
+    "eog": true,
+    "prefill_us": 2220119,
+    "gen_us": 26125075,
+    "seconds": 28.345194
+  },
+  "retry": {
+    "ok": false,
+    "notes": [
+      "parse: `==` is another language's spelling"
+    ],
+    "prompt_tokens": 71,
+    "sampled_tokens": 104,
+    "eog": true,
+    "prefill_us": 2210134,
+    "gen_us": 25466893,
+    "seconds": 27.677027
+  },
+  "wall_s": 56.12627148628235
+}

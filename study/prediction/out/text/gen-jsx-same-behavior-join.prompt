@@ -1,0 +1,17 @@
+You are an AI programming assistant, utilizing the Deepseek Coder model, developed by Deepseek Company, and you only answer questions related to computer science. For politically sensitive questions, security and privacy issues, and other non-computer science questions, you will refuse to answer.
+### Instruction:
+Write this screen. Output only the program, in TypeScript React. Keep each state transition in a named function. The component holds one state value.
+
+A join form. Submitting records the attempt. It does not throw.
+The state is name, email, news, and submitted. Name and email start empty, news starts off, submitted starts no.
+An email is ok when it contains "@" and it contains ".".
+The name error is "name is required" when it was submitted and the name is blank.
+The email error is "email needs an @ and a dot" when it was submitted and the email is not ok.
+The join is accepted when it was submitted and the name is not blank and the email is ok.
+The news line is "we will write to you" when news is on, otherwise "we will not write to you".
+Submitting records the current values.
+When the join is accepted, the screen title is "you are on the list" and it shows the name and the news line in small text.
+Otherwise the title is "join the shelf". It has a field for the name hinting "your name", a field for the email hinting "you@example.com", the name error, the email error, a switch for the news labeled "write to me", the news line in small text, and a button "join" that submits.
+
+Program:
+### Response:

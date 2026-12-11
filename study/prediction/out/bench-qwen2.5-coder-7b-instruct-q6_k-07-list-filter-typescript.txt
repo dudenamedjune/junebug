@@ -1,0 +1,7 @@
+function kept(books: { title: string }[], query: string): { title: string }[] {
+  if (query === "") {
+    return books;
+  }
+  const lowerCaseQuery = query.toLowerCase();
+  return books.filter(book => book.title.toLowerCase().includes(lowerCaseQuery));
+}

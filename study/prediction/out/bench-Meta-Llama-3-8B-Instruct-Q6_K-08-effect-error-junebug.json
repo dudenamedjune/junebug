@@ -1,0 +1,36 @@
+{
+  "model": "Meta-Llama-3-8B-Instruct-Q6_K",
+  "task": "08-effect-error",
+  "kind": "core",
+  "lang": "junebug",
+  "pass_at_1": false,
+  "retries": 1,
+  "solved": false,
+  "tokens": 322,
+  "seconds": 43.782484,
+  "first": {
+    "ok": false,
+    "notes": [
+      "parse: unexpected character ';'"
+    ],
+    "prompt_tokens": 87,
+    "sampled_tokens": 74,
+    "eog": true,
+    "prefill_us": 2448552,
+    "gen_us": 19651643,
+    "seconds": 22.100195
+  },
+  "retry": {
+    "ok": false,
+    "notes": [
+      "parse: unexpected character ';'"
+    ],
+    "prompt_tokens": 87,
+    "sampled_tokens": 74,
+    "eog": true,
+    "prefill_us": 2448050,
+    "gen_us": 19234239,
+    "seconds": 21.682289
+  },
+  "wall_s": 44.06963610649109
+}

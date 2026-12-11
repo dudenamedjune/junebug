@@ -1,0 +1,8 @@
+Edit the junebug program so it does what the task says. Output only the full program.
+
+Task:
+Add kept, which takes books and a query and returns the books whose title contains the query, ignoring case. An empty query keeps every book.
+
+Current program:
+type Book has
+  title: Text

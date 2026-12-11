@@ -1,0 +1,8 @@
+Here is the solution in TypeScript:
+```
+function kept(books: { title: string }[], query: string): { title: string }[] {
+  if (!query) return books;
+  return books.filter((book) => book.title.toLowerCase().includes(query.toLowerCase()));
+}
+```
+This function takes an array of books and a query string as input. If the query is empty, it returns the original array of books. Otherwise, it uses the `filter()` method to return an array of books whose title contains the query (ignoring case) using the `includes()` method and `toLowerCase()` method.

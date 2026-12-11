@@ -1,0 +1,36 @@
+{
+  "model": "Meta-Llama-3-8B-Instruct-Q6_K",
+  "task": "09-when-list",
+  "kind": "core",
+  "lang": "junebug",
+  "pass_at_1": false,
+  "retries": 1,
+  "solved": false,
+  "tokens": 342,
+  "seconds": 36.847566,
+  "first": {
+    "ok": false,
+    "notes": [
+      "parse: unexpected 'Here'"
+    ],
+    "prompt_tokens": 130,
+    "sampled_tokens": 41,
+    "eog": true,
+    "prefill_us": 3779236,
+    "gen_us": 11004548,
+    "seconds": 14.783784
+  },
+  "retry": {
+    "ok": false,
+    "notes": [
+      "parse: unexpected 'Here'"
+    ],
+    "prompt_tokens": 130,
+    "sampled_tokens": 41,
+    "eog": true,
+    "prefill_us": 5223236,
+    "gen_us": 16840546,
+    "seconds": 22.063782
+  },
+  "wall_s": 326.6827220916748
+}

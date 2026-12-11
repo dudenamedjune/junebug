@@ -1,0 +1,16 @@
+{
+  "form": "junebug",
+  "screen": "detail",
+  "max_tokens": 360,
+  "prompt_tokens": 301,
+  "sampled_tokens": 273,
+  "eog": true,
+  "prefill_us": 6184702,
+  "first_us": 188,
+  "gen_us": 68880743,
+  "ttft_s": 6.18489,
+  "total_s": 75.065445,
+  "parsed": false,
+  "error": "a screen file needs `the <name> screen shows`",
+  "text": "book detail screen\nloading and failure are state\nfetch is an effect\nstatus is loading, failed with a detail, or ready\nstate is book id, title, author, summary, and status\nreply is a book\nactions are retrying, going back, and hearing a receipt\ndetail starts from a book id with that id, empty title, author, and summary, and status loading\nwhile status is loading\n    request is get \"shelf:/books/{the book id}\"\n    piece of a body at an index is the body split on \"|\", at that index, or else \"\"\n    a loaded book keeps the book id and fills title, author, and summary from the body in that order, and the status is ready\ncover is \"shelf:/books/{the book id}/cover\"\nupdating\n    retrying starts again from \"river\"\n    when the book arrives, show it\n    when loading fails, show the reason\n    anything else keeps the current state\nwhile loading\n    screen waits on \"loading the book\"\nwhen failed\n    title is \"could not load\"\n    detail is shown\n    button \"try again\" retries\nwhen ready\n    title is the book title\n    cover image is shown\n    then the author\n    then the summary\n    button \"back\" goes back\n"
+}

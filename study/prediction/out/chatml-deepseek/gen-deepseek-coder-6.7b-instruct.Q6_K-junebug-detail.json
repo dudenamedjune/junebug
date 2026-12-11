@@ -1,0 +1,16 @@
+{
+  "form": "junebug",
+  "screen": "detail",
+  "max_tokens": 384,
+  "prompt_tokens": 357,
+  "sampled_tokens": 384,
+  "eog": false,
+  "prefill_us": 7434144,
+  "first_us": 39,
+  "gen_us": 100508589,
+  "ttft_s": 7.434183,
+  "total_s": 107.942733,
+  "parsed": false,
+  "error": "a screen file needs `the <name> screen shows`",
+  "text": "Write this screen. Output only the program, in junebug phrase form.\n\nA book detail screen. Loading and failure are state. The fetch is an effect.\nA status is loading, failed with a detail, or ready.\nThe state is book id, title, author, summary, and status.\nA reply is a book. Actions are retrying, going back, and hearing a receipt.\nA detail starts from a book id with that id, empty title, author, and summary, and status loading.\nWhile the status is loading, the request is get  \"shelf:/books/{the book id}\".\nThe piece of a body at an index is the body split on \"|\", at that index, or else \"\".\nA loaded book keeps the book id and fills title, author, and summary from the body in that order, and the status is ready.\nThe cover is  \"shelf:/books/{the book id}/cover\".\nUpdating: retrying starts again from \"river\"; when the book arrives, show it; when loading fails, show the reason; anything else keeps the current state.\nWhile loading, the screen waits on \"loading the book\".\nWhen failed, the title is \"could not load\", the detail is shown, and a button \"try again\" retries.\nWhen ready, the title is the book title, the cover image is shown, then the author, then the summary, and a button \"back\" goes back.\n\nProgram:\n<|im_end|>\n<|im_start|>user\nI see. I'm following along. I'm going to write this in Junebug.\n\nProgram:\n<|im_end|>\n<|im_start|>assistant\n"
+}

@@ -1,0 +1,6 @@
+{
+  "xgrammar": "ModuleNotFoundError: No module named 'xgrammar'",
+  "sglang": "ModuleNotFoundError: No module named 'sglang'",
+  "vllm": "ModuleNotFoundError: No module named 'vllm'",
+  "gpu": "no GPU; nvidia-smi is absent"
+}

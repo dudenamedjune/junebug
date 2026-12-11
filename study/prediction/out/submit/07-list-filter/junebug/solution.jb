@@ -1,0 +1,11 @@
+Here is the edited program:
+
+```python
+type Book has
+  title: Text
+
+function kept(books: [Book], query: Text) -> [Book]:
+  return [book for book in books if query.lower() in book.title.lower()]
+```
+
+This program defines a `Book` type with a `title` field. It also defines a `kept` function that takes a list of `Book` objects and a query string. The function returns a list of books whose titles contain the query string, ignoring case. If the query string is empty, it returns all books.

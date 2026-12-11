@@ -1,0 +1,16 @@
+{
+  "form": "junebug",
+  "screen": "join",
+  "max_tokens": 361,
+  "prompt_tokens": 366,
+  "sampled_tokens": 361,
+  "eog": false,
+  "prefill_us": 7191627,
+  "first_us": 40,
+  "gen_us": 91020966,
+  "ttft_s": 7.191667,
+  "total_s": 98.212593,
+  "parsed": false,
+  "error": "a screen file needs `the <name> screen shows`",
+  "text": "class JoinForm:\n    def __init__(self):\n        self.name = \"\"\n        self.email = \"\"\n        self.news = False\n        self.submitted = False\n        self.name_error = \"\"\n        self.email_error = \"\"\n\n    def submit(self):\n        self.submitted = True\n        if self.name == \"\":\n            self.name_error = \"name is required\"\n        if \"@\" not in self.email or \".\" not in self.email:\n            self.email_error = \"email needs an @ and a dot\"\n        if self.name != \"\" and self.email_error == \"\":\n            self.accepted()\n\n    def is_email_ok(self):\n        return \"@\" in self.email and \".\" in self.email\n\n    def news_line(self):\n        return \"we will write to you\" if self.news else \"we will not write to you\"\n\n    def accepted(self):\n        print(\"you are on the list\")\n        print(f\"name: {self.name}\")\n        print(f\"news: {self.news_line()}\")\n\n    def display(self):\n        if self.submitted and self.name == \"\":\n            print(\"join the shelf\")\n            print(\"your name\")\n            print(\"you@example.com\")\n            print(self.name_error)\n            print(self.email_error)\n            print(\"write to me\")\n            print(self.news_line())\n            print\n"
+}

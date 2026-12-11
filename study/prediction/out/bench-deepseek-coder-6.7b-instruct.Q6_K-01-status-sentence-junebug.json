@@ -1,0 +1,36 @@
+{
+  "model": "deepseek-coder-6.7b-instruct.Q6_K",
+  "task": "01-status-sentence",
+  "kind": "phrase-screen",
+  "lang": "junebug",
+  "pass_at_1": false,
+  "retries": 1,
+  "solved": false,
+  "tokens": 1688,
+  "seconds": 211.87366300000002,
+  "first": {
+    "ok": false,
+    "notes": [
+      "ViewError: a screen file needs `the <name> screen shows`"
+    ],
+    "prompt_tokens": 492,
+    "sampled_tokens": 320,
+    "eog": false,
+    "prefill_us": 10283415,
+    "gen_us": 81219010,
+    "seconds": 91.502425
+  },
+  "retry": {
+    "ok": false,
+    "notes": [
+      "LogicError: unexpected 'H'"
+    ],
+    "prompt_tokens": 492,
+    "sampled_tokens": 384,
+    "eog": false,
+    "prefill_us": 9710855,
+    "gen_us": 110660383,
+    "seconds": 120.371238
+  },
+  "wall_s": 226.73563694953918
+}

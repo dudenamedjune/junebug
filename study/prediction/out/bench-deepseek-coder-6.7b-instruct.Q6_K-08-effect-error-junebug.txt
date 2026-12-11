@@ -1,0 +1,23 @@
+Based on the task, it seems like you want to add a new state "failed" to your Save type. Here's how you can modify your program:
+
+```pascal
+type Save = (saving, failed, saved);
+
+procedure afterHearing(var s: Save; detail: string);
+begin
+  case s of
+    saving: s := failed;
+    failed, saved: ; // Do nothing
+  end;
+end;
+
+procedure whileHearing(var s: Save; detail: string);
+begin
+  case s of
+    saving: s := failed;
+    failed, saved: ; // Do nothing
+  end;
+end;
+```
+
+In this program, the

@@ -1,0 +1,21 @@
+Here is the edited program:
+
+```pascal
+type
+  Member = class
+  private
+    FName: Text;
+    FCity: Text;
+  public
+    property Name: Text read FName write FName;
+    property City: Text read FCity write FCity;
+    function CityMissing: Boolean;
+  end;
+
+function Member.CityMissing: Boolean;
+begin
+  Result := Trim(City) = '';
+end;
+```
+
+This program defines a class `Member` with two fields: `Name` and `City`. The `CityMissing` function checks if the `City` field is blank after trimming.

@@ -1,0 +1,36 @@
+{
+  "model": "deepseek-coder-6.7b-instruct.Q6_K",
+  "task": "02-catalog-book",
+  "kind": "phrase-screen",
+  "lang": "junebug",
+  "pass_at_1": false,
+  "retries": 1,
+  "solved": false,
+  "tokens": 1664,
+  "seconds": 199.710827,
+  "first": {
+    "ok": false,
+    "notes": [
+      "LogicError: unexpected 'H'"
+    ],
+    "prompt_tokens": 480,
+    "sampled_tokens": 320,
+    "eog": false,
+    "prefill_us": 9059378,
+    "gen_us": 84224082,
+    "seconds": 93.28346
+  },
+  "retry": {
+    "ok": false,
+    "notes": [
+      "LogicError: unexpected 'H'"
+    ],
+    "prompt_tokens": 480,
+    "sampled_tokens": 384,
+    "eog": false,
+    "prefill_us": 9057365,
+    "gen_us": 97370002,
+    "seconds": 106.427367
+  },
+  "wall_s": 201.38027215003967
+}

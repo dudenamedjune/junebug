@@ -1,0 +1,14 @@
+to statusText(count: Int) gives Text
+  if count is 0
+    "nothing on the shelf"
+  else if count is 1
+    "1 book"
+  else
+    "{count} books"
+
+test "the empty shelf has its own sentence"
+  expect(statusText(0), "nothing on the shelf")
+
+test "one book and many books keep their sentences"
+  expect(statusText(1), "1 book")
+  expect(statusText(4), "4 books")

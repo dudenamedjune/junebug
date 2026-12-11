@@ -1,0 +1,16 @@
+{
+  "form": "jsx-same-behavior",
+  "screen": "detail",
+  "max_tokens": 384,
+  "prompt_tokens": 316,
+  "sampled_tokens": 384,
+  "eog": false,
+  "prefill_us": 6305921,
+  "first_us": 145,
+  "gen_us": 100558900,
+  "ttft_s": 6.306066,
+  "total_s": 106.864821,
+  "parsed": false,
+  "error": "pred-check/Program.tsx(1,1): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,6): error TS1228: A type predicate is only allowed in return type position for functions and methods.\npred-check/Program.tsx(1,9): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,13): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,24): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,30): error TS1434: Unexpected keyword ",
+  "text": "Here is the TypeScript React program for the book detail screen:\n```\nimport React, { useState, useEffect } from 'react';\nimport axios from 'axios';\n\ninterface Book {\n  id: string;\n  title: string;\n  author: string;\n  summary: string;\n}\n\ninterface BookDetailState {\n  id: string;\n  title: string;\n  author: string;\n  summary: string;\n  status: 'loading' | 'failed' | 'ready';\n}\n\nconst BookDetail: React.FC = () => {\n  const [state, setState] = useState<BookDetailState>({\n    id: '',\n    title: '',\n    author: '',\n    summary: '',\n    status: 'loading',\n  });\n\n  useEffect(() => {\n    const fetchBook = async () => {\n      try {\n        const response = await axios.get(`shelf:/books/${state.id}`);\n        const body = response.data.split('|');\n        setState({\n          id: state.id,\n          title: body[0],\n          author: body[1],\n          summary: body[2],\n          status: 'ready',\n        });\n      } catch (error) {\n        setState({ ...state, status: 'failed', detail: error.message });\n      }\n    };\n    fetchBook();\n  }, [state.id]);\n\n  const retry = () => {\n    setState({ ...state, status: 'loading' });\n    fetchBook();\n  };\n\n  const goBack = () => {\n    // implement going back logic here\n  };\n\n  const showCover = () => {\n    // implement showing cover logic here\n  };\n\n  const renderLoading = () => {\n    return <div>Loading...</div>;\n  };\n\n  const renderFailed = () => {\n    return (\n      <div>\n        <h2>Could not load</h2>\n        <p>{state.detail}</p>\n        <button onClick={retry}>Try again</\n"
+}

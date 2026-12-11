@@ -1,0 +1,16 @@
+{
+  "form": "junebug",
+  "screen": "detail",
+  "max_tokens": 384,
+  "prompt_tokens": 397,
+  "sampled_tokens": 362,
+  "eog": true,
+  "prefill_us": 9188246,
+  "first_us": 39,
+  "gen_us": 90199013,
+  "ttft_s": 9.188285,
+  "total_s": 99.387259,
+  "parsed": false,
+  "error": "a screen file needs `the <name> screen shows`",
+  "text": "class BookDetailScreen {\n    state = {\n        bookId: \"\",\n        title: \"\",\n        author: \"\",\n        summary: \"\",\n        status: \"loading\"\n    }\n\n    actions = {\n        retrying: () => {\n            this.setState({status: \"loading\"})\n            this.fetchBook(this.state.bookId)\n        },\n        goBack: () => {\n            // navigate back to previous screen\n        },\n        hearReceipt: () => {\n            // show receipt of the book\n        }\n    }\n\n    fetchBook = (bookId) => {\n        // fetch book details from \"shelf:/books/{bookId}\"\n        // update state with fetched book details\n    }\n\n    render() {\n        const {bookId, title, author, summary, status} = this.state\n\n        if (status === \"loading\") {\n            return \"loading the book\"\n        } else if (status === \"failed\") {\n            return {\n                title: \"could not load\",\n                detail: summary,\n                button: {\n                    text: \"try again\",\n                    action: this.actions.retrying\n                }\n            }\n        } else {\n            return {\n                title: title,\n                cover: `shelf:/books/${bookId}/cover`,\n                author: author,\n                summary: summary,\n                button: {\n                    text: \"back\",\n                    action: this.actions.goBack\n                }\n            }\n        }\n    }\n}\n"
+}

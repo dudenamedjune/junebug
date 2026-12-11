@@ -1,0 +1,18 @@
+Here is the edited program:
+
+type Save is one of
+  saving
+  failed
+  saved
+
+procedure afterHearing(save: Save; detail: string) is
+begin
+  case save is
+    when saving =>
+      save := failed;
+    when failed =>
+      null;
+    when saved =>
+      null;
+  end case;
+end afterHearing;

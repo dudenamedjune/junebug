@@ -1,0 +1,16 @@
+{
+  "form": "jsx-same-behavior",
+  "screen": "join",
+  "max_tokens": 384,
+  "prompt_tokens": 286,
+  "sampled_tokens": 384,
+  "eog": false,
+  "prefill_us": 5691962,
+  "first_us": 171,
+  "gen_us": 92882668,
+  "ttft_s": 5.692133,
+  "total_s": 98.57463,
+  "parsed": false,
+  "error": "pred-check/Program.tsx(51,8): error TS17008: JSX element 'form' has no corresponding closing tag.\npred-check/Program.tsx(55,1): error TS1002: Unterminated string literal.\npred-check/Program.tsx(55,1): error TS1005: '</' expected.",
+  "text": "import React, { useState } from 'react';\n\ninterface JoinFormState {\n  name: string;\n  email: string;\n  news: boolean;\n  submitted: boolean;\n  nameError: string | null;\n  emailError: string | null;\n}\n\nconst JoinForm: React.FC = () => {\n  const [state, setState] = useState<JoinFormState>({\n    name: '',\n    email: '',\n    news: false,\n    submitted: false,\n    nameError: null,\n    emailError: null,\n  });\n\n  const validateEmail = (email: string): boolean => {\n    return email.includes('@') && email.includes('.');\n  };\n\n  const handleNameChange = (event: React.ChangeEvent<HTMLInputElement>): void => {\n    setState({ ...state, name: event.target.value, nameError: null });\n  };\n\n  const handleEmailChange = (event: React.ChangeEvent<HTMLInputElement>): void => {\n    setState({ ...state, email: event.target.value, emailError: null });\n  };\n\n  const handleNewsChange = (event: React.ChangeEvent<HTMLInputElement>): void => {\n    setState({ ...state, news: event.target.checked });\n  };\n\n  const handleSubmit = (event: React.FormEvent<HTMLFormElement>): void => {\n    event.preventDefault();\n    if (state.name.trim() === '') {\n      setState({ ...state, submitted: true, nameError: 'name is required' });\n    } else if (!validateEmail(state.email)) {\n      setState({ ...state, submitted: true, emailError: 'email needs an @ and a dot' });\n    } else {\n      setState({ ...state, submitted: true, nameError: null, emailError: null });\n    }\n  };\n\n  const renderForm = (): JSX.Element => {\n    return (\n      <form onSubmit={handleSubmit}>\n        <input\n          type=\"text\"\n          placeholder=\"your\n"
+}

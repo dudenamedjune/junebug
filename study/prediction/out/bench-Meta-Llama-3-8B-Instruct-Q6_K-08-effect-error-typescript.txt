@@ -1,0 +1,9 @@
+Here is the solution in TypeScript:
+```
+export function afterHearing(save: { kind: "saving" | "failed" | "saved" }, detail: string): { kind: "saving" | "failed" | "saved" } {
+  if (save.kind === "saving") {
+    return { kind: "failed", detail };
+  }
+  return save;
+}
+```

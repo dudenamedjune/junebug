@@ -1,0 +1,10 @@
+function emailOk(email: string): boolean {
+  return email.includes('@') && email.includes('shelf');
+}
+
+function emailError(submitted: boolean, email: string): string {
+  if (submitted && !email.includes('shelf')) {
+    return 'use a shelf address';
+  }
+  return '';
+}

@@ -1,0 +1,16 @@
+{
+  "form": "jsx-usestate",
+  "screen": "search",
+  "max_tokens": 384,
+  "prompt_tokens": 373,
+  "sampled_tokens": 384,
+  "eog": false,
+  "prefill_us": 7005595,
+  "first_us": 67,
+  "gen_us": 94360360,
+  "ttft_s": 7.005662,
+  "total_s": 101.365955,
+  "parsed": false,
+  "error": "pred-check/Program.tsx(1,1): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,6): error TS1228: A type predicate is only allowed in return type position for functions and methods.\npred-check/Program.tsx(1,9): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,11): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,18): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,33): error TS1434: Unexpected keyword ",
+  "text": "Here is a simple implementation of the screen you described in React JSX using the useState hook:\n\n```jsx\nimport React, { useState } from 'react';\n\nconst books = [\n  { id: 'river', title: 'The River', author: 'June' },\n  { id: 'lamp', title: 'A Lamp in the Stacks', author: 'Sam' },\n  { id: 'salt', title: 'Salt and Paper', author: 'June' },\n  { id: 'quiet', title: 'Quiet Hours', author: 'Ada' },\n];\n\nconst Shelf = () => {\n  const [query, setQuery] = useState('');\n  const [selectedId, setSelectedId] = useState(null);\n\n  const filteredBooks = books.filter(book =>\n    book.title.toLowerCase().includes(query.toLowerCase()) ||\n    book.author.toLowerCase().includes(query.toLowerCase())\n  );\n\n  const selectedBook = books.find(book => book.id === selectedId);\n\n  return (\n    <div>\n      <h1>Shelf</h1>\n      <input\n        type=\"text\"\n        placeholder=\"Search books\"\n        value={query}\n        onChange={e => setQuery(e.target.value)}\n      />\n      <p>{query ? `${filteredBooks.length} books match` : ''}</p>\n      <p>{selectedBook ? `Selected: ${selectedBook.title}` : ''}</p>\n      <ul>\n        {filteredBooks.\n"
+}

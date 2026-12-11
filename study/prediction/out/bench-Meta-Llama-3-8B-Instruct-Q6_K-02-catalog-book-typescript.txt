@@ -1,0 +1,7 @@
+Here is the solution in TypeScript:
+```
+function titles(): string[] {
+  return ["book1", "book2", "book3", "book4"].concat(["moss"]);
+}
+```
+This solution adds the new book "moss" to the existing array of book titles, which is then returned by the `titles` function.

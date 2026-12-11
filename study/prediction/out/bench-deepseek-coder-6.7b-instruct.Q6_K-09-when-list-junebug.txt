@@ -1,0 +1,11 @@
+Here is the edited program:
+
+```scala
+def classify(size: Int): String = {
+  if (size > 1000) "huge"
+  else if (size > 100) "big"
+  else "small"
+}
+```
+
+This program takes an integer as input and returns a string. It checks if the size is greater than 1000, if so it returns "huge". If the size is not greater than 1000, it checks if the size is greater than 100, if so it returns "big". If the size is not greater than 100, it returns "small".

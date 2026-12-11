@@ -1,0 +1,3 @@
+function cityMissing(name: string): boolean {
+  return name.trim() === "";
+}

@@ -1,0 +1,36 @@
+{
+  "model": "Meta-Llama-3-8B-Instruct-Q6_K",
+  "task": "03-retry-start",
+  "kind": "phrase-screen",
+  "lang": "junebug",
+  "pass_at_1": false,
+  "retries": 1,
+  "solved": false,
+  "tokens": 1541,
+  "seconds": 205.69743499999998,
+  "first": {
+    "ok": false,
+    "notes": [
+      "LogicError: unexpected 'H'"
+    ],
+    "prompt_tokens": 427,
+    "sampled_tokens": 320,
+    "eog": false,
+    "prefill_us": 8930669,
+    "gen_us": 87370060,
+    "seconds": 96.300729
+  },
+  "retry": {
+    "ok": false,
+    "notes": [
+      "LogicError: unexpected 'H'"
+    ],
+    "prompt_tokens": 427,
+    "sampled_tokens": 367,
+    "eog": true,
+    "prefill_us": 8955784,
+    "gen_us": 100440922,
+    "seconds": 109.396706
+  },
+  "wall_s": 205.97309637069702
+}

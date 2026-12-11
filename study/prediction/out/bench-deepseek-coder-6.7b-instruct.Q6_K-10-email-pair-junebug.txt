@@ -1,0 +1,41 @@
+Here is the edited version of your program:
+
+```
+-- a form. validation is a value. submit does not throw.
+a join has the name and the email and the news and the submitted
+
+an action is one of
+  submitting
+
+an email is ok when it contains "@" and it contains "shelf"
+
+the name error is "name is required" when it was submitted and the name is blank
+
+the email error is "use a shelf address" when it was submitted and the email is not ok
+
+the join is accepted when it was submitted and the name is not blank and the email is ok
+
+the news line is
+  when the news is on:  "we will write to you"
+  otherwise:  "we will not write to you"
+
+submitting records it
+
+a join starts as
+  the name,  ""
+  the email, ""
+  the news, off
+  the submitted, no
+the join screen shows
+  when accepted
+    the title  "you are on the list"
+    the name
+    the news line, in small print
+  otherwise
+    the title  "join the shelf"
+    a label  "name"
+    a field for the name, hinting  "ada lovelace"
+      typing sets the name
+    the name error, as an error
+    a label  "email"
+    a field for the email, hinting  "ada@shelf

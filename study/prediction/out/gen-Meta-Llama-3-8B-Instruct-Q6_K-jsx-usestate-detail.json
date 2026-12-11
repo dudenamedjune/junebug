@@ -1,0 +1,16 @@
+{
+  "form": "jsx-usestate",
+  "screen": "detail",
+  "max_tokens": 376,
+  "prompt_tokens": 309,
+  "sampled_tokens": 376,
+  "eog": false,
+  "prefill_us": 6335438,
+  "first_us": 179,
+  "gen_us": 97797074,
+  "ttft_s": 6.335617,
+  "total_s": 104.132512,
+  "parsed": false,
+  "error": "pred-check/Program.tsx(1,1): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,6): error TS1228: A type predicate is only allowed in return type position for functions and methods.\npred-check/Program.tsx(1,9): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,13): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,19): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,23): error TS1434: Unexpected keyword ",
+  "text": "Here is the React JSX program for the book detail screen:\n```\nimport React, { useState, useEffect } from 'react';\n\nfunction BookDetailScreen(props) {\n  const [bookId, setBookId] = useState(props.bookId);\n  const [title, setTitle] = useState('');\n  const [author, setAuthor] = useState('');\n  const [summary, setSummary] = useState('');\n  const [status, setStatus] = useState('loading');\n\n  useEffect(() => {\n    fetch(`shelf:/books/${bookId}`)\n      .then(response => response.text())\n      .then(body => {\n        const [title, author, summary] = body.split('|');\n        setTitle(title);\n        setAuthor(author);\n        setSummary(summary);\n        setStatus('ready');\n      })\n      .catch(error => {\n        setStatus('failed');\n      });\n  }, [bookId]);\n\n  const retry = () => {\n    setStatus('loading');\n    fetch(`shelf:/books/${bookId}`)\n      .then(response => response.text())\n      .then(body => {\n        const [title, author, summary] = body.split('|');\n        setTitle(title);\n        setAuthor(author);\n        setSummary(summary);\n        setStatus('ready');\n      })\n      .catch(error => {\n        setStatus('failed');\n      });\n  };\n\n  const goBack = () => {\n    props.history.goBack();\n  };\n\n  return (\n    <div>\n      {status === 'loading' ? (\n        <p>Loading the book...</p>\n      ) : status === 'failed' ? (\n        <div>\n          <h2>Could not load</h2>\n          <p>{props.detail}</p>\n          <button onClick={retry}>Try again</button>\n        </div>\n      ) : status === 'ready' ? (\n        <div>\n          <h2>{title}</h2\n"
+}

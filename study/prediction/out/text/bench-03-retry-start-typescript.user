@@ -1,0 +1,14 @@
+Write solution.ts in TypeScript so the tests pass. Output only the program.
+
+Task:
+On the detail screen, retrying starts again from "river". Make retrying start again from "lamp". Leave the other updating sentences as they are.
+
+Tests:
+import assert from "node:assert/strict";
+import test from "node:test";
+import { retryFrom } from "./solution.ts";
+
+test("retrying starts from lamp", () => {
+  assert.equal(retryFrom(), "lamp");
+});
+

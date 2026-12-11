@@ -1,0 +1,12 @@
+{
+  "mode": "grammar",
+  "prompt_tokens": 456,
+  "sampled_tokens": 160,
+  "eog": false,
+  "mask_s_mean": 0.21906555444002151,
+  "mask_s_max": 2.1516547203063965,
+  "ttft_s": 12.3140178069458,
+  "total_s": 103.41466501802063,
+  "error": null,
+  "text": "-- a searchable list. the query is the state. the rows are derived.\na book is\n  an id, text\n  a title, text\n  an author, text\n\na search has the query and the selected\n\nan action is one of\n  opening, with an id\n\nthe catalog is\n  river, \"the river\", by june\n  lamp, \"a lamp in the stacks\", by sam\n  salt, \"salt and paper\", by june\n  quiet, \"quiet hours\", by ada\n\nthe found books, ignoring case, are the catalog books whose title or author contains the query, or every book when the query is blank\n\nthe status line is\n  when no book was found"
+}

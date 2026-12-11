@@ -1,0 +1,36 @@
+{
+  "model": "qwen2.5-coder-7b-instruct-q6_k",
+  "task": "05-add-field",
+  "kind": "core",
+  "lang": "typescript",
+  "pass_at_1": false,
+  "retries": 1,
+  "solved": false,
+  "tokens": 318,
+  "seconds": 17.518173,
+  "first": {
+    "ok": false,
+    "notes": [
+      "solution.test.ts failed: solution.test.ts:10:16)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 139.2112\n"
+    ],
+    "prompt_tokens": 138,
+    "sampled_tokens": 21,
+    "eog": true,
+    "prefill_us": 3502686,
+    "gen_us": 5316208,
+    "seconds": 8.818894
+  },
+  "retry": {
+    "ok": false,
+    "notes": [
+      "solution.test.ts failed: olution.test.ts:10:16)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 87.370352\n"
+    ],
+    "prompt_tokens": 138,
+    "sampled_tokens": 21,
+    "eog": true,
+    "prefill_us": 3488347,
+    "gen_us": 5210932,
+    "seconds": 8.699279
+  },
+  "wall_s": 18.01214838027954
+}

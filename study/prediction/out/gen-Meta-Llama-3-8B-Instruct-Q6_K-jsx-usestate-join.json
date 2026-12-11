@@ -1,0 +1,16 @@
+{
+  "form": "jsx-usestate",
+  "screen": "join",
+  "max_tokens": 384,
+  "prompt_tokens": 281,
+  "sampled_tokens": 384,
+  "eog": false,
+  "prefill_us": 6570501,
+  "first_us": 148,
+  "gen_us": 102205599,
+  "ttft_s": 6.570649,
+  "total_s": 108.7761,
+  "parsed": false,
+  "error": "pred-check/Program.tsx(1,1): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,6): error TS1228: A type predicate is only allowed in return type position for functions and methods.\npred-check/Program.tsx(1,9): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,13): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,19): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(2,3): error TS1443: Module declaration n",
+  "text": "Here is the React JSX program:\n```\nimport React, { useState } from 'react';\n\nfunction JoinForm() {\n  const [name, setName] = useState('');\n  const [email, setEmail] = useState('');\n  const [news, setNews] = useState(false);\n  const [submitted, setSubmitted] = useState(false);\n\n  const [nameError, setNameError] = useState('');\n  const [emailError, setEmailError] = useState('');\n\n  const handleSubmit = (event) => {\n    event.preventDefault();\n    setSubmitted(true);\n\n    if (name === '') {\n      setNameError('Name is required');\n    } else {\n      setNameError('');\n    }\n\n    if (!email.includes('@') || !email.includes('.')) {\n      setEmailError('Email needs an @ and a dot');\n    } else {\n      setEmailError('');\n    }\n\n    if (name !== '' && email.includes('@') && email.includes('.')) {\n      setNameError('');\n      setEmailError('');\n      // Record the attempt\n      console.log(`Attempted to join with name: ${name} and email: ${email}`);\n    }\n  };\n\n  const newsLine = news ? 'We will write to you' : 'We will not write to you';\n\n  return (\n    <div>\n      <h1>{submitted ? (name !== '' && email.includes('@') && email.includes('.') ? 'You are on the list' : 'Join the shelf') : 'Join the shelf'}</h1>\n      <form onSubmit={handleSubmit}>\n        <label>\n          Name:\n          <input type=\"text\" value={name} onChange={(event) => setName(event.target.value)} placeholder=\"Your name\" />\n          {submitted && name === '' ? <p>{nameError}</p> : null}\n        </label>\n        <label>\n          Email:\n          <input type=\"email\" value={email} onChange={(\n"
+}

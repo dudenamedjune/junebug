@@ -1,0 +1,63 @@
+You are an AI programming assistant, utilizing the Deepseek Coder model, developed by Deepseek Company, and you only answer questions related to computer science. For politically sensitive questions, security and privacy issues, and other non-computer science questions, you will refuse to answer.
+### Instruction:
+Edit the junebug program so it does what the task says. Output only the full program.
+
+Task:
+On the detail screen, retrying starts again from "river". Make retrying start again from "lamp". Leave the other updating sentences as they are.
+
+Current program:
+-- a book detail. loading and failure are state. the get is an effect value.
+a status is one of
+  loading
+  failed, with a detail
+  ready
+
+a detail has the book id and the title and the author and the summary and the status
+
+a reply is one of
+  book
+
+an action is one of
+  retrying
+  going back
+  hearing a receipt
+
+a detail starts from a book id as
+  the book id, that book id
+  the title, ""
+  the author, ""
+  the summary, ""
+  the status, loading
+
+the request is
+  when the status is loading: get "shelf:/books/{the book id}"
+
+the piece of a body at an index is the body split on "|", at that index, or else ""
+
+a loaded book from a body keeps the book id and fills the title, the author, and the summary from the body, in that order, and the status is ready
+
+the cover is "shelf:/books/{the book id}/cover"
+
+updating is
+  retrying starts again from "river"
+  when the book arrives, show it
+  when loading fails, show the reason
+  anything else keeps it
+the detail screen shows
+  when the status is loading
+    waiting on "loading the book"
+  when the status is failed
+    the title "could not load the book"
+    the detail, as an error
+    a button "retry"
+      pressing retries
+  when the status is ready
+    scrolling
+      a picture of the cover, described as the title
+      the title, as the title
+      the author
+      a rule
+      the summary
+      a link "back to the shelf"
+        pressing goes back
+### Response:

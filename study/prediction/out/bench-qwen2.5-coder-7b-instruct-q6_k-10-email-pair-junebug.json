@@ -1,0 +1,34 @@
+{
+  "model": "qwen2.5-coder-7b-instruct-q6_k",
+  "task": "10-email-pair",
+  "kind": "phrase-screen",
+  "lang": "junebug",
+  "pass_at_1": false,
+  "retries": 1,
+  "solved": true,
+  "tokens": 1439,
+  "seconds": 177.781846,
+  "first": {
+    "ok": false,
+    "notes": [
+      "ViewError: unterminated text"
+    ],
+    "prompt_tokens": 396,
+    "sampled_tokens": 320,
+    "eog": false,
+    "prefill_us": 7890481,
+    "gen_us": 79827884,
+    "seconds": 87.718365
+  },
+  "retry": {
+    "ok": true,
+    "notes": [],
+    "prompt_tokens": 396,
+    "sampled_tokens": 327,
+    "eog": true,
+    "prefill_us": 7956183,
+    "gen_us": 82107298,
+    "seconds": 90.063481
+  },
+  "wall_s": 178.05951499938965
+}

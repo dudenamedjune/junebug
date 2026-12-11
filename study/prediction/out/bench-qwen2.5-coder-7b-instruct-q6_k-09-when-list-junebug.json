@@ -1,0 +1,23 @@
+{
+  "model": "qwen2.5-coder-7b-instruct-q6_k",
+  "task": "09-when-list",
+  "kind": "core",
+  "lang": "junebug",
+  "pass_at_1": true,
+  "retries": 0,
+  "solved": true,
+  "tokens": 186,
+  "seconds": 16.049764,
+  "first": {
+    "ok": true,
+    "notes": [],
+    "prompt_tokens": 136,
+    "sampled_tokens": 50,
+    "eog": true,
+    "prefill_us": 3492427,
+    "gen_us": 12557337,
+    "seconds": 16.049764
+  },
+  "retry": null,
+  "wall_s": 16.22082757949829
+}

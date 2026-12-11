@@ -1,0 +1,36 @@
+{
+  "model": "Meta-Llama-3-8B-Instruct-Q6_K",
+  "task": "02-catalog-book",
+  "kind": "phrase-screen",
+  "lang": "typescript",
+  "pass_at_1": false,
+  "retries": 1,
+  "solved": false,
+  "tokens": 506,
+  "seconds": 46.221956,
+  "first": {
+    "ok": false,
+    "notes": [
+      "solution.test.ts failed: ommons:189:23) {\n#   name: 'TransformError'\n# }\n# Node.js v22.24.0\n# Subtest: solution.test.ts\nnot ok 1 - solution.test.ts\n  ---\n  duration_ms: 170.278363\n  type: 'test'\n  location: '/agent/repos/junebug/study/prediction/out/submit/02-catalog-book/typescript/solution.test.ts:1:1'\n  failureType: 'testCodeFailure'\n  exitCode: 1\n  signal: ~\n  error: 'test failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 176.444461\n"
+    ],
+    "prompt_tokens": 183,
+    "sampled_tokens": 70,
+    "eog": true,
+    "prefill_us": 4206772,
+    "gen_us": 19325988,
+    "seconds": 23.53276
+  },
+  "retry": {
+    "ok": false,
+    "notes": [
+      "solution.test.ts failed: ommons:189:23) {\n#   name: 'TransformError'\n# }\n# Node.js v22.24.0\n# Subtest: solution.test.ts\nnot ok 1 - solution.test.ts\n  ---\n  duration_ms: 162.762877\n  type: 'test'\n  location: '/agent/repos/junebug/study/prediction/out/submit/02-catalog-book/typescript/solution.test.ts:1:1'\n  failureType: 'testCodeFailure'\n  exitCode: 1\n  signal: ~\n  error: 'test failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 168.561584\n"
+    ],
+    "prompt_tokens": 183,
+    "sampled_tokens": 70,
+    "eog": true,
+    "prefill_us": 3911176,
+    "gen_us": 18778020,
+    "seconds": 22.689196
+  },
+  "wall_s": 47.04919719696045
+}

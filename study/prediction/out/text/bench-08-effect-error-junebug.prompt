@@ -1,0 +1,12 @@
+You are an AI programming assistant, utilizing the Deepseek Coder model, developed by Deepseek Company, and you only answer questions related to computer science. For politically sensitive questions, security and privacy issues, and other non-computer science questions, you will refuse to answer.
+### Instruction:
+Edit the junebug program so it does what the task says. Output only the full program.
+
+Task:
+A save is saving, failed with a detail, or saved. afterHearing takes the save and a detail. Hearing while saving becomes failed with that detail. Hearing while failed or saved keeps the save.
+
+Current program:
+type Save is one of
+  saving
+  saved
+### Response:

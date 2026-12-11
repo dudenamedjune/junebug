@@ -1,0 +1,16 @@
+{
+  "form": "jsx-usestate",
+  "screen": "detail",
+  "max_tokens": 384,
+  "prompt_tokens": 405,
+  "sampled_tokens": 384,
+  "eog": false,
+  "prefill_us": 8199435,
+  "first_us": 52,
+  "gen_us": 95000974,
+  "ttft_s": 8.199487,
+  "total_s": 103.200409,
+  "parsed": false,
+  "error": "pred-check/Program.tsx(1,1): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,6): error TS1228: A type predicate is only allowed in return type position for functions and methods.\npred-check/Program.tsx(1,9): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,11): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,18): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,33): error TS1434: Unexpected keyword ",
+  "text": "Here is a simple implementation of the requirements you provided in React JSX using the useState and useEffect hooks. This code assumes that you have a function called `fetchBook` that makes a GET request to the server and returns a promise that resolves to the book data.\n\n```jsx\nimport React, { useState, useEffect } from 'react';\n\nconst BookDetailScreen = ({ bookId }) => {\n  const [book, setBook] = useState({\n    id: bookId,\n    title: '',\n    author: '',\n    summary: '',\n    status: 'loading',\n  });\n\n  const fetchBook = async () => {\n    try {\n      const response = await fetch(`shelf:/books/${bookId}`);\n      const body = await response.text();\n      const bookData = body.split('|');\n      setBook({\n        id: bookId,\n        title: bookData[0] || '',\n        author: bookData[1] || '',\n        summary: bookData[2] || '',\n        status: 'ready',\n      });\n    } catch (error) {\n      setBook(prevBook => ({ ...prevBook, status: 'failed', detail: error.message }));\n    }\n  };\n\n  useEffect(() => {\n    fetchBook();\n  }, [bookId]);\n\n  const handleRetry = () => {\n    setBook(prevBook => ({ ...prevBook, status: 'loading' }));\n    fetchBook();\n  };\n\n  const handleBack = () => {\n    // handle back action\n  };\n\n  if (book.status === 'loading') {\n"
+}

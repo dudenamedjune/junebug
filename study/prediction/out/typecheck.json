@@ -1,0 +1,38 @@
+[
+  {
+    "form": "jsx-usestate",
+    "screen": "search",
+    "ok": true,
+    "first": ""
+  },
+  {
+    "form": "jsx-usestate",
+    "screen": "join",
+    "ok": true,
+    "first": ""
+  },
+  {
+    "form": "jsx-usestate",
+    "screen": "detail",
+    "ok": false,
+    "first": "pred-check/jsx-usestate-detail.tsx(3,32): error TS7031: Binding element 'bookId' implicitly has an 'any' type."
+  },
+  {
+    "form": "jsx-same-behavior",
+    "screen": "search",
+    "ok": true,
+    "first": ""
+  },
+  {
+    "form": "jsx-same-behavior",
+    "screen": "join",
+    "ok": true,
+    "first": ""
+  },
+  {
+    "form": "jsx-same-behavior",
+    "screen": "detail",
+    "ok": true,
+    "first": ""
+  }
+]

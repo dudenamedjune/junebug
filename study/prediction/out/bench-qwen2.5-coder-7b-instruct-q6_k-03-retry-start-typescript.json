@@ -1,0 +1,36 @@
+{
+  "model": "qwen2.5-coder-7b-instruct-q6_k",
+  "task": "03-retry-start",
+  "kind": "phrase-screen",
+  "lang": "typescript",
+  "pass_at_1": false,
+  "retries": 1,
+  "solved": false,
+  "tokens": 246,
+  "seconds": 13.489823000000001,
+  "first": {
+    "ok": false,
+    "notes": [
+      "solution.test.ts failed: ame: 'TypeError'\n  stack: |-\n    TestContext.<anonymous> (/agent/repos/junebug/study/prediction/out/submit/03-retry-start/typescript/solution.test.ts:6:16)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 162.601835\n"
+    ],
+    "prompt_tokens": 107,
+    "sampled_tokens": 16,
+    "eog": true,
+    "prefill_us": 2746845,
+    "gen_us": 4048786,
+    "seconds": 6.795631
+  },
+  "retry": {
+    "ok": false,
+    "notes": [
+      "solution.test.ts failed: name: 'TypeError'\n  stack: |-\n    TestContext.<anonymous> (/agent/repos/junebug/study/prediction/out/submit/03-retry-start/typescript/solution.test.ts:6:16)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 91.961766\n"
+    ],
+    "prompt_tokens": 107,
+    "sampled_tokens": 16,
+    "eog": true,
+    "prefill_us": 2668137,
+    "gen_us": 4026055,
+    "seconds": 6.694192
+  },
+  "wall_s": 14.067286252975464
+}

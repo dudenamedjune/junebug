@@ -1,0 +1,36 @@
+{
+  "model": "qwen2.5-coder-7b-instruct-q6_k",
+  "task": "06-fix-case",
+  "kind": "core",
+  "lang": "typescript",
+  "pass_at_1": false,
+  "retries": 1,
+  "solved": false,
+  "tokens": 494,
+  "seconds": 47.292151,
+  "first": {
+    "ok": false,
+    "notes": [
+      "solution.test.ts failed: lution.test.ts:10:16)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 138.981927\n"
+    ],
+    "prompt_tokens": 165,
+    "sampled_tokens": 81,
+    "eog": true,
+    "prefill_us": 3710171,
+    "gen_us": 19976726,
+    "seconds": 23.686897
+  },
+  "retry": {
+    "ok": false,
+    "notes": [
+      "solution.test.ts failed: lution.test.ts:10:16)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 129.035064\n"
+    ],
+    "prompt_tokens": 165,
+    "sampled_tokens": 83,
+    "eog": true,
+    "prefill_us": 3561968,
+    "gen_us": 20043286,
+    "seconds": 23.605254
+  },
+  "wall_s": 47.79470467567444
+}

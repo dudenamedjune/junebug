@@ -1,0 +1,36 @@
+{
+  "model": "qwen2.5-coder-7b-instruct-q6_k",
+  "task": "05-add-field",
+  "kind": "core",
+  "lang": "junebug",
+  "pass_at_1": false,
+  "retries": 1,
+  "solved": false,
+  "tokens": 236,
+  "seconds": 21.978220999999998,
+  "first": {
+    "ok": false,
+    "notes": [
+      "parse: `=` is another language's spelling"
+    ],
+    "prompt_tokens": 83,
+    "sampled_tokens": 35,
+    "eog": true,
+    "prefill_us": 2225684,
+    "gen_us": 8625439,
+    "seconds": 10.851123
+  },
+  "retry": {
+    "ok": false,
+    "notes": [
+      "parse: `=` is another language's spelling"
+    ],
+    "prompt_tokens": 83,
+    "sampled_tokens": 35,
+    "eog": true,
+    "prefill_us": 2296594,
+    "gen_us": 8830504,
+    "seconds": 11.127098
+  },
+  "wall_s": 22.038158178329468
+}

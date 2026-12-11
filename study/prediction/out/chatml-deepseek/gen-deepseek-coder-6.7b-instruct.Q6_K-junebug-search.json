@@ -1,0 +1,16 @@
+{
+  "form": "junebug",
+  "screen": "search",
+  "max_tokens": 340,
+  "prompt_tokens": 325,
+  "sampled_tokens": 340,
+  "eog": false,
+  "prefill_us": 7372659,
+  "first_us": 64,
+  "gen_us": 84865047,
+  "ttft_s": 7.372723,
+  "total_s": 92.237706,
+  "parsed": false,
+  "error": "a screen file needs `the <name> screen shows`",
+  "text": "<|im_start|>user\nWrite this screen. Output only the program, in junebug phrase form.\n\nA shelf search screen.\nThe state is a query string and a selected id. Both start empty.\nThe catalog is four books: id river titled \u201cthe river\u201d by june, lamp titled \u201ca lamp in the stacks\u201d by sam, salt titled \u201csalt and paper\u201d by june, quiet titled \u201cquiet hours\u201d by ada.\nThe found books, ignoring case, are the catalog books whose title or author contains the query, or every book when thethem query is blank.\nThe status line is \u201cno books match\u201d when none are found, \u201c1 book\u201d when one is found, and \u201c{the count} books\u201d otherwise.\nThe title of an id is that book\u2019s title, or the id itself when there is no such book.\nThe selected line is empty when nothing is selected, otherwise \u201cselected: {the title of the selected}\u201d.\nOpening a book selects it.\nThe screen is titled \u201cshelf\u201d. It has a field for the query with the hint \u201csearch books\u201d. Typing in the field sets the query. The status line is shown in small text beside the selected line. A scrolling list shows each found book as a row of title then author. Tapping a row opens that book.\n\nProgram:\n<|im_end|>\n<|im_start|>assistant\n<|im_start|>user\nWrite this screen\n"
+}

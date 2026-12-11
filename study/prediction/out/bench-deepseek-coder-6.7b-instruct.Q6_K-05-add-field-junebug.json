@@ -1,0 +1,36 @@
+{
+  "model": "deepseek-coder-6.7b-instruct.Q6_K",
+  "task": "05-add-field",
+  "kind": "core",
+  "lang": "junebug",
+  "pass_at_1": false,
+  "retries": 1,
+  "solved": false,
+  "tokens": 596,
+  "seconds": 78.04862499999999,
+  "first": {
+    "ok": false,
+    "notes": [
+      "parse: unexpected character '`'"
+    ],
+    "prompt_tokens": 150,
+    "sampled_tokens": 148,
+    "eog": true,
+    "prefill_us": 3314471,
+    "gen_us": 35943534,
+    "seconds": 39.258005
+  },
+  "retry": {
+    "ok": false,
+    "notes": [
+      "parse: unexpected character '`'"
+    ],
+    "prompt_tokens": 150,
+    "sampled_tokens": 148,
+    "eog": true,
+    "prefill_us": 3329962,
+    "gen_us": 35460658,
+    "seconds": 38.79062
+  },
+  "wall_s": 78.4487977027893
+}

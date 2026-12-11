@@ -1,0 +1,8 @@
+{
+  "model": "qwen2.5-coder-0.5b-instruct Q8_0",
+  "grammar": "spikes/jcp-0003/grammar/phrase-logic.gbnf",
+  "exit": 134,
+  "parse_error": "parse: error parsing grammar: expecting newline or end at __program_plus_0",
+  "note": "llama.cpp aborted while loading. A control grammar root ::= \"a\" \" book\" on the same binary sampled 'a book' and exited 0, so the feature works and this file is what it rejects.",
+  "control_ok": true
+}

@@ -1,0 +1,55 @@
+{
+  "model": "/tmp/prediction-models/qwen2.5-coder-0.5b-instruct-q8_0.gguf",
+  "n_params": 630167424,
+  "quant": "Q8_0",
+  "replacement_removed": [
+    "ada",
+    "june",
+    "lamp",
+    "quiet",
+    "river",
+    "salt",
+    "sam",
+    "stacks"
+  ],
+  "replacement_added": [
+    "amy",
+    "ann",
+    "bob",
+    "cat",
+    "cup",
+    "dog",
+    "pen",
+    "room"
+  ],
+  "note": "Same code-only screens. Thread count was not stored in the score file. This is the 0.5B model, not a study model. No sample file in the repo was edited.",
+  "rows": [
+    {
+      "screen": "search",
+      "base_tokens": 292,
+      "base_bpt": 4.53672,
+      "proto_tokens": 290,
+      "proto_bpt": 4.54189,
+      "base_sum": 1320.18552,
+      "proto_sum": 1312.6062100000001
+    },
+    {
+      "screen": "join",
+      "base_tokens": 309,
+      "base_bpt": 3.85936,
+      "proto_tokens": 309,
+      "proto_bpt": 3.89238,
+      "base_sum": 1188.68288,
+      "proto_sum": 1198.85304
+    },
+    {
+      "screen": "detail",
+      "base_tokens": 344,
+      "base_bpt": 4.35441,
+      "proto_tokens": 344,
+      "proto_bpt": 4.33085,
+      "base_sum": 1493.56263,
+      "proto_sum": 1485.48155
+    }
+  ]
+}

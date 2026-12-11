@@ -1,0 +1,16 @@
+{
+  "form": "junebug",
+  "screen": "join",
+  "max_tokens": 325,
+  "prompt_tokens": 273,
+  "sampled_tokens": 258,
+  "eog": true,
+  "prefill_us": 5663897,
+  "first_us": 179,
+  "gen_us": 63668373,
+  "ttft_s": 5.664076,
+  "total_s": 69.33227,
+  "parsed": false,
+  "error": "a screen file needs `the <name> screen shows`",
+  "text": "join form\n  state name, email, news, submitted\n  name = \"\"\n  email = \"\"\n  news = false\n  submitted = false\n\n  email ok = contains(email, \"@\") and contains(email, \".\")\n\n  name error = if submitted and name == \"\" then \"name is required\" else \"\"\n  email error = if submitted and not email ok then \"email needs an @ and a dot\" else \"\"\n\n  join accepted = submitted and name != \"\" and email ok\n\n  news line = if news then \"we will write to you\" else \"we will not write to you\"\n\n  on submit\n    name = name input\n    email = email input\n    news = news switch\n    submitted = true\n\n  if join accepted\n    title = \"you are on the list\"\n    text = small text(name) + small text(news line)\n  else\n    title = \"join the shelf\"\n    name field = hint(\"your name\", name)\n    email field = hint(\"you@example.com\", email)\n    name error = name error\n    email error = email error\n    news switch = label(\"write to me\", news)\n    news line = small text(news line)\n    join button = submit button(\"join\")\n"
+}

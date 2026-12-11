@@ -1,0 +1,6 @@
+Here is the solution in TypeScript:
+```
+export function retryFrom(): string {
+  return "lamp";
+}
+```

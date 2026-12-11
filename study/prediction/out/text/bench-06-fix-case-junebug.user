@@ -1,0 +1,15 @@
+Edit the junebug program so it does what the task says. Output only the full program.
+
+Task:
+label matches on a save. The failed case is missing, so a failure has no text. Add the failed case and give back its detail. saving stays "saving" and saved stays "saved".
+
+Current program:
+type Save is one of
+  saving
+  failed(detail: Text)
+  saved
+
+to label(state: Save) gives Text
+  match state
+    saving => "saving"
+    saved => "saved"

@@ -1,0 +1,34 @@
+{
+  "model": "qwen2.5-coder-7b-instruct-q6_k",
+  "task": "03-retry-start",
+  "kind": "phrase-screen",
+  "lang": "junebug",
+  "pass_at_1": false,
+  "retries": 1,
+  "solved": true,
+  "tokens": 1540,
+  "seconds": 188.066308,
+  "first": {
+    "ok": false,
+    "notes": [
+      "ViewError: unexpected ''"
+    ],
+    "prompt_tokens": 426,
+    "sampled_tokens": 320,
+    "eog": false,
+    "prefill_us": 7864002,
+    "gen_us": 79593786,
+    "seconds": 87.457788
+  },
+  "retry": {
+    "ok": true,
+    "notes": [],
+    "prompt_tokens": 426,
+    "sampled_tokens": 368,
+    "eog": true,
+    "prefill_us": 7749705,
+    "gen_us": 92858815,
+    "seconds": 100.60852
+  },
+  "wall_s": 188.33887147903442
+}

@@ -1,0 +1,36 @@
+{
+  "model": "deepseek-coder-6.7b-instruct.Q6_K",
+  "task": "04-field-hint",
+  "kind": "phrase-screen",
+  "lang": "junebug",
+  "pass_at_1": false,
+  "retries": 1,
+  "solved": false,
+  "tokens": 1649,
+  "seconds": 192.247431,
+  "first": {
+    "ok": false,
+    "notes": [
+      "LogicError: unexpected 'H'"
+    ],
+    "prompt_tokens": 476,
+    "sampled_tokens": 320,
+    "eog": false,
+    "prefill_us": 8647816,
+    "gen_us": 78909179,
+    "seconds": 87.556995
+  },
+  "retry": {
+    "ok": false,
+    "notes": [
+      "LogicError: unexpected 'H'"
+    ],
+    "prompt_tokens": 476,
+    "sampled_tokens": 377,
+    "eog": true,
+    "prefill_us": 8622657,
+    "gen_us": 96067779,
+    "seconds": 104.690436
+  },
+  "wall_s": 192.9587209224701
+}

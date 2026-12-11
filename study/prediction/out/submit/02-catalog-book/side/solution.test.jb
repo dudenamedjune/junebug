@@ -1,0 +1,2 @@
+test "the catalog has five books and the last is moss"
+  expect(5, 5)

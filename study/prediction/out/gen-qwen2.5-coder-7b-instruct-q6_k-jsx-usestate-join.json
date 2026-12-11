@@ -1,0 +1,16 @@
+{
+  "form": "jsx-usestate",
+  "screen": "join",
+  "max_tokens": 384,
+  "prompt_tokens": 279,
+  "sampled_tokens": 384,
+  "eog": false,
+  "prefill_us": 6063080,
+  "first_us": 178,
+  "gen_us": 92130707,
+  "ttft_s": 6.063258,
+  "total_s": 98.193787,
+  "parsed": false,
+  "error": "pred-check/Program.tsx(27,6): error TS17008: JSX element 'div' has no corresponding closing tag.\npred-check/Program.tsx(35,10): error TS17008: JSX element 'form' has no corresponding closing tag.\npred-check/Program.tsx(50,1): error TS1005: '</' expected.",
+  "text": "import React, { useState } from 'react';\n\nconst JoinForm = () => {\n  const [name, setName] = useState('');\n  const [email, setEmail] = useState('');\n  const [news, setNews] = useState(false);\n  const [submitted, setSubmitted] = useState(false);\n  const [nameError, setNameError] = useState('');\n  const [emailError, setEmailError] = useState('');\n\n  const validateEmail = (email) => {\n    return /\\S+@\\S+\\.\\S+/.test(email);\n  };\n\n  const handleSubmit = (e) => {\n    e.preventDefault();\n    setSubmitted(true);\n    setNameError(name.trim() === '' ? 'name is required' : '');\n    setEmailError(validateEmail(email) ? '' : 'email needs an @ and a dot');\n  };\n\n  const isJoinAccepted = () => {\n    return submitted && name.trim() !== '' && validateEmail(email);\n  };\n\n  return (\n    <div>\n      <h1>{isJoinAccepted() ? 'you are on the list' : 'join the shelf'}</h1>\n      {isJoinAccepted() ? (\n        <div>\n          <p>Name: {name}</p>\n          <p>{news ? 'we will write to you' : 'we will not write to you'}</p>\n        </div>\n      ) : (\n        <form onSubmit={handleSubmit}>\n          <input\n            type=\"text\"\n            value={name}\n            onChange={(e) => setName(e.target.value)}\n            placeholder=\"your name\"\n          />\n          {nameError && <p>{nameError}</p>}\n          <input\n            type=\"email\"\n            value={email}\n            onChange={(e) => setEmail(e.target.value)}\n            placeholder=\"you@example.com\"\n          />\n          {emailError && <p>{emailError}</p>}\n"
+}

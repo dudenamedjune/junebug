@@ -1,0 +1,6 @@
+Here is the edited program:
+
+classify(size: Int) gives Text
+  if size > 1000 then "huge"
+  else if size > 100 then "big"
+  else "small"

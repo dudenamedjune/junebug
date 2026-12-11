@@ -1,0 +1,14 @@
+Here is the solution in TypeScript:
+```
+function label(state: { kind: "saving" | "saved" | "failed"; detail?: string }): string {
+  switch (state.kind) {
+    case "saving":
+      return "saving";
+    case "saved":
+      return "saved";
+    case "failed":
+      return state.detail ?? "";
+  }
+}
+```
+This function takes an object with a `kind` property and an optional `detail` property. It returns a string based on the value of `kind`. If `kind` is "saving" or "saved", it returns the corresponding string. If `kind` is "failed", it returns the value of `detail` if it's present, or an empty string if it's not.

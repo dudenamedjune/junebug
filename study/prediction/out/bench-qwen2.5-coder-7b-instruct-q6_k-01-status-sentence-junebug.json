@@ -1,0 +1,23 @@
+{
+  "model": "qwen2.5-coder-7b-instruct-q6_k",
+  "task": "01-status-sentence",
+  "kind": "phrase-screen",
+  "lang": "junebug",
+  "pass_at_1": true,
+  "retries": 0,
+  "solved": true,
+  "tokens": 696,
+  "seconds": 87.025621,
+  "first": {
+    "ok": true,
+    "notes": [],
+    "prompt_tokens": 381,
+    "sampled_tokens": 315,
+    "eog": true,
+    "prefill_us": 7920263,
+    "gen_us": 79105358,
+    "seconds": 87.025621
+  },
+  "retry": null,
+  "wall_s": 87.28723096847534
+}

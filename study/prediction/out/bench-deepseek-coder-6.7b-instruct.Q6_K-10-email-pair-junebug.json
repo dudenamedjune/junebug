@@ -1,0 +1,36 @@
+{
+  "model": "deepseek-coder-6.7b-instruct.Q6_K",
+  "task": "10-email-pair",
+  "kind": "phrase-screen",
+  "lang": "junebug",
+  "pass_at_1": false,
+  "retries": 1,
+  "solved": false,
+  "tokens": 1736,
+  "seconds": 206.13293099999999,
+  "first": {
+    "ok": false,
+    "notes": [
+      "LogicError: unexpected 'H'"
+    ],
+    "prompt_tokens": 516,
+    "sampled_tokens": 320,
+    "eog": false,
+    "prefill_us": 10280533,
+    "gen_us": 85688102,
+    "seconds": 95.968635
+  },
+  "retry": {
+    "ok": false,
+    "notes": [
+      "LogicError: unexpected 'H'"
+    ],
+    "prompt_tokens": 516,
+    "sampled_tokens": 384,
+    "eog": false,
+    "prefill_us": 9544447,
+    "gen_us": 100619849,
+    "seconds": 110.164296
+  },
+  "wall_s": 207.75895404815674
+}

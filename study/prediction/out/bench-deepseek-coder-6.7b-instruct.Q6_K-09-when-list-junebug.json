@@ -1,0 +1,36 @@
+{
+  "model": "deepseek-coder-6.7b-instruct.Q6_K",
+  "task": "09-when-list",
+  "kind": "core",
+  "lang": "junebug",
+  "pass_at_1": false,
+  "retries": 1,
+  "solved": false,
+  "tokens": 726,
+  "seconds": 85.396882,
+  "first": {
+    "ok": false,
+    "notes": [
+      "parse: unexpected character '`'"
+    ],
+    "prompt_tokens": 214,
+    "sampled_tokens": 149,
+    "eog": true,
+    "prefill_us": 4611141,
+    "gen_us": 39209851,
+    "seconds": 43.820992
+  },
+  "retry": {
+    "ok": false,
+    "notes": [
+      "parse: unexpected character '`'"
+    ],
+    "prompt_tokens": 214,
+    "sampled_tokens": 149,
+    "eog": true,
+    "prefill_us": 4714260,
+    "gen_us": 36861630,
+    "seconds": 41.57589
+  },
+  "wall_s": 87.25072050094604
+}

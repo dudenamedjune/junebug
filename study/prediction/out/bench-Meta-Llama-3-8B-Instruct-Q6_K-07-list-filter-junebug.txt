@@ -1,0 +1,13 @@
+Here is the edited program:
+
+```scala
+type Book = {
+  title: String
+}
+
+object Junebug {
+  def kept(books: List[Book], query: String): List[Book] = {
+    books.filter(book => query.isEmpty || book.title.toLowerCase.contains(query.toLowerCase))
+  }
+}
+```

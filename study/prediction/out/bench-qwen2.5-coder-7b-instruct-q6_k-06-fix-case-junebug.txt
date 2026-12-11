@@ -1,0 +1,10 @@
+type Save is one of
+  saving
+  failed(detail: Text)
+  saved
+
+to label(state: Save) gives Text
+  match state
+    saving => "saving"
+    failed(detail) => "failed: " + detail
+    saved => "saved"

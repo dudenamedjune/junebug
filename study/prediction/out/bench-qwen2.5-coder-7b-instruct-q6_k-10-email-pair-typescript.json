@@ -1,0 +1,36 @@
+{
+  "model": "qwen2.5-coder-7b-instruct-q6_k",
+  "task": "10-email-pair",
+  "kind": "phrase-screen",
+  "lang": "typescript",
+  "pass_at_1": false,
+  "retries": 1,
+  "solved": false,
+  "tokens": 620,
+  "seconds": 42.255007,
+  "first": {
+    "ok": false,
+    "notes": [
+      "solution.test.ts failed: es/jcp-0003/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:8933:7)\n    process.env.NODE_ENV.exports.renderToStaticMarkup (/agent/repos/junebug/spikes/jcp-0003/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:10426:14)\n    TestContext.<anonymous> (/agent/repos/junebug/study/prediction/out/submit/10-email-pair/typescript/solution.test.ts:17:16)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 213.73394\n"
+    ],
+    "prompt_tokens": 244,
+    "sampled_tokens": 66,
+    "eog": true,
+    "prefill_us": 4893093,
+    "gen_us": 16370717,
+    "seconds": 21.26381
+  },
+  "retry": {
+    "ok": false,
+    "notes": [
+      "solution.test.ts failed: s/jcp-0003/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:8933:7)\n    process.env.NODE_ENV.exports.renderToStaticMarkup (/agent/repos/junebug/spikes/jcp-0003/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:10426:14)\n    TestContext.<anonymous> (/agent/repos/junebug/study/prediction/out/submit/10-email-pair/typescript/solution.test.ts:17:16)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 137.169563\n"
+    ],
+    "prompt_tokens": 244,
+    "sampled_tokens": 66,
+    "eog": true,
+    "prefill_us": 5211677,
+    "gen_us": 15779520,
+    "seconds": 20.991197
+  },
+  "wall_s": 42.9671630859375
+}

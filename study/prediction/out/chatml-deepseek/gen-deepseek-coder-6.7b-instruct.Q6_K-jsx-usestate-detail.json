@@ -1,0 +1,16 @@
+{
+  "form": "jsx-usestate",
+  "screen": "detail",
+  "max_tokens": 384,
+  "prompt_tokens": 365,
+  "sampled_tokens": 384,
+  "eog": false,
+  "prefill_us": 7266827,
+  "first_us": 40,
+  "gen_us": 95905569,
+  "ttft_s": 7.266867,
+  "total_s": 103.172396,
+  "parsed": false,
+  "error": "pred-check/Program.tsx(1,1): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,6): error TS1228: A type predicate is only allowed in return type position for functions and methods.\npred-check/Program.tsx(1,9): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,11): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,17): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,23): error TS1434: Unexpected keyword ",
+  "text": "Here is a basic React component that fulfills your requirements:\n\n```jsx\nimport React, { useState, useEffect } from 'react';\n\nconst BookDetail = ({ bookId }) => {\n  const [book, setBook] = useState({\n    id: bookId,\n    title: '',\n    author: '',\n    summary: '',\n    status: 'loading',\n  });\n\n  useEffect(() => {\n    const fetchBook = async () => {\n      try {\n        const response = await fetch(`shelf:/books/${bookId}`);\n        const body = await response.text();\n        const bookData = body.split('|');\n        setBook({\n          id: bookId,\n          title: bookData[0] || '',\n          author: bookData[1] || '',\n          summary: bookData[2] || '',\n          status: 'ready',\n        });\n      } catch (error) {\n        setBook(prevBook => ({\n          ...prevBook,\n          status: 'failed',\n          detail: error.message,\n        }));\n      }\n    };\n\n    fetchBook();\n  }, [bookId]);\n\n  const handleRetry = () => {\n    setBook(prevBook => ({\n      ...prevBook,\n      status: 'loading',\n    }));\n  };\n\n  const handleBack = () => {\n    // handle back action\n  };\n\n  if (book.status === 'loading') {\n    return <div>Loading the book...</div>;\n  }\n\n  if (book.status === 'failed') {\n    return (\n      <\n"
+}

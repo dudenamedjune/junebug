@@ -1,0 +1,9 @@
+function statusText(count: number): string {
+  if (count === 0) {
+    return "nothing on the shelf";
+  } else if (count === 1) {
+    return "1 book";
+  } else {
+    return `${count} books`;
+  }
+}

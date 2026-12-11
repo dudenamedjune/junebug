@@ -1,0 +1,16 @@
+{
+  "form": "jsx-same-behavior",
+  "screen": "detail",
+  "max_tokens": 384,
+  "prompt_tokens": 371,
+  "sampled_tokens": 384,
+  "eog": false,
+  "prefill_us": 7138804,
+  "first_us": 40,
+  "gen_us": 95195995,
+  "ttft_s": 7.138844,
+  "total_s": 102.334799,
+  "parsed": false,
+  "error": "pred-check/Program.tsx(1,1): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,6): error TS1228: A type predicate is only allowed in return type position for functions and methods.\npred-check/Program.tsx(1,9): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,11): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,17): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,32): error TS1434: Unexpected keyword ",
+  "text": "Here is a basic implementation of the described component in TypeScript and React:\n\n```tsx\nimport React, { useEffect, useState } from 'react';\nimport axios from 'axios';\n\ntype BookStatus = 'loading' | 'failed' | 'ready';\ntype Book = {\n  id: string;\n  title: string;\n  author: string;\n  summary: string;\n  status: BookStatus;\n};\n\nconst BookDetail: React.FC<{ bookId: string }> = ({ bookId }) => {\n  const [book, setBook] = useState<Book>({\n    id: bookId,\n    title: '',\n    author: '',\n    summary: '',\n    status: 'loading',\n  });\n\n  useEffect(() => {\n    const fetchBook = async () => {\n      try {\n        const response = await axios.get(`shelf:/books/${bookId}`);\n        const body = response.data.split('|');\n        setBook({\n          id: bookId,\n          title: body[0] || '',\n          author: body[1] || '',\n          summary: body[2] || '',\n          status: 'ready',\n        });\n      } catch (error) {\n        setBook(prevBook => ({\n          ...prevBook,\n          status: 'failed',\n        }));\n      }\n    };\n\n    fetchBook();\n  }, [bookId]);\n\n  const handleRetry = () => {\n    setBook(prevBook => ({\n      ...prevBook,\n      status: 'loading',\n    }));\n  };\n"
+}

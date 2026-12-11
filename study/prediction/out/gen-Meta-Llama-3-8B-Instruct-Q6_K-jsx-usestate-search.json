@@ -1,0 +1,16 @@
+{
+  "form": "jsx-usestate",
+  "screen": "search",
+  "max_tokens": 365,
+  "prompt_tokens": 279,
+  "sampled_tokens": 365,
+  "eog": false,
+  "prefill_us": 6746700,
+  "first_us": 169,
+  "gen_us": 95490362,
+  "ttft_s": 6.746869,
+  "total_s": 102.237062,
+  "parsed": false,
+  "error": "pred-check/Program.tsx(1,1): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,6): error TS1228: A type predicate is only allowed in return type position for functions and methods.\npred-check/Program.tsx(1,9): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,13): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,19): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,23): error TS1434: Unexpected keyword ",
+  "text": "Here is the React JSX program for the shelf search screen:\n```\nimport React, { useState } from 'react';\n\nfunction Shelf() {\n  const [query, setQuery] = useState('');\n  const [selectedId, setSelectedId] = useState('');\n\n  const catalog = [\n    { id: 'river', title: 'The River', author: 'June' },\n    { id: 'lamp', title: 'A Lamp in the Stacks', author: 'Sam' },\n    { id: 'salt', title: 'Salt and Paper', author: 'June' },\n    { id: 'quiet', title: 'Quiet Hours', author: 'Ada' },\n  ];\n\n  const foundBooks = catalog.filter((book) => {\n    const title = book.title.toLowerCase();\n    const author = book.author.toLowerCase();\n    return query === '' || title.includes(query.toLowerCase()) || author.includes(query.toLowerCase());\n  });\n\n  const status = foundBooks.length === 0 ? 'No books match' : foundBooks.length === 1 ? '1 book' : `${foundBooks.length} books`;\n\n  const selectedTitle = selectedId ? catalog.find((book) => book.id === selectedId)?.title : '';\n\n  return (\n    <div>\n      <h1>Shelf</h1>\n      <input\n        type=\"text\"\n        value={query}\n        onChange={(e) => setQuery(e.target.value)}\n        placeholder=\"Search books\"\n        hint=\"Search books\"\n      />\n      <p className=\"status\">{status}</p>\n      <p className=\"selected\">{selectedId ? `Selected: ${selectedTitle}` : ''}</p>\n      <ul>\n        {foundBooks.map((book) => (\n          <li key={book.id} onClick={() => setSelectedId(book.id\n"
+}

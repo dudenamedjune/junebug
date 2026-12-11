@@ -1,0 +1,149 @@
+REST waiting 06:05:19
+REST reads finished 06:42:19
+WRITE /tmp/prediction-models/qwen2.5-coder-7b-instruct-q6_k.gguf
+junebug-search tok 259 eog True parsed False 70.2s
+junebug-join tok 258 eog True parsed False 69.3s
+junebug-detail tok 273 eog True parsed False 75.1s
+jsx-usestate-search tok 365 eog False parsed False 98.6s
+jsx-usestate-join tok 384 eog False parsed False 98.2s
+jsx-usestate-detail tok 376 eog False parsed False 101.4s
+jsx-same-behavior-search tok 384 eog False parsed False 99.5s
+jsx-same-behavior-join tok 384 eog False parsed False 98.6s
+jsx-same-behavior-detail tok 384 eog False parsed False 101.9s
+WRITE /tmp/prediction-models/Meta-Llama-3-8B-Instruct-Q6_K.gguf
+junebug-search tok 93 eog True parsed False 34.9s
+junebug-join tok 180 eog True parsed False 58.0s
+junebug-detail tok 360 eog False parsed False 105.6s
+jsx-usestate-search tok 365 eog False parsed False 102.2s
+jsx-usestate-join tok 384 eog False parsed False 108.8s
+jsx-usestate-detail tok 376 eog False parsed False 104.1s
+jsx-same-behavior-search tok 384 eog False parsed False 109.0s
+jsx-same-behavior-join tok 384 eog False parsed False 105.6s
+jsx-same-behavior-detail tok 384 eog False parsed False 106.9s
+WRITE /tmp/prediction-models/deepseek-coder-6.7b-instruct.Q6_K.gguf
+junebug-search tok 340 eog False parsed False 92.2s
+junebug-join tok 361 eog False parsed False 98.0s
+junebug-detail tok 384 eog False parsed False 107.9s
+jsx-usestate-search tok 384 eog False parsed False 103.8s
+jsx-usestate-join tok 384 eog False parsed False 102.2s
+jsx-usestate-detail tok 384 eog False parsed False 103.2s
+jsx-same-behavior-search tok 384 eog False parsed False 108.5s
+jsx-same-behavior-join tok 384 eog False parsed False 102.3s
+jsx-same-behavior-detail tok 384 eog False parsed False 102.3s
+BENCH /tmp/prediction-models/qwen2.5-coder-7b-instruct-q6_k.gguf
+01-status-sentence junebug pass@1 True solved True tok 696 87.0s
+01-status-sentence typescript pass@1 False solved False tok 562 39.6s
+02-catalog-book junebug pass@1 False solved True tok 1382 175.2s
+02-catalog-book typescript pass@1 False solved False tok 441 26.3s
+03-retry-start junebug pass@1 False solved True tok 1540 188.1s
+03-retry-start typescript pass@1 False solved False tok 246 13.5s
+04-field-hint junebug pass@1 True solved True tok 681 88.0s
+04-field-hint typescript pass@1 True solved True tok 184 8.3s
+05-add-field junebug pass@1 False solved False tok 236 22.0s
+05-add-field typescript pass@1 False solved False tok 318 17.5s
+06-fix-case junebug pass@1 True solved True tok 171 16.5s
+06-fix-case typescript pass@1 False solved False tok 494 47.3s
+07-list-filter junebug pass@1 False solved False tok 350 56.0s
+07-list-filter typescript pass@1 False solved False tok 476 38.7s
+08-effect-error junebug pass@1 False solved False tok 298 35.2s
+08-effect-error typescript pass@1 False solved False tok 568 46.0s
+09-when-list junebug pass@1 True solved True tok 186 16.0s
+09-when-list typescript pass@1 False solved False tok 418 31.1s
+10-email-pair junebug pass@1 False solved True tok 1439 177.8s
+10-email-pair typescript pass@1 False solved False tok 620 42.3s
+BENCH /tmp/prediction-models/Meta-Llama-3-8B-Instruct-Q6_K.gguf
+01-status-sentence junebug pass@1 False solved False tok 1398 185.1s
+01-status-sentence typescript pass@1 False solved False tok 580 46.4s
+02-catalog-book junebug pass@1 False solved False tok 1388 191.3s
+02-catalog-book typescript pass@1 False solved False tok 506 46.2s
+03-retry-start junebug pass@1 False solved False tok 1541 205.7s
+03-retry-start typescript pass@1 False solved False tok 264 17.9s
+04-field-hint junebug pass@1 False solved False tok 1362 185.6s
+04-field-hint typescript pass@1 False solved False tok 494 50.0s
+05-add-field junebug pass@1 False solved False tok 272 32.3s
+05-add-field typescript pass@1 False solved False tok 508 67.5s
+06-fix-case junebug pass@1 False solved False tok 352 36.5s
+06-fix-case typescript pass@1 False solved False tok 644 89.9s
+07-list-filter junebug pass@1 False solved False tok 268 37.6s
+07-list-filter typescript pass@1 False solved False tok 588 70.7s
+08-effect-error junebug pass@1 False solved False tok 322 43.8s
+08-effect-error typescript pass@1 False solved False tok 582 51.6s
+09-when-list junebug pass@1 False solved False tok 342 36.8s
+09-when-list typescript pass@1 False solved False tok 412 37.6s
+10-email-pair junebug pass@1 False solved False tok 1440 193.3s
+10-email-pair typescript pass@1 False solved False tok 774 86.3s
+BENCH /tmp/prediction-models/deepseek-coder-6.7b-instruct.Q6_K.gguf
+01-status-sentence junebug pass@1 False solved False tok 1608 197.7s
+01-status-sentence typescript pass@1 False solved False tok 1336 187.9s
+02-catalog-book junebug pass@1 False solved False tok 1584 211.7s
+CHATML deepseek bench stopped 08:37:46; rerunning with ### Instruction
+RERUN 08:37:54
+WRITE /tmp/prediction-models/deepseek-coder-6.7b-instruct.Q6_K.gguf
+junebug-search tok 44 eog True parsed False 18.5s
+junebug-join tok 361 eog False parsed False 98.2s
+junebug-detail tok 362 eog True parsed False 99.4s
+jsx-usestate-search tok 384 eog False parsed False 101.4s
+jsx-usestate-join tok 384 eog False parsed False 103.8s
+jsx-usestate-detail tok 384 eog False parsed False 103.2s
+jsx-same-behavior-search tok 384 eog False parsed False 101.1s
+jsx-same-behavior-join tok 384 eog False parsed False 101.7s
+jsx-same-behavior-detail tok 384 eog False parsed False 103.7s
+BENCH /tmp/prediction-models/deepseek-coder-6.7b-instruct.Q6_K.gguf
+01-status-sentence junebug pass@1 False solved False tok 1688 211.9s
+01-status-sentence typescript pass@1 False solved False tok 998 104.6s
+02-catalog-book junebug pass@1 False solved False tok 1664 199.7s
+02-catalog-book typescript pass@1 False solved False tok 1208 154.5s
+03-retry-start junebug pass@1 False solved False tok 1769 196.0s
+03-retry-start typescript pass@1 False solved False tok 576 48.6s
+04-field-hint junebug pass@1 False solved False tok 1649 192.2s
+04-field-hint typescript pass@1 False solved False tok 798 65.2s
+05-add-field junebug pass@1 False solved False tok 596 78.0s
+05-add-field typescript pass@1 False solved False tok 860 105.2s
+06-fix-case junebug pass@1 False solved False tok 628 64.1s
+06-fix-case typescript pass@1 False solved False tok 946 99.8s
+07-list-filter junebug pass@1 False solved False tok 547 68.8s
+07-list-filter typescript pass@1 False solved False tok 878 80.0s
+08-effect-error junebug pass@1 False solved False tok 683 128.7s
+08-effect-error typescript pass@1 False solved False tok 1064 123.5s
+09-when-list junebug pass@1 False solved False tok 726 85.4s
+09-when-list typescript pass@1 False solved False tok 907 108.6s
+10-email-pair junebug pass@1 False solved False tok 1736 206.1s
+10-email-pair typescript pass@1 False solved False tok 1217 121.5s
+GREEDY /tmp/prediction-models/qwen2.5-coder-7b-instruct-q6_k.gguf
+off 200 55.1s
+jump None jumped None forced: unexpected '`'
+
+GRAMMAR /tmp/prediction-models/qwen2.5-coder-7b-instruct-q6_k.gguf
+Traceback (most recent call last):
+  File "/agent/repos/junebug/study/prediction/py/run_decode.py", line 306, in <module>
+    main()
+  File "/agent/repos/junebug/study/prediction/py/run_decode.py", line 244, in main
+    vocab = json.loads(vocab_path.read_text())
+                       ^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1030, in read_text
+    return f.read()
+           ^^^^^^^^
+  File "<frozen codecs>", line 322, in decode
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0xa1 in position 457: invalid start byte
+GRAMMAR_FAIL /tmp/prediction-models/qwen2.5-coder-7b-instruct-q6_k.gguf
+SPEC /tmp/prediction-models/qwen2.5-coder-7b-instruct-q6_k.gguf
+{'sampled_tokens': 96, 'acceptance': 1.0, 'draft_n': 91, 'error': None, 'total_s': 11.787865}
+GREEDY /tmp/prediction-models/Meta-Llama-3-8B-Instruct-Q6_K.gguf
+off 200 77.6s
+jump None jumped None forced: unexpected 'H'
+
+GRAMMAR /tmp/prediction-models/Meta-Llama-3-8B-Instruct-Q6_K.gguf
+grammar 160 mask_mean 0.8117349207401275 None
+SPEC /tmp/prediction-models/Meta-Llama-3-8B-Instruct-Q6_K.gguf
+{'sampled_tokens': 96, 'acceptance': None, 'draft_n': None, 'error': None, 'total_s': 41.148413999999995}
+GREEDY /tmp/prediction-models/deepseek-coder-6.7b-instruct.Q6_K.gguf
+off 200 74.9s
+jump None jumped None forced: unexpected 'H'
+
+GRAMMAR /tmp/prediction-models/deepseek-coder-6.7b-instruct.Q6_K.gguf
+grammar 160 mask_mean 0.21906555444002151 None
+SPEC /tmp/prediction-models/deepseek-coder-6.7b-instruct.Q6_K.gguf
+{'sampled_tokens': 96, 'acceptance': 0.90625, 'draft_n': 96, 'error': None, 'total_s': 23.454203999999997}
+RERUN_DONE 09:50:37
+grammar 160 mask_mean 0.8632281437516213 None
+QWEN_GRAMMAR_DONE 10:00:43

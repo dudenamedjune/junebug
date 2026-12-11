@@ -1,0 +1,16 @@
+{
+  "form": "jsx-same-behavior",
+  "screen": "search",
+  "max_tokens": 384,
+  "prompt_tokens": 379,
+  "sampled_tokens": 384,
+  "eog": false,
+  "prefill_us": 7046679,
+  "first_us": 43,
+  "gen_us": 94042772,
+  "ttft_s": 7.046722,
+  "total_s": 101.089451,
+  "parsed": false,
+  "error": "pred-check/Program.tsx(1,1): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,6): error TS1228: A type predicate is only allowed in return type position for functions and methods.\npred-check/Program.tsx(1,9): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,11): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,17): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,32): error TS1434: Unexpected keyword ",
+  "text": "Here is a basic implementation of the screen you described in TypeScript and React. This code does not include the actual rendering of the books in the list, as that would require a more complex setup.\n\n```tsx\nimport React, { useState } from 'react';\n\nconst books = [\n  { id: 'river', title: 'The River', author: 'June' },\n  { id: 'lamp', title: 'A Lamp in the Stacks', author: 'Sam' },\n  { id: 'salt', title: 'Salt and Paper', author: 'June' },\n  { id: 'quiet', title: 'Quiet Hours', author: 'Ada' },\n];\n\nconst ShelfSearchScreen: React.FC = () => {\n  const [query, setQuery] = useState('');\n  const [selectedId, setSelectedId] = useState('');\n\n  const filteredBooks = books.filter(book => {\n    return book.title.toLowerCase().includes(query.toLowerCase())\n      || book.author.toLowerCase().includes(query.toLowerCase());\n  });\n\n  const handleBookSelect = (id: string) => {\n    setSelectedId(id);\n  };\n\n  const selectedBook = books.find(book => book.id === selectedId);\n\n  return (\n    <div>\n      <h1>Shelf</h1>\n      <input\n        type=\"text\"\n        placeholder=\"Search books\"\n        value={query}\n        onChange={e => setQuery(e.target.value)}\n      />\n      <p>{query ? `${filtered\n"
+}

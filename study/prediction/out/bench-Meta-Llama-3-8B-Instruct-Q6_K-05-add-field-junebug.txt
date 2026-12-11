@@ -1,0 +1,12 @@
+Here is the edited program:
+
+type Member is
+  record
+    name: Text;
+    city: Text;
+  end record;
+
+function CityMissing(m: Member) return Boolean is
+begin
+  return Trim(m.city) = '';
+end CityMissing;

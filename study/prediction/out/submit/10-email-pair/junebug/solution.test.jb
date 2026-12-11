@@ -1,0 +1,12 @@
+to emailOk(email: Text) gives Bool
+  email.contains("@") and email.contains("shelf")
+
+to emailError(submitted: Bool, email: Text) gives Text
+  if submitted and not emailOk(email)
+    "use a shelf address"
+  else
+    ""
+
+test "a shelf address is ok"
+  expect(emailOk("ada@shelf.test"), true)
+  expect(emailOk("ada@example.test"), false)

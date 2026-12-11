@@ -1,0 +1,16 @@
+{
+  "form": "junebug",
+  "screen": "search",
+  "max_tokens": 340,
+  "prompt_tokens": 365,
+  "sampled_tokens": 44,
+  "eog": true,
+  "prefill_us": 7672659,
+  "first_us": 56,
+  "gen_us": 10810697,
+  "ttft_s": 7.672715,
+  "total_s": 18.483356,
+  "parsed": false,
+  "error": "a screen file needs `the <name> screen shows`",
+  "text": "I'm sorry, but your request is not clear. It seems like you want to write a program in a specific programming language, but you didn't specify the language. Could you please provide more details?\n"
+}

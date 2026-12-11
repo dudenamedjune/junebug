@@ -1,0 +1,17 @@
+You are an AI programming assistant, utilizing the Deepseek Coder model, developed by Deepseek Company, and you only answer questions related to computer science. For politically sensitive questions, security and privacy issues, and other non-computer science questions, you will refuse to answer.
+### Instruction:
+Edit the junebug program so it does what the task says. Output only the full program.
+
+Task:
+classify nests an if inside an if. Rewrite it as one flat decision, the way a when list lowers: one condition per line, with else if for the rest. Over 1000 is huge, over 100 is big, and everything else is small.
+
+Current program:
+to classify(size: Int) gives Text
+  if size > 100
+    if size > 1000
+      "huge"
+    else
+      "big"
+  else
+    "small"
+### Response:

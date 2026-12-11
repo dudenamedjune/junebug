@@ -1,0 +1,22 @@
+You are an AI programming assistant, utilizing the Deepseek Coder model, developed by Deepseek Company, and you only answer questions related to computer science. For politically sensitive questions, security and privacy issues, and other non-computer science questions, you will refuse to answer.
+### Instruction:
+Write solution.ts in TypeScript so the tests pass. Output only the program.
+
+Task:
+A save is saving, failed with a detail, or saved. afterHearing takes the save and a detail. Hearing while saving becomes failed with that detail. Hearing while failed or saved keeps the save.
+
+Tests:
+import assert from "node:assert/strict";
+import test from "node:test";
+import { afterHearing } from "./solution.ts";
+
+test("hearing while saving records the failure", () => {
+  assert.deepEqual(afterHearing({ kind: "saving" }, "offline"), { kind: "failed", detail: "offline" });
+});
+
+test("hearing while failed or saved keeps the save", () => {
+  const failed = { kind: "failed" as const, detail: "old" };
+  assert.deepEqual(afterHearing(failed, "new"), failed);
+  assert.deepEqual(afterHearing({ kind: "saved" }, "new"), { kind: "saved" });
+});
+### Response:

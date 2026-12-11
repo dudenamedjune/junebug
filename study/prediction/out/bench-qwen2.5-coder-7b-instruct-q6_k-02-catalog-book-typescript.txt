@@ -1,0 +1,3 @@
+function titles(): string[] {
+  return ["book1", "book2", "book3", "book4", "moss"];
+}

@@ -1,0 +1,8 @@
+Here is the solution in TypeScript:
+```
+function classify(n: number): string {
+  if (n > 1000) return "huge";
+  else if (n > 100) return "big";
+  else return "small";
+}
+```

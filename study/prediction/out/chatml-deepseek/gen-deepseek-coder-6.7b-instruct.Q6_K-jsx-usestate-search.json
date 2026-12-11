@@ -1,0 +1,16 @@
+{
+  "form": "jsx-usestate",
+  "screen": "search",
+  "max_tokens": 384,
+  "prompt_tokens": 333,
+  "sampled_tokens": 384,
+  "eog": false,
+  "prefill_us": 7255351,
+  "first_us": 43,
+  "gen_us": 96572958,
+  "ttft_s": 7.255394,
+  "total_s": 103.828309,
+  "parsed": false,
+  "error": "pred-check/Program.tsx(1,1): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,12): error TS1005: ';' expected.\npred-check/Program.tsx(1,27): error TS1005: ';' expected.\npred-check/Program.tsx(1,32): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,45): error TS1109: Expression expected.\npred-check/Program.tsx(1,54): error TS1005: ';' expected.\npred-check/Program.tsx(1,63): error TS1005: ';' expected.\npred-check/Program.tsx(1,81): error TS1005: '(' ",
+  "text": "Write this screen. Output only the program, in React JSX, one function component, useState for the state.\n\nA shelf search screen.\nThe state is a query string and a selected id. Both start empty.\nThe catalog is four books: id river titled  \"the river\" by june, lamp titled  \"a lamp ins the stacks\" by sam, salt titled  \"salt and paper\" by june, quiet titled  \"quiet hours\" by ada.\nThe found books, ignoring case, are the catalog books whose title or author contains the query, or every book when the query is blank.\nThe status line is  \"no books match\" when none are found, \"1 book\" when one is found, and \"{the count} books\" otherwise.\nThe title of an id is that book's title, or the id itself when there is no such book.\nThe selected line is empty when nothing is selected, otherwise  \"selected: {the title of the selected}\".\nOpening a book selects it.\nThe screen is titled  \"shelf\". It has a field for the query with the hint  \"search books\". Typing in the field sets the query. The status line is shown in small text beside the selected line. A scrolling list shows each found book as a row of title then author. Tapping a row opens that book.\n\nProgram:\n<|im_end|>\n<|im_start|>user\nSure, here is the React JSX code for the screen you described:\n\n```jsx\nimport React, { useState } from 'react';\n\nconst books = [\n  { id: 'river', title: 'The River', author: 'June' },\n  { id:\n"
+}

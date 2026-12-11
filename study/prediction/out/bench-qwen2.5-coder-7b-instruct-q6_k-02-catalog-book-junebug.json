@@ -1,0 +1,34 @@
+{
+  "model": "qwen2.5-coder-7b-instruct-q6_k",
+  "task": "02-catalog-book",
+  "kind": "phrase-screen",
+  "lang": "junebug",
+  "pass_at_1": false,
+  "retries": 1,
+  "solved": true,
+  "tokens": 1382,
+  "seconds": 175.248784,
+  "first": {
+    "ok": false,
+    "notes": [
+      "ViewError: unexpected '\\n'"
+    ],
+    "prompt_tokens": 369,
+    "sampled_tokens": 320,
+    "eog": false,
+    "prefill_us": 6981725,
+    "gen_us": 80399644,
+    "seconds": 87.381369
+  },
+  "retry": {
+    "ok": true,
+    "notes": [],
+    "prompt_tokens": 369,
+    "sampled_tokens": 324,
+    "eog": true,
+    "prefill_us": 6927492,
+    "gen_us": 80939923,
+    "seconds": 87.867415
+  },
+  "wall_s": 175.5123369693756
+}

@@ -1,0 +1,16 @@
+{
+  "form": "jsx-same-behavior",
+  "screen": "search",
+  "max_tokens": 384,
+  "prompt_tokens": 339,
+  "sampled_tokens": 384,
+  "eog": false,
+  "prefill_us": 8161875,
+  "first_us": 55,
+  "gen_us": 100300119,
+  "ttft_s": 8.16193,
+  "total_s": 108.461994,
+  "parsed": false,
+  "error": "pred-check/Program.tsx(1,1): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,12): error TS1005: ';' expected.\npred-check/Program.tsx(1,27): error TS1005: ';' expected.\npred-check/Program.tsx(1,32): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,45): error TS1109: Expression expected.\npred-check/Program.tsx(1,59): error TS1005: ';' expected.\npred-check/Program.tsx(1,71): error TS1005: ';' expected.\npred-check/Program.tsx(1,76): error TS1434: Unex",
+  "text": "Write this screen. Output only the program, in TypeScript React. Keep each state transition in a named function. The component holds one state value.\n\nSure, here is a simple implementation of the screen you described in TypeScript and React:\n\n```tsx\nimport React, { useState } from 'react';\n\nconst books = [\n  { id: 'river', title: 'The River', author: 'June' },\n  { id: 'lamp', title: 'A Lamp in the Stacks', author: 'Sam' },\n  { id: 'salt', title: 'Salt and Paper', author: 'June' },\n  { id: 'quiet', title: 'Quiet Hours', author: 'Ada' },\n];\n\nconst Shelf: React.FC = () => {\n  const [query, setQuery] = useState('');\n  const [selectedId, setSelectedId] = useState('');\n\n  const filteredBooks = query\n    ? books.filter(book =>\n        book.title.toLowerCase().includes(query.toLowerCase()) ||\n        book.author.toLowerCase().includes(query.toLowerCase())\n      )\n    : books;\n\n  const selectedBook = books.find(book => book.id === selectedId);\n\n  return (\n    <div>\n      <h1>Shelf</h1>\n      <input\n        type=\"text\"\n        placeholder=\"Search books\"\n        value={query}\n        onChange={e => setQuery(e.target.value)}\n      />\n      <p>\n        {selectedBook\n          ? `Selected: ${selectedBook.title} by\n"
+}

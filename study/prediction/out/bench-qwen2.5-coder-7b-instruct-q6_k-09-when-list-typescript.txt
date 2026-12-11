@@ -1,0 +1,5 @@
+function classify(n: number): string {
+  if (n > 1000) return "huge";
+  if (n > 100) return "big";
+  return "small";
+}

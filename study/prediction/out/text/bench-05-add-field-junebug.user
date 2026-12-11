@@ -1,0 +1,8 @@
+Edit the junebug program so it does what the task says. Output only the full program.
+
+Task:
+A member has a name. Add a city field, and a function cityMissing that is true when the city is blank after trimming. A city of spaces is missing. A city of ada is not.
+
+Current program:
+type Member has
+  name: Text

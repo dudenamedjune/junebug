@@ -1,0 +1,21 @@
+You are an AI programming assistant, utilizing the Deepseek Coder model, developed by Deepseek Company, and you only answer questions related to computer science. For politically sensitive questions, security and privacy issues, and other non-computer science questions, you will refuse to answer.
+### Instruction:
+Write solution.ts in TypeScript so the tests pass. Output only the program.
+
+Task:
+label matches on a save. The failed case is missing, so a failure has no text. Add the failed case and give back its detail. saving stays "saving" and saved stays "saved".
+
+Tests:
+import assert from "node:assert/strict";
+import test from "node:test";
+import { label } from "./solution.ts";
+
+test("a failure shows its detail", () => {
+  assert.equal(label({ kind: "failed", detail: "offline" }), "offline");
+});
+
+test("saving and saved keep their words", () => {
+  assert.equal(label({ kind: "saving" }), "saving");
+  assert.equal(label({ kind: "saved" }), "saved");
+});
+### Response:

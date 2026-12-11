@@ -1,0 +1,651 @@
+[
+  {
+    "model": "qwen2.5-coder-7b-instruct-q6_k",
+    "task": "01-status-sentence",
+    "kind": "phrase-screen",
+    "lang": "junebug",
+    "pass_at_1": true,
+    "retries": 0,
+    "solved": true,
+    "tokens": 696,
+    "seconds": 87.025621,
+    "first": {
+      "ok": true,
+      "notes": [],
+      "prompt_tokens": 381,
+      "sampled_tokens": 315,
+      "eog": true,
+      "prefill_us": 7920263,
+      "gen_us": 79105358,
+      "seconds": 87.025621
+    },
+    "retry": null,
+    "wall_s": 87.28723096847534
+  },
+  {
+    "model": "qwen2.5-coder-7b-instruct-q6_k",
+    "task": "01-status-sentence",
+    "kind": "phrase-screen",
+    "lang": "typescript",
+    "pass_at_1": false,
+    "retries": 1,
+    "solved": false,
+    "tokens": 562,
+    "seconds": 39.61134,
+    "first": {
+      "ok": false,
+      "notes": [
+        "solution.test.ts failed: lution.test.ts:16:16)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 344.926939\n"
+      ],
+      "prompt_tokens": 220,
+      "sampled_tokens": 61,
+      "eog": true,
+      "prefill_us": 4802132,
+      "gen_us": 14887929,
+      "seconds": 19.690061
+    },
+    "retry": {
+      "ok": false,
+      "notes": [
+        "solution.test.ts failed: lution.test.ts:16:16)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 140.146014\n"
+      ],
+      "prompt_tokens": 220,
+      "sampled_tokens": 61,
+      "eog": true,
+      "prefill_us": 4614334,
+      "gen_us": 15306945,
+      "seconds": 19.921279
+    },
+    "wall_s": 40.46360111236572
+  },
+  {
+    "model": "qwen2.5-coder-7b-instruct-q6_k",
+    "task": "02-catalog-book",
+    "kind": "phrase-screen",
+    "lang": "junebug",
+    "pass_at_1": false,
+    "retries": 1,
+    "solved": true,
+    "tokens": 1382,
+    "seconds": 175.248784,
+    "first": {
+      "ok": false,
+      "notes": [
+        "ViewError: unexpected '\\n'"
+      ],
+      "prompt_tokens": 369,
+      "sampled_tokens": 320,
+      "eog": false,
+      "prefill_us": 6981725,
+      "gen_us": 80399644,
+      "seconds": 87.381369
+    },
+    "retry": {
+      "ok": true,
+      "notes": [],
+      "prompt_tokens": 369,
+      "sampled_tokens": 324,
+      "eog": true,
+      "prefill_us": 6927492,
+      "gen_us": 80939923,
+      "seconds": 87.867415
+    },
+    "wall_s": 175.5123369693756
+  },
+  {
+    "model": "qwen2.5-coder-7b-instruct-q6_k",
+    "task": "02-catalog-book",
+    "kind": "phrase-screen",
+    "lang": "typescript",
+    "pass_at_1": false,
+    "retries": 1,
+    "solved": false,
+    "tokens": 441,
+    "seconds": 26.318025,
+    "first": {
+      "ok": false,
+      "notes": [
+        "solution.test.ts failed: jcp-0003/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:8933:7)\n    process.env.NODE_ENV.exports.renderToStaticMarkup (/agent/repos/junebug/spikes/jcp-0003/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:10426:14)\n    TestContext.<anonymous> (/agent/repos/junebug/study/prediction/out/submit/02-catalog-book/typescript/solution.test.ts:12:16)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 582.679522\n"
+      ],
+      "prompt_tokens": 181,
+      "sampled_tokens": 33,
+      "eog": true,
+      "prefill_us": 3561049,
+      "gen_us": 8014625,
+      "seconds": 11.575674
+    },
+    "retry": {
+      "ok": false,
+      "notes": [
+        "solution.test.ts failed: jcp-0003/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:8933:7)\n    process.env.NODE_ENV.exports.renderToStaticMarkup (/agent/repos/junebug/spikes/jcp-0003/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:10426:14)\n    TestContext.<anonymous> (/agent/repos/junebug/study/prediction/out/submit/02-catalog-book/typescript/solution.test.ts:12:16)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 183.851325\n"
+      ],
+      "prompt_tokens": 181,
+      "sampled_tokens": 46,
+      "eog": true,
+      "prefill_us": 3597634,
+      "gen_us": 11144717,
+      "seconds": 14.742351
+    },
+    "wall_s": 27.401752471923828
+  },
+  {
+    "model": "qwen2.5-coder-7b-instruct-q6_k",
+    "task": "03-retry-start",
+    "kind": "phrase-screen",
+    "lang": "junebug",
+    "pass_at_1": false,
+    "retries": 1,
+    "solved": true,
+    "tokens": 1540,
+    "seconds": 188.066308,
+    "first": {
+      "ok": false,
+      "notes": [
+        "ViewError: unexpected ''"
+      ],
+      "prompt_tokens": 426,
+      "sampled_tokens": 320,
+      "eog": false,
+      "prefill_us": 7864002,
+      "gen_us": 79593786,
+      "seconds": 87.457788
+    },
+    "retry": {
+      "ok": true,
+      "notes": [],
+      "prompt_tokens": 426,
+      "sampled_tokens": 368,
+      "eog": true,
+      "prefill_us": 7749705,
+      "gen_us": 92858815,
+      "seconds": 100.60852
+    },
+    "wall_s": 188.33887147903442
+  },
+  {
+    "model": "qwen2.5-coder-7b-instruct-q6_k",
+    "task": "03-retry-start",
+    "kind": "phrase-screen",
+    "lang": "typescript",
+    "pass_at_1": false,
+    "retries": 1,
+    "solved": false,
+    "tokens": 246,
+    "seconds": 13.489823000000001,
+    "first": {
+      "ok": false,
+      "notes": [
+        "solution.test.ts failed: ame: 'TypeError'\n  stack: |-\n    TestContext.<anonymous> (/agent/repos/junebug/study/prediction/out/submit/03-retry-start/typescript/solution.test.ts:6:16)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 162.601835\n"
+      ],
+      "prompt_tokens": 107,
+      "sampled_tokens": 16,
+      "eog": true,
+      "prefill_us": 2746845,
+      "gen_us": 4048786,
+      "seconds": 6.795631
+    },
+    "retry": {
+      "ok": false,
+      "notes": [
+        "solution.test.ts failed: name: 'TypeError'\n  stack: |-\n    TestContext.<anonymous> (/agent/repos/junebug/study/prediction/out/submit/03-retry-start/typescript/solution.test.ts:6:16)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 91.961766\n"
+      ],
+      "prompt_tokens": 107,
+      "sampled_tokens": 16,
+      "eog": true,
+      "prefill_us": 2668137,
+      "gen_us": 4026055,
+      "seconds": 6.694192
+    },
+    "wall_s": 14.067286252975464
+  },
+  {
+    "model": "qwen2.5-coder-7b-instruct-q6_k",
+    "task": "04-field-hint",
+    "kind": "phrase-screen",
+    "lang": "junebug",
+    "pass_at_1": true,
+    "retries": 0,
+    "solved": true,
+    "tokens": 681,
+    "seconds": 87.963874,
+    "first": {
+      "ok": true,
+      "notes": [],
+      "prompt_tokens": 366,
+      "sampled_tokens": 315,
+      "eog": true,
+      "prefill_us": 7108920,
+      "gen_us": 80854954,
+      "seconds": 87.963874
+    },
+    "retry": null,
+    "wall_s": 88.11191701889038
+  },
+  {
+    "model": "qwen2.5-coder-7b-instruct-q6_k",
+    "task": "04-field-hint",
+    "kind": "phrase-screen",
+    "lang": "typescript",
+    "pass_at_1": true,
+    "retries": 0,
+    "solved": true,
+    "tokens": 184,
+    "seconds": 8.318269,
+    "first": {
+      "ok": true,
+      "notes": [],
+      "prompt_tokens": 165,
+      "sampled_tokens": 19,
+      "eog": true,
+      "prefill_us": 3597624,
+      "gen_us": 4720645,
+      "seconds": 8.318269
+    },
+    "retry": null,
+    "wall_s": 8.742515563964844
+  },
+  {
+    "model": "qwen2.5-coder-7b-instruct-q6_k",
+    "task": "05-add-field",
+    "kind": "core",
+    "lang": "junebug",
+    "pass_at_1": false,
+    "retries": 1,
+    "solved": false,
+    "tokens": 236,
+    "seconds": 21.978220999999998,
+    "first": {
+      "ok": false,
+      "notes": [
+        "parse: `=` is another language's spelling"
+      ],
+      "prompt_tokens": 83,
+      "sampled_tokens": 35,
+      "eog": true,
+      "prefill_us": 2225684,
+      "gen_us": 8625439,
+      "seconds": 10.851123
+    },
+    "retry": {
+      "ok": false,
+      "notes": [
+        "parse: `=` is another language's spelling"
+      ],
+      "prompt_tokens": 83,
+      "sampled_tokens": 35,
+      "eog": true,
+      "prefill_us": 2296594,
+      "gen_us": 8830504,
+      "seconds": 11.127098
+    },
+    "wall_s": 22.038158178329468
+  },
+  {
+    "model": "qwen2.5-coder-7b-instruct-q6_k",
+    "task": "05-add-field",
+    "kind": "core",
+    "lang": "typescript",
+    "pass_at_1": false,
+    "retries": 1,
+    "solved": false,
+    "tokens": 318,
+    "seconds": 17.518173,
+    "first": {
+      "ok": false,
+      "notes": [
+        "solution.test.ts failed: solution.test.ts:10:16)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 139.2112\n"
+      ],
+      "prompt_tokens": 138,
+      "sampled_tokens": 21,
+      "eog": true,
+      "prefill_us": 3502686,
+      "gen_us": 5316208,
+      "seconds": 8.818894
+    },
+    "retry": {
+      "ok": false,
+      "notes": [
+        "solution.test.ts failed: olution.test.ts:10:16)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 87.370352\n"
+      ],
+      "prompt_tokens": 138,
+      "sampled_tokens": 21,
+      "eog": true,
+      "prefill_us": 3488347,
+      "gen_us": 5210932,
+      "seconds": 8.699279
+    },
+    "wall_s": 18.01214838027954
+  },
+  {
+    "model": "qwen2.5-coder-7b-instruct-q6_k",
+    "task": "06-fix-case",
+    "kind": "core",
+    "lang": "junebug",
+    "pass_at_1": true,
+    "retries": 0,
+    "solved": true,
+    "tokens": 171,
+    "seconds": 16.517123,
+    "first": {
+      "ok": true,
+      "notes": [],
+      "prompt_tokens": 116,
+      "sampled_tokens": 55,
+      "eog": true,
+      "prefill_us": 2529925,
+      "gen_us": 13987198,
+      "seconds": 16.517123
+    },
+    "retry": null,
+    "wall_s": 16.628365755081177
+  },
+  {
+    "model": "qwen2.5-coder-7b-instruct-q6_k",
+    "task": "06-fix-case",
+    "kind": "core",
+    "lang": "typescript",
+    "pass_at_1": false,
+    "retries": 1,
+    "solved": false,
+    "tokens": 494,
+    "seconds": 47.292151,
+    "first": {
+      "ok": false,
+      "notes": [
+        "solution.test.ts failed: lution.test.ts:10:16)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 138.981927\n"
+      ],
+      "prompt_tokens": 165,
+      "sampled_tokens": 81,
+      "eog": true,
+      "prefill_us": 3710171,
+      "gen_us": 19976726,
+      "seconds": 23.686897
+    },
+    "retry": {
+      "ok": false,
+      "notes": [
+        "solution.test.ts failed: lution.test.ts:10:16)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 129.035064\n"
+      ],
+      "prompt_tokens": 165,
+      "sampled_tokens": 83,
+      "eog": true,
+      "prefill_us": 3561968,
+      "gen_us": 20043286,
+      "seconds": 23.605254
+    },
+    "wall_s": 47.79470467567444
+  },
+  {
+    "model": "qwen2.5-coder-7b-instruct-q6_k",
+    "task": "07-list-filter",
+    "kind": "core",
+    "lang": "junebug",
+    "pass_at_1": false,
+    "retries": 1,
+    "solved": false,
+    "tokens": 350,
+    "seconds": 56.022221,
+    "first": {
+      "ok": false,
+      "notes": [
+        "parse: `==` is another language's spelling"
+      ],
+      "prompt_tokens": 71,
+      "sampled_tokens": 104,
+      "eog": true,
+      "prefill_us": 2220119,
+      "gen_us": 26125075,
+      "seconds": 28.345194
+    },
+    "retry": {
+      "ok": false,
+      "notes": [
+        "parse: `==` is another language's spelling"
+      ],
+      "prompt_tokens": 71,
+      "sampled_tokens": 104,
+      "eog": true,
+      "prefill_us": 2210134,
+      "gen_us": 25466893,
+      "seconds": 27.677027
+    },
+    "wall_s": 56.12627148628235
+  },
+  {
+    "model": "qwen2.5-coder-7b-instruct-q6_k",
+    "task": "07-list-filter",
+    "kind": "core",
+    "lang": "typescript",
+    "pass_at_1": false,
+    "retries": 1,
+    "solved": false,
+    "tokens": 476,
+    "seconds": 38.659217,
+    "first": {
+      "ok": false,
+      "notes": [
+        "solution.test.ts failed: lution.test.ts:12:16)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 145.859952\n"
+      ],
+      "prompt_tokens": 174,
+      "sampled_tokens": 64,
+      "eog": true,
+      "prefill_us": 3523493,
+      "gen_us": 15509541,
+      "seconds": 19.033034
+    },
+    "retry": {
+      "ok": false,
+      "notes": [
+        "solution.test.ts failed: olution.test.ts:12:16)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 82.823652\n"
+      ],
+      "prompt_tokens": 174,
+      "sampled_tokens": 64,
+      "eog": true,
+      "prefill_us": 4117623,
+      "gen_us": 15508560,
+      "seconds": 19.626183
+    },
+    "wall_s": 39.14637851715088
+  },
+  {
+    "model": "qwen2.5-coder-7b-instruct-q6_k",
+    "task": "08-effect-error",
+    "kind": "core",
+    "lang": "junebug",
+    "pass_at_1": false,
+    "retries": 1,
+    "solved": false,
+    "tokens": 298,
+    "seconds": 35.194466,
+    "first": {
+      "ok": false,
+      "notes": [
+        "parse: `=` is another language's spelling"
+      ],
+      "prompt_tokens": 86,
+      "sampled_tokens": 63,
+      "eog": true,
+      "prefill_us": 2192091,
+      "gen_us": 15295801,
+      "seconds": 17.487892
+    },
+    "retry": {
+      "ok": false,
+      "notes": [
+        "parse: `=` is another language's spelling"
+      ],
+      "prompt_tokens": 86,
+      "sampled_tokens": 63,
+      "eog": true,
+      "prefill_us": 2207817,
+      "gen_us": 15498757,
+      "seconds": 17.706574
+    },
+    "wall_s": 35.27064871788025
+  },
+  {
+    "model": "qwen2.5-coder-7b-instruct-q6_k",
+    "task": "08-effect-error",
+    "kind": "core",
+    "lang": "typescript",
+    "pass_at_1": false,
+    "retries": 1,
+    "solved": false,
+    "tokens": 568,
+    "seconds": 45.996502,
+    "first": {
+      "ok": false,
+      "notes": [
+        "solution.test.ts failed: lution.test.ts:11:20)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 150.408854\n"
+      ],
+      "prompt_tokens": 210,
+      "sampled_tokens": 74,
+      "eog": true,
+      "prefill_us": 4551197,
+      "gen_us": 18591025,
+      "seconds": 23.142222
+    },
+    "retry": {
+      "ok": false,
+      "notes": [
+        "solution.test.ts failed: olution.test.ts:11:20)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 85.257742\n"
+      ],
+      "prompt_tokens": 210,
+      "sampled_tokens": 74,
+      "eog": true,
+      "prefill_us": 4545210,
+      "gen_us": 18309070,
+      "seconds": 22.85428
+    },
+    "wall_s": 46.52686071395874
+  },
+  {
+    "model": "qwen2.5-coder-7b-instruct-q6_k",
+    "task": "09-when-list",
+    "kind": "core",
+    "lang": "junebug",
+    "pass_at_1": true,
+    "retries": 0,
+    "solved": true,
+    "tokens": 186,
+    "seconds": 16.049764,
+    "first": {
+      "ok": true,
+      "notes": [],
+      "prompt_tokens": 136,
+      "sampled_tokens": 50,
+      "eog": true,
+      "prefill_us": 3492427,
+      "gen_us": 12557337,
+      "seconds": 16.049764
+    },
+    "retry": null,
+    "wall_s": 16.22082757949829
+  },
+  {
+    "model": "qwen2.5-coder-7b-instruct-q6_k",
+    "task": "09-when-list",
+    "kind": "core",
+    "lang": "typescript",
+    "pass_at_1": false,
+    "retries": 1,
+    "solved": false,
+    "tokens": 418,
+    "seconds": 31.055944,
+    "first": {
+      "ok": false,
+      "notes": [
+        "solution.test.ts failed:  name: 'TypeError'\n  stack: |-\n    TestContext.<anonymous> (/agent/repos/junebug/study/prediction/out/submit/09-when-list/typescript/solution.test.ts:6:16)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 146.831597\n"
+      ],
+      "prompt_tokens": 162,
+      "sampled_tokens": 47,
+      "eog": true,
+      "prefill_us": 3737199,
+      "gen_us": 11875730,
+      "seconds": 15.612929
+    },
+    "retry": {
+      "ok": false,
+      "notes": [
+        "solution.test.ts failed: \n  name: 'TypeError'\n  stack: |-\n    TestContext.<anonymous> (/agent/repos/junebug/study/prediction/out/submit/09-when-list/typescript/solution.test.ts:6:16)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 88.90369\n"
+      ],
+      "prompt_tokens": 162,
+      "sampled_tokens": 47,
+      "eog": true,
+      "prefill_us": 3801677,
+      "gen_us": 11641338,
+      "seconds": 15.443015
+    },
+    "wall_s": 31.61237406730652
+  },
+  {
+    "model": "qwen2.5-coder-7b-instruct-q6_k",
+    "task": "10-email-pair",
+    "kind": "phrase-screen",
+    "lang": "junebug",
+    "pass_at_1": false,
+    "retries": 1,
+    "solved": true,
+    "tokens": 1439,
+    "seconds": 177.781846,
+    "first": {
+      "ok": false,
+      "notes": [
+        "ViewError: unterminated text"
+      ],
+      "prompt_tokens": 396,
+      "sampled_tokens": 320,
+      "eog": false,
+      "prefill_us": 7890481,
+      "gen_us": 79827884,
+      "seconds": 87.718365
+    },
+    "retry": {
+      "ok": true,
+      "notes": [],
+      "prompt_tokens": 396,
+      "sampled_tokens": 327,
+      "eog": true,
+      "prefill_us": 7956183,
+      "gen_us": 82107298,
+      "seconds": 90.063481
+    },
+    "wall_s": 178.05951499938965
+  },
+  {
+    "model": "qwen2.5-coder-7b-instruct-q6_k",
+    "task": "10-email-pair",
+    "kind": "phrase-screen",
+    "lang": "typescript",
+    "pass_at_1": false,
+    "retries": 1,
+    "solved": false,
+    "tokens": 620,
+    "seconds": 42.255007,
+    "first": {
+      "ok": false,
+      "notes": [
+        "solution.test.ts failed: es/jcp-0003/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:8933:7)\n    process.env.NODE_ENV.exports.renderToStaticMarkup (/agent/repos/junebug/spikes/jcp-0003/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:10426:14)\n    TestContext.<anonymous> (/agent/repos/junebug/study/prediction/out/submit/10-email-pair/typescript/solution.test.ts:17:16)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 213.73394\n"
+      ],
+      "prompt_tokens": 244,
+      "sampled_tokens": 66,
+      "eog": true,
+      "prefill_us": 4893093,
+      "gen_us": 16370717,
+      "seconds": 21.26381
+    },
+    "retry": {
+      "ok": false,
+      "notes": [
+        "solution.test.ts failed: s/jcp-0003/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:8933:7)\n    process.env.NODE_ENV.exports.renderToStaticMarkup (/agent/repos/junebug/spikes/jcp-0003/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:10426:14)\n    TestContext.<anonymous> (/agent/repos/junebug/study/prediction/out/submit/10-email-pair/typescript/solution.test.ts:17:16)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 137.169563\n"
+      ],
+      "prompt_tokens": 244,
+      "sampled_tokens": 66,
+      "eog": true,
+      "prefill_us": 5211677,
+      "gen_us": 15779520,
+      "seconds": 20.991197
+    },
+    "wall_s": 42.9671630859375
+  }
+]

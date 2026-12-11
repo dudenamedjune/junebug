@@ -1,0 +1,12 @@
+[package]
+name = "forced"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tree-sitter = "=0.24.7"
+tree-sitter-typescript = "=0.23.2"
+# 0.1.8+ needs edition 2024. This toolchain is Rust 1.83.
+tree-sitter-language = "=0.1.7"

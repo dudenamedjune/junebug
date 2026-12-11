@@ -1,0 +1,36 @@
+{
+  "model": "Meta-Llama-3-8B-Instruct-Q6_K",
+  "task": "01-status-sentence",
+  "kind": "phrase-screen",
+  "lang": "junebug",
+  "pass_at_1": false,
+  "retries": 1,
+  "solved": false,
+  "tokens": 1398,
+  "seconds": 185.05576100000002,
+  "first": {
+    "ok": false,
+    "notes": [
+      "LogicError: unexpected 'H'"
+    ],
+    "prompt_tokens": 382,
+    "sampled_tokens": 317,
+    "eog": true,
+    "prefill_us": 8216450,
+    "gen_us": 84218889,
+    "seconds": 92.435339
+  },
+  "retry": {
+    "ok": false,
+    "notes": [
+      "LogicError: unexpected 'H'"
+    ],
+    "prompt_tokens": 382,
+    "sampled_tokens": 317,
+    "eog": true,
+    "prefill_us": 8023974,
+    "gen_us": 84596448,
+    "seconds": 92.620422
+  },
+  "wall_s": 185.3053059577942
+}

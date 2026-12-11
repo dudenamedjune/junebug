@@ -1,0 +1,16 @@
+{
+  "form": "jsx-usestate",
+  "screen": "join",
+  "max_tokens": 384,
+  "prompt_tokens": 374,
+  "sampled_tokens": 384,
+  "eog": false,
+  "prefill_us": 7088495,
+  "first_us": 71,
+  "gen_us": 96689239,
+  "ttft_s": 7.088566,
+  "total_s": 103.777734,
+  "parsed": false,
+  "error": "pred-check/Program.tsx(1,1): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,6): error TS1228: A type predicate is only allowed in return type position for functions and methods.\npred-check/Program.tsx(1,9): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,11): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,18): error TS1434: Unexpected keyword or identifier.\npred-check/Program.tsx(1,24): error TS1434: Unexpected keyword ",
+  "text": "Here is a simple React component that implements the form you described:\n\n```jsx\nimport React, { useState } from 'react';\n\nconst JoinForm = () => {\n  const [name, setName] = useState('');\n  const [email, setEmail] = useState('');\n  const [news, setNews] = useState(false);\n  const [submitted, setSubmitted] = useState(false);\n  const [nameError, setNameError] = useState('');\n  const [emailError, setEmailError] = useState('');\n\n  const validateEmail = (email) => {\n    const re = /^[\\w-]+(\\.[\\w-]+)*@([\\w-]+\\.)+[a-zA-Z]{2,7}$/;\n    return re.test(email);\n  };\n\n  const handleSubmit = (event) => {\n    event.preventDefault();\n    setSubmitted(true);\n    if (name === '') {\n      setNameError('name is required');\n    } else if (!validateEmail(email)) {\n      setEmailError('email needs an @ and a dot');\n    } else {\n      // handle successful submission\n    }\n  };\n\n  return (\n    <div>\n      <h1>{submitted ? 'you are on the list' : 'join the shelf'}</h1>\n      {submitted && <p>{news ? 'we will write to you' : 'we will not write to you'}</p>}\n      <form onSubmit={handleSubmit}>\n        <label>\n          your name:\n          <input\n"
+}

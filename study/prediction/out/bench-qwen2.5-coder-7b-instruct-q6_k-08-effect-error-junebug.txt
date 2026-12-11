@@ -1,0 +1,11 @@
+type Save is one of
+  saving
+  saved
+  failed
+
+type Detail is string
+
+afterHearing : (Save, Detail) -> Save
+afterHearing (saving, detail) = failed detail
+afterHearing (saved, _) = saved
+afterHearing (failed _, _) = failed

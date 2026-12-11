@@ -1,0 +1,16 @@
+{
+  "form": "jsx-usestate",
+  "screen": "search",
+  "max_tokens": 365,
+  "prompt_tokens": 277,
+  "sampled_tokens": 365,
+  "eog": false,
+  "prefill_us": 5671703,
+  "first_us": 177,
+  "gen_us": 92928597,
+  "ttft_s": 5.67188,
+  "total_s": 98.6003,
+  "parsed": false,
+  "error": "pred-check/Program.tsx(34,6): error TS17008: JSX element 'div' has no corresponding closing tag.\npred-check/Program.tsx(46,8): error TS17008: JSX element 'ul' has no corresponding closing tag.\npred-check/Program.tsx(48,12): error TS17008: JSX element 'li' has no corresponding closing tag.\npred-check/Program.tsx(49,1): error TS1005: '</' expected.",
+  "text": "import React, { useState } from 'react';\n\nconst ShelfSearchScreen = () => {\n  const [query, setQuery] = useState('');\n  const [selectedId, setSelectedId] = useState('');\n\n  const catalog = [\n    { id: 'river', title: 'The River', author: 'June' },\n    { id: 'lamp', title: 'A Lamp in the Stacks', author: 'Sam' },\n    { id: 'salt', title: 'Salt and Paper', author: 'June' },\n    { id: 'quiet', title: 'Quiet Hours', author: 'Ada' }\n  ];\n\n  const foundBooks = query\n    ? catalog.filter(book =>\n        book.title.toLowerCase().includes(query.toLowerCase()) ||\n        book.author.toLowerCase().includes(query.toLowerCase())\n      )\n    : catalog;\n\n  const status = foundBooks.length === 0\n    ? 'no books match'\n    : foundBooks.length === 1\n    ? '1 book'\n    : `${foundBooks.length} books`;\n\n  const selectedTitle = selectedId ? foundBooks.find(book => book.id === selectedId)?.title : '';\n\n  const handleSelect = (id) => {\n    setSelectedId(id);\n  };\n\n  return (\n    <div>\n      <h1>shelf</h1>\n      <input\n        type=\"text\"\n        placeholder=\"search books\"\n        value={query}\n        onChange={(e) => setQuery(e.target.value)}\n      />\n      <div>\n        <span>{status}</span>\n        <span>{selectedTitle ? `selected: ${selectedTitle}` : ''}</span>\n      </div>\n      <ul>\n        {foundBooks.map(book => (\n          <li key={book.id} onClick={() => handleSelect(book.id)}>\n"
+}

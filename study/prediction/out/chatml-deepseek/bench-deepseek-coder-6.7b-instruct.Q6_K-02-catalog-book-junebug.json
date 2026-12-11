@@ -1,0 +1,36 @@
+{
+  "model": "deepseek-coder-6.7b-instruct.Q6_K",
+  "task": "02-catalog-book",
+  "kind": "phrase-screen",
+  "lang": "junebug",
+  "pass_at_1": false,
+  "retries": 1,
+  "solved": false,
+  "tokens": 1584,
+  "seconds": 211.720348,
+  "first": {
+    "ok": false,
+    "notes": [
+      "LogicError: unexpected 'T'"
+    ],
+    "prompt_tokens": 440,
+    "sampled_tokens": 320,
+    "eog": false,
+    "prefill_us": 7832169,
+    "gen_us": 81429654,
+    "seconds": 89.261823
+  },
+  "retry": {
+    "ok": false,
+    "notes": [
+      "LogicError: unexpected 'T'"
+    ],
+    "prompt_tokens": 440,
+    "sampled_tokens": 384,
+    "eog": false,
+    "prefill_us": 8068347,
+    "gen_us": 114390178,
+    "seconds": 122.458525
+  },
+  "wall_s": 519.9715020656586
+}

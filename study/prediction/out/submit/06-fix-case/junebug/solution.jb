@@ -1,0 +1,16 @@
+Here is the edited program:
+
+```pascal
+type Save is one of
+  saving
+  failed(detail: Text)
+  saved
+
+to label(state: Save) gives Text
+  match state
+    saving => "saving"
+    saved => "saved"
+    failed(detail) => detail
+```
+
+This program now includes a case for the `failed` state, which includes a `detail` field. The `label` function now returns the `detail` text when the state is `failed`.

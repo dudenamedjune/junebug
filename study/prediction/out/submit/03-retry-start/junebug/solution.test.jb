@@ -1,0 +1,5 @@
+to retryFrom() gives Text
+  "lamp"
+
+test "retrying starts from lamp"
+  expect(retryFrom(), "lamp")
