@@ -1,0 +1,1303 @@
+//! Lower a typed `jb-ir` module to LLVM IR text.
+
+use jb_ir::{Func, Module, Op, Span, Term, Ty, TypeBody, Value};
+use std::collections::BTreeMap;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Target {
+    X86_64PcLinuxGnu,
+    Wasm32Wasip1,
+}
+
+impl Target {
+    pub fn triple(self) -> &'static str {
+        match self {
+            Target::X86_64PcLinuxGnu => "x86_64-pc-linux-gnu",
+            Target::Wasm32Wasip1 => "wasm32-unknown-wasip1",
+        }
+    }
+
+    pub fn datalayout(self) -> &'static str {
+        match self {
+            Target::X86_64PcLinuxGnu => {
+                "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+            }
+            Target::Wasm32Wasip1 => "e-m:e-p:32:32-p10:8:8-p20:8:8-i64:64-n32:64-S128-ni:1:10:20",
+        }
+    }
+
+    /// Flag passed to clang. `wasm32-wasip1` is the name clang 18 accepts;
+    /// the LLVM triple it writes is `wasm32-unknown-wasip1`.
+    pub fn clang_target(self) -> &'static str {
+        match self {
+            Target::X86_64PcLinuxGnu => "x86_64-pc-linux-gnu",
+            Target::Wasm32Wasip1 => "wasm32-wasip1",
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CodegenError {
+    pub message: String,
+}
+
+impl std::fmt::Display for CodegenError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+fn err(message: impl Into<String>) -> CodegenError {
+    CodegenError {
+        message: message.into(),
+    }
+}
+
+pub fn emit_llvm(module: &Module, target: Target) -> Result<String, CodegenError> {
+    if !module.funcs.iter().any(|f| f.name == "main") {
+        return Err(err("module has no main"));
+    }
+    let mut cg = Cg::new(module, target);
+    let mut funcs = String::new();
+    for func in &module.funcs {
+        funcs.push_str(&cg.emit_func(func)?);
+        funcs.push('\n');
+    }
+    funcs.push_str(&emit_entry());
+    Ok(cg.finish(funcs))
+}
+
+struct Cg<'a> {
+    module: &'a Module,
+    target: Target,
+    strings: BTreeMap<Vec<u8>, String>,
+    texts: Vec<(String, usize, String)>,
+    needed: BTreeMap<&'static str, &'static str>,
+    intrinsics: BTreeMap<&'static str, ()>,
+}
+
+struct FnEmit {
+    prelude: String,
+    body: String,
+    tmp: u32,
+    label: u32,
+    scratch: Option<String>,
+}
+
+const DECLARES: &[(&str, &str)] = &[
+    (
+        "jb_rt_panic",
+        "declare void @jb_rt_panic(i32, ptr, i32, i32) noreturn",
+    ),
+    (
+        "jb_rt_panic_msg",
+        "declare void @jb_rt_panic_msg(ptr, i32, i32, ptr) noreturn",
+    ),
+    ("jb_rt_print", "declare void @jb_rt_print(ptr)"),
+    ("jb_rt_show", "declare void @jb_rt_show(ptr, ptr)"),
+    (
+        "jb_rt_text_concat",
+        "declare void @jb_rt_text_concat(ptr, ptr, ptr)",
+    ),
+    (
+        "jb_rt_text_words",
+        "declare void @jb_rt_text_words(ptr, ptr)",
+    ),
+    ("jb_rt_list_empty", "declare void @jb_rt_list_empty(ptr)"),
+    (
+        "jb_rt_list_push",
+        "declare void @jb_rt_list_push(ptr, ptr, ptr)",
+    ),
+    (
+        "jb_rt_list_concat",
+        "declare void @jb_rt_list_concat(ptr, ptr, ptr)",
+    ),
+    ("jb_rt_list_len", "declare void @jb_rt_list_len(ptr, ptr)"),
+    (
+        "jb_rt_list_get",
+        "declare void @jb_rt_list_get(ptr, ptr, ptr, ptr, i32, i32)",
+    ),
+    (
+        "jb_rt_list_join",
+        "declare void @jb_rt_list_join(ptr, ptr, ptr)",
+    ),
+    (
+        "jb_rt_list_reduce",
+        "declare void @jb_rt_list_reduce(ptr, ptr, ptr, ptr)",
+    ),
+    (
+        "jb_rt_list_filter",
+        "declare void @jb_rt_list_filter(ptr, ptr, ptr)",
+    ),
+    (
+        "jb_rt_list_map",
+        "declare void @jb_rt_list_map(ptr, ptr, ptr)",
+    ),
+    (
+        "jb_rt_list_sorted_by",
+        "declare void @jb_rt_list_sorted_by(ptr, ptr, ptr)",
+    ),
+    ("jb_rt_map_empty", "declare void @jb_rt_map_empty(ptr)"),
+    (
+        "jb_rt_map_set",
+        "declare void @jb_rt_map_set(ptr, ptr, ptr, ptr)",
+    ),
+    (
+        "jb_rt_map_get",
+        "declare void @jb_rt_map_get(ptr, ptr, ptr)",
+    ),
+    (
+        "jb_rt_map_remove",
+        "declare void @jb_rt_map_remove(ptr, ptr, ptr)",
+    ),
+    ("jb_rt_map_keys", "declare void @jb_rt_map_keys(ptr, ptr)"),
+    (
+        "jb_rt_map_values",
+        "declare void @jb_rt_map_values(ptr, ptr)",
+    ),
+    (
+        "jb_rt_map_entries",
+        "declare void @jb_rt_map_entries(ptr, ptr)",
+    ),
+    ("jb_rt_map_len", "declare void @jb_rt_map_len(ptr, ptr)"),
+    (
+        "jb_rt_map_contains",
+        "declare void @jb_rt_map_contains(ptr, ptr, ptr)",
+    ),
+    ("jb_rt_set_empty", "declare void @jb_rt_set_empty(ptr)"),
+    (
+        "jb_rt_set_add",
+        "declare void @jb_rt_set_add(ptr, ptr, ptr)",
+    ),
+    (
+        "jb_rt_set_remove",
+        "declare void @jb_rt_set_remove(ptr, ptr, ptr)",
+    ),
+    ("jb_rt_set_items", "declare void @jb_rt_set_items(ptr, ptr)"),
+    ("jb_rt_set_len", "declare void @jb_rt_set_len(ptr, ptr)"),
+    (
+        "jb_rt_set_contains",
+        "declare void @jb_rt_set_contains(ptr, ptr, ptr)",
+    ),
+    (
+        "jb_rt_record_new",
+        "declare void @jb_rt_record_new(ptr, i32, ptr)",
+    ),
+    (
+        "jb_rt_field_get",
+        "declare void @jb_rt_field_get(ptr, ptr, i32)",
+    ),
+    (
+        "jb_rt_record_with",
+        "declare void @jb_rt_record_with(ptr, ptr, i32, ptr)",
+    ),
+    (
+        "jb_rt_or_success",
+        "declare void @jb_rt_or_success(ptr, ptr)",
+    ),
+    ("jb_rt_or_nothing", "declare void @jb_rt_or_nothing(ptr)"),
+    (
+        "jb_rt_or_failure",
+        "declare void @jb_rt_or_failure(ptr, ptr)",
+    ),
+    (
+        "jb_rt_or_is_success",
+        "declare void @jb_rt_or_is_success(ptr, ptr)",
+    ),
+    (
+        "jb_rt_or_success_value",
+        "declare void @jb_rt_or_success_value(ptr, ptr)",
+    ),
+    (
+        "jb_rt_or_failure_value",
+        "declare void @jb_rt_or_failure_value(ptr, ptr)",
+    ),
+    ("jb_rt_cmp", "declare i32 @jb_rt_cmp(ptr, ptr)"),
+    (
+        "jb_fmod_trunc",
+        "declare double @jb_fmod_trunc(double, double)",
+    ),
+];
+
+impl<'a> Cg<'a> {
+    fn new(module: &'a Module, target: Target) -> Self {
+        Cg {
+            module,
+            target,
+            strings: BTreeMap::new(),
+            texts: Vec::new(),
+            needed: BTreeMap::new(),
+            intrinsics: BTreeMap::new(),
+        }
+    }
+
+    fn need(&mut self, name: &'static str) {
+        if let Some(decl) = DECLARES.iter().find(|(n, _)| *n == name) {
+            self.needed.insert(decl.0, decl.1);
+        }
+    }
+
+    fn cstr(&mut self, s: &str) -> String {
+        let bytes = s.as_bytes().to_vec();
+        if let Some(name) = self.strings.get(&bytes) {
+            return name.clone();
+        }
+        let name = format!("@c{}", self.strings.len());
+        self.strings.insert(bytes, name.clone());
+        name
+    }
+
+    fn text_global(&mut self, s: &str) -> String {
+        let bytes_name = self.cstr(s);
+        if let Some((name, _, _)) = self
+            .texts
+            .iter()
+            .find(|(_, len, b)| *len == s.len() && b == &bytes_name)
+        {
+            return name.clone();
+        }
+        let name = format!("@txt{}", self.texts.len());
+        self.texts.push((name.clone(), s.len(), bytes_name));
+        name
+    }
+
+    fn finish(&self, funcs: String) -> String {
+        let mut out = String::new();
+        out.push_str("; junebug llvm ir\n");
+        out.push_str(&format!("; module {}\n", self.module.name));
+        out.push_str(
+            "; checked int add, sub, mul, and neg use llvm.*.with.overflow.i64 and trap JB5001\n",
+        );
+        out.push_str("; checked int div traps JB5003 on a zero divisor and JB5001 on minimum Int divided by -1, then sdiv\n");
+        out.push_str("; checked int mod traps JB5003 on a zero divisor, yields 0 for minimum Int modulo -1, then srem\n");
+        out.push_str("; float ops are ieee binary64 with no fast-math flags\n");
+        out.push_str("; a nan result is stored as quiet nan 0x7ff8000000000000\n");
+        out.push_str(&format!(
+            "target datalayout = \"{}\"\n",
+            self.target.datalayout()
+        ));
+        out.push_str(&format!("target triple = \"{}\"\n\n", self.target.triple()));
+        out.push_str("%jb.val = type { i32, i64 }\n\n");
+        for decl in DECLARES {
+            if self.needed.contains_key(decl.0) {
+                out.push_str(decl.1);
+                out.push('\n');
+            }
+        }
+        for name in [
+            "llvm.sadd.with.overflow.i64",
+            "llvm.ssub.with.overflow.i64",
+            "llvm.smul.with.overflow.i64",
+        ] {
+            if self.intrinsics.contains_key(name) {
+                out.push_str(&format!("declare {{ i64, i1 }} @{name}(i64, i64)\n"));
+            }
+        }
+        out.push('\n');
+        let mut strings: Vec<_> = self.strings.iter().collect();
+        strings.sort_by_key(|(_, name)| *name);
+        for (bytes, name) in strings {
+            out.push_str(&format!(
+                "{name} = private unnamed_addr constant [{} x i8] c\"{}\", align 1\n",
+                bytes.len() + 1,
+                llvm_cstr(bytes)
+            ));
+        }
+        for (name, len, bytes_name) in &self.texts {
+            out.push_str(&format!(
+                "{name} = private constant {{ i64, ptr }} {{ i64 {len}, ptr {bytes_name} }}, align 8\n"
+            ));
+        }
+        out.push('\n');
+        out.push_str(&funcs);
+        out
+    }
+
+    fn emit_func(&mut self, func: &Func) -> Result<String, CodegenError> {
+        if func.blocks.is_empty() {
+            return Err(err(format!("fn {} has no blocks", func.name)));
+        }
+        if !func.blocks[0].params.is_empty() {
+            return Err(err(format!(
+                "fn {} entry block has parameters, which this backend does not lower",
+                func.name
+            )));
+        }
+        let mut fe = FnEmit {
+            prelude: String::new(),
+            body: String::new(),
+            tmp: 0,
+            label: 0,
+            scratch: None,
+        };
+        for i in 0..func.value_tys.len() {
+            fe.prelude
+                .push_str(&format!("  %v{i} = alloca %jb.val, align 8\n"));
+        }
+        for (i, _) in func.params.iter().enumerate() {
+            let ptr = fe.tmp();
+            let loaded = fe.tmp();
+            fe.body.push_str(&format!(
+                "  {ptr} = getelementptr inbounds %jb.val, ptr %args, i64 {i}\n"
+            ));
+            fe.body
+                .push_str(&format!("  {loaded} = load %jb.val, ptr {ptr}, align 8\n"));
+            fe.body
+                .push_str(&format!("  store %jb.val {loaded}, ptr %v{i}, align 8\n"));
+        }
+        fe.body.push_str("  br label %b0\n");
+        for (i, block) in func.blocks.iter().enumerate() {
+            fe.body.push_str(&format!("b{i}:\n"));
+            for inst in &block.insts {
+                self.emit_inst(&mut fe, func, inst)?;
+            }
+            self.emit_term(&mut fe, func, &block.term)?;
+        }
+        let mut out = String::new();
+        out.push_str(&format!(
+            "define void {}(ptr %out, ptr %args, i32 %argc) {{\n",
+            llvm_fn(&func.name)?
+        ));
+        out.push_str("entry:\n");
+        out.push_str(&fe.prelude);
+        if let Some(scratch) = &fe.scratch {
+            out.push_str(&format!("  {scratch} = alloca i64, align 8\n"));
+        }
+        out.push_str(&fe.body);
+        out.push_str("}\n");
+        Ok(out)
+    }
+
+    fn emit_inst(
+        &mut self,
+        fe: &mut FnEmit,
+        func: &Func,
+        inst: &jb_ir::Inst,
+    ) -> Result<(), CodegenError> {
+        let dst = inst.dst;
+        match &inst.op {
+            Op::ConstInt(n) => {
+                fe.store_imm(dst, 1, &i64_lit(*n));
+            }
+            Op::ConstFloat(bits) => {
+                fe.store_imm(dst, 2, &format!("u0x{bits:016x}"));
+            }
+            Op::ConstBool(b) => {
+                fe.store_imm(dst, 3, if *b { "1" } else { "0" });
+            }
+            Op::ConstText(s) => {
+                let g = self.text_global(s);
+                let p = fe.tmp();
+                fe.body
+                    .push_str(&format!("  {p} = ptrtoint ptr {g} to i64\n"));
+                fe.store_reg(dst, 4, &p);
+            }
+            Op::ConstNothing => fe.store_nothing(dst),
+            Op::IntAdd => self.overflow(
+                fe,
+                "llvm.sadd.with.overflow.i64",
+                dst,
+                &inst.args,
+                &inst.span,
+            )?,
+            Op::IntSub => self.overflow(
+                fe,
+                "llvm.ssub.with.overflow.i64",
+                dst,
+                &inst.args,
+                &inst.span,
+            )?,
+            Op::IntMul => self.overflow(
+                fe,
+                "llvm.smul.with.overflow.i64",
+                dst,
+                &inst.args,
+                &inst.span,
+            )?,
+            Op::IntNeg => self.neg(fe, dst, inst.args[0], &inst.span)?,
+            Op::IntDiv => self.div(fe, dst, &inst.args, &inst.span, false)?,
+            Op::IntMod => self.div(fe, dst, &inst.args, &inst.span, true)?,
+            Op::FloatAdd => self.fbinop(fe, "fadd", dst, &inst.args)?,
+            Op::FloatSub => self.fbinop(fe, "fsub", dst, &inst.args)?,
+            Op::FloatMul => self.fbinop(fe, "fmul", dst, &inst.args)?,
+            Op::FloatDiv => self.fbinop(fe, "fdiv", dst, &inst.args)?,
+            Op::FloatNeg => self.fneg(fe, dst, inst.args[0])?,
+            Op::FloatMod => self.fmod(fe, dst, &inst.args)?,
+            Op::CmpEq => self.cmp(fe, func, "eq", dst, &inst.args)?,
+            Op::CmpNe => self.cmp(fe, func, "ne", dst, &inst.args)?,
+            Op::CmpLt => self.cmp(fe, func, "lt", dst, &inst.args)?,
+            Op::CmpLe => self.cmp(fe, func, "le", dst, &inst.args)?,
+            Op::CmpGt => self.cmp(fe, func, "gt", dst, &inst.args)?,
+            Op::CmpGe => self.cmp(fe, func, "ge", dst, &inst.args)?,
+            Op::Not => {
+                let v = fe.load(inst.args[0]);
+                let bits = fe.payload(&v);
+                let n = fe.tmp();
+                fe.body.push_str(&format!("  {n} = xor i64 {bits}, 1\n"));
+                fe.store_reg(dst, 3, &n);
+            }
+            Op::TextConcat => {
+                self.need("jb_rt_text_concat");
+                fe.call_void(
+                    "jb_rt_text_concat",
+                    &format!(
+                        "ptr %v{}, ptr %v{}, ptr %v{}",
+                        dst.0, inst.args[0].0, inst.args[1].0
+                    ),
+                );
+            }
+            Op::Show => {
+                self.need("jb_rt_show");
+                fe.call_void(
+                    "jb_rt_show",
+                    &format!("ptr %v{}, ptr %v{}", dst.0, inst.args[0].0),
+                );
+            }
+            Op::ListEmpty => {
+                self.need("jb_rt_list_empty");
+                fe.call_void("jb_rt_list_empty", &format!("ptr %v{}", dst.0));
+            }
+            Op::ListPush => {
+                self.need("jb_rt_list_push");
+                fe.call_void(
+                    "jb_rt_list_push",
+                    &format!(
+                        "ptr %v{}, ptr %v{}, ptr %v{}",
+                        dst.0, inst.args[0].0, inst.args[1].0
+                    ),
+                );
+            }
+            Op::ListConcat => {
+                self.need("jb_rt_list_concat");
+                fe.call_void(
+                    "jb_rt_list_concat",
+                    &format!(
+                        "ptr %v{}, ptr %v{}, ptr %v{}",
+                        dst.0, inst.args[0].0, inst.args[1].0
+                    ),
+                );
+            }
+            Op::ListLen => {
+                self.need("jb_rt_list_len");
+                fe.call_void(
+                    "jb_rt_list_len",
+                    &format!("ptr %v{}, ptr %v{}", dst.0, inst.args[0].0),
+                );
+            }
+            Op::ListGet => {
+                self.need("jb_rt_list_get");
+                self.need("jb_rt_panic");
+                let file = self.cstr(&inst.span.file);
+                fe.call_void(
+                    "jb_rt_list_get",
+                    &format!(
+                        "ptr %v{}, ptr %v{}, ptr %v{}, ptr {file}, i32 {}, i32 {}",
+                        dst.0, inst.args[0].0, inst.args[1].0, inst.span.line, inst.span.col
+                    ),
+                );
+            }
+            Op::MapEmpty => {
+                self.need("jb_rt_map_empty");
+                fe.call_void("jb_rt_map_empty", &format!("ptr %v{}", dst.0));
+            }
+            Op::MapSet => {
+                self.need("jb_rt_map_set");
+                fe.call_void(
+                    "jb_rt_map_set",
+                    &format!(
+                        "ptr %v{}, ptr %v{}, ptr %v{}, ptr %v{}",
+                        dst.0, inst.args[0].0, inst.args[1].0, inst.args[2].0
+                    ),
+                );
+            }
+            Op::MapGet => {
+                self.need("jb_rt_map_get");
+                fe.call_void(
+                    "jb_rt_map_get",
+                    &format!(
+                        "ptr %v{}, ptr %v{}, ptr %v{}",
+                        dst.0, inst.args[0].0, inst.args[1].0
+                    ),
+                );
+            }
+            Op::MapRemove => {
+                self.need("jb_rt_map_remove");
+                fe.call_void(
+                    "jb_rt_map_remove",
+                    &format!(
+                        "ptr %v{}, ptr %v{}, ptr %v{}",
+                        dst.0, inst.args[0].0, inst.args[1].0
+                    ),
+                );
+            }
+            Op::MapKeys => {
+                self.need("jb_rt_map_keys");
+                fe.call_void(
+                    "jb_rt_map_keys",
+                    &format!("ptr %v{}, ptr %v{}", dst.0, inst.args[0].0),
+                );
+            }
+            Op::MapValues => {
+                self.need("jb_rt_map_values");
+                fe.call_void(
+                    "jb_rt_map_values",
+                    &format!("ptr %v{}, ptr %v{}", dst.0, inst.args[0].0),
+                );
+            }
+            Op::MapEntries => {
+                self.need("jb_rt_map_entries");
+                self.need("jb_rt_record_new");
+                fe.call_void(
+                    "jb_rt_map_entries",
+                    &format!("ptr %v{}, ptr %v{}", dst.0, inst.args[0].0),
+                );
+            }
+            Op::MapLen => {
+                self.need("jb_rt_map_len");
+                fe.call_void(
+                    "jb_rt_map_len",
+                    &format!("ptr %v{}, ptr %v{}", dst.0, inst.args[0].0),
+                );
+            }
+            Op::MapContains => {
+                self.need("jb_rt_map_contains");
+                fe.call_void(
+                    "jb_rt_map_contains",
+                    &format!(
+                        "ptr %v{}, ptr %v{}, ptr %v{}",
+                        dst.0, inst.args[0].0, inst.args[1].0
+                    ),
+                );
+            }
+            Op::SetEmpty => {
+                self.need("jb_rt_set_empty");
+                fe.call_void("jb_rt_set_empty", &format!("ptr %v{}", dst.0));
+            }
+            Op::SetAdd => {
+                self.need("jb_rt_set_add");
+                fe.call_void(
+                    "jb_rt_set_add",
+                    &format!(
+                        "ptr %v{}, ptr %v{}, ptr %v{}",
+                        dst.0, inst.args[0].0, inst.args[1].0
+                    ),
+                );
+            }
+            Op::SetRemove => {
+                self.need("jb_rt_set_remove");
+                fe.call_void(
+                    "jb_rt_set_remove",
+                    &format!(
+                        "ptr %v{}, ptr %v{}, ptr %v{}",
+                        dst.0, inst.args[0].0, inst.args[1].0
+                    ),
+                );
+            }
+            Op::SetItems => {
+                self.need("jb_rt_set_items");
+                fe.call_void(
+                    "jb_rt_set_items",
+                    &format!("ptr %v{}, ptr %v{}", dst.0, inst.args[0].0),
+                );
+            }
+            Op::SetLen => {
+                self.need("jb_rt_set_len");
+                fe.call_void(
+                    "jb_rt_set_len",
+                    &format!("ptr %v{}, ptr %v{}", dst.0, inst.args[0].0),
+                );
+            }
+            Op::SetContains => {
+                self.need("jb_rt_set_contains");
+                fe.call_void(
+                    "jb_rt_set_contains",
+                    &format!(
+                        "ptr %v{}, ptr %v{}, ptr %v{}",
+                        dst.0, inst.args[0].0, inst.args[1].0
+                    ),
+                );
+            }
+            Op::RecordNew { .. } => {
+                self.need("jb_rt_record_new");
+                let n = inst.args.len();
+                if n == 0 {
+                    fe.call_void(
+                        "jb_rt_record_new",
+                        &format!("ptr %v{}, i32 0, ptr null", dst.0),
+                    );
+                } else {
+                    let arr = fe.alloca_n(n);
+                    for (i, arg) in inst.args.iter().enumerate() {
+                        let loaded = fe.load(*arg);
+                        let p = fe.tmp();
+                        fe.body.push_str(&format!(
+                            "  {p} = getelementptr inbounds %jb.val, ptr {arr}, i64 {i}\n"
+                        ));
+                        fe.body
+                            .push_str(&format!("  store %jb.val {loaded}, ptr {p}, align 8\n"));
+                    }
+                    fe.call_void(
+                        "jb_rt_record_new",
+                        &format!("ptr %v{}, i32 {n}, ptr {arr}", dst.0),
+                    );
+                }
+            }
+            Op::FieldGet { name } => {
+                self.need("jb_rt_field_get");
+                let ty = &func.value_tys[inst.args[0].0 as usize];
+                let index = field_index(self.module, ty, name)?;
+                fe.call_void(
+                    "jb_rt_field_get",
+                    &format!("ptr %v{}, ptr %v{}, i32 {index}", dst.0, inst.args[0].0),
+                );
+            }
+            Op::RecordWith { field } => {
+                self.need("jb_rt_record_with");
+                let ty = &func.value_tys[inst.args[0].0 as usize];
+                let index = field_index(self.module, ty, field)?;
+                fe.call_void(
+                    "jb_rt_record_with",
+                    &format!(
+                        "ptr %v{}, ptr %v{}, i32 {index}, ptr %v{}",
+                        dst.0, inst.args[0].0, inst.args[1].0
+                    ),
+                );
+            }
+            Op::OrSuccess => {
+                self.need("jb_rt_or_success");
+                fe.call_void(
+                    "jb_rt_or_success",
+                    &format!("ptr %v{}, ptr %v{}", dst.0, inst.args[0].0),
+                );
+            }
+            Op::OrNothing => {
+                self.need("jb_rt_or_nothing");
+                fe.call_void("jb_rt_or_nothing", &format!("ptr %v{}", dst.0));
+            }
+            Op::OrFailure => {
+                self.need("jb_rt_or_failure");
+                fe.call_void(
+                    "jb_rt_or_failure",
+                    &format!("ptr %v{}, ptr %v{}", dst.0, inst.args[0].0),
+                );
+            }
+            Op::OrIsSuccess => {
+                self.need("jb_rt_or_is_success");
+                fe.call_void(
+                    "jb_rt_or_is_success",
+                    &format!("ptr %v{}, ptr %v{}", dst.0, inst.args[0].0),
+                );
+            }
+            Op::OrSuccessValue => {
+                self.need("jb_rt_or_success_value");
+                fe.call_void(
+                    "jb_rt_or_success_value",
+                    &format!("ptr %v{}, ptr %v{}", dst.0, inst.args[0].0),
+                );
+            }
+            Op::OrFailureValue => {
+                self.need("jb_rt_or_failure_value");
+                fe.call_void(
+                    "jb_rt_or_failure_value",
+                    &format!("ptr %v{}, ptr %v{}", dst.0, inst.args[0].0),
+                );
+            }
+            Op::FuncRef { name } => {
+                let fname = llvm_fn(name)?;
+                if !self.module.funcs.iter().any(|f| f.name == *name) {
+                    return Err(err(format!("func ref @{name} is not in the module")));
+                }
+                let p = fe.tmp();
+                fe.body
+                    .push_str(&format!("  {p} = ptrtoint ptr {fname} to i64\n"));
+                fe.store_reg(dst, 10, &p);
+            }
+            Op::Call { func: name } => {
+                if !self.module.funcs.iter().any(|f| f.name == *name) {
+                    return Err(err(format!(
+                        "call to {name} is not lowered; it is not a function in this module"
+                    )));
+                }
+                let fname = llvm_fn(name)?;
+                fe.call_direct(&fname, dst, &inst.args);
+            }
+            Op::Print => {
+                self.need("jb_rt_print");
+                fe.call_void("jb_rt_print", &format!("ptr %v{}", inst.args[0].0));
+                fe.store_nothing(dst);
+            }
+            Op::TextWords => {
+                self.need("jb_rt_text_words");
+                fe.call_void(
+                    "jb_rt_text_words",
+                    &format!("ptr %v{}, ptr %v{}", dst.0, inst.args[0].0),
+                );
+            }
+            Op::ListReduce => {
+                self.need("jb_rt_list_reduce");
+                fe.call_void(
+                    "jb_rt_list_reduce",
+                    &format!(
+                        "ptr %v{}, ptr %v{}, ptr %v{}, ptr %v{}",
+                        dst.0, inst.args[0].0, inst.args[1].0, inst.args[2].0
+                    ),
+                );
+            }
+            Op::ListFilter => {
+                self.need("jb_rt_list_filter");
+                fe.call_void(
+                    "jb_rt_list_filter",
+                    &format!(
+                        "ptr %v{}, ptr %v{}, ptr %v{}",
+                        dst.0, inst.args[0].0, inst.args[1].0
+                    ),
+                );
+            }
+            Op::ListMap => {
+                self.need("jb_rt_list_map");
+                fe.call_void(
+                    "jb_rt_list_map",
+                    &format!(
+                        "ptr %v{}, ptr %v{}, ptr %v{}",
+                        dst.0, inst.args[0].0, inst.args[1].0
+                    ),
+                );
+            }
+            Op::ListSortedBy => {
+                self.need("jb_rt_list_sorted_by");
+                fe.call_void(
+                    "jb_rt_list_sorted_by",
+                    &format!(
+                        "ptr %v{}, ptr %v{}, ptr %v{}",
+                        dst.0, inst.args[0].0, inst.args[1].0
+                    ),
+                );
+            }
+            Op::ListJoin => {
+                self.need("jb_rt_list_join");
+                fe.call_void(
+                    "jb_rt_list_join",
+                    &format!(
+                        "ptr %v{}, ptr %v{}, ptr %v{}",
+                        dst.0, inst.args[0].0, inst.args[1].0
+                    ),
+                );
+            }
+            Op::EnumNew { .. } | Op::EnumTag | Op::EnumField { .. } => {
+                return Err(err(
+                    "enum lowering is not in this backend yet. hello and words do not need it",
+                ));
+            }
+            Op::Paint | Op::Event => {
+                return Err(err(
+                    "jb_paint and jb_event are named in the ir and are not lowered yet",
+                ));
+            }
+        }
+        Ok(())
+    }
+
+    fn emit_term(&mut self, fe: &mut FnEmit, func: &Func, term: &Term) -> Result<(), CodegenError> {
+        match term {
+            Term::Return(v) => {
+                let r = fe.load(*v);
+                fe.body
+                    .push_str(&format!("  store %jb.val {r}, ptr %out, align 8\n"));
+                fe.body.push_str("  ret void\n");
+            }
+            Term::Branch {
+                cond,
+                then_b,
+                else_b,
+            } => {
+                let c = fe.load(*cond);
+                let bits = fe.payload(&c);
+                let t = fe.tmp();
+                fe.body
+                    .push_str(&format!("  {t} = icmp ne i64 {bits}, 0\n"));
+                fe.body.push_str(&format!(
+                    "  br i1 {t}, label %b{}, label %b{}\n",
+                    then_b.0, else_b.0
+                ));
+            }
+            Term::Jump { target, args } => {
+                let block = func
+                    .blocks
+                    .get(target.0 as usize)
+                    .ok_or_else(|| err(format!("jump to missing block b{}", target.0)))?;
+                if args.len() != block.params.len() {
+                    return Err(err(format!(
+                        "jump to b{} passes {} values for {} parameters",
+                        target.0,
+                        args.len(),
+                        block.params.len()
+                    )));
+                }
+                let regs: Vec<String> = args.iter().map(|a| fe.load(*a)).collect();
+                for (param, reg) in block.params.iter().zip(regs) {
+                    fe.body.push_str(&format!(
+                        "  store %jb.val {reg}, ptr %v{}, align 8\n",
+                        param.0
+                    ));
+                }
+                fe.body.push_str(&format!("  br label %b{}\n", target.0));
+            }
+            Term::Panic { code, message } => {
+                self.emit_panic(fe, *code, message.as_ref(), &func.span)?;
+            }
+        }
+        Ok(())
+    }
+
+    fn emit_panic(
+        &mut self,
+        fe: &mut FnEmit,
+        code: u16,
+        message: Option<&Value>,
+        span: &Span,
+    ) -> Result<(), CodegenError> {
+        let file = self.cstr(&span.file);
+        if let Some(msg) = message {
+            self.need("jb_rt_panic_msg");
+            fe.body.push_str(&format!(
+                "  call void @jb_rt_panic_msg(ptr {file}, i32 {}, i32 {}, ptr %v{})\n",
+                span.line, span.col, msg.0
+            ));
+        } else {
+            self.need("jb_rt_panic");
+            fe.body.push_str(&format!(
+                "  call void @jb_rt_panic(i32 {code}, ptr {file}, i32 {}, i32 {})\n",
+                span.line, span.col
+            ));
+        }
+        fe.body.push_str("  unreachable\n");
+        Ok(())
+    }
+
+    fn overflow(
+        &mut self,
+        fe: &mut FnEmit,
+        intrinsic: &'static str,
+        dst: Value,
+        args: &[Value],
+        span: &Span,
+    ) -> Result<(), CodegenError> {
+        self.intrinsics.insert(intrinsic, ());
+        self.need("jb_rt_panic");
+        let la = fe.load(args[0]);
+        let lb = fe.load(args[1]);
+        let a = fe.payload(&la);
+        let b = fe.payload(&lb);
+        let pair = fe.tmp();
+        fe.body.push_str(&format!(
+            "  {pair} = call {{ i64, i1 }} @{intrinsic}(i64 {a}, i64 {b})\n"
+        ));
+        let sum = fe.tmp();
+        let ov = fe.tmp();
+        fe.body
+            .push_str(&format!("  {sum} = extractvalue {{ i64, i1 }} {pair}, 0\n"));
+        fe.body
+            .push_str(&format!("  {ov} = extractvalue {{ i64, i1 }} {pair}, 1\n"));
+        let bad = fe.label("ov");
+        let ok = fe.label("ok");
+        fe.body
+            .push_str(&format!("  br i1 {ov}, label %{bad}, label %{ok}\n"));
+        fe.body.push_str(&format!("{bad}:\n"));
+        self.emit_panic(fe, 5001, None, span)?;
+        fe.body.push_str(&format!("{ok}:\n"));
+        fe.store_reg(dst, 1, &sum);
+        Ok(())
+    }
+
+    fn neg(
+        &mut self,
+        fe: &mut FnEmit,
+        dst: Value,
+        arg: Value,
+        span: &Span,
+    ) -> Result<(), CodegenError> {
+        self.intrinsics.insert("llvm.ssub.with.overflow.i64", ());
+        self.need("jb_rt_panic");
+        let loaded = fe.load(arg);
+        let a = fe.payload(&loaded);
+        let pair = fe.tmp();
+        fe.body.push_str(&format!(
+            "  {pair} = call {{ i64, i1 }} @llvm.ssub.with.overflow.i64(i64 0, i64 {a})\n"
+        ));
+        let sum = fe.tmp();
+        let ov = fe.tmp();
+        fe.body
+            .push_str(&format!("  {sum} = extractvalue {{ i64, i1 }} {pair}, 0\n"));
+        fe.body
+            .push_str(&format!("  {ov} = extractvalue {{ i64, i1 }} {pair}, 1\n"));
+        let bad = fe.label("ov");
+        let ok = fe.label("ok");
+        fe.body
+            .push_str(&format!("  br i1 {ov}, label %{bad}, label %{ok}\n"));
+        fe.body.push_str(&format!("{bad}:\n"));
+        self.emit_panic(fe, 5001, None, span)?;
+        fe.body.push_str(&format!("{ok}:\n"));
+        fe.store_reg(dst, 1, &sum);
+        Ok(())
+    }
+
+    fn div(
+        &mut self,
+        fe: &mut FnEmit,
+        dst: Value,
+        args: &[Value],
+        span: &Span,
+        modulo: bool,
+    ) -> Result<(), CodegenError> {
+        self.need("jb_rt_panic");
+        let la = fe.load(args[0]);
+        let lb = fe.load(args[1]);
+        let a = fe.payload(&la);
+        let b = fe.payload(&lb);
+        let is0 = fe.tmp();
+        fe.body.push_str(&format!("  {is0} = icmp eq i64 {b}, 0\n"));
+        let zlab = fe.label(if modulo { "mod0" } else { "div0" });
+        let minlab = fe.label(if modulo { "modmin" } else { "divmin" });
+        fe.body
+            .push_str(&format!("  br i1 {is0}, label %{zlab}, label %{minlab}\n"));
+        fe.body.push_str(&format!("{zlab}:\n"));
+        self.emit_panic(fe, 5003, None, span)?;
+        fe.body.push_str(&format!("{minlab}:\n"));
+        let ismin = fe.tmp();
+        let isn1 = fe.tmp();
+        let both = fe.tmp();
+        fe.body.push_str(&format!(
+            "  {ismin} = icmp eq i64 {a}, u0x8000000000000000\n"
+        ));
+        fe.body
+            .push_str(&format!("  {isn1} = icmp eq i64 {b}, -1\n"));
+        fe.body
+            .push_str(&format!("  {both} = and i1 {ismin}, {isn1}\n"));
+        let bad = fe.label(if modulo { "modmin0" } else { "divov" });
+        let ok = fe.label(if modulo { "modok" } else { "divok" });
+        fe.body
+            .push_str(&format!("  br i1 {both}, label %{bad}, label %{ok}\n"));
+        if modulo {
+            let cont = fe.label("modcont");
+            fe.body.push_str(&format!("{bad}:\n"));
+            fe.store_imm(dst, 1, "0");
+            fe.body.push_str(&format!("  br label %{cont}\n"));
+            fe.body.push_str(&format!("{ok}:\n"));
+            let q = fe.tmp();
+            fe.body.push_str(&format!("  {q} = srem i64 {a}, {b}\n"));
+            fe.store_reg(dst, 1, &q);
+            fe.body.push_str(&format!("  br label %{cont}\n"));
+            fe.body.push_str(&format!("{cont}:\n"));
+        } else {
+            fe.body.push_str(&format!("{bad}:\n"));
+            self.emit_panic(fe, 5001, None, span)?;
+            fe.body.push_str(&format!("{ok}:\n"));
+            let q = fe.tmp();
+            fe.body.push_str(&format!("  {q} = sdiv i64 {a}, {b}\n"));
+            fe.store_reg(dst, 1, &q);
+        }
+        Ok(())
+    }
+
+    fn fbinop(
+        &mut self,
+        fe: &mut FnEmit,
+        op: &str,
+        dst: Value,
+        args: &[Value],
+    ) -> Result<(), CodegenError> {
+        let a = self.as_double(fe, args[0]);
+        let b = self.as_double(fe, args[1]);
+        let r = fe.tmp();
+        fe.body.push_str(&format!("  {r} = {op} double {a}, {b}\n"));
+        let bits = self.canon_bits(fe, &r);
+        fe.store_reg(dst, 2, &bits);
+        Ok(())
+    }
+
+    fn fneg(&mut self, fe: &mut FnEmit, dst: Value, arg: Value) -> Result<(), CodegenError> {
+        let a = self.as_double(fe, arg);
+        let r = fe.tmp();
+        fe.body.push_str(&format!("  {r} = fneg double {a}\n"));
+        let bits = self.canon_bits(fe, &r);
+        fe.store_reg(dst, 2, &bits);
+        Ok(())
+    }
+
+    fn fmod(&mut self, fe: &mut FnEmit, dst: Value, args: &[Value]) -> Result<(), CodegenError> {
+        self.need("jb_fmod_trunc");
+        let a = self.as_double(fe, args[0]);
+        let b = self.as_double(fe, args[1]);
+        let r = fe.tmp();
+        fe.body.push_str(&format!(
+            "  {r} = call double @jb_fmod_trunc(double {a}, double {b})\n"
+        ));
+        let bits = self.canon_bits(fe, &r);
+        fe.store_reg(dst, 2, &bits);
+        Ok(())
+    }
+
+    fn as_double(&mut self, fe: &mut FnEmit, v: Value) -> String {
+        let loaded = fe.load(v);
+        let bits = fe.payload(&loaded);
+        let slot = fe.scratch();
+        fe.body
+            .push_str(&format!("  store i64 {bits}, ptr {slot}, align 8\n"));
+        let d = fe.tmp();
+        fe.body
+            .push_str(&format!("  {d} = load double, ptr {slot}, align 8\n"));
+        d
+    }
+
+    fn canon_bits(&mut self, fe: &mut FnEmit, d: &str) -> String {
+        let slot = fe.scratch();
+        fe.body
+            .push_str(&format!("  store double {d}, ptr {slot}, align 8\n"));
+        let bits = fe.tmp();
+        fe.body
+            .push_str(&format!("  {bits} = load i64, ptr {slot}, align 8\n"));
+        let nan = fe.tmp();
+        fe.body
+            .push_str(&format!("  {nan} = fcmp uno double {d}, {d}\n"));
+        let canon = fe.tmp();
+        fe.body.push_str(&format!(
+            "  {canon} = select i1 {nan}, i64 u0x7ff8000000000000, i64 {bits}\n"
+        ));
+        canon
+    }
+
+    fn cmp(
+        &mut self,
+        fe: &mut FnEmit,
+        func: &Func,
+        kind: &str,
+        dst: Value,
+        args: &[Value],
+    ) -> Result<(), CodegenError> {
+        let ty = &func.value_tys[args[0].0 as usize];
+        let i1 = match ty {
+            Ty::Int | Ty::Bool => {
+                let pred = match kind {
+                    "eq" => "eq",
+                    "ne" => "ne",
+                    "lt" => "slt",
+                    "le" => "sle",
+                    "gt" => "sgt",
+                    "ge" => "sge",
+                    _ => "eq",
+                };
+                let la = fe.load(args[0]);
+                let lb = fe.load(args[1]);
+                let a = fe.payload(&la);
+                let b = fe.payload(&lb);
+                let t = fe.tmp();
+                fe.body
+                    .push_str(&format!("  {t} = icmp {pred} i64 {a}, {b}\n"));
+                t
+            }
+            Ty::Float => {
+                let pred = match kind {
+                    "eq" => "oeq",
+                    "ne" => "une",
+                    "lt" => "olt",
+                    "le" => "ole",
+                    "gt" => "ogt",
+                    "ge" => "oge",
+                    _ => "oeq",
+                };
+                let a = self.as_double(fe, args[0]);
+                let b = self.as_double(fe, args[1]);
+                let t = fe.tmp();
+                fe.body
+                    .push_str(&format!("  {t} = fcmp {pred} double {a}, {b}\n"));
+                t
+            }
+            _ => {
+                self.need("jb_rt_cmp");
+                let c = fe.tmp();
+                fe.body.push_str(&format!(
+                    "  {c} = call i32 @jb_rt_cmp(ptr %v{}, ptr %v{})\n",
+                    args[0].0, args[1].0
+                ));
+                let pred = match kind {
+                    "eq" => format!("icmp eq i32 {c}, 0"),
+                    "ne" => format!("icmp ne i32 {c}, 0"),
+                    "lt" => format!("icmp slt i32 {c}, 0"),
+                    "le" => format!("icmp sle i32 {c}, 0"),
+                    "gt" => format!("icmp sgt i32 {c}, 0"),
+                    "ge" => format!("icmp sge i32 {c}, 0"),
+                    _ => format!("icmp eq i32 {c}, 0"),
+                };
+                let t = fe.tmp();
+                fe.body.push_str(&format!("  {t} = {pred}\n"));
+                t
+            }
+        };
+        fe.store_bool(dst, &i1);
+        Ok(())
+    }
+}
+
+impl FnEmit {
+    fn tmp(&mut self) -> String {
+        let n = self.tmp;
+        self.tmp += 1;
+        format!("%t{n}")
+    }
+
+    fn label(&mut self, prefix: &str) -> String {
+        let n = self.label;
+        self.label += 1;
+        format!("{prefix}.{n}")
+    }
+
+    fn scratch(&mut self) -> String {
+        if self.scratch.is_none() {
+            self.scratch = Some("%fscratch".into());
+        }
+        self.scratch.clone().unwrap()
+    }
+
+    fn alloca_n(&mut self, n: usize) -> String {
+        let name = format!("%arr{}", self.tmp);
+        self.tmp += 1;
+        self.prelude
+            .push_str(&format!("  {name} = alloca [{n} x %jb.val], align 8\n"));
+        name
+    }
+
+    fn load(&mut self, v: Value) -> String {
+        let t = self.tmp();
+        self.body
+            .push_str(&format!("  {t} = load %jb.val, ptr %v{}, align 8\n", v.0));
+        t
+    }
+
+    fn payload(&mut self, reg: &str) -> String {
+        let t = self.tmp();
+        self.body
+            .push_str(&format!("  {t} = extractvalue %jb.val {reg}, 1\n"));
+        t
+    }
+
+    fn store_imm(&mut self, dst: Value, tag: i32, bits: &str) {
+        let t = self.tmp();
+        self.body.push_str(&format!(
+            "  {t} = insertvalue %jb.val {{ i32 {tag}, i64 0 }}, i64 {bits}, 1\n"
+        ));
+        self.body
+            .push_str(&format!("  store %jb.val {t}, ptr %v{}, align 8\n", dst.0));
+    }
+
+    fn store_reg(&mut self, dst: Value, tag: i32, bits: &str) {
+        let t = self.tmp();
+        self.body.push_str(&format!(
+            "  {t} = insertvalue %jb.val {{ i32 {tag}, i64 0 }}, i64 {bits}, 1\n"
+        ));
+        self.body
+            .push_str(&format!("  store %jb.val {t}, ptr %v{}, align 8\n", dst.0));
+    }
+
+    fn store_nothing(&mut self, dst: Value) {
+        self.body.push_str(&format!(
+            "  store %jb.val {{ i32 0, i64 0 }}, ptr %v{}, align 8\n",
+            dst.0
+        ));
+    }
+
+    fn store_bool(&mut self, dst: Value, i1: &str) {
+        let z = self.tmp();
+        self.body
+            .push_str(&format!("  {z} = zext i1 {i1} to i64\n"));
+        self.store_reg(dst, 3, &z);
+    }
+
+    fn call_void(&mut self, name: &str, args: &str) {
+        self.body
+            .push_str(&format!("  call void @{name}({args})\n"));
+    }
+
+    fn call_direct(&mut self, fname: &str, dst: Value, args: &[Value]) {
+        if args.is_empty() {
+            self.body.push_str(&format!(
+                "  call void {fname}(ptr %v{}, ptr null, i32 0)\n",
+                dst.0
+            ));
+            return;
+        }
+        let arr = self.alloca_n(args.len());
+        for (i, arg) in args.iter().enumerate() {
+            let loaded = self.load(*arg);
+            let p = self.tmp();
+            self.body.push_str(&format!(
+                "  {p} = getelementptr inbounds %jb.val, ptr {arr}, i64 {i}\n"
+            ));
+            self.body
+                .push_str(&format!("  store %jb.val {loaded}, ptr {p}, align 8\n"));
+        }
+        self.body.push_str(&format!(
+            "  call void {fname}(ptr %v{}, ptr {arr}, i32 {})\n",
+            dst.0,
+            args.len()
+        ));
+    }
+}
+
+fn emit_entry() -> String {
+    // The process entry is `main` in rt/entry.c. WASI clang rewrites a `main`
+    // defined in LLVM IR into a symbol the command crt does not call.
+    "define i32 @jb_entry() {\nentry:\n  %out = alloca %jb.val, align 8\n  call void @\"jb.user.main\"(ptr %out, ptr null, i32 0)\n  ret i32 0\n}\n".into()
+}
+
+fn llvm_fn(name: &str) -> Result<String, CodegenError> {
+    if name.contains('"') || name.contains('\\') {
+        return Err(err(format!(
+            "function name {name} cannot be an llvm identifier"
+        )));
+    }
+    Ok(format!("@\"jb.user.{name}\""))
+}
+
+fn i64_lit(n: i64) -> String {
+    if n == i64::MIN {
+        "u0x8000000000000000".into()
+    } else {
+        n.to_string()
+    }
+}
+
+fn llvm_cstr(bytes: &[u8]) -> String {
+    let mut out = String::new();
+    for &b in bytes {
+        match b {
+            b'\\' => out.push_str("\\\\"),
+            b'"' => out.push_str("\\22"),
+            b'\n' => out.push_str("\\0A"),
+            b'\t' => out.push_str("\\09"),
+            b'\r' => out.push_str("\\0D"),
+            32..=126 => out.push(b as char),
+            other => out.push_str(&format!("\\{other:02X}")),
+        }
+    }
+    out.push_str("\\00");
+    out
+}
+
+fn field_index(module: &Module, ty: &Ty, field: &str) -> Result<i32, CodegenError> {
+    let Ty::Named { name, .. } = ty else {
+        return Err(err(format!("field {field} is not on a named record")));
+    };
+    let def = module
+        .types
+        .iter()
+        .find(|t| t.name == *name)
+        .ok_or_else(|| err(format!("unknown type {name}")))?;
+    let TypeBody::Record { fields } = &def.body else {
+        return Err(err(format!("{name} is not a record")));
+    };
+    let index = fields
+        .iter()
+        .position(|(n, _)| n == field)
+        .ok_or_else(|| err(format!("{name} has no field {field}")))?;
+    Ok(index as i32)
+}

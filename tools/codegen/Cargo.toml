@@ -1,0 +1,13 @@
+[package]
+name = "jb-codegen"
+version = "0.2.0"
+edition = "2021"
+publish = false
+description = "LLVM IR codegen for junebug. clang compiles the text; this crate does not link libLLVM."
+
+[[bin]]
+name = "jb-codegen"
+path = "src/main.rs"
+
+[dependencies]
+jb-ir = { path = "../ir" }
