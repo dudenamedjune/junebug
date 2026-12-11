@@ -6,7 +6,7 @@
 
 june's decisions, recorded in `changes/JCP-0004.md`.
 
-- the release path is native code through llvm, and wasm. react is an optional host plugin, not the host (§2.6, §14.8). JCP-0001's typescript-to-react primary path is superseded. cranelift did not run.
+- the release path is native code through llvm, and wasm. react is an optional view adapter at the boundary (§2.6, §14.8). JCP-0001's typescript-to-react primary path is superseded. cranelift did not run.
 - `is` and `is not` are strict structural equality. `1 is 1.0` is JB2003. `and`, `or` and `not` take `Bool` only (JB2016). `and` skips its right operand on `false`. `or` skips on `true`. `or else` handles `nothing` and failures.
 - float `+ - * /` and unary `-` follow ieee 754 and do not panic. ordered compares with nan are false. `-0.0 < 0.0` is false. float `mod` truncates toward zero. a `Map` or `Set` key that contains a `Float` is JB2017.
 - `Map` and `Set` equality ignores order. iteration is insertion order. the memoization key is `is` plus that order (§10.1, §10.6).

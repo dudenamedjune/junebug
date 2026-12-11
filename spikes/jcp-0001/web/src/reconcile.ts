@@ -1,7 +1,7 @@
 import { propsOf, slotsOf, type Kind, type Node, type Props } from "./node.ts";
 
 /**
- * Imperative host plugin. Compose's Applier (down/up/insert/remove/move)
+ * Imperative adapter at the boundary. Compose's Applier (down/up/insert/remove/move)
  * plus the create/update pair from react-reconciler's host config.
  *
  * move(from, to, count) removes count children at `from`, then inserts them
