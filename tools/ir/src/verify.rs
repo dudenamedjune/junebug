@@ -178,7 +178,7 @@ fn check_func(func: &Func, lookup: &dyn Fn(&str) -> Option<TypeDef>, errs: &mut 
                 }
                 check_target(func, *target, args, &where_, errs);
             }
-            Term::Panic { code, message } => {
+            Term::Panic { code, message, .. } => {
                 if !matches!(code, 5000 | 5001 | 5002 | 5003) {
                     err(
                         errs,
@@ -907,6 +907,7 @@ mod tests {
         m.funcs[0].blocks[0].term = Term::Panic {
             code: 4999,
             message: None,
+            span: Span::new("t", 1),
         };
         assert_err(&m, "not a junebug panic");
     }
@@ -917,6 +918,7 @@ mod tests {
         m.funcs[0].blocks[0].term = Term::Panic {
             code: 5000,
             message: None,
+            span: Span::new("t", 1),
         };
         assert_err(&m, "JB5000 needs a message");
     }

@@ -27,6 +27,7 @@ declare void @jb_rt_map_entries(ptr, ptr)
 declare void @jb_rt_map_len(ptr, ptr)
 declare void @jb_rt_record_new(ptr, i32, ptr)
 declare void @jb_rt_field_get(ptr, ptr, i32)
+declare void @jb_rt_shutdown()
 declare void @jb_rt_or_is_success(ptr, ptr)
 declare void @jb_rt_or_success_value(ptr, ptr)
 declare { i64, i1 } @llvm.sadd.with.overflow.i64(i64, i64)
@@ -80,7 +81,7 @@ b1:
   %t14 = extractvalue { i64, i1 } %t12, 1
   br i1 %t14, label %ov.0, label %ok.1
 ov.0:
-  call void @jb_rt_panic(i32 5001, ptr @c0, i32 4, i32 1)
+  call void @jb_rt_panic(i32 5001, ptr @c0, i32 4, i32 106)
   unreachable
 ok.1:
   %t15 = insertvalue %jb.val { i32 1, i64 0 }, i64 %t13, 1
@@ -147,7 +148,7 @@ b0:
   %t6 = extractvalue { i64, i1 } %t4, 1
   br i1 %t6, label %ov.0, label %ok.1
 ov.0:
-  call void @jb_rt_panic(i32 5001, ptr @c0, i32 5, i32 1)
+  call void @jb_rt_panic(i32 5001, ptr @c0, i32 5, i32 24)
   unreachable
 ok.1:
   %t7 = insertvalue %jb.val { i32 1, i64 0 }, i64 %t5, 1
@@ -253,5 +254,6 @@ define i32 @jb_entry() {
 entry:
   %out = alloca %jb.val, align 8
   call void @"jb.user.main"(ptr %out, ptr null, i32 0)
+  call void @jb_rt_shutdown()
   ret i32 0
 }

@@ -81,6 +81,12 @@ pub fn run_program(path: &Path, target: Target) -> Result<Run, String> {
             cmd.arg(path);
             cmd
         }
+        Target::Wasm32Unknown => {
+            let mut cmd = Command::new(node()?);
+            cmd.arg(browser_harness()?);
+            cmd.arg(path);
+            cmd
+        }
     };
     let out = cmd
         .output()
@@ -109,15 +115,43 @@ fn compile_ll(ll: &str, opts: &BuildOpts, out: &Path) -> Result<(), String> {
     fs::write(&ll_path, ll).map_err(|e| e.to_string())?;
     let clang = clang_for(opts.target)?;
     let rt_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("rt");
+    let browser = opts.target == Target::Wasm32Unknown;
     let mut cmd = Command::new(&clang);
     cmd.arg(format!("--target={}", opts.target.clang_target()))
         .arg(format!("-O{}", opts.opt))
         .arg("-fno-fast-math")
         .arg("-o")
         .arg(out)
-        .arg(&ll_path)
-        .arg(rt_dir.join("entry.c"))
-        .arg(rt_dir.join("rt.c"));
+        .arg(&ll_path);
+    if browser {
+        cmd.arg("-DJB_FREESTANDING")
+            .arg("-ffreestanding")
+            .arg("-fno-builtin")
+            .arg("-nostdlib")
+            .arg(format!("-fuse-ld={}", wasm_ld()?.display()))
+            .arg("-Wl,--no-entry")
+            .arg("-Wl,--export-memory")
+            .arg("-Wl,--export=jb_entry")
+            .arg("-Wl,--export=jb_fail_ptr")
+            .arg("-Wl,--export=jb_fail_len")
+            .arg("-Wl,--export=jb_halt_code_get")
+            .arg("-Wl,-z,stack-size=65536");
+        if ll.contains("@jb_rt_paint") {
+            cmd.arg("-DJB_LINK_PAINT");
+        }
+        if ll.contains("@jb_rt_event") {
+            cmd.arg("-DJB_LINK_EVENT").arg("-Wl,--export=jb_event");
+        }
+    } else {
+        cmd.arg(rt_dir.join("entry.c"));
+        if ll.contains("@jb_rt_paint") {
+            cmd.arg("-DJB_LINK_PAINT");
+        }
+        if ll.contains("@jb_rt_event") {
+            cmd.arg("-DJB_LINK_EVENT");
+        }
+    }
+    cmd.arg(rt_dir.join("rt.c"));
     if opts.debug {
         cmd.arg("-g");
     }
@@ -141,7 +175,7 @@ fn compile_ll(ll: &str, opts: &BuildOpts, out: &Path) -> Result<(), String> {
 
 fn clang_for(target: Target) -> Result<PathBuf, String> {
     match target {
-        Target::X86_64PcLinuxGnu => host_clang(),
+        Target::X86_64PcLinuxGnu | Target::Wasm32Unknown => host_clang(),
         Target::Wasm32Wasip1 => {
             if let Ok(path) = std::env::var("JB_WASI_CLANG") {
                 return Ok(PathBuf::from(path));
@@ -192,6 +226,33 @@ fn dumpmachine(clang: &Path) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
 }
 
+fn wasm_ld() -> Result<PathBuf, String> {
+    if let Ok(path) = std::env::var("JB_WASM_LD") {
+        return Ok(PathBuf::from(path));
+    }
+    let bundled = PathBuf::from("/opt/wasi-sdk/bin/wasm-ld");
+    if bundled.is_file() {
+        return Ok(bundled);
+    }
+    which("wasm-ld").ok_or_else(|| "wasm-ld was not found (JB_WASM_LD, /opt/wasi-sdk, or PATH)".into())
+}
+
+fn node() -> Result<PathBuf, String> {
+    if let Ok(path) = std::env::var("JB_NODE") {
+        return Ok(PathBuf::from(path));
+    }
+    which("node").ok_or_else(|| "node is not on PATH".into())
+}
+
+fn browser_harness() -> Result<PathBuf, String> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("proof/browser.mjs");
+    if path.is_file() {
+        Ok(path)
+    } else {
+        Err(format!("missing browser harness {}", path.display()))
+    }
+}
+
 fn wasmtime() -> Result<PathBuf, String> {
     if let Ok(path) = std::env::var("JB_WASMTIME") {
         return Ok(PathBuf::from(path));
@@ -211,3 +272,57 @@ fn which(name: &str) -> Option<PathBuf> {
 }
 
 static SEQ: AtomicU64 = AtomicU64::new(0);
+
+#[cfg(test)]
+mod paint_link {
+    use super::*;
+
+    #[test]
+    fn browser_paint_is_an_import_and_event_is_an_export() {
+        let ll = r#"
+target datalayout = "e-m:e-p:32:32-p10:8:8-p20:8:8-i64:64-n32:64-S128-ni:1:10:20"
+target triple = "wasm32-unknown-unknown"
+%jb.val = type { i32, i64 }
+declare void @jb_rt_paint(ptr)
+declare void @jb_rt_event(ptr)
+declare void @jb_rt_shutdown()
+define i32 @jb_entry() {
+entry:
+  %v = alloca %jb.val, align 8
+  call void @jb_rt_paint(ptr %v)
+  call void @jb_rt_event(ptr %v)
+  call void @jb_rt_shutdown()
+  ret i32 0
+}
+"#;
+        let out = std::env::temp_dir().join(format!(
+            "jb-paint-{}-{}.wasm",
+            std::process::id(),
+            SEQ.fetch_add(1, Ordering::Relaxed)
+        ));
+        compile_ll(
+            ll,
+            &BuildOpts {
+                target: Target::Wasm32Unknown,
+                opt: 0,
+                debug: false,
+                emit_ll: None,
+            },
+            &out,
+        )
+        .unwrap();
+        let dump = Command::new("wasm-objdump")
+            .args(["-x"])
+            .arg(&out)
+            .output()
+            .expect("wasm-objdump");
+        let text = String::from_utf8_lossy(&dump.stdout);
+        assert!(dump.status.success(), "{text}");
+        assert!(text.contains("jb_paint"), "{text}");
+        assert!(text.contains("jb_print"), "{text}");
+        assert!(text.contains("jb_panic"), "{text}");
+        assert!(text.contains("jb_event"), "{text}");
+        assert!(!text.contains("wasi"), "{text}");
+        let _ = fs::remove_file(&out);
+    }
+}

@@ -35,7 +35,7 @@ fn run(args: Vec<String>) -> Result<(), String> {
             "--emit-ll" => emit_ll = Some(PathBuf::from(need(&mut it, "--emit-ll")?)),
             "--help" | "-h" => {
                 println!(
-                    "jb-codegen --target native|wasm32-wasip1 --opt 0|2 [--debug] [-o out] [--emit-ll file.ll] file.jb"
+                    "jb-codegen --target native|wasm32-wasip1|wasm32-unknown-unknown --opt 0|2 [--debug] [-o out] [--emit-ll file.ll] file.jb"
                 );
                 return Ok(());
             }
@@ -88,6 +88,7 @@ fn parse_target(raw: &str) -> Result<Target, String> {
         "native" => host_target(),
         "x86_64-pc-linux-gnu" => Ok(Target::X86_64PcLinuxGnu),
         "wasm32-wasip1" | "wasm32-unknown-wasip1" | "wasm32-wasi" => Ok(Target::Wasm32Wasip1),
+        "wasm32-unknown-unknown" | "wasm32-unknown" | "browser" => Ok(Target::Wasm32Unknown),
         other => Err(format!("unknown target {other}")),
     }
 }
