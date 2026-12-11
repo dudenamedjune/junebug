@@ -1,0 +1,12 @@
+[package]
+name = "jb-docs"
+version = "0.2.0"
+edition = "2021"
+
+[[bin]]
+name = "jb-docs"
+path = "src/main.rs"
+
+[dependencies]
+jb-check = { path = "../checker" }
+serde_json = { version = "1", features = ["preserve_order"] }

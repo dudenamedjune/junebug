@@ -458,7 +458,16 @@ name = "jb-conformance"
 version = "0.1.0"
 dependencies = [
  "jb-check",
+ "jb-docs",
  "regex",
+ "serde_json",
+]
+
+[[package]]
+name = "jb-docs"
+version = "0.2.0"
+dependencies = [
+ "jb-check",
  "serde_json",
 ]
 

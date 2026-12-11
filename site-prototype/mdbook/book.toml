@@ -1,0 +1,8 @@
+[book]
+title = "junebug docs prototype"
+src = "src"
+language = "en"
+
+[build]
+build-dir = "book"
+create-missing = false

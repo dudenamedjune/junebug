@@ -251,6 +251,23 @@ fn field_ok(d: &Value) -> bool {
 }
 
 fn main() {
+    let mut args = std::env::args().skip(1);
+    if args.next().as_deref() == Some("doctest") {
+        let root = root();
+        match jb_docs::doctest::run(&root) {
+            Ok(report) => {
+                print!("{report}");
+                if report.fail > 0 {
+                    std::process::exit(1);
+                }
+            }
+            Err(e) => {
+                eprintln!("{e}");
+                std::process::exit(1);
+            }
+        }
+        return;
+    }
     let root = root();
     let mut s = Suite { pass: 0, fail: 0 };
     let spec_ok = cmd_ok(&root, "python3", &["tools/build_spec.py", "--check"]);
