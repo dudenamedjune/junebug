@@ -1,0 +1,105 @@
+{
+  "editOps": [
+    "update input"
+  ],
+  "reorderOps": [
+    "insert list@0",
+    "insert stack@0",
+    "insert button@0",
+    "insert text@1",
+    "insert stack@1",
+    "insert button@0",
+    "insert text@1",
+    "move 1->0x1"
+  ],
+  "shape": {
+    "kind": "stack",
+    "props": {
+      "axis": "down"
+    },
+    "children": [
+      {
+        "kind": "text",
+        "props": {
+          "value": "join the shelf",
+          "role": "title"
+        },
+        "children": []
+      },
+      {
+        "kind": "text",
+        "props": {
+          "value": "name",
+          "role": "label"
+        },
+        "children": []
+      },
+      {
+        "kind": "input",
+        "props": {
+          "field": "name",
+          "value": "ada",
+          "placeholder": "ada lovelace"
+        },
+        "children": []
+      },
+      {
+        "kind": "text",
+        "props": {
+          "value": "",
+          "role": "error"
+        },
+        "children": []
+      },
+      {
+        "kind": "text",
+        "props": {
+          "value": "email",
+          "role": "label"
+        },
+        "children": []
+      },
+      {
+        "kind": "input",
+        "props": {
+          "field": "email",
+          "value": "",
+          "placeholder": "ada@shelf.test"
+        },
+        "children": []
+      },
+      {
+        "kind": "text",
+        "props": {
+          "value": "",
+          "role": "error"
+        },
+        "children": []
+      },
+      {
+        "kind": "toggle",
+        "props": {
+          "field": "news",
+          "value": false,
+          "label": "write to me"
+        },
+        "children": []
+      },
+      {
+        "kind": "space",
+        "props": {
+          "size": 8
+        },
+        "children": []
+      },
+      {
+        "kind": "button",
+        "props": {
+          "label": "join",
+          "enabled": true
+        },
+        "children": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+-- a book detail. loading and failure are state. the get is an effect value.
+type Status is one of
+  loading
+  failed(detail: Text)
+  ready
+
+type Detail has
+  bookId: Text
+  title: Text
+  author: Text
+  summary: Text
+  status: Status
+
+type Reply is one of
+  book
+
+type Action is one of
+  retry
+  back
+  host(receipt: Receipt of Reply)
+
+to start(bookId: Text) gives Detail
+  Detail(bookId: bookId, title: "", author: "", summary: "", status: Status.loading)
+
+to request(state: Detail) gives List of (Effect of Reply)
+  match state.status
+    loading => [Effect.get(url: "shelf:/books/{state.bookId}", reply: Reply.book)]
+    failed(detail) => []
+    ready => []
+
+to part(body: Text, index: Int) gives Text
+  body.split("|").at(index) or else ""
+
+to loaded(state: Detail, body: Text) gives Detail
+  Detail(bookId: state.bookId, title: part(body, 0), author: part(body, 1), summary: part(body, 2), status: Status.ready)
+
+to cover(state: Detail) gives Text
+  "shelf:/books/{state.bookId}/cover"
+
+to update(state: Detail, action: Action) gives Detail
+  match action
+    retry => start("river")
+    back => state
+    host(receipt) =>
+      match state.status
+        loading =>
+          match receipt
+            ok(reply, value) => loaded(state, value)
+            failed(reply, detail) => state with (status: Status.failed(detail: detail))
+        failed(detail) => state
+        ready => state
+the detail screen shows
+  when the status is loading
+    waiting on "loading the book"
+  when the status is failed
+    the title "could not load the book"
+    the detail, as an error
+    a button "retry"
+      pressing retries
+  when the status is ready
+    scrolling
+      a picture of the cover, described as the title
+      the title, as the title
+      the author
+      a rule
+      the summary
+      a link "back to the shelf"
+        pressing goes back

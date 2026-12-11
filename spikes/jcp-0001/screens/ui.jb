@@ -1,0 +1,32 @@
+-- module std.ui. a view is an ordinary function that gives Node of A.
+-- the tree is plain data. an event is an action value, not a callback.
+export type Role is one of
+  title
+  body
+  label
+  error
+  caption
+
+export type Axis is one of
+  down
+  across
+
+export type Row of A has
+  key: Text
+  title: Text
+  subtitle: Text
+  action: A
+
+export type Node of A is one of
+  text(value: Text, role: Role)
+  stack(axis: Axis, children: List of (Node of A))
+  list(rows: List of (Row of A))
+  button(label: Text, enabled: Bool, action: A)
+  input(field: Text, value: Text, placeholder: Text)
+  image(source: Text, description: Text)
+  space(size: Int)
+  scroll(child: Node of A)
+  busy(caption: Text)
+  toggle(field: Text, value: Bool, label: Text)
+  link(label: Text, action: A)
+  divider

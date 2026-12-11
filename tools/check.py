@@ -150,13 +150,15 @@ def facts(module):
             add(n, "untyped")
         if kind == "lambda" and any(len(p) <= 2 for p in n["params"]):
             add(n, "short-name")
+        if kind == "fn" and gives_node(n):
+            add(n, "gives-node")
     for nid, src in scope_facts(module).items():
         F.setdefault(nid, set()).add("shadows-outer")
     return F
 
 
 # ---------------------------------------------------------------- query language (SPEC §13.3)
-KNOWN_FACTS = {"shadows-outer", "constructs-struct", "derived-from-sibling", "else-only-fails", "short-name", "untyped", "effectful"}
+KNOWN_FACTS = {"shadows-outer", "constructs-struct", "derived-from-sibling", "else-only-fails", "short-name", "untyped", "effectful", "gives-node"}
 EFFECT_FNS = {"print"}                                    # prelude functions marked effect (SPEC §14.2)
 EFFECT_MODULES = {"io", "fs", "clock", "env", "process"}  # gated modules (SPEC §14.4)
 STEP = re.compile(r"^([a-z_]+|\*)((?::[a-z-]+)*)$")
@@ -348,14 +350,22 @@ def check(src, rules, file="<src>"):
     return out
 
 
+def gives_node(fn):
+    """a function whose written result is Node or Node of A. JCP-0001; the prototype matches the type name."""
+    gives = fn.get("gives")
+    return isinstance(gives, dict) and gives.get("k") == "tname" and gives.get("name") == "Node"
+
+
 # ---------------------------------------------------------------- core checks (SPEC §9.7): errors for everyone, not profile rules
 CORE_PURITY = [("lambda >> call:effectful", "a lambda"), ("struct > let >> call:effectful", "a derived `let`"),
-               ("module > let >> call:effectful", "a top-level `let`")]
+               ("module > let >> call:effectful", "a top-level `let`"),
+               ("fn:gives-node >> call:effectful", "a function that gives `Node`")]
 
 
 def core_check(src, file="<src>"):
-    """JB2011: an effect in a pure position. the prototype checks lambdas, derived lets and top-level lets;
-    passing an effectful *named* function as a function argument needs the call graph (planned)."""
+    """JB2011: an effect in a pure position. the prototype checks lambdas, derived lets, top-level lets,
+    and functions whose gives type is named Node (JCP-0001). passing an effectful named function as a
+    function argument needs the call graph (planned)."""
     module = T.build(src)
     pr = PR.Printer()
     pr.module(module)

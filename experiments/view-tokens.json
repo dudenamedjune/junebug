@@ -1,0 +1,128 @@
+{
+ "tokenizers": [
+  "cl100k_base",
+  "o200k_base",
+  "qwen2.5-coder",
+  "deepseek-v3",
+  "mistral-nemo",
+  "llama-3"
+ ],
+ "counts": {
+  "junebug, node tree": {
+   "cl100k_base": 1663,
+   "o200k_base": 1672,
+   "qwen2.5-coder": 1663,
+   "deepseek-v3": 1739,
+   "mistral-nemo": 1703,
+   "llama-3": 1663
+  },
+  "junebug, phrases": {
+   "cl100k_base": 1243,
+   "o200k_base": 1252,
+   "qwen2.5-coder": 1243,
+   "deepseek-v3": 1275,
+   "mistral-nemo": 1272,
+   "llama-3": 1243
+  },
+  "JSX useState": {
+   "cl100k_base": 1077,
+   "o200k_base": 1119,
+   "qwen2.5-coder": 1077,
+   "deepseek-v3": 1111,
+   "mistral-nemo": 1141,
+   "llama-3": 1077
+  },
+  "TS + Redux Toolkit": {
+   "cl100k_base": 1696,
+   "o200k_base": 1736,
+   "qwen2.5-coder": 1696,
+   "deepseek-v3": 1766,
+   "mistral-nemo": 1775,
+   "llama-3": 1696
+  },
+  "SwiftUI": {
+   "cl100k_base": 941,
+   "o200k_base": 958,
+   "qwen2.5-coder": 941,
+   "deepseek-v3": 982,
+   "mistral-nemo": 978,
+   "llama-3": 941
+  },
+  "Compose": {
+   "cl100k_base": 1093,
+   "o200k_base": 1108,
+   "qwen2.5-coder": 1093,
+   "deepseek-v3": 1223,
+   "mistral-nemo": 1142,
+   "llama-3": 1093
+  }
+ },
+ "chars": {
+  "junebug, node tree": 6369,
+  "junebug, phrases": 4697,
+  "JSX useState": 4002,
+  "TS + Redux Toolkit": 6604,
+  "SwiftUI": 4322,
+  "Compose": 5146
+ },
+ "split": {
+  "junebug node tree, view": {
+   "cl100k_base": 658,
+   "o200k_base": 660,
+   "qwen2.5-coder": 658,
+   "deepseek-v3": 699,
+   "mistral-nemo": 674,
+   "llama-3": 658
+  },
+  "junebug node tree, logic": {
+   "cl100k_base": 1005,
+   "o200k_base": 1012,
+   "qwen2.5-coder": 1005,
+   "deepseek-v3": 1040,
+   "mistral-nemo": 1029,
+   "llama-3": 1005
+  },
+  "junebug phrases, view": {
+   "cl100k_base": 325,
+   "o200k_base": 326,
+   "qwen2.5-coder": 325,
+   "deepseek-v3": 328,
+   "mistral-nemo": 330,
+   "llama-3": 325
+  },
+  "junebug phrases, logic": {
+   "cl100k_base": 918,
+   "o200k_base": 926,
+   "qwen2.5-coder": 918,
+   "deepseek-v3": 947,
+   "mistral-nemo": 942,
+   "llama-3": 918
+  }
+ },
+ "candidates": {
+  "inventory (chosen)": {
+   "cl100k_base": 67,
+   "o200k_base": 68,
+   "qwen2.5-coder": 67,
+   "deepseek-v3": 68,
+   "mistral-nemo": 68,
+   "llama-3": 67
+  },
+  "sentences": {
+   "cl100k_base": 68,
+   "o200k_base": 69,
+   "qwen2.5-coder": 68,
+   "deepseek-v3": 69,
+   "mistral-nemo": 69,
+   "llama-3": 68
+  },
+  "stage directions": {
+   "cl100k_base": 66,
+   "o200k_base": 67,
+   "qwen2.5-coder": 66,
+   "deepseek-v3": 68,
+   "mistral-nemo": 68,
+   "llama-3": 66
+  }
+ }
+}

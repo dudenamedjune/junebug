@@ -1,0 +1,4 @@
+-- expect: JB2011
+to view(name: Text) gives Node of Text
+  print(name)
+  Node.text(value: name)

@@ -1,0 +1,3 @@
+-- expect: clean
+to view(name: Text) gives Node of Text
+  Node.text(value: name)

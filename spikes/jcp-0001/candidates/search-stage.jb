@@ -1,0 +1,7 @@
+scene the search screen.
+the title is "shelf".
+a field for the query. the hint is "search books".
+typing sets the query.
+the status line, in small print. beside it, the selected line.
+each found book enters as a row. its title, then its author.
+tapping the book opens it.

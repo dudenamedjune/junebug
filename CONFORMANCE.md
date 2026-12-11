@@ -1,6 +1,6 @@
 # junebug v0.1.2 conformance plan
 
-every normative statement in SPEC.md maps to at least one test here. a conforming implementation passes all of them. **built** tests run today with `tools/conformance.py` (last run: `conformance/last-run.txt`, 105 passed, 0 failed). **planned** tests need the type checker, interpreter or package manager, which don't exist yet (SPEC §1.4).
+every normative statement in SPEC.md maps to at least one test here. a conforming implementation passes all of them. **built** tests run today with `tools/conformance.py` (last run: `conformance/last-run.txt`, 107 passed, 0 failed). **planned** tests need the type checker, interpreter or package manager, which don't exist yet (SPEC §1.4).
 
 ## test kinds
 
@@ -70,6 +70,7 @@ every normative statement in SPEC.md maps to at least one test here. a conformin
 | 9.7 | effect in a lambda, a derived let or a top-level let → JB2011 | core/lambda-effect.jb, derived-effect.jb, toplevel-effect.jb, examples/violations/effect-in-lambda.jb | built |
 | 9.7 | a pure lambda is clean, and no worked program has an effect in a pure position | core/pure-ok.jb, runner: every example | built |
 | 9.7 | an effectful named function passed as a callback → JB2011 | negative/callback-effect.jb | planned |
+| 9.7 | a function that gives `Node` and performs an effect → JB2011. a pure one is clean. prototype of JCP-0001, spec text unchanged until that proposal is accepted | core/view-effect.jb, core/view-pure.jb | built |
 | 9.8 | out-of-range index → JB5002, exit code 70 | run/index-panic.jb | planned |
 | 9.9 | `jb test` output format | run: 07-tests (`expected.txt`), ts twin with `node --test` | built (ts twin) |
 | 10 | no observable identity; `with` shares structure invisibly | run/value-semantics.jb | planned |

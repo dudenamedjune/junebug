@@ -38,6 +38,8 @@ PASS  §9.7     core derived-effect.jb reports JB2011
 PASS  §9.7     core lambda-effect.jb reports JB2011
 PASS  §9.7     core pure-ok.jb reports clean
 PASS  §9.7     core toplevel-effect.jb reports JB2011
+PASS  §9.7     core view-effect.jb reports JB2011
+PASS  §9.7     core view-pure.jb reports clean
 PASS  §9.7     effect-in-lambda.jb fails the build with JB2011
 PASS  §9.7     no worked program has an effect in a pure position
 PASS  §9.7     the effect fact is in the closed list and is not a profile rule
@@ -104,4 +106,4 @@ PASS  §9.2     examples/violations/shadowing.fixed.jb (reduce rewrite) builds c
 PASS  §9.2     no worked program or study item has a JB2012 finding (23 files, s3 excluded)
 PASS  §13.8    june.no-outer-mutation is a [[native]] belief, not a rule
 
-105 passed, 0 failed
+107 passed, 0 failed

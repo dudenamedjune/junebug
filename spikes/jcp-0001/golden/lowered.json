@@ -1,0 +1,311 @@
+{
+  "join.jb": {
+    "screen": "join",
+    "tree": {
+      "kind": "if",
+      "test": "accepted",
+      "then": {
+        "kind": "stack",
+        "axis": "down",
+        "children": [
+          {
+            "kind": "text",
+            "value": {
+              "lit": "you are on the list"
+            },
+            "role": "title"
+          },
+          {
+            "kind": "text",
+            "value": {
+              "state": "name"
+            },
+            "role": "body"
+          },
+          {
+            "kind": "text",
+            "value": {
+              "call": "newsLine"
+            },
+            "role": "caption"
+          }
+        ]
+      },
+      "else": {
+        "kind": "stack",
+        "axis": "down",
+        "children": [
+          {
+            "kind": "text",
+            "value": {
+              "lit": "join the shelf"
+            },
+            "role": "title"
+          },
+          {
+            "kind": "text",
+            "value": {
+              "lit": "name"
+            },
+            "role": "label"
+          },
+          {
+            "kind": "input",
+            "field": "name",
+            "value": {
+              "state": "name"
+            },
+            "placeholder": "ada lovelace"
+          },
+          {
+            "kind": "text",
+            "value": {
+              "call": "nameError"
+            },
+            "role": "error"
+          },
+          {
+            "kind": "text",
+            "value": {
+              "lit": "email"
+            },
+            "role": "label"
+          },
+          {
+            "kind": "input",
+            "field": "email",
+            "value": {
+              "state": "email"
+            },
+            "placeholder": "ada@shelf.test"
+          },
+          {
+            "kind": "text",
+            "value": {
+              "call": "emailError"
+            },
+            "role": "error"
+          },
+          {
+            "kind": "toggle",
+            "field": "news",
+            "value": {
+              "state": "news"
+            },
+            "label": "write to me"
+          },
+          {
+            "kind": "space",
+            "size": 8
+          },
+          {
+            "kind": "button",
+            "label": "join",
+            "enabled": true,
+            "action": {
+              "action": "submit"
+            }
+          }
+        ]
+      }
+    },
+    "derived": [
+      {
+        "action": "edit",
+        "field": "name",
+        "type": "Text"
+      },
+      {
+        "action": "edit",
+        "field": "email",
+        "type": "Text"
+      },
+      {
+        "action": "toggle",
+        "field": "news",
+        "type": "Bool"
+      }
+    ]
+  },
+  "search.jb": {
+    "screen": "search",
+    "tree": {
+      "kind": "stack",
+      "axis": "down",
+      "children": [
+        {
+          "kind": "text",
+          "value": {
+            "lit": "shelf"
+          },
+          "role": "title"
+        },
+        {
+          "kind": "input",
+          "field": "query",
+          "value": {
+            "state": "query"
+          },
+          "placeholder": "search books"
+        },
+        {
+          "kind": "stack",
+          "axis": "across",
+          "children": [
+            {
+              "kind": "text",
+              "value": {
+                "call": "statusLine"
+              },
+              "role": "caption"
+            },
+            {
+              "kind": "text",
+              "value": {
+                "call": "selectedLine"
+              },
+              "role": "body"
+            }
+          ]
+        },
+        {
+          "kind": "scroll",
+          "child": {
+            "kind": "list",
+            "list": "found",
+            "item": "book",
+            "key": "id",
+            "title": "title",
+            "subtitle": "author",
+            "action": {
+              "action": "open",
+              "id": "id"
+            }
+          }
+        }
+      ]
+    },
+    "derived": [
+      {
+        "action": "edit",
+        "field": "query",
+        "type": "Text"
+      }
+    ]
+  },
+  "detail.jb": {
+    "screen": "detail",
+    "tree": {
+      "kind": "match",
+      "arms": [
+        {
+          "field": "status",
+          "case": "loading",
+          "body": {
+            "kind": "stack",
+            "axis": "down",
+            "children": [
+              {
+                "kind": "busy",
+                "caption": "loading"
+              },
+              {
+                "kind": "text",
+                "value": {
+                  "lit": "loading the book"
+                },
+                "role": "caption"
+              }
+            ]
+          }
+        },
+        {
+          "field": "status",
+          "case": "failed",
+          "body": {
+            "kind": "stack",
+            "axis": "down",
+            "children": [
+              {
+                "kind": "text",
+                "value": {
+                  "lit": "could not load the book"
+                },
+                "role": "title"
+              },
+              {
+                "kind": "text",
+                "value": {
+                  "payload": "detail"
+                },
+                "role": "error"
+              },
+              {
+                "kind": "button",
+                "label": "retry",
+                "enabled": true,
+                "action": {
+                  "action": "retry"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "field": "status",
+          "case": "ready",
+          "body": {
+            "kind": "scroll",
+            "child": {
+              "kind": "stack",
+              "axis": "down",
+              "children": [
+                {
+                  "kind": "image",
+                  "source": {
+                    "call": "cover"
+                  },
+                  "description": {
+                    "state": "title"
+                  }
+                },
+                {
+                  "kind": "text",
+                  "value": {
+                    "state": "title"
+                  },
+                  "role": "title"
+                },
+                {
+                  "kind": "text",
+                  "value": {
+                    "state": "author"
+                  },
+                  "role": "body"
+                },
+                {
+                  "kind": "divider"
+                },
+                {
+                  "kind": "text",
+                  "value": {
+                    "state": "summary"
+                  },
+                  "role": "body"
+                },
+                {
+                  "kind": "link",
+                  "label": "back to the shelf",
+                  "action": {
+                    "action": "back"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "derived": []
+  }
+}

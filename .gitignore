@@ -9,3 +9,6 @@ dist/
 build/
 .gradle/
 conformance-out.txt
+test-results/
+playwright-report/
+blob-report/
