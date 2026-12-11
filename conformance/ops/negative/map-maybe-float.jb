@@ -1,0 +1,3 @@
+-- expect: JB2017
+to f(m: Map of (Float or nothing) and Int) gives Int
+  0

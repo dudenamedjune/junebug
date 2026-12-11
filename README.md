@@ -1,6 +1,6 @@
-# junebug v0.1.2 (approved 2026-12-09)
+# junebug v0.2.0 (2026-12-11)
 
-one syntax: the `.jb` text is the program. one formatter. goals, ranked: it reads like a book, then an ai agent can move quickly in it (SPEC §1.2).
+one syntax: the `.jb` text is the program. one formatter. goals, ranked: it reads like a book, then an ai agent can move quickly in it (SPEC §1.2). the release path is native code through llvm, and wasm. react is an optional view adapter (SPEC §2.6, §14.8).
 
 | file | what |
 |---|---|
@@ -12,7 +12,7 @@ one syntax: the `.jb` text is the program. one formatter. goals, ranked: it read
 | experiments/ | `tokens.py` writes `RESULTS.md` and `results.json` |
 | READABILITY-STUDY.md, study/ | study protocol (not run) and built materials |
 | CONFORMANCE.md, conformance/ | section-to-test map, negative and core tests, last run |
-| tools/ | throwaway prototype: lexer, lark parser, tree builder, formatter, profile checker, composer, checks |
+| tools/ | the phase 2 compiler frontend, in Rust (`tools/checker`, `tools/conformance`), plus the python grammar check and spec build |
 
 run everything:
 
@@ -23,6 +23,6 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python experiments/tokens.py     # token tables (downloads tokenizer files on first run)
 ```
 
-github actions runs `tools/conformance.py` and `tools/build_spec.py --check` on every push and pull request (`.github/workflows/ci.yml`). the suite is 107 checks, and a red run does not merge.
+github actions runs `tools/conformance.py` and `tools/build_spec.py --check` on every push and pull request (`.github/workflows/ci.yml`). a red run does not merge. the last local count is in `conformance/last-run.txt`.
 
-JCP-0001 is a draft in `changes/JCP-0001.md`. it is not part of the approved spec. the evidence is under `spikes/jcp-0001`.
+JCP-0001 through JCP-0004 are folded into SPEC 0.2.0 (`changes/`). the screen evidence is under `spikes/jcp-0001`. the speed evidence is under `spikes/jcp-0003` and is not re-run by this suite.

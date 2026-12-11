@@ -1,0 +1,6 @@
+-- expect: JB2017
+type Box is one of
+  just(n: Float)
+
+to f(s: Set of Box) gives Int
+  0

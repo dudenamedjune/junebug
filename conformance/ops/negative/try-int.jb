@@ -1,0 +1,3 @@
+-- expect: JB2018
+to f(n: Int) gives Int
+  try n

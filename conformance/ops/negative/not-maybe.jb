@@ -1,0 +1,3 @@
+-- expect: JB2016
+to f(m: Int or nothing) gives Bool
+  not m

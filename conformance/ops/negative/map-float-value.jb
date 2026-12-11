@@ -1,0 +1,4 @@
+-- expect: clean
+-- type: Int
+to f(m: Map of Text and Float) gives Int
+  1

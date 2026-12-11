@@ -1,0 +1,7 @@
+-- expect: clean
+-- type: Int or E
+type E is one of
+  boom
+
+to f(m: Int or nothing, r: Int or E) gives Int or E
+  m or else r

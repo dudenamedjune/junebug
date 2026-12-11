@@ -1,0 +1,3 @@
+-- expect: JB2016
+to f(s: Text) gives Bool
+  s or true

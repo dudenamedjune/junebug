@@ -1,0 +1,3 @@
+-- value: false
+to f() gives Bool
+  false and true

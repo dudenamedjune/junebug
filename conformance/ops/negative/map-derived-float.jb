@@ -1,0 +1,8 @@
+-- expect: JB2017
+type Point has
+  x: Int
+  y: Int
+  let span: Float be 1.0
+
+to f(m: Map of Point and Int) gives Int
+  0

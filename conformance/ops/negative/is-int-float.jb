@@ -1,0 +1,3 @@
+-- expect: JB2003
+to f() gives Bool
+  1 is 1.0

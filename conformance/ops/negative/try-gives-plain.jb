@@ -1,0 +1,3 @@
+-- expect: JB2007
+to f(m: Int or nothing) gives Int
+  try m

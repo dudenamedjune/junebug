@@ -1,0 +1,3 @@
+-- expect: JB2016
+to f() gives Bool
+  nothing or false

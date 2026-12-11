@@ -1,5 +1,5 @@
 PASS  §16      SPEC.md is up to date with grammar, examples and results
-PASS  §5.2     all 26 `junebug` blocks in SPEC.md parse (2 negative examples expected to fail)
+PASS  §5.2     all 28 `junebug` blocks in SPEC.md parse (2 negative examples expected to fail)
 PASS  §5.2     EBNF: no undefined/unused nonterminals, SPEC embeds grammar verbatim
 PASS  §5.2     every example parses unambiguously
 PASS  §7.2     formatter: examples are canonical, formatting is idempotent, keeps comments, never changes the tree
@@ -15,6 +15,7 @@ PASS  §4/11.5  negative lex-escape.jb fails with JB0001
 PASS  §4/11.5  negative lex-indent.jb fails with JB0001
 PASS  §4/11.5  negative lex-tab.jb fails with JB0001
 PASS  §4/11.5  negative lex-unterminated.jb fails with JB0001
+PASS  §4/11.5  negative no-bitwise.jb fails with JB0001
 PASS  §4/11.5  negative no-return.jb fails with JB1004
 PASS  §4/11.5  negative no-var.jb fails with JB1003
 PASS  §4/11.5  negative reassign.jb fails with JB1002
@@ -56,7 +57,7 @@ PASS  §13.5    09-store/main.jb has no must violations
 PASS  §13.5    09-store/store.jb has no must violations
 PASS  §13.5    10-narrowing/main.jb has no must violations
 PASS  §13.4    unknown facts are rejected (JB3103)
-PASS  §11.4    all 20 diagnostics have the fixed field set, and no removed field (view, path, key)
+PASS  §11.4    all 21 diagnostics have the fixed field set, and no removed field (view, path, key)
 PASS  §11.4    foreign-eq.jb: applying the suggested span edit gives a program that parses
 PASS  §11.4    foreign-and.jb: applying the suggested span edit gives a program that parses
 PASS  §13.6    conflicting severities without a resolve entry fail with JB3101
@@ -105,5 +106,120 @@ PASS  §9.2     examples/violations/shadowing.jb fails the build with JB2012
 PASS  §9.2     examples/violations/shadowing.fixed.jb (reduce rewrite) builds clean
 PASS  §9.2     no worked program or study item has a JB2012 finding (23 files, s3 excluded)
 PASS  §13.8    june.no-outer-mutation is a [[native]] belief, not a rule
+PASS  §9.3     ops and-failure.jb -> JB2016
+PASS  §9.3     ops and-int.jb -> JB2016
+PASS  §9.3     ops and-right.jb -> JB2016
+PASS  §8.1     ops bool-ok.jb -> clean
+PASS  §9.6     ops cmp-payload.jb -> JB2003
+PASS  §14.3    ops field-map-float.jb -> JB2017
+PASS  §9.6     ops is-int-float.jb -> JB2003
+PASS  §8.1     ops is-nothing.jb -> clean
+PASS  §14.3    ops map-derived-float.jb -> JB2017
+PASS  §14.3    ops map-float-key.jb -> JB2017
+PASS  §8.1     ops map-float-value.jb -> clean
+PASS  §9.6     ops map-fn-key.jb -> JB2003
+PASS  §14.3    ops map-list-float.jb -> JB2017
+PASS  §14.3    ops map-maybe-float.jb -> JB2017
+PASS  §14.3    ops map-nested.jb -> JB2017
+PASS  §14.3    ops map-struct-float.jb -> JB2017
+PASS  §9.3     ops not-float.jb -> JB2016
+PASS  §9.3     ops not-maybe.jb -> JB2016
+PASS  §9.3     ops or-nothing.jb -> JB2016
+PASS  §9.3     ops or-text.jb -> JB2016
+PASS  §8.1     ops orelse-fail.jb -> clean
+PASS  §9.4     ops orelse-failures.jb -> JB2020
+PASS  §9.4     ops orelse-int.jb -> JB2019
+PASS  §8.1     ops orelse-maybe.jb -> clean
+PASS  §9.4     ops orelse-text.jb -> JB2020
+PASS  §8.1     ops orelse-to-result.jb -> clean
+PASS  §8.1     ops orelse-unwrap.jb -> clean
+PASS  §14.3    ops set-enum-float.jb -> JB2017
+PASS  §14.3    ops set-float.jb -> JB2017
+PASS  §8.1     ops set-text.jb -> clean
+PASS  §9.4     ops try-gives-plain.jb -> JB2007
+PASS  §9.4     ops try-int-gives-or.jb -> JB2018
+PASS  §9.4     ops try-int.jb -> JB2018
+PASS  §8.1     ops try-ok.jb -> clean
+PASS  §9.4     ops try-wrong-failure.jb -> JB2007
+PASS  §8.1     value and-result.jb
+PASS  §8.1     value enum-later.jb
+PASS  §8.1     value enum-order.jb
+PASS  §8.1     value float-div.jb
+PASS  §8.1     value float-mod.jb
+PASS  §8.1     value float-nan-cmp.jb
+PASS  §8.1     value float-nan-is.jb
+PASS  §8.1     value float-negzero.jb
+PASS  §8.1     value float-zero-is.jb
+PASS  §8.1     value int-mod.jb
+PASS  §8.1     value or-result.jb
+PASS  §8.1     golden int-div-min
+PASS  §8.1     golden int-mod-min
+PASS  §8.1     golden int-div-zero
+PASS  §8.1     golden int-mod-zero
+PASS  §8.1     golden int-div-neg
+PASS  §8.1     golden int-mod-neg
+PASS  §8.1     golden int-mod-neg-dividend
+PASS  §8.1     golden int-mod-both-neg
+PASS  §8.1     golden int-mod-7
+PASS  §8.1     golden int-mod-neg7
+PASS  §8.1     golden int-mod-neg7-neg3
+PASS  §8.1     golden int-neg-min
+PASS  §8.1     golden int-add-max
+PASS  §8.1     golden float-div-zero
+PASS  §8.1     golden float-div-negzero
+PASS  §8.1     golden float-div-nan
+PASS  §8.1     golden float-nan-lt
+PASS  §8.1     golden float-nan-le
+PASS  §8.1     golden float-nan-gt
+PASS  §8.1     golden float-nan-ge
+PASS  §8.1     golden float-negzero-lt
+PASS  §8.1     golden float-negzero-gt
+PASS  §8.1     golden float-negzero-le
+PASS  §8.1     golden float-negzero-ge
+PASS  §9.6     golden float-nan-is
+PASS  §9.6     golden float-nan-isnot
+PASS  §9.6     golden float-negzero-is
+PASS  §8.1     golden float-mod-pos
+PASS  §8.1     golden float-mod-neg-div
+PASS  §8.1     golden float-mod-neg-den
+PASS  §8.1     golden float-mod-both-neg
+PASS  §8.1     golden float-mod-zero
+PASS  §8.1     golden float-mod-negzero
+PASS  §8.1     golden float-mod-inf-den
+PASS  §8.1     golden float-mod-inf-div
+PASS  §8.1     golden float-add
+PASS  §8.1     golden float-neg
+PASS  §8.1     golden and-skip
+PASS  §8.1     golden and-eval
+PASS  §8.1     golden or-skip
+PASS  §8.1     golden or-eval
+PASS  §8.1     golden not-true
+PASS  §8.1     golden not-false
+PASS  §8.4     golden enum-first-lowest
+PASS  §8.4     golden enum-same-not-lt
+PASS  §8.4     golden enum-same-le
+PASS  §8.4     golden enum-later-greater
+PASS  §8.4     golden enum-is-same
+PASS  §8.4     golden enum-is-diff
+PASS  §9.6     golden map-eq-ignores-order
+PASS  §9.6     golden map-ne-value
+PASS  §9.6     golden map-ne-missing
+PASS  §14.3    golden map-update-keeps-place
+PASS  §14.3    golden map-remove-reinserts
+PASS  §9.6     golden set-eq-ignores-order
+PASS  §9.6     golden set-ne-extra
+PASS  §14.3    golden set-add-keeps-place
+PASS  §14.3    golden set-remove-reinserts
+PASS  §9.3     golden and skips on false
+PASS  §9.3     golden and evaluates on true
+PASS  §9.3     golden or skips on true
+PASS  §9.3     golden or evaluates on false
+PASS  §9.4     golden or else skips on success
+PASS  §9.4     golden or else takes the right on nothing
+PASS  §8.1     golden float overflow is infinity
+PASS  §8.1     golden float negation of 0.0 is -0.0
+PASS  §8.1     golden float negation of -0.0 is 0.0
+PASS  §8.1     golden negating Int.min panics JB5001
+PASS  §8.1     integer division identity checked 341
 
-107 passed, 0 failed
+223 passed, 0 failed

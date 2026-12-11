@@ -1,7 +1,7 @@
 [package]
 name = "shop"
 version = "0.1.0"
-junebug = "0.1"
+junebug = "0.2"
 kind = "bin"
 
 [capabilities]

@@ -1,0 +1,6 @@
+-- expect: JB2003
+type Box is one of
+  just(n: Int)
+
+to f(a: Box, b: Box) gives Bool
+  a < b
