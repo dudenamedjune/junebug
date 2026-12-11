@@ -10,3 +10,7 @@ mod types;
 
 pub use golden::suite;
 pub use types::analyze;
+pub use eval::{
+    eval_program, eval_snippet, fadd, fcmp, fdiv, fmod_trunc, fmul, fneg, fsub, int_add, int_div,
+    int_mod, int_mul, int_neg, int_sub, show, Value,
+};
