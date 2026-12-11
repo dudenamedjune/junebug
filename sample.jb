@@ -1,0 +1,6 @@
+-- Prototype only. Not junebug v0.1.2. SPEC.md is unchanged.
+to toggle(flags: Int, mask: Int) gives Int
+  flags bit xor mask
+
+to toggle_symbol(flags: Int, mask: Int) gives Int
+  flags ^ mask
