@@ -1,0 +1,12 @@
+type E is one of
+  boom
+
+to parse(v: Int or nothing) gives Int or nothing
+  try v
+
+to f(n: Int) gives Int or E
+  if n is 0 then fail E.boom else n
+
+to main
+  print("{parse(Int.parse("3")) or else 0}")
+  print("{f(1) or else 0}")

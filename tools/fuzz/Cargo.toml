@@ -1,0 +1,23 @@
+[package]
+name = "jb-parse-fuzz"
+version = "0.2.0"
+edition = "2021"
+publish = false
+description = "libFuzzer target for the junebug parser. Not a workspace member."
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+jb-check = { path = "../checker" }
+libfuzzer-sys = "0.4"
+
+[[bin]]
+name = "parser"
+path = "fuzz_targets/parser.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
+members = ["."]

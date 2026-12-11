@@ -472,6 +472,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "jb-ir"
+version = "0.2.0"
+dependencies = [
+ "jb-check",
+ "serde_json",
+]
+
+[[package]]
 name = "jb-tokens"
 version = "0.1.0"
 dependencies = [

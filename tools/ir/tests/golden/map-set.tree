@@ -1,0 +1,234 @@
+{
+  "items": [
+    {
+      "body": [
+        {
+          "k": "let",
+          "name": "m",
+          "value": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    "b"
+                  ]
+                }
+              },
+              {
+                "value": {
+                  "k": "int",
+                  "v": 9
+                }
+              }
+            ],
+            "fn": {
+              "k": "member",
+              "name": "set",
+              "obj": {
+                "args": [
+                  {
+                    "value": {
+                      "k": "text",
+                      "parts": [
+                        "a"
+                      ]
+                    }
+                  },
+                  {
+                    "value": {
+                      "k": "int",
+                      "v": 2
+                    }
+                  }
+                ],
+                "fn": {
+                  "k": "member",
+                  "name": "set",
+                  "obj": {
+                    "args": [
+                      {
+                        "value": {
+                          "k": "text",
+                          "parts": [
+                            "b"
+                          ]
+                        }
+                      },
+                      {
+                        "value": {
+                          "k": "int",
+                          "v": 1
+                        }
+                      }
+                    ],
+                    "fn": {
+                      "k": "member",
+                      "name": "set",
+                      "obj": {
+                        "k": "member",
+                        "name": "empty",
+                        "obj": {
+                          "k": "tref",
+                          "v": "Map"
+                        }
+                      }
+                    },
+                    "k": "call"
+                  }
+                },
+                "k": "call"
+              }
+            },
+            "k": "call"
+          }
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "args": [
+                    {
+                      "value": {
+                        "k": "text",
+                        "parts": [
+                          ", "
+                        ]
+                      }
+                    }
+                  ],
+                  "fn": {
+                    "k": "member",
+                    "name": "join",
+                    "obj": {
+                      "k": "member",
+                      "name": "keys",
+                      "obj": {
+                        "k": "name",
+                        "v": "m"
+                      }
+                    }
+                  },
+                  "k": "call"
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        },
+        {
+          "k": "let",
+          "name": "s",
+          "value": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    "b"
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "member",
+              "name": "add",
+              "obj": {
+                "args": [
+                  {
+                    "value": {
+                      "k": "text",
+                      "parts": [
+                        "a"
+                      ]
+                    }
+                  }
+                ],
+                "fn": {
+                  "k": "member",
+                  "name": "add",
+                  "obj": {
+                    "args": [
+                      {
+                        "value": {
+                          "k": "text",
+                          "parts": [
+                            "a"
+                          ]
+                        }
+                      }
+                    ],
+                    "fn": {
+                      "k": "member",
+                      "name": "add",
+                      "obj": {
+                        "k": "member",
+                        "name": "empty",
+                        "obj": {
+                          "k": "tref",
+                          "v": "Set"
+                        }
+                      }
+                    },
+                    "k": "call"
+                  }
+                },
+                "k": "call"
+              }
+            },
+            "k": "call"
+          }
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "args": [
+                    {
+                      "value": {
+                        "k": "text",
+                        "parts": [
+                          ", "
+                        ]
+                      }
+                    }
+                  ],
+                  "fn": {
+                    "k": "member",
+                    "name": "join",
+                    "obj": {
+                      "k": "member",
+                      "name": "items",
+                      "obj": {
+                        "k": "name",
+                        "v": "s"
+                      }
+                    }
+                  },
+                  "k": "call"
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        }
+      ],
+      "k": "fn",
+      "name": "main",
+      "params": []
+    }
+  ],
+  "k": "module"
+}

@@ -1,0 +1,153 @@
+{
+  "items": [
+    {
+      "cases": [
+        {
+          "k": "case",
+          "name": "red"
+        },
+        {
+          "k": "case",
+          "name": "green"
+        },
+        {
+          "k": "case",
+          "name": "blue",
+          "params": [
+            {
+              "name": "n",
+              "type": {
+                "k": "tname",
+                "name": "Int"
+              }
+            }
+          ]
+        }
+      ],
+      "k": "enum",
+      "name": "Color"
+    },
+    {
+      "k": "blank"
+    },
+    {
+      "body": [
+        {
+          "k": "let",
+          "name": "c",
+          "value": {
+            "args": [
+              {
+                "label": "n",
+                "value": {
+                  "k": "int",
+                  "v": 2
+                }
+              }
+            ],
+            "fn": {
+              "k": "member",
+              "name": "blue",
+              "obj": {
+                "k": "tref",
+                "v": "Color"
+              }
+            },
+            "k": "call"
+          }
+        },
+        {
+          "arms": [
+            {
+              "k": "arm",
+              "pattern": {
+                "k": "pcase",
+                "name": "red"
+              },
+              "value": {
+                "args": [
+                  {
+                    "value": {
+                      "k": "text",
+                      "parts": [
+                        "red"
+                      ]
+                    }
+                  }
+                ],
+                "fn": {
+                  "k": "name",
+                  "v": "print"
+                },
+                "k": "call"
+              }
+            },
+            {
+              "k": "arm",
+              "pattern": {
+                "k": "pcase",
+                "name": "green"
+              },
+              "value": {
+                "args": [
+                  {
+                    "value": {
+                      "k": "text",
+                      "parts": [
+                        "green"
+                      ]
+                    }
+                  }
+                ],
+                "fn": {
+                  "k": "name",
+                  "v": "print"
+                },
+                "k": "call"
+              }
+            },
+            {
+              "k": "arm",
+              "pattern": {
+                "binders": [
+                  "n"
+                ],
+                "k": "pcase",
+                "name": "blue"
+              },
+              "value": {
+                "args": [
+                  {
+                    "value": {
+                      "k": "text",
+                      "parts": [
+                        {
+                          "k": "name",
+                          "v": "n"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "fn": {
+                  "k": "name",
+                  "v": "print"
+                },
+                "k": "call"
+              }
+            }
+          ],
+          "k": "match",
+          "subject": {
+            "k": "name",
+            "v": "c"
+          }
+        }
+      ],
+      "k": "fn",
+      "name": "main",
+      "params": []
+    }
+  ],
+  "k": "module"
+}

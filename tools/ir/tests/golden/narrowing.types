@@ -1,0 +1,2 @@
+fn show(v: Int or nothing) gives Text
+fn main() gives Nothing

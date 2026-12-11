@@ -1,0 +1,119 @@
+module examples/06-words/main.jb
+;
+; checked Int: add, sub, mul, and neg trap JB5001 on overflow
+; checked Int: divisor 0 traps JB5003 before any divide or remainder
+; checked Int: minimum Int divided by -1 traps JB5001 and does not divide
+; checked Int: minimum Int modulo -1 is 0 and does not take a remainder
+; Float is IEEE 754 binary64 with no fast-math flags
+; float mod truncates toward zero and stores one quiet NaN
+; Map and Set walk in insertion order. `is` ignores that order
+; jb_paint and jb_event are the adapter boundary, not language ffi
+; the painted value is List of (Node of A). a backend encodes the list
+
+adapter jb_paint(nodes: List of (Node of A)) gives Nothing
+adapter jb_event(event: Text) gives Nothing
+
+type Role
+  title
+  body
+  label
+  error
+  smallPrint
+
+type Axis
+  down
+  beside
+
+type Row of A
+  key: Text
+  title: Text
+  subtitle: Text
+  action: A
+
+type Node of A
+  text(value: Text, role: Role)
+  stack(axis: Axis, children: List of (Node of A))
+  list(rows: List of (Row of A))
+  button(label: Text, enabled: Bool, action: A)
+  field(field: Text, value: Text, hint: Text)
+  picture(source: Text, description: Text)
+  gap(size: Int)
+  scrolling(child: Node of A)
+  waiting(text: Text)
+  switch(field: Text, value: Bool, label: Text)
+  link(label: Text, action: A)
+  rule
+
+type Entry of K and V
+  key: K
+  value: V
+
+fn main.lam0(seen: Map of Text and Int, word: Text) gives Map of Text and Int {
+b0:
+  v2 = map.get v0, v1 -> Int or nothing ! order:stable @4
+  v4 = or.is_success v2 -> Bool @4
+  branch v4, b2, b3
+b1(v3: Int):
+  v7 = int 1 -> Int @4
+  v8 = int.add v3, v7 -> Int ! overflow:JB5001 @4
+  v9 = map.set v0, v1, v8 -> Map of Text and Int ! order:replace_in_place @4
+  return v9
+b2:
+  v5 = or.success_value v2 -> Int @4
+  jump b1(v5)
+b3:
+  v6 = int 0 -> Int @4
+  jump b1(v6)
+}
+
+fn main.lam1(entry: Entry of Text and Int) gives Bool {
+b0:
+  v1 = field v0.value -> Int @5
+  v2 = int 1 -> Int @5
+  v3 = cmp.gt v1, v2 -> Bool @5
+  return v3
+}
+
+fn main.lam2(entry: Entry of Text and Int) gives Int {
+b0:
+  v1 = field v0.value -> Int @5
+  v2 = int.neg v1 -> Int ! overflow:JB5001 @5
+  return v2
+}
+
+fn main.lam3(entry: Entry of Text and Int) gives Text {
+b0:
+  v1 = field v0.key -> Text @5
+  v2 = text " x" -> Text @5
+  v3 = text.concat v1, v2 -> Text @5
+  v4 = field v0.value -> Int @5
+  v5 = show v4 -> Text @5
+  v6 = text.concat v3, v5 -> Text @5
+  return v6
+}
+
+fn main() gives Nothing {
+b0:
+  v0 = text "the cat and the hat and the bat" -> Text @3
+  v1 = call.rt jb_text_words(v0) -> List of Text @4
+  v2 = map.empty -> Map of Text and Int ! order:insertion @4
+  v3 = func @main.lam0 -> (Map of Text and Int, Text) gives Map of Text and Int @4
+  v4 = list.reduce v1, v2, v3 -> Map of Text and Int @4
+  v5 = map.entries v4 -> List of (Entry of Text and Int) ! order:insertion @5
+  v6 = func @main.lam1 -> (Entry of Text and Int) gives Bool @5
+  v7 = list.filter v5, v6 -> List of (Entry of Text and Int) @5
+  v8 = func @main.lam2 -> (Entry of Text and Int) gives Int @5
+  v9 = list.sorted_by v7, v8 -> List of (Entry of Text and Int) @5
+  v10 = func @main.lam3 -> (Entry of Text and Int) gives Text @5
+  v11 = list.map v9, v10 -> List of Text @5
+  v12 = map.len v4 -> Int ! order:stable @9
+  v13 = show v12 -> Text @9
+  v14 = text " distinct words" -> Text @9
+  v15 = text.concat v13, v14 -> Text @9
+  v16 = call.rt jb_print(v15) -> Nothing @9
+  v17 = text ", " -> Text @10
+  v18 = list.join v11, v17 -> Text @10
+  v19 = call.rt jb_print(v18) -> Nothing @10
+  return v19
+}
+

@@ -1,0 +1,8 @@
+type Rect
+  width: Int
+  height: Int
+  let area: Int
+fn Rect.area(self: Rect) gives Int
+fn main() gives Nothing
+  r: Rect
+  r2: Rect

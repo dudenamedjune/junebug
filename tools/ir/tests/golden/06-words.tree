@@ -1,0 +1,297 @@
+{
+  "items": [
+    {
+      "k": "comment",
+      "text": "count words with a pipeline: no loops that accumulate, no mutation"
+    },
+    {
+      "body": [
+        {
+          "k": "let",
+          "name": "source",
+          "value": {
+            "k": "text",
+            "parts": [
+              "the cat and the hat and the bat"
+            ]
+          }
+        },
+        {
+          "k": "let",
+          "name": "counts",
+          "value": {
+            "args": [
+              {
+                "value": {
+                  "k": "member",
+                  "name": "empty",
+                  "obj": {
+                    "k": "tref",
+                    "v": "Map"
+                  }
+                }
+              },
+              {
+                "value": {
+                  "body": {
+                    "args": [
+                      {
+                        "value": {
+                          "k": "name",
+                          "v": "word"
+                        }
+                      },
+                      {
+                        "value": {
+                          "k": "bin",
+                          "l": {
+                            "k": "bin",
+                            "l": {
+                              "args": [
+                                {
+                                  "value": {
+                                    "k": "name",
+                                    "v": "word"
+                                  }
+                                }
+                              ],
+                              "fn": {
+                                "k": "member",
+                                "name": "get",
+                                "obj": {
+                                  "k": "name",
+                                  "v": "seen"
+                                }
+                              },
+                              "k": "call"
+                            },
+                            "op": "orelse",
+                            "r": {
+                              "k": "int",
+                              "v": 0
+                            }
+                          },
+                          "op": "add",
+                          "r": {
+                            "k": "int",
+                            "v": 1
+                          }
+                        }
+                      }
+                    ],
+                    "fn": {
+                      "k": "member",
+                      "name": "set",
+                      "obj": {
+                        "k": "name",
+                        "v": "seen"
+                      }
+                    },
+                    "k": "call"
+                  },
+                  "k": "lambda",
+                  "params": [
+                    "seen",
+                    "word"
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "member",
+              "name": "reduce",
+              "obj": {
+                "k": "member",
+                "name": "words",
+                "obj": {
+                  "k": "name",
+                  "v": "source"
+                }
+              }
+            },
+            "k": "call"
+          }
+        },
+        {
+          "k": "let",
+          "name": "repeated",
+          "value": {
+            "args": [
+              {
+                "value": {
+                  "body": {
+                    "k": "text",
+                    "parts": [
+                      {
+                        "k": "member",
+                        "name": "key",
+                        "obj": {
+                          "k": "name",
+                          "v": "entry"
+                        }
+                      },
+                      " x",
+                      {
+                        "k": "member",
+                        "name": "value",
+                        "obj": {
+                          "k": "name",
+                          "v": "entry"
+                        }
+                      }
+                    ]
+                  },
+                  "k": "lambda",
+                  "params": [
+                    "entry"
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "member",
+              "name": "map",
+              "obj": {
+                "args": [
+                  {
+                    "value": {
+                      "body": {
+                        "k": "neg",
+                        "x": {
+                          "k": "member",
+                          "name": "value",
+                          "obj": {
+                            "k": "name",
+                            "v": "entry"
+                          }
+                        }
+                      },
+                      "k": "lambda",
+                      "params": [
+                        "entry"
+                      ]
+                    }
+                  }
+                ],
+                "fn": {
+                  "k": "member",
+                  "name": "sortedBy",
+                  "obj": {
+                    "args": [
+                      {
+                        "value": {
+                          "body": {
+                            "k": "bin",
+                            "l": {
+                              "k": "member",
+                              "name": "value",
+                              "obj": {
+                                "k": "name",
+                                "v": "entry"
+                              }
+                            },
+                            "op": "gt",
+                            "r": {
+                              "k": "int",
+                              "v": 1
+                            }
+                          },
+                          "k": "lambda",
+                          "params": [
+                            "entry"
+                          ]
+                        }
+                      }
+                    ],
+                    "fn": {
+                      "k": "member",
+                      "name": "filter",
+                      "obj": {
+                        "k": "member",
+                        "name": "entries",
+                        "obj": {
+                          "k": "name",
+                          "v": "counts"
+                        }
+                      }
+                    },
+                    "k": "call"
+                  }
+                },
+                "k": "call"
+              }
+            },
+            "k": "call"
+          }
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    {
+                      "k": "member",
+                      "name": "count",
+                      "obj": {
+                        "k": "name",
+                        "v": "counts"
+                      }
+                    },
+                    " distinct words"
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "args": [
+                    {
+                      "value": {
+                        "k": "text",
+                        "parts": [
+                          ", "
+                        ]
+                      }
+                    }
+                  ],
+                  "fn": {
+                    "k": "member",
+                    "name": "join",
+                    "obj": {
+                      "k": "name",
+                      "v": "repeated"
+                    }
+                  },
+                  "k": "call"
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        }
+      ],
+      "k": "fn",
+      "name": "main",
+      "params": []
+    }
+  ],
+  "k": "module"
+}

@@ -1,0 +1,7 @@
+to main
+  let xs be [1, 2, 3]
+  for each x in xs
+    print("{x}")
+  let bonus be 2
+  let ys be xs.map(n => n + bonus)
+  print("{ys.count}")

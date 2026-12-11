@@ -1,0 +1,82 @@
+module tools/ir/tests/fixtures/float-ops.jb
+;
+; checked Int: add, sub, mul, and neg trap JB5001 on overflow
+; checked Int: divisor 0 traps JB5003 before any divide or remainder
+; checked Int: minimum Int divided by -1 traps JB5001 and does not divide
+; checked Int: minimum Int modulo -1 is 0 and does not take a remainder
+; Float is IEEE 754 binary64 with no fast-math flags
+; float mod truncates toward zero and stores one quiet NaN
+; Map and Set walk in insertion order. `is` ignores that order
+; jb_paint and jb_event are the adapter boundary, not language ffi
+; the painted value is List of (Node of A). a backend encodes the list
+
+adapter jb_paint(nodes: List of (Node of A)) gives Nothing
+adapter jb_event(event: Text) gives Nothing
+
+type Role
+  title
+  body
+  label
+  error
+  smallPrint
+
+type Axis
+  down
+  beside
+
+type Row of A
+  key: Text
+  title: Text
+  subtitle: Text
+  action: A
+
+type Node of A
+  text(value: Text, role: Role)
+  stack(axis: Axis, children: List of (Node of A))
+  list(rows: List of (Row of A))
+  button(label: Text, enabled: Bool, action: A)
+  field(field: Text, value: Text, hint: Text)
+  picture(source: Text, description: Text)
+  gap(size: Int)
+  scrolling(child: Node of A)
+  waiting(text: Text)
+  switch(field: Text, value: Bool, label: Text)
+  link(label: Text, action: A)
+  rule
+
+fn main() gives Nothing {
+b0:
+  v0 = float 1.0 -> Float @2
+  v1 = float 2.0 -> Float @2
+  v2 = float.add v0, v1 -> Float ! ieee @2
+  v3 = show v2 -> Text @2
+  v4 = call.rt jb_print(v3) -> Nothing @2
+  v5 = float 1.0 -> Float @3
+  v6 = float 0.0 -> Float @3
+  v7 = float.div v5, v6 -> Float ! ieee @3
+  v8 = show v7 -> Text @3
+  v9 = call.rt jb_print(v8) -> Nothing @3
+  v10 = float 0.0 -> Float @4
+  v11 = float 0.0 -> Float @4
+  v12 = float.div v10, v11 -> Float ! ieee @4
+  v13 = show v12 -> Text @4
+  v14 = call.rt jb_print(v13) -> Nothing @4
+  v15 = float 0.0 -> Float @5
+  v16 = float.neg v15 -> Float ! ieee @5
+  v17 = show v16 -> Text @5
+  v18 = call.rt jb_print(v17) -> Nothing @5
+  v19 = float 5.0 -> Float @6
+  v20 = float.neg v19 -> Float ! ieee @6
+  v21 = float 2.0 -> Float @6
+  v22 = float.mod v20, v21 -> Float ! fmod_trunc canon_nan:0x7ff8000000000000 @6
+  v23 = show v22 -> Text @6
+  v24 = call.rt jb_print(v23) -> Nothing @6
+  v25 = float 0.0 -> Float @7
+  v26 = float 0.0 -> Float @7
+  v27 = float.neg v26 -> Float ! ieee @7
+  v28 = cmp.eq v25, v27 -> Bool ! float:ordered @7
+  v29 = show v28 -> Text @7
+  v30 = call.rt jb_print(v29) -> Nothing @7
+  return v30
+}
+

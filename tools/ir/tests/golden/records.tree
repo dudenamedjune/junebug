@@ -1,0 +1,154 @@
+{
+  "items": [
+    {
+      "k": "struct",
+      "members": [
+        {
+          "k": "field",
+          "name": "width",
+          "type": {
+            "k": "tname",
+            "name": "Int"
+          }
+        },
+        {
+          "k": "field",
+          "name": "height",
+          "type": {
+            "k": "tname",
+            "name": "Int"
+          }
+        },
+        {
+          "k": "let",
+          "name": "area",
+          "value": {
+            "k": "bin",
+            "l": {
+              "k": "name",
+              "v": "width"
+            },
+            "op": "mul",
+            "r": {
+              "k": "name",
+              "v": "height"
+            }
+          }
+        }
+      ],
+      "name": "Rect"
+    },
+    {
+      "k": "blank"
+    },
+    {
+      "body": [
+        {
+          "k": "let",
+          "name": "r",
+          "value": {
+            "args": [
+              {
+                "label": "width",
+                "value": {
+                  "k": "int",
+                  "v": 3
+                }
+              },
+              {
+                "label": "height",
+                "value": {
+                  "k": "int",
+                  "v": 4
+                }
+              }
+            ],
+            "fn": {
+              "k": "tref",
+              "v": "Rect"
+            },
+            "k": "call"
+          }
+        },
+        {
+          "k": "let",
+          "name": "r2",
+          "value": {
+            "fields": [
+              {
+                "name": "width",
+                "value": {
+                  "k": "int",
+                  "v": 5
+                }
+              }
+            ],
+            "k": "with",
+            "obj": {
+              "k": "name",
+              "v": "r"
+            }
+          }
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    {
+                      "k": "member",
+                      "name": "area",
+                      "obj": {
+                        "k": "name",
+                        "v": "r2"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    {
+                      "k": "member",
+                      "name": "width",
+                      "obj": {
+                        "k": "name",
+                        "v": "r2"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        }
+      ],
+      "k": "fn",
+      "name": "main",
+      "params": []
+    }
+  ],
+  "k": "module"
+}

@@ -1,0 +1,8 @@
+to main
+  let t be true and not false or false
+  let n be if t then 1 else 0
+  print("{n}")
+  if t
+    print("yes")
+  else
+    print("no")

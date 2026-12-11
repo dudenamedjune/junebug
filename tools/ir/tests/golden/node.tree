@@ -1,0 +1,74 @@
+{
+  "items": [
+    {
+      "body": [
+        {
+          "k": "let",
+          "name": "n",
+          "value": {
+            "args": [
+              {
+                "label": "label",
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    "go"
+                  ]
+                }
+              },
+              {
+                "label": "enabled",
+                "value": {
+                  "k": "bool",
+                  "v": true
+                }
+              },
+              {
+                "label": "action",
+                "value": {
+                  "k": "int",
+                  "v": 1
+                }
+              }
+            ],
+            "fn": {
+              "k": "member",
+              "name": "button",
+              "obj": {
+                "k": "tref",
+                "v": "Node"
+              }
+            },
+            "k": "call"
+          }
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "member",
+                  "name": "description",
+                  "obj": {
+                    "k": "name",
+                    "v": "n"
+                  }
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        }
+      ],
+      "k": "fn",
+      "name": "main",
+      "params": []
+    }
+  ],
+  "k": "module"
+}

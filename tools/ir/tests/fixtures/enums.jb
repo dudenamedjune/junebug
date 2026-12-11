@@ -1,0 +1,11 @@
+type Color is one of
+  red
+  green
+  blue(n: Int)
+
+to main
+  let c be Color.blue(n: 2)
+  match c
+    red => print("red")
+    green => print("green")
+    blue(n) => print("{n}")

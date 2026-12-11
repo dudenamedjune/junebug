@@ -1,0 +1,10 @@
+type Rect has
+  width: Int
+  height: Int
+  let area be width * height
+
+to main
+  let r be Rect(width: 3, height: 4)
+  let r2 be r with (width: 5)
+  print("{r2.area}")
+  print("{r2.width}")

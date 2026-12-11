@@ -1,0 +1,6 @@
+to show(v: Int or nothing) gives Text
+  guard v is not nothing else "none"
+  "{v}"
+
+to main
+  print(show(Int.parse("3")))

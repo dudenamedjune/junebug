@@ -1,0 +1,3 @@
+to main
+  let n be Node.button(label: "go", enabled: true, action: 1)
+  print(n.description)

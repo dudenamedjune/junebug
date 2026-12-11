@@ -1,0 +1,240 @@
+{
+  "items": [
+    {
+      "cases": [
+        {
+          "k": "case",
+          "name": "boom"
+        }
+      ],
+      "k": "enum",
+      "name": "E"
+    },
+    {
+      "k": "blank"
+    },
+    {
+      "body": [
+        {
+          "expr": {
+            "k": "try",
+            "x": {
+              "k": "name",
+              "v": "v"
+            }
+          },
+          "k": "do"
+        }
+      ],
+      "gives": {
+        "k": "tmaybe",
+        "of": {
+          "k": "tname",
+          "name": "Int"
+        }
+      },
+      "k": "fn",
+      "name": "parse",
+      "params": [
+        {
+          "name": "v",
+          "type": {
+            "k": "tmaybe",
+            "of": {
+              "k": "tname",
+              "name": "Int"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "k": "blank"
+    },
+    {
+      "body": [
+        {
+          "expr": {
+            "branches": [
+              {
+                "body": [
+                  {
+                    "expr": {
+                      "k": "fail",
+                      "x": {
+                        "k": "member",
+                        "name": "boom",
+                        "obj": {
+                          "k": "tref",
+                          "v": "E"
+                        }
+                      }
+                    },
+                    "k": "do"
+                  }
+                ],
+                "cond": {
+                  "k": "bin",
+                  "l": {
+                    "k": "name",
+                    "v": "n"
+                  },
+                  "op": "eq",
+                  "r": {
+                    "k": "int",
+                    "v": 0
+                  }
+                }
+              }
+            ],
+            "else": [
+              {
+                "expr": {
+                  "k": "name",
+                  "v": "n"
+                },
+                "k": "do"
+              }
+            ],
+            "k": "if"
+          },
+          "k": "do"
+        }
+      ],
+      "gives": {
+        "err": {
+          "k": "tname",
+          "name": "E"
+        },
+        "k": "tresult",
+        "ok": {
+          "k": "tname",
+          "name": "Int"
+        }
+      },
+      "k": "fn",
+      "name": "f",
+      "params": [
+        {
+          "name": "n",
+          "type": {
+            "k": "tname",
+            "name": "Int"
+          }
+        }
+      ]
+    },
+    {
+      "k": "blank"
+    },
+    {
+      "body": [
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    {
+                      "k": "bin",
+                      "l": {
+                        "args": [
+                          {
+                            "value": {
+                              "args": [
+                                {
+                                  "value": {
+                                    "k": "text",
+                                    "parts": [
+                                      "3"
+                                    ]
+                                  }
+                                }
+                              ],
+                              "fn": {
+                                "k": "member",
+                                "name": "parse",
+                                "obj": {
+                                  "k": "tref",
+                                  "v": "Int"
+                                }
+                              },
+                              "k": "call"
+                            }
+                          }
+                        ],
+                        "fn": {
+                          "k": "name",
+                          "v": "parse"
+                        },
+                        "k": "call"
+                      },
+                      "op": "orelse",
+                      "r": {
+                        "k": "int",
+                        "v": 0
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    {
+                      "k": "bin",
+                      "l": {
+                        "args": [
+                          {
+                            "value": {
+                              "k": "int",
+                              "v": 1
+                            }
+                          }
+                        ],
+                        "fn": {
+                          "k": "name",
+                          "v": "f"
+                        },
+                        "k": "call"
+                      },
+                      "op": "orelse",
+                      "r": {
+                        "k": "int",
+                        "v": 0
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        }
+      ],
+      "k": "fn",
+      "name": "main",
+      "params": []
+    }
+  ],
+  "k": "module"
+}

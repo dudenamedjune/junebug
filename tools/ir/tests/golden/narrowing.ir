@@ -1,0 +1,68 @@
+module tools/ir/tests/fixtures/narrowing.jb
+;
+; checked Int: add, sub, mul, and neg trap JB5001 on overflow
+; checked Int: divisor 0 traps JB5003 before any divide or remainder
+; checked Int: minimum Int divided by -1 traps JB5001 and does not divide
+; checked Int: minimum Int modulo -1 is 0 and does not take a remainder
+; Float is IEEE 754 binary64 with no fast-math flags
+; float mod truncates toward zero and stores one quiet NaN
+; Map and Set walk in insertion order. `is` ignores that order
+; jb_paint and jb_event are the adapter boundary, not language ffi
+; the painted value is List of (Node of A). a backend encodes the list
+
+adapter jb_paint(nodes: List of (Node of A)) gives Nothing
+adapter jb_event(event: Text) gives Nothing
+
+type Role
+  title
+  body
+  label
+  error
+  smallPrint
+
+type Axis
+  down
+  beside
+
+type Row of A
+  key: Text
+  title: Text
+  subtitle: Text
+  action: A
+
+type Node of A
+  text(value: Text, role: Role)
+  stack(axis: Axis, children: List of (Node of A))
+  list(rows: List of (Row of A))
+  button(label: Text, enabled: Bool, action: A)
+  field(field: Text, value: Text, hint: Text)
+  picture(source: Text, description: Text)
+  gap(size: Int)
+  scrolling(child: Node of A)
+  waiting(text: Text)
+  switch(field: Text, value: Bool, label: Text)
+  link(label: Text, action: A)
+  rule
+
+fn show(v: Int or nothing) gives Text {
+b0:
+  v1 = or.is_success v0 -> Bool @2
+  branch v1, b1, b2
+b1:
+  v3 = or.success_value v0 -> Int @2
+  v4 = show v3 -> Text @3
+  return v4
+b2:
+  v2 = text "none" -> Text @2
+  return v2
+}
+
+fn main() gives Nothing {
+b0:
+  v0 = text "3" -> Text @6
+  v1 = call Int.parse(v0) -> Int or nothing @6
+  v2 = call show(v1) -> Text @6
+  v3 = call.rt jb_print(v2) -> Nothing @6
+  return v3
+}
+
