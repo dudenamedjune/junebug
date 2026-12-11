@@ -85,14 +85,15 @@ def view_tokens():
              "a plus in `vs junebug` is more tokens than the current junebug screens (`screens/*.jb`). "
              "junebug, phrases is the buggy 0001 phrase spelling (`tokens/phrase-*.jb`). "
              "junebug, JCP-0002 is the logic-phrase spelling (`screens/*.jb`), and it is the baseline. "
-             "JSX useState, SwiftUI and Compose are hand-written twins in `spikes/jcp-0001/tokens/`. "
+             "the comparison is React and TypeScript: JSX useState, the same-behavior JSX, and TS + Redux Toolkit. "
+             "JSX useState is the hand-written twin in `spikes/jcp-0001/tokens/`. "
              "JSX useState, same behavior is `spikes/jcp-0001/tokens/fair/`: the JSX twins with the types, "
              "actions, and detail transitions the phrase screens carry. "
              "TS + Redux Toolkit is `spikes/jcp-0001/web/twins/`. "
              "the node types and the phrase grammar are not counted, same as React itself is not counted.", "",
              f"tokenizers: {', '.join(cols)}.", ""]
     headline_order = (
-        "junebug, JCP-0002", "junebug, phrases", "SwiftUI", "JSX useState", "Compose",
+        "junebug, JCP-0002", "junebug, phrases", "JSX useState",
         "TS + Redux Toolkit", "JSX useState, same behavior",
     )
     headline = {name: counted[name] for name in headline_order}
@@ -121,7 +122,7 @@ def view_tokens():
             label = f"junebug, JCP-0002, {screen}" if form == "junebug" else f"{form}, {screen}"
             per_rows[label] = per_counts[form][screen]
             per_chars[label] = sum(len(body) for body in bodies)
-    competitors = ("SwiftUI", "JSX useState", "Compose", "TS + Redux Toolkit", "JSX useState, same behavior")
+    competitors = ("JSX useState", "TS + Redux Toolkit", "JSX useState, same behavior")
     lines += ["", "## one screen at a time", "",
               "each screen is compared with the junebug file of that same screen. "
               "a plus in `vs junebug` is more tokens than that screen.", "",
@@ -144,7 +145,10 @@ def view_tokens():
     def _same_screen(name):
         return "junebug, JCP-0002, " + name.rsplit(", ", 1)[-1]
 
-    lines += _table(cols, per_rows, per_chars, _same_screen)
+    focus_rows = {name: row for name, row in per_rows.items()
+                  if not name.startswith("SwiftUI") and not name.startswith("Compose")}
+    focus_chars = {name: per_chars[name] for name in focus_rows}
+    lines += _table(cols, focus_rows, focus_chars, _same_screen)
     # view lines against logic lines, for both junebug spellings
     split_rows = {}
     split_chars = {}
@@ -198,6 +202,25 @@ def view_tokens():
     logic_chars = {name: len(body) for name, body in logic_cand.items()}
     lines += ["", "## candidate search logic, logic text only", ""]
     lines += _table(cols, logic_rows, logic_chars, "definitions (chosen)", "vs definitions (chosen)")
+    history_order = ("SwiftUI", "Compose")
+    lines += ["", "## other ecosystems (history)", "",
+              "SwiftUI and Compose are not targets. React and TypeScript are the audience. "
+              "SwiftUI was not compiled. the numbers stay here so the old comparison can be read.", ""]
+    lines += ["| form | " + " | ".join(cols) + " | mean | vs junebug | chars |",
+              "|---|" + "---|" * (len(cols) + 3)]
+    base = counted["junebug, JCP-0002"]
+    for name in history_order:
+        row = counted[name]
+        lines.append("| " + name + " | " + " | ".join(str(row[col]) for col in cols)
+                     + f" | {mean(row):.0f} | {_vs_label(row, base)} | {chars[name]} |")
+    screen_bits = []
+    for name in history_order:
+        bits = []
+        for screen in screen_names:
+            row = per_counts[name][screen]
+            bits.append(f"{screen} {mean(row):.0f} ({_vs_label(row, per_counts['junebug'][screen])})")
+        screen_bits.append(f"{name}: " + ", ".join(bits) + ".")
+    lines += ["", *screen_bits]
     out = "\n".join(lines) + "\n"
     (ROOT / "experiments/view-tokens.md").write_text(out)
     (ROOT / "experiments/view-tokens.json").write_text(json.dumps({
