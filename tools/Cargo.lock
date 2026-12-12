@@ -479,10 +479,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "jb-fmt"
+version = "0.3.0"
+dependencies = [
+ "jb-check",
+ "serde_json",
+]
+
+[[package]]
 name = "jb-ir"
 version = "0.2.0"
 dependencies = [
  "jb-check",
+ "serde_json",
+]
+
+[[package]]
+name = "jb-lsp"
+version = "0.3.0"
+dependencies = [
+ "jb-fmt",
  "serde_json",
 ]
 

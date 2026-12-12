@@ -1,0 +1,27 @@
+-- the elm architecture: state flows down into view, messages flow up into update
+type Model has
+  count: Int
+  step: Int
+  let label be if count < 0 then "below zero" else "ok"
+
+type Msg is one of
+  increment
+  decrement
+  setStep(step: Int)
+  reset
+
+to update(model: Model, msg: Msg) gives Model
+  match msg
+    increment => model with (count: model.count + model.step)
+    decrement => model with (count: model.count - model.step)
+    setStep(step) => model with (step: step)
+    reset => Model(count: 0, step: 1)
+
+to view(model: Model) gives Text
+  "count {model.count} (step {model.step}, {model.label})"
+
+to main
+  let start be Model(count: 0, step: 1)
+  let messages be [Msg.increment, Msg.setStep(step: 5), Msg.increment, Msg.decrement, Msg.decrement, Msg.decrement, Msg.reset]
+  for each model in messages.scan(start, update)
+    print(view(model))

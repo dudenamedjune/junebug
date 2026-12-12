@@ -1,0 +1,83 @@
+{
+  "name": "junebug",
+  "displayName": "Junebug",
+  "description": "Local Junebug language support for Cursor and VS Code. This extension is never published to a marketplace.",
+  "version": "0.3.0",
+  "private": true,
+  "publisher": "junebug",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Programming Languages"],
+  "main": "./dist/extension.js",
+  "activationEvents": ["onLanguage:junebug"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "junebug",
+        "aliases": ["Junebug", "junebug"],
+        "extensions": [".jb"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "junebug",
+        "scopeName": "source.junebug",
+        "path": "./syntaxes/junebug.tmLanguage.json"
+      }
+    ],
+    "semanticTokenTypes": [
+      { "id": "stem", "superType": "keyword", "description": "Junebug sentence frame" },
+      { "id": "value", "superType": "variable", "description": "Junebug literal or name" },
+      { "id": "action", "superType": "keyword", "description": "Junebug action" },
+      { "id": "unrecognized", "superType": "variable", "description": "Junebug unrecognized word" }
+    ],
+    "semanticTokenModifiers": [
+      { "id": "literal", "description": "A literal value" },
+      { "id": "name", "description": "A defined name" }
+    ],
+    "configuration": {
+      "title": "Junebug",
+      "properties": {
+        "junebug.lspPath": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to the jb-lsp binary. Empty searches the workspace tools/target directory and then PATH."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[junebug]": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "junebug.junebug",
+        "editor.semanticHighlighting.enabled": true,
+        "editor.tabSize": 2,
+        "editor.insertSpaces": true
+      },
+      "editor.semanticTokenColorCustomizations": {
+        "enabled": true,
+        "rules": {
+          "stem": "#7aa2f7",
+          "value": "#9ece6a",
+          "action": "#bb9af7",
+          "unrecognized": {
+            "foreground": "#f7768e",
+            "fontStyle": "underline"
+          }
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "package": "npm run compile && node scripts/pack.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.6.3",
+    "vscode-languageclient": "^9.0.1"
+  }
+}
