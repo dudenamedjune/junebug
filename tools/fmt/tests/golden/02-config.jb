@@ -1,0 +1,44 @@
+-- parse "key = value" lines. every failure is a value.
+A config error is one of these.
+It can be a bad line, with the line as a whole number and the content as text.
+It can be a bad number, with the line as a whole number and the content as text.
+
+An entry has a key as text and a value as a whole number.
+
+To describe, given the error as a config error, answer with text:
+  Look at the error.
+  When it is a bad line, answer "line ", followed by the line, followed by ": expected key = value, got ", followed by the content, followed by ".".
+  When it is a bad number, answer "line ", followed by the line, followed by ": not a number: ", followed by the content, followed by ".".
+
+To wanted, given the line as text, answer with yes or no:
+  If the trimmed line is empty, answer no.
+  If the trimmed line starts with "#", answer no.
+  Answer yes.
+
+To parse, given the number as a whole number and the content as text, answer with an entry or a config error:
+  Remember the parts as the content split on "=".
+  If the count of the parts is not 2, stop, because a bad line with the line as the number and the content as the content.
+  Remember the raw as the trimmed item 1 of the parts.
+  Remember the reading as the whole number in the raw.
+  Look at the reading.
+  When it is nothing, stop, because a bad number with the line as the number and the content as the raw.
+  Answer an entry with the key as the trimmed item 0 of the parts and the value as the reading.
+
+To read, given the source as text, answer with a list of an entry or a config error:
+  From the lines of the source:
+    Number each line.
+    Keep each line where wanted of the line.
+    Try parse, given the number as the index plus 1 and the content as the trimmed line.
+    Call the result entries.
+  Answer the entries.
+
+Remember the good as "# limits", followed by a new line, followed by "width = 80", followed by a new line, followed by "height = 24".
+Remember the bad as "width = 80", followed by a new line, followed by "depth = deep".
+For each source in the list of the good and the bad:
+  Look at the result of read applied to the source.
+  When it works:
+    From it:
+      Write each entry as the key, followed by " -> ", followed by the value.
+      Call the result shown.
+    Say the shown joined with ", ".
+  When it fails, say "error: ", followed by the result of describe applied to it.

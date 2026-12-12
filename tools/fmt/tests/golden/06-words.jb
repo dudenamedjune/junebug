@@ -1,0 +1,11 @@
+-- count the words. the table is built by the pipeline, not by a changing total.
+Remember the source as "the cat and the hat and the bat".
+From the words of the source:
+  Count each word into a table called counts.
+From the entries of the counts:
+  Keep each entry where the value is more than 1.
+  Order by the value, highest first.
+  Write each entry as the key, followed by " x", followed by the value.
+  Call the result repeated.
+Say the count of the counts, followed by " distinct words".
+Say the repeated joined with ", ".

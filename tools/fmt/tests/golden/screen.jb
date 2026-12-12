@@ -1,0 +1,5 @@
+Counter screen.
+Start with count at 0.
+Show the count as the title.
+Show a "+" button. When clicked, add 1 to count.
+Show a "-" button. When clicked, subtract 1 from count.

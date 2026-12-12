@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["tokens", "checker", "conformance", "docs", "ir", "codegen", "pkg", "rt-crypto"]
+members = ["tokens", "checker", "conformance", "docs", "ir", "codegen", "pkg", "rt-crypto", "fmt", "lsp"]
 
 # Shake256s is generic, so the hot path is monomorphized into jb-pkg.
 # opt-level 0 makes one root signature take minutes. The dev profile
@@ -37,68 +37,11 @@ opt-level = 3
 debug-assertions = false
 overflow-checks = false
 
-# ML-DSA-65 at opt-level 0 is too slow for the proof test.
-[profile.dev.package.jb-rt-crypto]
-opt-level = 3
-debug-assertions = false
-overflow-checks = false
-
-[profile.dev.package.ml-dsa]
-opt-level = 3
-debug-assertions = false
-overflow-checks = false
-
-[profile.dev.package.chacha20poly1305]
-opt-level = 3
-debug-assertions = false
-overflow-checks = false
-
-[profile.dev.package.sha3]
-opt-level = 3
-debug-assertions = false
-overflow-checks = false
-
-[profile.dev.package.keccak]
-opt-level = 3
-debug-assertions = false
-overflow-checks = false
-
-[profile.dev.package.poly1305]
-opt-level = 3
-debug-assertions = false
-overflow-checks = false
-
-[profile.dev.package.chacha20]
-opt-level = 3
-debug-assertions = false
-overflow-checks = false
-
-[profile.dev.package.cipher]
-opt-level = 3
-debug-assertions = false
-overflow-checks = false
-
-[profile.dev.package.aead]
-opt-level = 3
-debug-assertions = false
-overflow-checks = false
-
-[profile.dev.package.universal-hash]
-opt-level = 3
-debug-assertions = false
-overflow-checks = false
-
-[profile.dev.package.crypto-common]
-opt-level = 3
-debug-assertions = false
-overflow-checks = false
-
-[profile.dev.package.signature]
-opt-level = 3
-debug-assertions = false
-overflow-checks = false
-
-[profile.dev.package.hybrid-array]
+# SLH-DSA is generic, so its sign path is monomorphized into jb-rt-crypto.
+# At opt-level 0 one SHAKE-256s signature runs for many minutes. The test
+# profile for this crate is optimized so `cargo test` can round-trip it.
+# Other workspace members stay at the default dev profile.
+[profile.test.package.jb-rt-crypto]
 opt-level = 3
 debug-assertions = false
 overflow-checks = false

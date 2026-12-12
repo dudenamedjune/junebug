@@ -1,21 +1,29 @@
 [package]
 name = "jb-rt-crypto"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 publish = false
-description = "Post-quantum runtime linked by jb-codegen only when the IR calls crypto."
+description = "Post-quantum crypto runtime. A staticlib of its own, linked only when a program calls crypto."
 
 [lib]
-crate-type = ["staticlib"]
-path = "src/lib.rs"
+name = "jb_rt_crypto"
+crate-type = ["lib", "staticlib"]
 
 [dependencies]
-ml-dsa = { version = "0.1.3", default-features = false, features = ["alloc"] }
+# Versions are the ones docs/adr/0002-post-quantum.md binds.
 chacha20poly1305 = { version = "0.10.1", default-features = false, features = ["alloc"] }
-getrandom = "0.2"
-zeroize = { version = "1.8", default-features = false, features = ["alloc"] }
+ml-kem = { version = "0.3.7", default-features = false, features = ["alloc", "zeroize"] }
+ml-dsa = { version = "0.1.3", default-features = false, features = ["alloc", "rand_core", "zeroize"] }
+# Default features: pkcs8's alloc feature is required on wasm32. See the ADR.
+slh-dsa = { version = "0.2.0", features = ["zeroize"] }
+blake3 = { version = "1", default-features = false }
+sha3 = { version = "0.12", default-features = false }
+shake = { version = "0.1", default-features = false }
+hkdf = { version = "0.13", default-features = false }
+zeroize = { version = "=1.9.2", features = ["alloc"] }
+subtle = { version = "2.6", default-features = false }
 
-# The browser module imports `jb_random`. The custom feature is enabled only
-# for that target, so native and WASI keep the operating-system source.
-[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
-getrandom = { version = "0.2", features = ["custom"] }
+# Host getrandom, and WASI random_get on wasm32-wasip1.
+# wasm32-unknown-unknown does not link this crate: it imports jb_random.
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
+getrandom = "0.4"
