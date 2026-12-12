@@ -1,0 +1,7 @@
+{
+  "modules": [
+    { "file": "hello.wasm", "bytes": 183, "abi": { "major": 1, "minor": 0 } },
+    { "file": "words.wasm", "bytes": 202, "abi": { "major": 1, "minor": 0 } },
+    { "file": "counter.wasm", "bytes": 308, "abi": { "major": 1, "minor": 0 } }
+  ]
+}

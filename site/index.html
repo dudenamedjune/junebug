@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" data-jb-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Junebug. A programming language for humans and agents</title>
+  <meta name="description" content="Plain sentences that check like a strict compiler and build to tiny native binaries and .wasm modules for any host.">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="bar">
+    <div class="wrap bar-in">
+      <a class="logo" href="#main">junebug</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#workbench">Playground</a>
+        <a href="#adapters">Adapters</a>
+        <a href="https://github.com/dudenamedjune/junebug" rel="noopener">GitHub</a>
+      </nav>
+      <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Use dark theme">Theme</button>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="h1">
+      <div class="wrap">
+        <p class="eyebrow">The Junebug programming language</p>
+        <h1 id="h1">for humans and agents</h1>
+        <p class="lede">Plain sentences that check like a strict compiler and build to tiny native binaries and .wasm modules for any host.</p>
+        <a class="primary" href="#workbench">Try the workbench</a>
+        <div class="art" aria-hidden="true"><span class="comet"></span></div>
+        <div id="bd-hero">
+          <h2 id="bd-h">One core, five hosts</h2>
+          <p>ABI 1.0. ts, c, and py are verified on real runners. swift and kt are emitted, not yet run.</p>
+        </div>
+      </div>
+    </section>
+    <section class="sec" aria-labelledby="wb-h">
+      <div class="wrap">
+        <h2 id="wb-h">Run real Junebug in this tab</h2>
+        <p>Run loads the precompiled .wasm module and executes <code>jb_entry</code> here. Clicks on the counter call <code>jb_event</code>.</p>
+        <div id="workbench" data-workbench role="region" aria-label="Junebug wasm workbench">
+          <div class="wb-bar">
+            <span data-file>counter.jb</span>
+            <div class="tabs" role="group" aria-label="Module">
+              <button class="tab" type="button" data-module-tab="counter" aria-pressed="true">counter</button>
+              <button class="tab" type="button" data-module-tab="words" aria-pressed="false">words</button>
+              <button class="tab" type="button" data-module-tab="hello" aria-pressed="false">hello</button>
+            </div>
+            <button class="tab" type="button" data-run>Run</button>
+          </div>
+          <pre class="source" data-source>Counter screen.
+Start with count at 0.
+Show the count as the title.
+Show a "+" button. When clicked, add 1 to count.
+Show a "-" button. When clicked, subtract 1 from count.</pre>
+          <div class="host-row">
+            <button class="tab" type="button" data-count-step="1"><span aria-hidden="true">+</span><span class="sr-only">plus, add 1</span></button>
+            <button class="tab" type="button" data-count-step="-1"><span aria-hidden="true">−</span><span class="sr-only">minus, subtract 1</span></button>
+          </div>
+          <pre class="wasm-output" data-wasm-output></pre>
+          <p class="status-line" data-wasm-status role="status">Press Run to execute the module here.</p>
+        </div>
+      </div>
+    </section>
+    <section class="sec" id="adapters" aria-labelledby="ad-h">
+      <div class="wrap">
+        <h2 id="ad-h">One module. Five host bindings.</h2>
+        <p>Pick a stack to see its verified <code>jb build</code> command.</p>
+        <div class="tabs" role="tablist" aria-label="Host stack">
+          <button class="tab" type="button" role="tab" id="t-ts" data-host="ts" aria-controls="p-ts" aria-selected="true" tabindex="0">ts</button>
+          <button class="tab" type="button" role="tab" id="t-c" data-host="c" aria-controls="p-c" aria-selected="false" tabindex="-1">c</button>
+          <button class="tab" type="button" role="tab" id="t-py" data-host="py" aria-controls="p-py" aria-selected="false" tabindex="-1">py</button>
+          <button class="tab" type="button" role="tab" id="t-swift" data-host="swift" aria-controls="p-swift" aria-selected="false" tabindex="-1">swift</button>
+          <button class="tab" type="button" role="tab" id="t-kt" data-host="kt" aria-controls="p-kt" aria-selected="false" tabindex="-1">kt</button>
+        </div>
+        <div class="adapter-stack">
+          <div class="ad-panel" role="tabpanel" id="p-ts" aria-labelledby="t-ts">
+            <p>Verified in headless Chrome.</p>
+            <code>jb build main.jb --target browser --emit-host ts</code>
+          </div>
+          <div class="ad-panel" role="tabpanel" id="p-c" aria-labelledby="t-c" hidden>
+            <p>Verified on Linux.</p>
+            <code>jb build main.jb --target native --emit-host c</code>
+          </div>
+          <div class="ad-panel" role="tabpanel" id="p-py" aria-labelledby="t-py" hidden>
+            <p>Verified on Linux.</p>
+            <code>jb build main.jb --target wasi --emit-host py</code>
+          </div>
+          <div class="ad-panel" role="tabpanel" id="p-swift" aria-labelledby="t-swift" hidden>
+            <p>Emitted, ABI 1.0. Not yet run on macOS, Windows, iOS, or Android.</p>
+            <code>jb build main.jb --target native --emit-host swift</code>
+          </div>
+          <div class="ad-panel" role="tabpanel" id="p-kt" aria-labelledby="t-kt" hidden>
+            <p>Emitted, ABI 1.0. Not yet run on macOS, Windows, iOS, or Android.</p>
+            <code>jb build main.jb --target native --emit-host kt</code>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="foot">
+    <div class="wrap">
+      <p>Junebug is open source.</p>
+    </div>
+  </footer>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

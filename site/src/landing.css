@@ -1,0 +1,260 @@
+:root,
+[data-jb-theme="light"] {
+  color-scheme: light;
+  --page-background: #ffffff;
+  --page-text: #171d19;
+  --muted: #3d4a43;
+  --accent: #1b4f38;
+  --on-accent: #ffffff;
+  --surface: #f3f8f2;
+  --border: #5c675f;
+  --focus: #1b4f38;
+}
+
+[data-jb-theme="dark"] {
+  color-scheme: dark;
+  --page-background: #0a0f0c;
+  --page-text: #e7eee8;
+  --muted: #c5d0c8;
+  --accent: #8fd5b0;
+  --on-accent: #06281a;
+  --surface: #131915;
+  --border: #9aa59d;
+  --focus: #8fd5b0;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--page-background);
+  color: var(--page-text);
+  font: 400 16px/1.5 system-ui, sans-serif;
+}
+
+.wrap {
+  width: min(100%, 72rem);
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+a {
+  color: var(--accent);
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.skip {
+  position: absolute;
+  left: 16px;
+  top: 0;
+  transform: translateY(-120%);
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: 8px 12px;
+}
+
+.skip:focus {
+  transform: none;
+}
+
+.bar {
+  border-bottom: 1px solid var(--border);
+}
+
+.bar-in,
+.nav,
+.tabs,
+.host-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.bar-in {
+  justify-content: space-between;
+  min-height: 64px;
+}
+
+.logo,
+.theme-btn,
+.primary,
+.tab {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.theme-btn,
+.primary,
+.tab {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--page-text);
+  font: 600 16px/1.2 system-ui, sans-serif;
+  padding: 10px 14px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.primary,
+.tab[aria-pressed="true"],
+.tab[aria-selected="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+
+.hero,
+.sec,
+.foot {
+  padding-block: 32px;
+}
+
+h1,
+h2,
+p {
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  font-size: clamp(40px, 8vw, 64px);
+  line-height: 1.05;
+  margin: 8px 0;
+}
+
+h2 {
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.15;
+  margin: 0 0 8px;
+}
+
+.lede,
+.eyebrow,
+.status-line {
+  color: var(--muted);
+}
+
+.art {
+  position: relative;
+  height: 48px;
+  margin-block: 16px;
+  overflow: hidden;
+  background: var(--surface);
+  border-radius: 12px;
+}
+
+.comet {
+  display: block;
+  width: 48px;
+  height: 8px;
+  margin-top: 20px;
+  background: var(--accent);
+  transition: transform 200ms linear;
+  animation: comet-move 2.4s linear infinite;
+}
+
+@keyframes comet-move {
+  from { transform: translateX(0); }
+  to { transform: translateX(48px); }
+}
+
+#workbench,
+.ad-panel,
+.source,
+.wasm-output {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+#workbench {
+  padding: 16px;
+}
+
+.source,
+.wasm-output,
+code {
+  display: block;
+  margin: 12px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 400 16px/1.45 ui-monospace, monospace;
+}
+
+.source,
+.wasm-output {
+  padding: 12px;
+}
+
+.source {
+  height: 11rem;
+  overflow: hidden;
+}
+
+.wasm-output {
+  height: 8rem;
+  overflow: hidden;
+}
+
+.status-line {
+  height: 4.5rem;
+  overflow: hidden;
+}
+
+.adapter-stack {
+  display: grid;
+}
+
+.ad-panel {
+  grid-area: 1 / 1;
+  padding: 16px;
+}
+
+.ad-panel[hidden] {
+  display: block !important;
+  visibility: hidden;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
+  }
+}
