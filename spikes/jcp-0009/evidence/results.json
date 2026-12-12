@@ -1,0 +1,1346 @@
+{
+  "machine": {
+    "uname": "Linux 6.12.115+ x86_64",
+    "cpu_model": "Intel(R) Xeon(R) Processor",
+    "flags_of_interest": {
+      "aes": true,
+      "avx": true,
+      "avx2": true,
+      "sha_ni": true,
+      "sse2": true,
+      "ssse3": true
+    },
+    "nproc": 4,
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "clang": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+    "valgrind": "valgrind-3.22.0",
+    "wasmtime": "wasmtime 29.0.1 (58282df89 2025-01-21)",
+    "llvm_objdump": "Ubuntu LLVM version 18.1.3"
+  },
+  "crates": {
+    "aes": "0.8.4",
+    "aes-gcm": "0.10.3",
+    "chacha20": "0.9.1",
+    "chacha20poly1305": "0.10.1",
+    "libcrux-ml-dsa": "0.0.13",
+    "libcrux-ml-kem": "0.0.13",
+    "ml-dsa": "0.1.3",
+    "ml-kem": "0.3.7",
+    "poly1305": "0.8.0",
+    "slh-dsa": "0.2.0",
+    "zeroize": "1.9.2"
+  },
+  "libcrux_slh_search": {
+    "cmd": [
+      "cargo",
+      "search",
+      "libcrux-slh",
+      "--limit",
+      "5"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "native_build": {
+    "exit": 0,
+    "seconds": 1.31,
+    "warning_count": 18,
+    "stderr_tail": "   Compiling leak v0.1.0 (/agent/repos/junebug/spikes/jcp-0009/leak)\nwarning: unused import: `Decapsulate`\n   --> kats/src/main.rs:336:23\n    |\n336 |     use ml_kem::{B32, Decapsulate};\n    |                       ^^^^^^^^^^^\n    |\n    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default\n\nwarning: use of deprecated trait `ml_kem::ExpandedKeyEncoding`: use `DecapsulationKey::from_seed` instead\n   --> kats/src/main.rs:177:18\n    |\n177 |     use ml_kem::{ExpandedKeyEncoding, KeyExport, Seed};\n    |                  ^^^^^^^^^^^^^^^^^^^\n    |\n    = note: `#[warn(deprecated)]` on by default\n\nwarning: use of deprecated trait `ml_kem::ExpandedKeyEncoding`: use `DecapsulationKey::from_seed` instead\n   --> kats/src/main.rs:356:31\n    |\n356 |     use ml_kem::{Decapsulate, ExpandedKeyEncoding};\n    |                               ^^^^^^^^^^^^^^^^^^^\n\nwarning: use of deprecated trait `ml_kem::ExpandedKeyEncoding`: use `DecapsulationKey::from_seed` instead\n   --> kats/src/main.rs:392:17\n    |\n392 |     use ml_kem::ExpandedKeyEncoding;\n    |                 ^^^^^^^^^^^^^^^^^^^\n\nwarning: use of deprecated method `ml_dsa::ExpandedSigningKey::<P>::to_expanded`: use `SigningKey::to_seed` instead\n   --> kats/src/main.rs:476:24\n    |\n476 |     let expanded = exp.to_expanded();\n    |                        ^^^^^^^^^^^\n\nwarning: use of deprecated associated function `ml_dsa::ExpandedSigningKey::<P>::from_expanded`: use `ExpandedSigningKey::from_seed` instead\n   --> kats/src/main.rs:577:40\n    |\n577 |     let exp = ExpandedSigningKey::<P>::from_expanded(&enc);\n    |                                        ^^^^^^^^^^^^^\n\nwarning: `kats` (bin \"kats\") generated 6 warnings (run `cargo fix --bin \"kats\" -p kats` to apply 1 suggestion)\nwarning: variable does not need to be mutable\n   --> leak/src/main.rs:157:9\n    |\n157 |     let mut a0 = [3u8; 32];\n    |         ----^^\n    |         |\n    |         help: remove this `mut`\n    |\n    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: variable does not need to be mutable\n   --> leak/src/main.rs:158:9\n    |\n158 |     let mut b0 = [3u8; 32];\n    |         ----^^\n    |         |\n    |         help: remove this `mut`\n\nwarning: variable does not need to be mutable\n   --> leak/src/main.rs:159:9\n    |\n159 |     let mut a1 = [3u8; 32];\n    |         ----^^\n    |         |\n    |         help: remove this `mut`\n\nwarning: `leak` (bin \"leak\") generated 3 warnings (run `cargo fix --bin \"leak\" -p leak` to apply 3 suggestions)\nwarning: unused dependency `aes-gcm`\n  --> hello-unused/Cargo.toml:19:1\n   |\n19 | aes-gcm = \"0.10.3\"\n   | ^^^^^^^^^^^^^^^^^^\n   |\n   = note: `cargo::unused_dependencies` is set to `warn` by default\nhelp: consider removing the dependency on `aes-gcm`\nwarning: unused dependency `chacha20poly1305`\n  --> hello-unused/Cargo.toml:18:1\n   |\n18 | chacha20poly1305 = \"0.10.1\"\n   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n   |\nhelp: consider removing the dependency on `chacha20poly1305`\nwarni\n... truncated, 3855 bytes total"
+  },
+  "native_sizes": {
+    "hello": {
+      "cmd_exit": 0,
+      "raw": "text\t   data\t    bss\t    dec\t    hex\tfilename\n 320492\t  12368\t   1018\t 333878\t  51836\t/agent/repos/junebug/spikes/jcp-0009/target/release/hello",
+      "stderr": "",
+      "text": 320492,
+      "data": 12368,
+      "bss": 1018,
+      "dec": 333878,
+      "file_bytes": 336240,
+      "strip_exit": 0,
+      "strip_stderr": "",
+      "stripped_file_bytes": 336232
+    },
+    "hello-unused": {
+      "cmd_exit": 0,
+      "raw": "text\t   data\t    bss\t    dec\t    hex\tfilename\n 320492\t  12368\t   1018\t 333878\t  51836\t/agent/repos/junebug/spikes/jcp-0009/target/release/hello-unused",
+      "stderr": "",
+      "text": 320492,
+      "data": 12368,
+      "bss": 1018,
+      "dec": 333878,
+      "file_bytes": 336240,
+      "strip_exit": 0,
+      "strip_stderr": "",
+      "stripped_file_bytes": 336232
+    },
+    "kem-libcrux": {
+      "cmd_exit": 0,
+      "raw": "text\t   data\t    bss\t    dec\t    hex\tfilename\n 849901\t  15200\t   1266\t 866367\t  d383f\t/agent/repos/junebug/spikes/jcp-0009/target/release/kem-libcrux",
+      "stderr": "",
+      "text": 849901,
+      "data": 15200,
+      "bss": 1266,
+      "dec": 866367,
+      "file_bytes": 868512,
+      "strip_exit": 0,
+      "strip_stderr": "",
+      "stripped_file_bytes": 868504
+    },
+    "kem-rustcrypto": {
+      "cmd_exit": 0,
+      "raw": "text\t   data\t    bss\t    dec\t    hex\tfilename\n 430821\t  14536\t   3194\t 448551\t  6d827\t/agent/repos/junebug/spikes/jcp-0009/target/release/kem-rustcrypto",
+      "stderr": "",
+      "text": 430821,
+      "data": 14536,
+      "bss": 3194,
+      "dec": 448551,
+      "file_bytes": 448776,
+      "strip_exit": 0,
+      "strip_stderr": "",
+      "stripped_file_bytes": 448768
+    },
+    "dsa-libcrux": {
+      "cmd_exit": 0,
+      "raw": "text\t   data\t    bss\t    dec\t    hex\tfilename\n 781177\t  16152\t   3514\t 800843\t  c384b\t/agent/repos/junebug/spikes/jcp-0009/target/release/dsa-libcrux",
+      "stderr": "",
+      "text": 781177,
+      "data": 16152,
+      "bss": 3514,
+      "dec": 800843,
+      "file_bytes": 800728,
+      "strip_exit": 0,
+      "strip_stderr": "",
+      "stripped_file_bytes": 800720
+    },
+    "dsa-rustcrypto": {
+      "cmd_exit": 0,
+      "raw": "text\t   data\t    bss\t    dec\t    hex\tfilename\n 441377\t  14872\t    506\t 456755\t  6f833\t/agent/repos/junebug/spikes/jcp-0009/target/release/dsa-rustcrypto",
+      "stderr": "",
+      "text": 441377,
+      "data": 14872,
+      "bss": 506,
+      "dec": 456755,
+      "file_bytes": 459656,
+      "strip_exit": 0,
+      "strip_stderr": "",
+      "stripped_file_bytes": 459648
+    },
+    "slh-rustcrypto": {
+      "cmd_exit": 0,
+      "raw": "text\t   data\t    bss\t    dec\t    hex\tfilename\n 387149\t  14616\t   1738\t 403503\t  6282f\t/agent/repos/junebug/spikes/jcp-0009/target/release/slh-rustcrypto",
+      "stderr": "",
+      "text": 387149,
+      "data": 14616,
+      "bss": 1738,
+      "dec": 403503,
+      "file_bytes": 405176,
+      "strip_exit": 0,
+      "strip_stderr": "",
+      "stripped_file_bytes": 405168
+    },
+    "aead-xchacha": {
+      "cmd_exit": 0,
+      "raw": "text\t   data\t    bss\t    dec\t    hex\tfilename\n 383305\t  14832\t   1282\t 399419\t  6183b\t/agent/repos/junebug/spikes/jcp-0009/target/release/aead-xchacha",
+      "stderr": "",
+      "text": 383305,
+      "data": 14832,
+      "bss": 1282,
+      "dec": 399419,
+      "file_bytes": 401536,
+      "strip_exit": 0,
+      "strip_stderr": "",
+      "stripped_file_bytes": 401528
+    },
+    "aead-aes": {
+      "cmd_exit": 0,
+      "raw": "text\t   data\t    bss\t    dec\t    hex\tfilename\n 383845\t  14776\t    794\t 399415\t  61837\t/agent/repos/junebug/spikes/jcp-0009/target/release/aead-aes",
+      "stderr": "",
+      "text": 383845,
+      "data": 14776,
+      "bss": 794,
+      "dec": 399415,
+      "file_bytes": 402024,
+      "strip_exit": 0,
+      "strip_stderr": "",
+      "stripped_file_bytes": 402016
+    },
+    "leak": {
+      "cmd_exit": 0,
+      "raw": "text\t   data\t    bss\t    dec\t    hex\tfilename\n 763715\t  14360\t   2298\t 780373\t  be855\t/agent/repos/junebug/spikes/jcp-0009/target/release/leak",
+      "stderr": "",
+      "text": 763715,
+      "data": 14360,
+      "bss": 2298,
+      "dec": 780373,
+      "file_bytes": 781488,
+      "strip_exit": 0,
+      "strip_stderr": "",
+      "stripped_file_bytes": 781480
+    },
+    "bundle-libcrux": {
+      "cmd_exit": 0,
+      "raw": "text\t   data\t    bss\t    dec\t    hex\tfilename\n1269844\t  15488\t   2938\t1288270\t 13a84e\t/agent/repos/junebug/spikes/jcp-0009/target/release/bundle-libcrux",
+      "stderr": "",
+      "text": 1269844,
+      "data": 15488,
+      "bss": 2938,
+      "dec": 1288270,
+      "file_bytes": 1288704,
+      "strip_exit": 0,
+      "strip_stderr": "",
+      "stripped_file_bytes": 1288696
+    },
+    "bundle-rustcrypto": {
+      "cmd_exit": 0,
+      "raw": "text\t   data\t    bss\t    dec\t    hex\tfilename\n 522416\t  13584\t   2666\t 538666\t  8382a\t/agent/repos/junebug/spikes/jcp-0009/target/release/bundle-rustcrypto",
+      "stderr": "",
+      "text": 522416,
+      "data": 13584,
+      "bss": 2666,
+      "dec": 538666,
+      "file_bytes": 539392,
+      "strip_exit": 0,
+      "strip_stderr": "",
+      "stripped_file_bytes": 539384
+    },
+    "kats": {
+      "cmd_exit": 0,
+      "raw": "text\t   data\t    bss\t    dec\t    hex\tfilename\n3311047\t  23608\t   1696\t3336351\t 32e89f\t/agent/repos/junebug/spikes/jcp-0009/target/release/kats",
+      "stderr": "",
+      "text": 3311047,
+      "data": 23608,
+      "bss": 1696,
+      "dec": 3336351,
+      "file_bytes": 3338040,
+      "strip_exit": 0,
+      "strip_stderr": "",
+      "stripped_file_bytes": 3338032
+    },
+    "libkem_touch.a": {
+      "cmd_exit": 0,
+      "raw": "text\t   data\t    bss\t    dec\t    hex\tfilename\n    386\t      0\t      0\t    386\t    182\tkem_touch-eca7c106900f96b7.kem_touch.22e0e372fe823fe2-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    149\t      0\t      0\t    149\t     95\tkem_touch-eca7c106900f96b7.4hklshj8jgk45bse3puirbvlh.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    238\t     24\t      0\t    262\t    106\tpanic_abort-7e084dd062acb0fb.panic_abort.674094df6aac10ec-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n2915390\t   1080\t      0\t2916470\t 2c8076\tlibcrux_ml_kem-85dba8a44c6b468a.libcrux_ml_kem.451f51f4d82d94a8-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   1772\t      0\t     17\t   1789\t    6fd\tlibcrux_platform-f4621820c3feef2e.libcrux_platform.e5259ae63cdd9221-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n  84080\t    264\t      0\t  84344\t  14978\tlibcrux_sha3-652de962ae363912.libcrux_sha3.681423bdb513d384-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   3072\t      0\t      0\t   3072\t    c00\tlibcrux_traits-b170411b708311d7.libcrux_traits.14ecd18305cab001-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   1061\t     24\t      0\t   1085\t    43d\trand-2a6a396c1f7b0bbb.rand.8eb35494b6b7c5c7-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n      0\t      0\t      0\t      0\t      0\trand_core-dd861421339934ee.rand_core.b7c4b10faffb1c3a-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n      0\t      0\t      0\t      0\t      0\tlibcrux_intrinsics-9a9c2b33d1c7efef.libcrux_intrinsics.2d27b810463c1f0-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   1754\t     96\t      0\t   1850\t    73a\tlibcrux_secrets-a7e1bd125cbd6cb4.libcrux_secrets.b649339f249f00a5-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n 467431\t  12618\t    263\t 480312\t  75438\tstd-4bd8b0308e1f99f0.std.487760b4f280168c-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n  29844\t    848\t      0\t  30692\t   77e4\tobject-4bcd85facf037eba.object.a40a75e549fe3bc2-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n  20458\t    952\t      0\t  21410\t   53a2\tmemchr-1fec00c701673c1f.memchr.9513cc190f92b053-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   2011\t     56\t      0\t   2067\t    813\taddr2line-8a038b7c45db2de3.addr2line.f14a3437a8c4c180-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n  99037\t   6952\t      0\t 105989\t  19e05\tgimli-f25cf4fe518f4ef1.gimli.dd2749229c87b377-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n      0\t      0\t      0\t      0\t      0\tcfg_if-3f78c2c1d6f4bf9b.cfg_if.7872c7d11f50a0da-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n  27658\t   1480\t      0\t  29138\t   71d2\trustc_demangle-2dc77173c5a00d1a.rustc_demangle.af70eb8e6449dc7e-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   3852\t     24\t     24\t   3900\t    f3c\tstd_detect-b61a9821b16fd66e.std_detect.84972a461ebdaf7c-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   1183\t     56\t      0\t   1239\t    4d7\thashbrown-0c4ccf5e6051bbdf.hashbrown.c2b60b0c21b4e18c-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n      0\t      0\t      0\t      0\t      0\trustc_std_workspace_alloc-0f74389fd2281667.rustc_std_workspace_alloc.3757bf1a1b0fa59f-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n  12233\t    864\t      0\t  13097\t   3329\tminiz_oxide-36f9af426a2a3c5c.miniz_oxide.a7f6ada7fd18f5e4-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   1182\t      0\t      0\t   1182\t    49e\tadler2-a392137aa95cb54e.adler2.9aead164ffdf078d-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n      0\t      0\t      0\t      0\t      0\tunwind-fab0de4ea00c3e56.unwind.88cfbbd3b17d6e48-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   1297\t      0\t      0\t   1297\t    511\tlibc-c019e9cc1f859970.libc.78194264684cc3ba-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n      0\t      0\t      0\t      0\t      0\trustc_std_workspace_core-cf0c0bcf0b147c19.rustc_std_workspace_core.bc675ee6715f6a4-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n  37498\t    760\t      0\t  38258\t   9572\talloc-9bca7f26d7d58ece.alloc.446d15fa658b091b-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n 178184\t   4632\t      0\t 182816\t  2ca20\tcore-66dcf66899dde14b.core.dae7ea8d17805511-cgu.0.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   4447\t     48\t      0\t   4495\t   118f\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.000.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   8920\t      0\t      0\t   8920\t   22d8\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.001.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   3127\t      0\t      0\t   3127\t    c37\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.002.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   3121\t      0\t      0\t   3121\t    c31\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.003.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   3105\t      0\t      0\t   3105\t    c21\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.004.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   2427\t      0\t      0\t   2427\t    97b\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.005.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   2409\t      0\t      0\t   2409\t    969\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.006.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   1900\t     16\t      0\t   1916\t    77c\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.007.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   1225\t     24\t      0\t   1249\t    4e1\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.008.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   1450\t      0\t      0\t   1450\t    5aa\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.009.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   4171\t      0\t      0\t   4171\t   104b\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.010.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   1287\t      0\t      0\t   1287\t    507\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.011.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   1280\t     24\t      0\t   1304\t    518\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.012.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   2276\t      0\t      0\t   2276\t    8e4\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.013.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   1135\t      0\t      0\t   1135\t    46f\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.014.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   2035\t      0\t      0\t   2035\t    7f3\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.015.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    693\t      0\t      0\t    693\t    2b5\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.016.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   1326\t     24\t      0\t   1350\t    546\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.017.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   2067\t     24\t      0\t   2091\t    82b\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.018.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   1455\t      0\t      0\t   1455\t    5af\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.019.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    801\t      0\t      0\t    801\t    321\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.020.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    743\t      0\t      0\t    743\t    2e7\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.021.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   1461\t      0\t      0\t   1461\t    5b5\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.022.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    803\t      0\t      0\t    803\t    323\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.023.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    718\t      0\t      0\t    718\t    2ce\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.024.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   1052\t      0\t      0\t   1052\t    41c\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.025.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   1050\t      0\t      0\t   1050\t    41a\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.026.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    808\t      0\t      0\t    808\t    328\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.027.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   2663\t      0\t      0\t   2663\t    a67\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.028.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   3247\t      0\t      0\t   3247\t    caf\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.029.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    406\t      0\t      0\t    406\t    196\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.030.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   7947\t      8\t      0\t   7955\t   1f13\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.031.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    407\t      0\t      0\t    407\t    197\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.032.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    415\t     24\t      0\t    439\t    1b7\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.033.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    378\t      0\t      0\t    378\t    17a\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.034.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    720\t      0\t      0\t    720\t    2d0\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.035.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    746\t      0\t      0\t    746\t    2ea\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.036.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    313\t      0\t      0\t    313\t    139\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.037.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    733\t     72\t      4\t    809\t    329\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.038.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n   1247\t      0\t      0\t   1247\t    4df\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.039.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    430\t      0\t      0\t    430\t    1ae\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.040.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    387\t      0\t      0\t    387\t    183\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.041.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    304\t      0\t      0\t    304\t    130\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.042.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    295\t      0\t      0\t    295\t    127\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.043.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     98\t      0\t      0\t     98\t     62\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.044.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    220\t      0\t      0\t    220\t     dc\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.045.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    117\t      0\t      0\t    117\t     75\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.046.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    135\t      0\t      0\t    135\t     87\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.047.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    103\t      0\t      0\t    103\t     67\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.048.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     70\t      0\t      0\t     70\t     46\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.049.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    609\t      0\t      0\t    609\t    261\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.050.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    603\t      0\t      0\t    603\t    25b\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.051.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    808\t      0\t      0\t    808\t    328\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.052.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    109\t      0\t      0\t    109\t     6d\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.053.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    146\t      0\t      0\t    146\t     92\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.054.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     64\t      0\t      0\t     64\t     40\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.055.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     66\t      0\t      0\t     66\t     42\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.056.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     49\t      0\t      0\t     49\t     31\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.057.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     72\t      0\t      0\t     72\t     48\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.058.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     72\t      0\t      0\t     72\t     48\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.059.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     72\t      0\t      0\t     72\t     48\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.060.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     72\t      0\t      0\t     72\t     48\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.061.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     53\t      0\t      0\t     53\t     35\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.062.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     53\t      0\t      0\t     53\t     35\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.063.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     54\t      0\t      0\t     54\t     36\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.064.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    134\t      0\t      0\t    134\t     86\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.065.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     98\t      0\t      0\t     98\t     62\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.066.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    149\t      0\t      0\t    149\t     95\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.067.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    239\t      0\t      0\t    239\t     ef\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.068.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    128\t      0\t      0\t    128\t     80\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.069.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    128\t      0\t      0\t    128\t     80\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.070.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     92\t      0\t      0\t     92\t     5c\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.071.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    170\t      0\t      0\t    170\t     aa\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.072.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    100\t      0\t      0\t    100\t     64\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.073.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    118\t      0\t      0\t    118\t     76\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.074.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    182\t      0\t      0\t    182\t     b6\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.075.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    119\t      0\t      0\t    119\t     77\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.076.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    128\t      0\t      0\t    128\t     80\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.077.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    105\t      0\t      0\t    105\t     69\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.078.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    101\t      8\t      0\t    109\t     6d\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.079.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    135\t      0\t      0\t    135\t     87\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.080.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    297\t      0\t      0\t    297\t    129\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.081.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    366\t      0\t      0\t    366\t    16e\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.082.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     95\t      0\t      0\t     95\t     5f\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.083.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     53\t      0\t      0\t     53\t     35\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.084.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    144\t      0\t      0\t    144\t     90\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.085.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    101\t      8\t      0\t    109\t     6d\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.086.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    315\t      0\t      0\t    315\t    13b\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.087.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    153\t      0\t      0\t    153\t     99\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.088.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    151\t      0\t      0\t    151\t     97\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.089.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    357\t      0\t      0\t    357\t    165\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.090.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    182\t      0\t      0\t    182\t     b6\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.091.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    286\t      0\t      0\t    286\t    11e\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.092.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    450\t      0\t      0\t    450\t    1c2\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.093.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    443\t      0\t      0\t    443\t    1bb\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.094.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    129\t      0\t      0\t    129\t     81\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.095.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    122\t      0\t      0\t    122\t     7a\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.096.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     54\t      0\t      0\t     54\t     36\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.097.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    229\t      0\t      0\t    229\t     e5\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.098.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    246\t      0\t      0\t    246\t     f6\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.099.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     98\t      0\t      0\t     98\t     62\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.100.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    170\t      0\t      0\t    170\t     aa\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.101.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     86\t      0\t      0\t     86\t     56\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.102.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    312\t      0\t      0\t    312\t    138\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.103.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    166\t      0\t      0\t    166\t     a6\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.104.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    101\t      8\t      0\t    109\t     6d\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.105.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     54\t      0\t      0\t     54\t     36\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.106.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    183\t      0\t      0\t    183\t     b7\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.107.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    113\t      0\t      0\t    113\t     71\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.108.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     54\t      0\t      0\t     54\t     36\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.109.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    218\t      0\t      0\t    218\t     da\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.110.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     54\t      0\t      0\t     54\t     36\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.111.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    223\t      0\t      0\t    223\t     df\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.112.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    165\t      0\t      0\t    165\t     a5\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.113.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     82\t      0\t      0\t     82\t     52\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.114.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    216\t      0\t      0\t    216\t     d8\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.115.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    180\t      0\t      0\t    180\t     b4\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.116.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    166\t      0\t      0\t    166\t     a6\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.117.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     79\t      0\t      0\t     79\t     4f\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.118.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     98\t      0\t      0\t     98\t     62\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.119.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    230\t      0\t      0\t    230\t     e6\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.120.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     54\t      0\t      0\t     54\t     36\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.121.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     54\t      0\t      0\t     54\t     36\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.122.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     82\t      0\t      0\t     82\t     52\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.123.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    146\t      0\t      0\t    146\t     92\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.124.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    330\t      0\t      0\t    330\t    14a\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.125.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     96\t      0\t      0\t     96\t     60\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.126.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    150\t      0\t      0\t    150\t     96\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.127.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    137\t      0\t      0\t    137\t     89\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.128.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     55\t      0\t      0\t     55\t     37\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.129.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     92\t      0\t      0\t     92\t     5c\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.130.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    110\t      0\t      0\t    110\t     6e\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.131.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     61\t      0\t      0\t     61\t     3d\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.132.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    137\t      0\t      0\t    137\t     89\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.133.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    236\t      0\t      0\t    236\t     ec\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.134.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    142\t      0\t      0\t    142\t     8e\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.135.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    259\t      0\t      0\t    259\t    103\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.136.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     54\t      0\t      0\t     54\t     36\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.137.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    372\t      0\t      0\t    372\t    174\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.138.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    200\t      0\t      0\t    200\t     c8\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.139.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    434\t      0\t      0\t    434\t    1b2\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.140.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    187\t      0\t      0\t    187\t     bb\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.141.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    100\t      0\t      0\t    100\t     64\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.142.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     99\t      0\t      0\t     99\t     63\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.143.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    126\t      0\t      0\t    126\t     7e\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.144.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    127\t      0\t      0\t    127\t     7f\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.145.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    262\t      0\t      0\t    262\t    106\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.146.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    180\t      0\t      0\t    180\t     b4\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.147.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    260\t      8\t      0\t    268\t    10c\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.148.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    105\t      8\t      0\t    113\t     71\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.149.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    273\t      0\t      0\t    273\t    111\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.150.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    142\t      0\t      0\t    142\t     8e\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.151.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    165\t      0\t      0\t    165\t     a5\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.152.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    208\t      0\t      0\t    208\t     d0\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.153.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    231\t      0\t      0\t    231\t     e7\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.154.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     97\t      0\t      0\t     97\t     61\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.155.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     61\t      0\t      0\t     61\t     3d\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.156.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    100\t      0\t      0\t    100\t     64\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.157.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     77\t      0\t      0\t     77\t     4d\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.158.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     82\t      0\t      0\t     82\t     52\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.159.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     83\t      0\t      0\t     83\t     53\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.160.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    118\t      0\t      0\t    118\t     76\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.161.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     54\t      0\t      0\t     54\t     36\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.162.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    153\t      0\t      0\t    153\t     99\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.163.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    299\t      0\t      0\t    299\t    12b\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.164.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     61\t      0\t      0\t     61\t     3d\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.165.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    146\t      0\t      0\t    146\t     92\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.166.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    213\t      8\t      0\t    221\t     dd\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.167.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    127\t      0\t      0\t    127\t     7f\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.168.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    225\t      0\t      0\t    225\t     e1\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.169.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     77\t      0\t      0\t     77\t     4d\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.170.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    138\t      0\t      0\t    138\t     8a\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.171.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     98\t      0\t      0\t     98\t     62\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.172.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    123\t      0\t      0\t    123\t     7b\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.173.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    410\t      0\t      0\t    410\t    19a\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.174.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    155\t      0\t      0\t    155\t     9b\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.175.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    139\t      0\t      0\t    139\t     8b\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.176.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    208\t      0\t      0\t    208\t     d0\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.177.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     54\t      0\t      0\t     54\t     36\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.178.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    146\t      0\t      0\t    146\t     92\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.179.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    165\t      0\t      0\t    165\t     a5\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.180.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    101\t      8\t      0\t    109\t     6d\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.181.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     98\t      0\t      0\t     98\t     62\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.182.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     54\t      0\t      0\t     54\t     36\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.183.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    146\t      0\t      0\t    146\t     92\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.184.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    182\t      0\t      0\t    182\t     b6\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.185.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    132\t      0\t      0\t    132\t     84\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.186.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    116\t      0\t      0\t    116\t     74\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.187.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    142\t      0\t      0\t    142\t     8e\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.188.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     91\t      0\t      0\t     91\t     5b\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.189.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    242\t      0\t      0\t    242\t     f2\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.190.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    222\t      0\t      0\t    222\t     de\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.191.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    217\t      0\t      0\t    217\t     d9\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.192.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    105\t      8\t      0\t    113\t     71\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.193.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    151\t      0\t      0\t    151\t     97\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.194.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     54\t      0\t      0\t     54\t     36\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.195.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    234\t      0\t      0\t    234\t     ea\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.196.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    234\t      0\t      0\t    234\t     ea\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.197.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    362\t      0\t      0\t    362\t    16a\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.198.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    208\t      0\t      0\t    208\t     d0\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.199.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    222\t      0\t      0\t    222\t     de\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.200.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    234\t      0\t      0\t    234\t     ea\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.201.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     90\t      0\t      0\t     90\t     5a\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.202.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    152\t      0\t      0\t    152\t     98\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.203.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    297\t      0\t      0\t    297\t    129\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.204.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    101\t      8\t      0\t    109\t     6d\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.205.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    150\t      0\t      0\t    150\t     96\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.206.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    217\t      0\t      0\t    217\t     d9\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.207.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    146\t      0\t      0\t    146\t     92\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.208.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    100\t      0\t      0\t    100\t     64\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.209.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     82\t      0\t      0\t     82\t     52\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.210.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    352\t      0\t      0\t    352\t    160\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.211.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    364\t      0\t      0\t    364\t    16c\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.212.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    176\t      0\t      0\t    176\t     b0\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.213.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    213\t      0\t      0\t    213\t     d5\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.214.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    144\t      0\t      0\t    144\t     90\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.215.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     54\t      0\t      0\t     54\t     36\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.216.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    229\t      0\t      0\t    229\t     e5\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.217.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    110\t      0\t      0\t    110\t     6e\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.218.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     77\t      0\t      0\t     77\t     4d\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.219.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    422\t      0\t      0\t    422\t    1a6\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.220.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    164\t      0\t      0\t    164\t     a4\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.221.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     54\t      0\t      0\t     54\t     36\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.222.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    209\t      8\t      0\t    217\t     d9\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.223.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    451\t      0\t      0\t    451\t    1c3\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.224.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    151\t      0\t      0\t    151\t     97\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.225.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    100\t      0\t      0\t    100\t     64\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.226.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    190\t      0\t      0\t    190\t     be\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.227.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    101\t      8\t      0\t    109\t     6d\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.228.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     76\t      0\t      0\t     76\t     4c\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.229.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     77\t      0\t      0\t     77\t     4d\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.230.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    101\t      8\t      0\t    109\t     6d\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.231.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     96\t      0\t      0\t     96\t     60\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.232.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    333\t      0\t      0\t    333\t    14d\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.233.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    216\t      0\t      0\t    216\t     d8\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.234.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    421\t      0\t      0\t    421\t    1a5\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.235.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    151\t      0\t      0\t    151\t     97\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.236.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    184\t      0\t      0\t    184\t     b8\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.237.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    190\t      0\t      0\t    190\t     be\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.238.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    392\t      0\t      0\t    392\t    188\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.239.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    262\t      0\t      0\t    262\t    106\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.240.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    121\t      0\t      0\t    121\t     79\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.241.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    157\t      0\t      0\t    157\t     9d\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.242.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     92\t      0\t      0\t     92\t     5c\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.243.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    347\t      0\t      0\t    347\t    15b\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.244.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    165\t      0\t      0\t    165\t     a5\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.245.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     54\t      0\t      0\t     54\t     36\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.246.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    347\t      0\t      0\t    347\t    15b\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.247.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    175\t      0\t      0\t    175\t     af\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.248.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     54\t      0\t      0\t     54\t     36\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.249.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     53\t      0\t      0\t     53\t     35\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.250.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     54\t      0\t      0\t     54\t     36\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.251.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    181\t      0\t      0\t    181\t     b5\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.252.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     54\t      0\t      0\t     54\t     36\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.253.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     90\t      0\t      0\t     90\t     5a\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.254.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    245\t      0\t      0\t    245\t     f5\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.255.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     54\t      0\t      0\t     54\t     36\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.256.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    128\t      0\t      0\t    128\t     80\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.257.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    102\t      0\t      0\t    102\t     66\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.258.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    254\t      0\t      0\t    254\t     fe\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.259.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    234\t      0\t      0\t    234\t     ea\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.260.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    126\t      0\t      0\t    126\t     7e\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.261.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    142\t      0\t      0\t    142\t     8e\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.262.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    235\t      0\t      0\t    235\t     eb\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.263.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    196\t      0\t      0\t    196\t     c4\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.264.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    347\t      0\t      0\t    347\t    15b\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.265.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    104\t      0\t      0\t    104\t     68\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.266.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    190\t      0\t      0\t    190\t     be\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.267.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    141\t      0\t      0\t    141\t     8d\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.268.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     76\t      0\t      0\t     76\t     4c\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.269.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    139\t      0\t      0\t    139\t     8b\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.270.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    149\t      0\t      0\t    149\t     95\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.271.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    142\t      0\t      0\t    142\t     8e\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.272.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    223\t      0\t      0\t    223\t     df\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.273.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     53\t      0\t      0\t     53\t     35\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.274.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    297\t      0\t      0\t    297\t    129\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.275.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    232\t      0\t      0\t    232\t     e8\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.276.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    358\t      0\t      0\t    358\t    166\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.277.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    347\t      0\t      0\t    347\t    15b\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.278.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    177\t      0\t      0\t    177\t     b1\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.279.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    113\t      0\t      0\t    113\t     71\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.280.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    256\t      0\t      0\t    256\t    100\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.281.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n      0\t      0\t      0\t      0\t      0\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.282.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n      0\t      0\t      0\t      0\t      0\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.283.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n      0\t      0\t      0\t      0\t      0\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.284.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     50\t      0\t      0\t     50\t     32\tcompiler_builtins-71eea97a2e2810b5.compiler_builtins.9919d6a6e84bf741-cgu.285.rcgu.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     74\t      0\t      0\t     74\t     4a\tb2f3eb2f094cea5b-absvdi2.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     70\t      0\t      0\t     70\t     46\tb2f3eb2f094cea5b-absvsi2.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    102\t      0\t      0\t    102\t     66\tb2f3eb2f094cea5b-absvti2.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    103\t      0\t      0\t    103\t     67\tb2f3eb2f094cea5b-addvdi3.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     99\t      0\t      0\t     99\t     63\tb2f3eb2f094cea5b-addvsi3.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    126\t      0\t      0\t    126\t     7e\tb2f3eb2f094cea5b-addvti3.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     44\t      0\t      0\t     44\t     2c\tb2f3eb2f094cea5b-cmpdi2.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     33\t      0\t      0\t     33\t     21\tb2f3eb2f094cea5b-cmpti2.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     30\t      0\t      0\t     30\t     1e\tb2f3eb2f094cea5b-ffsti2.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n      2\t      0\t      0\t      2\t      2\tb2f3eb2f094cea5b-int_util.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    307\t      0\t      0\t    307\t    133\tb2f3eb2f094cea5b-mulvdi3.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    267\t      0\t      0\t    267\t    10b\tb2f3eb2f094cea5b-mulvsi3.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    484\t      0\t      0\t    484\t    1e4\tb2f3eb2f094cea5b-mulvti3.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     24\t      0\t      0\t     24\t     18\tb2f3eb2f094cea5b-negdf2.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n      7\t      0\t      0\t      7\t      7\tb2f3eb2f094cea5b-negdi2.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     24\t      0\t      0\t     24\t     18\tb2f3eb2f094cea5b-negsf2.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     12\t      0\t      0\t     12\t      c\tb2f3eb2f094cea5b-negti2.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     67\t      0\t      0\t     67\t     43\tb2f3eb2f094cea5b-negvdi2.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     65\t      0\t      0\t     65\t     41\tb2f3eb2f094cea5b-negvsi2.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     88\t      0\t      0\t     88\t     58\tb2f3eb2f094cea5b-negvti2.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     47\t      0\t      0\t     47\t     2f\tb2f3eb2f094cea5b-paritydi2.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     38\t      0\t      0\t     38\t     26\tb2f3eb2f094cea5b-paritysi2.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     50\t      0\t      0\t     50\t     32\tb2f3eb2f094cea5b-parityti2.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     98\t      0\t      0\t     98\t     62\tb2f3eb2f094cea5b-popcountdi2.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     59\t      0\t      0\t     59\t     3b\tb2f3eb2f094cea5b-popcountsi2.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    142\t      0\t      0\t    142\t     8e\tb2f3eb2f094cea5b-popcountti2.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    105\t      0\t      0\t    105\t     69\tb2f3eb2f094cea5b-subvdi3.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    100\t      0\t      0\t    100\t     64\tb2f3eb2f094cea5b-subvsi3.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n    117\t      0\t      0\t    117\t     75\tb2f3eb2f094cea5b-subvti3.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     47\t      0\t      0\t     47\t     2f\tb2f3eb2f094cea5b-ucmpdi2.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)\n     33\t      0\t      0\t     33\t     21\tb2f3eb2f094cea5b-ucmpti2.o (ex /agent/repos/junebug/spikes/jcp-0009/target/release/libkem_touch.a)",
+      "stderr": "",
+      "text": 33,
+      "data": 0,
+      "bss": 0,
+      "dec": 33,
+      "file_bytes": 27187582,
+      "strip_exit": 0,
+      "strip_stderr": "",
+      "stripped_file_bytes": 15390908
+    }
+  },
+  "dead_strip_rust": {
+    "hello_text": 320492,
+    "hello_unused_text": 320492,
+    "text_delta": 0,
+    "hello_file_bytes": 336240,
+    "hello_unused_file_bytes": 336240,
+    "file_delta": 0,
+    "note": "hello-unused lists libcrux-ml-kem, ml-kem, ml-dsa, slh-dsa, chacha20poly1305, and aes-gcm and never names them. Profile is opt-level 3, lto false, codegen-units 1, panic abort, strip symbols."
+  },
+  "unstripped_hello_build": {
+    "exit": 0,
+    "seconds": 32.994,
+    "stderr_tail": "   Compiling libc v0.2.191\n   Compiling typenum v1.20.1\n   Compiling cfg-if v1.0.5\n   Compiling rand_core v0.10.1\n   Compiling version_check v0.9.5\n   Compiling cmov v0.5.4\n   Compiling generic-array v0.14.7\n   Compiling ctutils v0.4.9\n   Compiling getrandom v0.4.4\n   Compiling zeroize v1.9.2\n   Compiling cpufeatures v0.3.2\n   Compiling proc-macro2 v1.0.107\n   Compiling hybrid-array v0.4.16\n   Compiling cpufeatures v0.2.17\n   Compiling subtle v2.6.1\n   Compiling quote v1.0.47\n   Compiling unicode-ident v1.0.27\n   Compiling getrandom v0.2.17\n   Compiling rand_core v0.6.4\n   Compiling inout v0.1.4\n   Compiling autocfg v1.5.1\n   Compiling crypto-common v0.1.7\n   Compiling cipher v0.4.4\n   Compiling crypto-common v0.2.2\n   Compiling block-buffer v0.12.2\n   Compiling num-traits v0.2.19\n   Compiling universal-hash v0.5.1\n   Compiling keccak v0.2.3\n   Compiling opaque-debug v0.3.1\n   Compiling const-oid v0.10.3\n   Compiling sponge-cursor v0.1.0\n   Compiling libcrux-intrinsics v0.0.11\n   Compiling syn v2.0.119\n   Compiling digest v0.11.3\n   Compiling shake v0.1.0\n   Compiling rand v0.10.5\n   Compiling zerocopy v0.8.66\n   Compiling libcrux-sha3 v0.0.13\n   Compiling libcrux-secrets v0.0.9\n   Compiling libcrux-traits v0.0.11\n   Compiling module-lattice v0.2.6\n   Compiling signature v3.0.0\n   Compiling polyval v0.6.2\n   Compiling aead v0.5.2\n   Compiling libcrux-ml-kem v0.0.13\n   Compiling der v0.8.3\n   Compiling ghash v0.5.1\n   Compiling sha2 v0.11.3\n   Compiling spki v0.8.1\n   Compilin\n... truncated, 3406 bytes total"
+  },
+  "nm_hello": {
+    "exit": 0,
+    "symbol_lines": 1096,
+    "crypto_hits": 0,
+    "sample": [],
+    "stderr": ""
+  },
+  "nm_hello_unused": {
+    "exit": 0,
+    "symbol_lines": 1096,
+    "crypto_hits": 0,
+    "sample": [],
+    "stderr": ""
+  },
+  "unstripped_sizes": {
+    "hello": {
+      "cmd_exit": 0,
+      "raw": "text\t   data\t    bss\t    dec\t    hex\tfilename\n 320492\t  12368\t   1018\t 333878\t  51836\t/agent/repos/junebug/spikes/jcp-0009/target/release/hello",
+      "stderr": "",
+      "text": 320492,
+      "data": 12368,
+      "bss": 1018,
+      "dec": 333878,
+      "file_bytes": 4486064
+    },
+    "hello-unused": {
+      "cmd_exit": 0,
+      "raw": "text\t   data\t    bss\t    dec\t    hex\tfilename\n 320492\t  12368\t   1018\t 333878\t  51836\t/agent/repos/junebug/spikes/jcp-0009/target/release/hello-unused",
+      "stderr": "",
+      "text": 320492,
+      "data": 12368,
+      "bss": 1018,
+      "dec": 333878,
+      "file_bytes": 4486096
+    }
+  },
+  "clang_link": {
+    "plain": {
+      "exit": 0,
+      "stderr": "",
+      "size": {
+        "cmd_exit": 0,
+        "raw": "text\t   data\t    bss\t    dec\t    hex\tfilename\n   1285\t    576\t      8\t   1869\t    74d\t/agent/repos/junebug/spikes/jcp-0009/evidence/hello-c",
+        "stderr": "",
+        "text": 1285,
+        "data": 576,
+        "bss": 8,
+        "dec": 1869,
+        "file_bytes": 15904
+      }
+    },
+    "archive_unreferenced": {
+      "exit": 0,
+      "stderr": "",
+      "size": {
+        "cmd_exit": 0,
+        "raw": "text\t   data\t    bss\t    dec\t    hex\tfilename\n   1285\t    576\t      8\t   1869\t    74d\t/agent/repos/junebug/spikes/jcp-0009/evidence/hello-c-archive",
+        "stderr": "",
+        "text": 1285,
+        "data": 576,
+        "bss": 8,
+        "dec": 1869,
+        "file_bytes": 15904
+      }
+    },
+    "native_static_libs": [
+      "-lgcc_s",
+      "-lutil",
+      "-lrt",
+      "-lpthread",
+      "-lm",
+      "-ldl",
+      "-lc"
+    ],
+    "touch": {
+      "exit": 0,
+      "stderr": "",
+      "size": {
+        "cmd_exit": 0,
+        "raw": "text\t   data\t    bss\t    dec\t    hex\tfilename\n 792765\t  11376\t    168\t 804309\t  c45d5\t/agent/repos/junebug/spikes/jcp-0009/evidence/hello-touch",
+        "stderr": "",
+        "text": 792765,
+        "data": 11376,
+        "bss": 168,
+        "dec": 804309,
+        "file_bytes": 4917160
+      }
+    },
+    "text_delta_unreferenced_archive": 0,
+    "touch_run": {
+      "exit": 0,
+      "stdout": "hello 0\n",
+      "stderr": ""
+    },
+    "nm_touch": {
+      "exit": 0,
+      "symbol_lines": 818,
+      "crypto_hits": 30,
+      "sample": [
+        "0000000000000000 a libcrux_ml_kem.451f51f4d82d94a8-cgu.0",
+        "000000000000a4b0 t _RINvMsm_NtCsiNekjdl96nZ_4core5arrayAAsj110_j3_7try_mapINtNtNtB8_3ops9try_trait17NeverShortCircuitINtNtCs5VW4m0ieXiK_14libcrux_ml_kem10polynomial21PolynomialRingElementNtNtNtB1C_6vector4avx213SIMD256VectorEENCINvMBT_BQ_10wrap_mut_1By_NCINvNtB1C_8sampling15sample_from_xofKBF_B2F_NtNtNtB1C_14hash_functions4avx211Simd256HashE0E0EB1C_",
+        "000000000000b220 t _RINvNtCs5VW4m0ieXiK_14libcrux_ml_kem7ind_cpa29serialize_unpacked_secret_keyKj3_Kj480_Kj4a0_NtNtNtB4_6vector4avx213SIMD256VectorEB4_",
+        "000000000000b940 t _RINvNtCs5VW4m0ieXiK_14libcrux_ml_kem7ind_cpa29serialize_unpacked_secret_keyKj3_Kj480_Kj4a0_NtNtNtNtB4_6vector8portable11vector_type14PortableVectorEB4_",
+        "000000000000c040 t _RINvNtCsiNekjdl96nZ_4core5array11try_from_fnINtNtNtB4_3ops9try_trait17NeverShortCircuitINtNtCs5VW4m0ieXiK_14libcrux_ml_kem10polynomial21PolynomialRingElementNtNtNtB1s_6vector4avx213SIMD256VectorEEKj3_NCINvMBJ_BG_10wrap_mut_1jNCINvNtB1s_6matrix16compute_vector_uKB39_B2v_E0E0EB1s_",
+        "000000000000c340 t _RINvNtNtCs8W0vYVhk3DQ_12libcrux_sha314generic_keccak8portable7keccak1Kj48_Kh6_ECs5VW4m0ieXiK_14libcrux_ml_kem",
+        "000000000000cc60 t _RINvNtNtCs8W0vYVhk3DQ_12libcrux_sha314generic_keccak8portable7keccak1Kj88_Kh1f_ECs5VW4m0ieXiK_14libcrux_ml_kem",
+        "000000000000e730 t _RINvNtNtCs8W0vYVhk3DQ_12libcrux_sha314generic_keccak8portable7keccak1Kj88_Kh6_ECs5VW4m0ieXiK_14libcrux_ml_kem",
+        "000000000000f790 t _RINvNtNtNtCs5VW4m0ieXiK_14libcrux_ml_kem7ind_cca14instantiations4avx216decapsulate_avx2Kj3_Kj960_Kj480_Kj4a0_Kj440_KB1y_Kj3c0_Kj80_Kja_Kj4_Kj140_Kj2_KB21_KB2k_KB21_Kj460_EB8_",
+        "000000000001ce10 t _RINvNtNtNtCs5VW4m0ieXiK_14libcrux_ml_kem7ind_cca14instantiations4avx216encapsulate_avx2Kj3_Kj440_Kj4a0_Kj480_Kj3c0_Kj80_Kja_Kj4_Kj140_Kj2_KB1Q_KB29_KB1Q_EB8_",
+        "0000000000027890 t _RINvNtNtNtCs5VW4m0ieXiK_14libcrux_ml_kem7ind_cca14instantiations4avx221generate_keypair_avx2Kj3_Kj480_Kj960_Kj4a0_Kj2_Kj80_EB8_",
+        "000000000002fea0 t _RINvNtNtNtCs5VW4m0ieXiK_14libcrux_ml_kem7ind_cca14instantiations8portable11decapsulateKj3_Kj960_Kj480_Kj4a0_Kj440_KB1x_Kj3c0_Kj80_Kja_Kj4_Kj140_Kj2_KB20_KB2j_KB20_Kj460_EB8_"
+      ],
+      "stderr": ""
+    },
+    "nm_archive_unreferenced": {
+      "exit": 0,
+      "symbol_lines": 32,
+      "crypto_hits": 0,
+      "sample": [],
+      "stderr": ""
+    }
+  },
+  "native_bench": {
+    "kem-libcrux": {
+      "cmd": [
+        "/agent/repos/junebug/spikes/jcp-0009/target/release/kem-libcrux",
+        "bench"
+      ],
+      "exit": 0,
+      "seconds": 0.026,
+      "rows": [
+        {
+          "bin": "kem-libcrux",
+          "op": "keygen",
+          "n": 400,
+          "mean_ns": 19942.1,
+          "stdev_ns": 2306.7,
+          "checksum": 0
+        },
+        {
+          "bin": "kem-libcrux",
+          "op": "encaps",
+          "n": 400,
+          "mean_ns": 17710.9,
+          "stdev_ns": 1117.2,
+          "checksum": 0
+        },
+        {
+          "bin": "kem-libcrux",
+          "op": "decaps",
+          "n": 400,
+          "mean_ns": 18577.7,
+          "stdev_ns": 818.9,
+          "checksum": 0
+        }
+      ],
+      "stdout_tail": "{\"bin\":\"kem-libcrux\",\"op\":\"keygen\",\"n\":400,\"mean_ns\":19942.1,\"stdev_ns\":2306.7,\"checksum\":0}\n{\"bin\":\"kem-libcrux\",\"op\":\"encaps\",\"n\":400,\"mean_ns\":17710.9,\"stdev_ns\":1117.2,\"checksum\":0}\n{\"bin\":\"kem-libcrux\",\"op\":\"decaps\",\"n\":400,\"mean_ns\":18577.7,\"stdev_ns\":818.9,\"checksum\":0}\n",
+      "stderr": ""
+    },
+    "kem-rustcrypto": {
+      "cmd": [
+        "/agent/repos/junebug/spikes/jcp-0009/target/release/kem-rustcrypto",
+        "bench"
+      ],
+      "exit": 0,
+      "seconds": 0.019,
+      "rows": [
+        {
+          "bin": "kem-rustcrypto",
+          "op": "keygen",
+          "n": 400,
+          "mean_ns": 20207.4,
+          "stdev_ns": 1263.8,
+          "checksum": 13951362691972378597
+        },
+        {
+          "bin": "kem-rustcrypto",
+          "op": "encaps",
+          "n": 400,
+          "mean_ns": 8144.2,
+          "stdev_ns": 130.2,
+          "checksum": 8869148866600961819
+        },
+        {
+          "bin": "kem-rustcrypto",
+          "op": "decaps",
+          "n": 400,
+          "mean_ns": 12649.0,
+          "stdev_ns": 1047.4,
+          "checksum": 0
+        }
+      ],
+      "stdout_tail": "{\"bin\":\"kem-rustcrypto\",\"op\":\"keygen\",\"n\":400,\"mean_ns\":20207.4,\"stdev_ns\":1263.8,\"checksum\":13951362691972378597}\n{\"bin\":\"kem-rustcrypto\",\"op\":\"encaps\",\"n\":400,\"mean_ns\":8144.2,\"stdev_ns\":130.2,\"checksum\":8869148866600961819}\n{\"bin\":\"kem-rustcrypto\",\"op\":\"decaps\",\"n\":400,\"mean_ns\":12649.0,\"stdev_ns\":1047.4,\"checksum\":0}\n",
+      "stderr": ""
+    },
+    "dsa-libcrux": {
+      "cmd": [
+        "/agent/repos/junebug/spikes/jcp-0009/target/release/dsa-libcrux",
+        "bench"
+      ],
+      "exit": 0,
+      "seconds": 0.063,
+      "rows": [
+        {
+          "bin": "dsa-libcrux",
+          "op": "keygen",
+          "n": 200,
+          "mean_ns": 66206.1,
+          "stdev_ns": 18801.6,
+          "checksum": 14752620601432832062
+        },
+        {
+          "bin": "dsa-libcrux",
+          "op": "sign",
+          "n": 200,
+          "mean_ns": 148158.8,
+          "stdev_ns": 98225.2,
+          "checksum": 7668603772118050924
+        },
+        {
+          "bin": "dsa-libcrux",
+          "op": "verify",
+          "n": 200,
+          "mean_ns": 61833.6,
+          "stdev_ns": 4851.7,
+          "checksum": 0
+        }
+      ],
+      "stdout_tail": "{\"bin\":\"dsa-libcrux\",\"op\":\"keygen\",\"n\":200,\"mean_ns\":66206.1,\"stdev_ns\":18801.6,\"checksum\":14752620601432832062}\n{\"bin\":\"dsa-libcrux\",\"op\":\"sign\",\"n\":200,\"mean_ns\":148158.8,\"stdev_ns\":98225.2,\"checksum\":7668603772118050924}\n{\"bin\":\"dsa-libcrux\",\"op\":\"verify\",\"n\":200,\"mean_ns\":61833.6,\"stdev_ns\":4851.7,\"checksum\":0}\n",
+      "stderr": ""
+    },
+    "dsa-rustcrypto": {
+      "cmd": [
+        "/agent/repos/junebug/spikes/jcp-0009/target/release/dsa-rustcrypto",
+        "bench"
+      ],
+      "exit": 0,
+      "seconds": 0.065,
+      "rows": [
+        {
+          "bin": "dsa-rustcrypto",
+          "op": "keygen",
+          "n": 200,
+          "mean_ns": 138023.5,
+          "stdev_ns": 8695.7,
+          "checksum": 10885098272498300283
+        },
+        {
+          "bin": "dsa-rustcrypto",
+          "op": "sign",
+          "n": 200,
+          "mean_ns": 111677.9,
+          "stdev_ns": 8327.2,
+          "checksum": 0
+        },
+        {
+          "bin": "dsa-rustcrypto",
+          "op": "verify",
+          "n": 200,
+          "mean_ns": 38227.0,
+          "stdev_ns": 2775.3,
+          "checksum": 0
+        }
+      ],
+      "stdout_tail": "{\"bin\":\"dsa-rustcrypto\",\"op\":\"keygen\",\"n\":200,\"mean_ns\":138023.5,\"stdev_ns\":8695.7,\"checksum\":10885098272498300283}\n{\"bin\":\"dsa-rustcrypto\",\"op\":\"sign\",\"n\":200,\"mean_ns\":111677.9,\"stdev_ns\":8327.2,\"checksum\":0}\n{\"bin\":\"dsa-rustcrypto\",\"op\":\"verify\",\"n\":200,\"mean_ns\":38227.0,\"stdev_ns\":2775.3,\"checksum\":0}\n",
+      "stderr": ""
+    },
+    "slh-rustcrypto": {
+      "cmd": [
+        "/agent/repos/junebug/spikes/jcp-0009/target/release/slh-rustcrypto",
+        "bench"
+      ],
+      "exit": 0,
+      "seconds": 11.74,
+      "rows": [
+        {
+          "bin": "slh-rustcrypto",
+          "op": "keygen",
+          "n": 8,
+          "mean_ns": 75090857.1,
+          "stdev_ns": 114833.5,
+          "checksum": 13061822852512434528
+        },
+        {
+          "bin": "slh-rustcrypto",
+          "op": "sign",
+          "n": 8,
+          "mean_ns": 897645802.5,
+          "stdev_ns": 2059961.5,
+          "checksum": 0
+        },
+        {
+          "bin": "slh-rustcrypto",
+          "op": "verify",
+          "n": 8,
+          "mean_ns": 1249288.2,
+          "stdev_ns": 11115.7,
+          "checksum": 0
+        }
+      ],
+      "stdout_tail": "{\"bin\":\"slh-rustcrypto\",\"op\":\"keygen\",\"n\":8,\"mean_ns\":75090857.1,\"stdev_ns\":114833.5,\"checksum\":13061822852512434528}\n{\"bin\":\"slh-rustcrypto\",\"op\":\"sign\",\"n\":8,\"mean_ns\":897645802.5,\"stdev_ns\":2059961.5,\"checksum\":0}\n{\"bin\":\"slh-rustcrypto\",\"op\":\"verify\",\"n\":8,\"mean_ns\":1249288.2,\"stdev_ns\":11115.7,\"checksum\":0}\n",
+      "stderr": ""
+    },
+    "aead-xchacha": {
+      "cmd": [
+        "/agent/repos/junebug/spikes/jcp-0009/target/release/aead-xchacha",
+        "bench"
+      ],
+      "exit": 0,
+      "seconds": 0.085,
+      "rows": [
+        {
+          "kind": "misuse",
+          "cipher": "xchacha20-poly1305",
+          "nonce_bytes": 24,
+          "tag_bytes": 16,
+          "reuse_breaks_confidentiality": true
+        },
+        {
+          "bin": "aead-xchacha",
+          "op": "seal-16",
+          "n": 12800,
+          "mean_ns": 1070.1,
+          "stdev_ns": 41.4,
+          "checksum": 0
+        },
+        {
+          "bin": "aead-xchacha",
+          "op": "seal-1024",
+          "n": 12800,
+          "mean_ns": 2243.5,
+          "stdev_ns": 32.8,
+          "checksum": 0
+        },
+        {
+          "bin": "aead-xchacha",
+          "op": "open-16",
+          "n": 12800,
+          "mean_ns": 1049.5,
+          "stdev_ns": 19.3,
+          "checksum": 0
+        },
+        {
+          "bin": "aead-xchacha",
+          "op": "open-1024",
+          "n": 12800,
+          "mean_ns": 2198.8,
+          "stdev_ns": 70.7,
+          "checksum": 0
+        }
+      ],
+      "stdout_tail": "{\"kind\":\"misuse\",\"cipher\":\"xchacha20-poly1305\",\"nonce_bytes\":24,\"tag_bytes\":16,\"reuse_breaks_confidentiality\":true}\n{\"bin\":\"aead-xchacha\",\"op\":\"seal-16\",\"n\":12800,\"mean_ns\":1070.1,\"stdev_ns\":41.4,\"checksum\":0}\n{\"bin\":\"aead-xchacha\",\"op\":\"seal-1024\",\"n\":12800,\"mean_ns\":2243.5,\"stdev_ns\":32.8,\"checksum\":0}\n{\"bin\":\"aead-xchacha\",\"op\":\"open-16\",\"n\":12800,\"mean_ns\":1049.5,\"stdev_ns\":19.3,\"checksum\":0}\n{\"bin\":\"aead-xchacha\",\"op\":\"open-1024\",\"n\":12800,\"mean_ns\":2198.8,\"stdev_ns\":70.7,\"checksum\":0}\n",
+      "stderr": ""
+    },
+    "aead-aes": {
+      "cmd": [
+        "/agent/repos/junebug/spikes/jcp-0009/target/release/aead-aes",
+        "bench"
+      ],
+      "exit": 0,
+      "seconds": 0.035,
+      "rows": [
+        {
+          "kind": "misuse",
+          "cipher": "aes-256-gcm",
+          "nonce_bytes": 12,
+          "tag_bytes": 16,
+          "reuse_breaks_confidentiality": true
+        },
+        {
+          "bin": "aead-aes",
+          "op": "seal-16",
+          "n": 12800,
+          "mean_ns": 220.8,
+          "stdev_ns": 15.9,
+          "checksum": 0
+        },
+        {
+          "bin": "aead-aes",
+          "op": "seal-1024",
+          "n": 12800,
+          "mean_ns": 1107.9,
+          "stdev_ns": 36.0,
+          "checksum": 0
+        },
+        {
+          "bin": "aead-aes",
+          "op": "open-16",
+          "n": 12800,
+          "mean_ns": 188.0,
+          "stdev_ns": 2.4,
+          "checksum": 0
+        },
+        {
+          "bin": "aead-aes",
+          "op": "open-1024",
+          "n": 12800,
+          "mean_ns": 1102.4,
+          "stdev_ns": 35.0,
+          "checksum": 0
+        }
+      ],
+      "stdout_tail": "{\"kind\":\"misuse\",\"cipher\":\"aes-256-gcm\",\"nonce_bytes\":12,\"tag_bytes\":16,\"reuse_breaks_confidentiality\":true}\n{\"bin\":\"aead-aes\",\"op\":\"seal-16\",\"n\":12800,\"mean_ns\":220.8,\"stdev_ns\":15.9,\"checksum\":0}\n{\"bin\":\"aead-aes\",\"op\":\"seal-1024\",\"n\":12800,\"mean_ns\":1107.9,\"stdev_ns\":36.0,\"checksum\":0}\n{\"bin\":\"aead-aes\",\"op\":\"open-16\",\"n\":12800,\"mean_ns\":188.0,\"stdev_ns\":2.4,\"checksum\":0}\n{\"bin\":\"aead-aes\",\"op\":\"open-1024\",\"n\":12800,\"mean_ns\":1102.4,\"stdev_ns\":35.0,\"checksum\":0}\n",
+      "stderr": ""
+    },
+    "bundle-libcrux": {
+      "cmd": [
+        "/agent/repos/junebug/spikes/jcp-0009/target/release/bundle-libcrux",
+        "bench"
+      ],
+      "exit": 0,
+      "seconds": 1.031,
+      "rows": [],
+      "stdout_tail": "246\n",
+      "stderr": ""
+    },
+    "bundle-rustcrypto": {
+      "cmd": [
+        "/agent/repos/junebug/spikes/jcp-0009/target/release/bundle-rustcrypto",
+        "bench"
+      ],
+      "exit": 0,
+      "seconds": 1.024,
+      "rows": [],
+      "stdout_tail": "61\n",
+      "stderr": ""
+    }
+  },
+  "simd": {
+    "kem-libcrux": {
+      "build_exit": 0,
+      "seconds": 9.965,
+      "stderr_tail": "   Compiling libcrux-intrinsics v0.0.11\n   Compiling libcrux-sha3 v0.0.13\n   Compiling libcrux-ml-kem v0.0.13\n   Compiling kem-libcrux v0.1.0 (/agent/repos/junebug/spikes/jcp-0009/kem-libcrux)\n    Finished `release` profile [optimized] target(s) in 9.94s\n",
+      "size": {
+        "cmd_exit": 0,
+        "raw": "text\t   data\t    bss\t    dec\t    hex\tfilename\n 847425\t  14840\t   4090\t 866355\t  d3833\t/agent/repos/junebug/spikes/jcp-0009/target/release/kem-libcrux",
+        "stderr": "",
+        "text": 847425,
+        "data": 14840,
+        "bss": 4090,
+        "dec": 866355,
+        "file_bytes": 865688
+      },
+      "check": {
+        "exit": 0,
+        "stdout": "check ok simd true\n",
+        "stderr": ""
+      },
+      "bench": {
+        "cmd": [
+          "/agent/repos/junebug/spikes/jcp-0009/target/release/kem-libcrux",
+          "bench"
+        ],
+        "exit": 0,
+        "seconds": 0.026,
+        "rows": [
+          {
+            "bin": "kem-libcrux",
+            "op": "keygen",
+            "n": 400,
+            "mean_ns": 19571.0,
+            "stdev_ns": 566.0,
+            "checksum": 0
+          },
+          {
+            "bin": "kem-libcrux",
+            "op": "encaps",
+            "n": 400,
+            "mean_ns": 17794.5,
+            "stdev_ns": 2728.1,
+            "checksum": 0
+          },
+          {
+            "bin": "kem-libcrux",
+            "op": "decaps",
+            "n": 400,
+            "mean_ns": 18434.3,
+            "stdev_ns": 2990.9,
+            "checksum": 0
+          }
+        ],
+        "stdout_tail": "{\"bin\":\"kem-libcrux\",\"op\":\"keygen\",\"n\":400,\"mean_ns\":19571.0,\"stdev_ns\":566.0,\"checksum\":0}\n{\"bin\":\"kem-libcrux\",\"op\":\"encaps\",\"n\":400,\"mean_ns\":17794.5,\"stdev_ns\":2728.1,\"checksum\":0}\n{\"bin\":\"kem-libcrux\",\"op\":\"decaps\",\"n\":400,\"mean_ns\":18434.3,\"stdev_ns\":2990.9,\"checksum\":0}\n",
+        "stderr": ""
+      }
+    },
+    "dsa-libcrux": {
+      "build_exit": 0,
+      "seconds": 17.342,
+      "stderr_tail": "   Compiling proc-macro2 v1.0.107\n   Compiling libcrux-ml-dsa v0.0.13\n   Compiling quote v1.0.47\n   Compiling syn v3.0.10\n   Compiling libcrux-macros v0.0.5\n   Compiling dsa-libcrux v0.1.0 (/agent/repos/junebug/spikes/jcp-0009/dsa-libcrux)\n    Finished `release` profile [optimized] target(s) in 17.33s\n",
+      "size": {
+        "cmd_exit": 0,
+        "raw": "text\t   data\t    bss\t    dec\t    hex\tfilename\n 784381\t  16792\t   3770\t 804943\t  c484f\t/agent/repos/junebug/spikes/jcp-0009/target/release/dsa-libcrux",
+        "stderr": "",
+        "text": 784381,
+        "data": 16792,
+        "bss": 3770,
+        "dec": 804943,
+        "file_bytes": 804568
+      },
+      "check": {
+        "exit": 0,
+        "stdout": "check ok simd true\n",
+        "stderr": ""
+      },
+      "bench": {
+        "cmd": [
+          "/agent/repos/junebug/spikes/jcp-0009/target/release/dsa-libcrux",
+          "bench"
+        ],
+        "exit": 0,
+        "seconds": 0.061,
+        "rows": [
+          {
+            "bin": "dsa-libcrux",
+            "op": "keygen",
+            "n": 200,
+            "mean_ns": 60273.6,
+            "stdev_ns": 5175.3,
+            "checksum": 14752620601432832062
+          },
+          {
+            "bin": "dsa-libcrux",
+            "op": "sign",
+            "n": 200,
+            "mean_ns": 148592.4,
+            "stdev_ns": 99054.2,
+            "checksum": 7668603772118050924
+          },
+          {
+            "bin": "dsa-libcrux",
+            "op": "verify",
+            "n": 200,
+            "mean_ns": 60394.2,
+            "stdev_ns": 5661.3,
+            "checksum": 0
+          }
+        ],
+        "stdout_tail": "{\"bin\":\"dsa-libcrux\",\"op\":\"keygen\",\"n\":200,\"mean_ns\":60273.6,\"stdev_ns\":5175.3,\"checksum\":14752620601432832062}\n{\"bin\":\"dsa-libcrux\",\"op\":\"sign\",\"n\":200,\"mean_ns\":148592.4,\"stdev_ns\":99054.2,\"checksum\":7668603772118050924}\n{\"bin\":\"dsa-libcrux\",\"op\":\"verify\",\"n\":200,\"mean_ns\":60394.2,\"stdev_ns\":5661.3,\"checksum\":0}\n",
+        "stderr": ""
+      }
+    }
+  },
+  "zeroize_native_build": {
+    "exit": 0,
+    "seconds": 3.018,
+    "stderr_tail": "   Compiling hybrid-array v0.4.16\n   Compiling crypto-common v0.2.2\n   Compiling module-lattice v0.2.6\n   Compiling digest v0.11.3\n   Compiling kem v0.3.0\n   Compiling sha3 v0.12.0\n   Compiling shake v0.1.0\n   Compiling ml-kem v0.3.7\n   Compiling leak v0.1.0 (/agent/repos/junebug/spikes/jcp-0009/leak)\nwarning: variable does not need to be mutable\n   --> leak/src/main.rs:157:9\n    |\n157 |     let mut a0 = [3u8; 32];\n    |         ----^^\n    |         |\n    |         help: remove this `mut`\n    |\n    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: variable does not need to be mutable\n   --> leak/src/main.rs:158:9\n    |\n158 |     let mut b0 = [3u8; 32];\n    |         ----^^\n    |         |\n    |         help: remove this `mut`\n\nwarning: variable does not need to be mutable\n   --> leak/src/main.rs:159:9\n    |\n159 |     let mut a1 = [3u8; 32];\n    |         ----^^\n    |         |\n    |         help: remove this `mut`\n\nwarning: `leak` (bin \"leak\") generated \n... truncated, 1135 bytes total"
+  },
+  "leak_rebuild_after_ir": {
+    "exit": 0,
+    "seconds": 1.209
+  },
+  "valgrind": {
+    "ct-eq": {
+      "exit": 0,
+      "seconds": 0.419,
+      "stderr": "",
+      "stdout": ""
+    },
+    "ct-bad": {
+      "exit": 0,
+      "seconds": 0.355,
+      "stderr": "",
+      "stdout": ""
+    },
+    "ct-libcrux": {
+      "exit": 99,
+      "seconds": 1.038,
+      "stderr": "==12876== Conditional jump or move depends on uninitialised value(s)\n==12876==    at 0x1401FF: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12876==    by 0x180A68: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12876==    by 0x124F4E: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12876==    by 0x1234FA: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12876==    by 0x124888: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12876==    by 0x1A67A7: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12876==    by 0x12B5C4: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12876==    by 0x48BB28A: __libc_start_main@@GLIBC_2.34 (libc-start.c:360)\n==12876==    by 0x121354: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12876==    by 0x1FFF0002F7: ???\n==12876==    by 0x37: ???\n==12876==    by 0x1: ???\n==12876== \n==12876== Conditional jump or move depends on uninitialised value(s)\n==12876==    at 0x140212: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12876==    by 0x180A68: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12876==    by 0x124F4E: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12876==    by 0x1234FA: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12876==    by 0x124888: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12876==    by 0x1A67A7: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12876==    by 0x12B5C4: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12876==    by 0x48BB28A: __libc_start_main@@GLIBC_2.34 (libc-start.c:360)\n==12876==    by 0x121354: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12876==    by 0x1FFF0002F7: ???\n==12876==    by 0x37: ???\n==12876==    by 0x1: ???\n==12876== \n==12876== Conditional jump or move depends on uninitialised value(s)\n==12876==    at 0x14022C: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12876==    by 0x180A68: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12876==    by 0x124F4E: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12876==    by 0x1234FA: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12876==    by 0x124888: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12876==    by 0\n... truncated, 31264 bytes total",
+      "stdout": ""
+    },
+    "ct-rustcrypto": {
+      "exit": 99,
+      "seconds": 0.464,
+      "stderr": "==12877== Use of uninitialised value of size 8\n==12877==    at 0x123550: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12877==    by 0x12A9DF: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12877==    by 0x12514F: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12877==    by 0x1234FA: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12877==    by 0x124888: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12877==    by 0x1A67A7: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12877==    by 0x12B5C4: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12877==    by 0x48BB28A: __libc_start_main@@GLIBC_2.34 (libc-start.c:360)\n==12877==    by 0x121354: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12877==    by 0x1FFF0002F7: ???\n==12877==    by 0x37: ???\n==12877==    by 0x1: ???\n==12877== \n==12877== Use of uninitialised value of size 8\n==12877==    at 0x123660: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12877==    by 0x12A9DF: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12877==    by 0x12514F: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12877==    by 0x1234FA: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12877==    by 0x124888: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12877==    by 0x1A67A7: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12877==    by 0x12B5C4: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12877==    by 0x48BB28A: __libc_start_main@@GLIBC_2.34 (libc-start.c:360)\n==12877==    by 0x121354: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12877==    by 0x1FFF0002F7: ???\n==12877==    by 0x37: ???\n==12877==    by 0x1: ???\n==12877== \n==12877== Use of uninitialised value of size 8\n==12877==    at 0x123770: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12877==    by 0x12A9DF: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12877==    by 0x12514F: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12877==    by 0x1234FA: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12877==    by 0x124888: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/release/leak)\n==12877==    by 0x1A67A7: ??? (in /agent/repos/junebug/spikes/jcp-0009/target/relea\n... truncated, 14292 bytes total",
+      "stdout": ""
+    },
+    "dudect": {
+      "exit": 0,
+      "seconds": 0.187,
+      "rows": [
+        {
+          "kind": "dudect",
+          "op": "secret_acc",
+          "n": 4000,
+          "t": 5.618,
+          "mean0": 62.5,
+          "mean1": 62.1
+        },
+        {
+          "kind": "dudect",
+          "op": "slice_eq",
+          "n": 4000,
+          "t": -53.447,
+          "mean0": 62.5,
+          "mean1": 67.4
+        },
+        {
+          "kind": "dudect",
+          "op": "libcrux-decaps",
+          "n": 4000,
+          "t": 0.814,
+          "mean0": 78611.6,
+          "mean1": 78478.7
+        },
+        {
+          "kind": "dudect",
+          "op": "rustcrypto-decaps",
+          "n": 4000,
+          "t": -0.289,
+          "mean0": 32269.9,
+          "mean1": 32345.0
+        }
+      ],
+      "stderr": ""
+    }
+  },
+  "scalar_valgrind_build": {
+    "exit": 0,
+    "seconds": 11.886,
+    "rustflags": "-C target-cpu=x86-64 -C target-feature=-avx2,-aes",
+    "stderr_tail": "   Compiling rand_core v0.10.1\n   Compiling cmov v0.5.4\n   Compiling typenum v1.20.1\n   Compiling cpufeatures v0.3.2\n   Compiling autocfg v1.5.1\n   Compiling ctutils v0.4.9\n   Compiling cfg-if v1.0.5\n   Compiling libc v0.2.191\n   Compiling libcrux-intrinsics v0.0.11\n   Compiling num-traits v0.2.19\n   Compiling keccak v0.2.3\n   Compiling rand v0.10.5\n   Compiling libcrux-secrets v0.0.9\n   Compiling libcrux-sha3 v0.0.13\n   Compiling hybrid-array v0.4.16\n   Compiling sponge-cursor v0.1.0\n   Compiling libcrux-traits v0.0.11\n   Compiling libcrux-ml-kem v0.0.13\n   Compiling leak v0.1.0 (/agent/repos/junebug/spikes/jcp-0009/leak)\n   Compiling crypto-common v0.2.2\n   Compiling libcrux-platform v0.0.5\n   Compiling module-lattice v0.2.6\n   Compiling zeroize v1.9.2\n   Compiling digest v0.11.3\n   Comp\n... truncated, 1729 bytes total"
+  },
+  "scalar_valgrind": {
+    "ct-eq": {
+      "exit": 0,
+      "seconds": 0.366,
+      "stderr": ""
+    },
+    "ct-bad": {
+      "exit": 0,
+      "seconds": 0.366,
+      "stderr": ""
+    },
+    "ct-libcrux": {
+      "exit": 99,
+      "seconds": 1.053,
+      "stderr": "==13226== Conditional jump or move depends on uninitialised value(s)\n==13226==    at 0x1401FF: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13226==    by 0x180A68: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13226==    by 0x124F4E: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13226==    by 0x1234FA: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13226==    by 0x124888: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13226==    by 0x1A67A7: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13226==    by 0x12B5C4: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13226==    by 0x48BB28A: __libc_start_main@@GLIBC_2.34 (libc-start.c:360)\n==13226==    by 0x121354: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13226==    by 0x1FFF0002F7: ???\n==13226==    by 0x37: ???\n==13226==    by 0x1: ???\n==13226== \n==13226== Conditional jump or move depends on uninitialised value(s)\n==13226==    at 0x140212: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13226==    by 0x180A68: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13226==    by 0x124F4E: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13226==    by 0x1234FA: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13226==    by 0x124888: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13226==    by 0x1A67A7: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13226==    by 0x12B5C4: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13226==    by 0x48BB28A: __libc_start_main@@GLIBC_2.34 (libc-start.c:360)\n==13226==    by 0x121354: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13226==    by 0x1FFF0002F7: ???\n==13226==    by 0x37: ???\n==13226==    by 0x1: ???\n==13226==\n... truncated, 32032 bytes total"
+    },
+    "ct-rustcrypto": {
+      "exit": 99,
+      "seconds": 0.452,
+      "stderr": "==13227== Use of uninitialised value of size 8\n==13227==    at 0x123550: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13227==    by 0x12A9DF: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13227==    by 0x12514F: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13227==    by 0x1234FA: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13227==    by 0x124888: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13227==    by 0x1A67A7: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13227==    by 0x12B5C4: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13227==    by 0x48BB28A: __libc_start_main@@GLIBC_2.34 (libc-start.c:360)\n==13227==    by 0x121354: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13227==    by 0x1FFF0002F7: ???\n==13227==    by 0x37: ???\n==13227==    by 0x1: ???\n==13227== \n==13227== Use of uninitialised value of size 8\n==13227==    at 0x123660: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13227==    by 0x12A9DF: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13227==    by 0x12514F: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13227==    by 0x1234FA: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13227==    by 0x124888: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13227==    by 0x1A67A7: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13227==    by 0x12B5C4: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13227==    by 0x48BB28A: __libc_start_main@@GLIBC_2.34 (libc-start.c:360)\n==13227==    by 0x121354: ??? (in /agent/repos/junebug/spikes/jcp-0009/target-ct/release/leak)\n==13227==    by 0x1FFF0002F7: ???\n==13227==    by 0x37: ???\n==13227==    by 0x1: ???\n==13227== \n==13227== Use of uninitialised value of si\n... truncated, 14631 bytes total"
+    }
+  },
+  "wasm_build": {
+    "batch": {
+      "exit": 101,
+      "seconds": 14.647,
+      "stderr_tail": "   Compiling typenum v1.20.1\n   Compiling rand_core v0.10.1\n   Compiling cfg-if v1.0.5\n   Compiling cmov v0.5.4\n   Compiling generic-array v0.14.7\n   Compiling keccak v0.2.3\n   Compiling zeroize v1.9.2\n   Compiling sponge-cursor v0.1.0\n   Compiling ctutils v0.4.9\n   Compiling subtle v2.6.1\n   Compiling opaque-debug v0.3.1\n   Compiling libc v0.2.191\n   Compiling libcrux-intrinsics v0.0.11\n   Compiling num-traits v0.2.19\n   Compiling rand v0.10.5\n   Compiling libcrux-secrets v0.0.9\n   Compiling libcrux-sha3 v0.0.13\n   Compiling const-oid v0.10.3\n   Compiling hybrid-array v0.4.16\n   Compiling libcrux-traits v0.0.11\n   Compiling crypto-common v0.1.7\n   Compiling inout v0.1.4\n   Compiling cipher v0.4.4\n   Compiling crypto-common v0.2.2\n   Compiling block-buffer v0.12.2\n   Compiling universal-hash v0.5.1\n   Compiling module-lattice v0.2.6\n   Compiling aead v0.5.2\n   Compiling libcrux-platform v0.0.5\n   Compiling zerocopy v0.8.66\n   Compiling digest v0.11.3\n   Compiling shake v0.1.0\n   Compiling signature v3.0.0\n   Compiling der v0.8.3\n   Compiling polyval v0.6.2\n   Compiling libcrux-ml-kem v0.0.13\n   Compiling ghash v0.5.1\n   Compiling sha3 v0.12.0\n   Compiling sha2 v0.11.3\n   Compiling spki v0.8.1\n   Compiling pkcs8 v0.11.0\n   Compiling hmac v0.13.0\n   Compiling kem v0.3.0\n   Compiling poly1305 v0.8.0\n   Compiling ctr v0.9.2\n   Compiling aes v0.8.4\n   Compiling chacha20 v0.9.1\n   Compiling libcrux-ml-dsa v0.0.13\n   Compiling aes-gcm v0.10.3\n   Compiling chacha20poly1305 v0.10.1\n   Compiling ml-kem v0.3.7\n   Compiling slh-dsa v0.2.0\nerror[E0432]: unresolved imports `pkcs8::der::asn1::BitString`, `pkcs8::spki::SignatureBitStringEncoding`\n  --> /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/slh-dsa-0.2.0/src/signature_encoding.rs:21:17\n   |\n21 |     der::{self, asn1::BitString},\n   |                 ^^^^^^---------\n   |                       |\n   |                       no `BitString` in `asn1`\n22 |     spki::SignatureBitStringEncoding,\n   |     ^^^^^^--------------------------\n   |           |\n   |           no `SignatureBitStringEncoding` in the root\n   |\nnote: found an item that was configured out\n  --> /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/der-0.8.3/src/asn1.rs:60:17\n   |\n57 | #[cfg(feature = \"alloc\")]\n   |       ----------------- the item is gated behind the `alloc` feature\n...\n60 |     bit_string::BitString,\n   |                 ^^^^^^^^^\nnote: found an item that was configured out\n  --> /usr/local/cargo/registry/src/\n... truncated, 6873 bytes total"
+    },
+    "hello": {
+      "exit": 0,
+      "seconds": 0.087,
+      "stderr_tail": "   Compiling hello v0.1.0 (/agent/repos/junebug/spikes/jcp-0009/hello)\n    Finished `release` profile [optimized] target(s) in 0.07s\n"
+    },
+    "kem-libcrux": {
+      "exit": 0,
+      "seconds": 0.155,
+      "stderr_tail": "   Compiling kem-libcrux v0.1.0 (/agent/repos/junebug/spikes/jcp-0009/kem-libcrux)\n    Finished `release` profile [optimized] target(s) in 0.14s\n"
+    },
+    "kem-rustcrypto": {
+      "exit": 0,
+      "seconds": 2.118,
+      "stderr_tail": "   Compiling hybrid-array v0.4.16\n   Compiling crypto-common v0.2.2\n   Compiling module-lattice v0.2.6\n   Compiling digest v0.11.3\n   Compiling kem v0.3.0\n   Compiling sha3 v0.12.0\n   Compiling shake v0.1.0\n   Compiling ml-kem v0.3.7\n   Compiling kem-rustcrypto v0.1.0 (/agent/repos/junebug/spikes/jcp-0009/kem-rustcrypto)\n    Finished `release` profile [optimized] target(s) in 2.10s\n"
+    },
+    "dsa-libcrux": {
+      "exit": 0,
+      "seconds": 10.939,
+      "stderr_tail": "   Compiling libcrux-ml-dsa v0.0.13\n   Compiling dsa-libcrux v0.1.0 (/agent/repos/junebug/spikes/jcp-0009/dsa-libcrux)\n    Finished `release` profile [optimized] target(s) in 10.93s\n"
+    },
+    "dsa-rustcrypto": {
+      "exit": 0,
+      "seconds": 2.532,
+      "stderr_tail": "   Compiling crypto-common v0.2.2\n   Compiling digest v0.11.3\n   Compiling shake v0.1.0\n   Compiling signature v3.0.0\n   Compiling ml-dsa v0.1.3\n   Compiling dsa-rustcrypto v0.1.0 (/agent/repos/junebug/spikes/jcp-0009/dsa-rustcrypto)\n    Finished `release` profile [optimized] target(s) in 2.52s\n"
+    },
+    "slh-rustcrypto": {
+      "exit": 101,
+      "seconds": 1.552,
+      "stderr_tail": "   Compiling hybrid-array v0.4.16\n   Compiling signature v3.0.0\n   Compiling block-buffer v0.12.2\n   Compiling crypto-common v0.2.2\n   Compiling digest v0.11.3\n   Compiling sha2 v0.11.3\n   Compiling hmac v0.13.0\n   Compiling shake v0.1.0\n   Compiling slh-dsa v0.2.0\nerror[E0432]: unresolved imports `pkcs8::der::asn1::BitString`, `pkcs8::spki::SignatureBitStringEncoding`\n  --> /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/slh-dsa-0.2.0/src/signature_encoding.rs:21:17\n   |\n21 |     der::{self, asn1::BitString},\n   |                 ^^^^^^---------\n   |                       |\n   |                       no `BitString` in `asn1`\n22 |     spki::SignatureBitStringEncoding,\n   |     ^^^^^^--------------------------\n   |           |\n   |           no `SignatureBitStringEncoding` in the root\n   |\nnote: found an item that was configured out\n  --> /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/der-0.8.3/src/asn1.rs:60:17\n   |\n57 | #[cfg(feature = \"alloc\")]\n   |       ----------------- the item is gated behind the `alloc` feature\n...\n60 |     bit_string::BitString,\n   |                 ^^^^^^^^^\nnote: found an item that was configured out\n  --> /usr/local/cargo/\n... truncated, 5586 bytes total"
+    },
+    "aead-xchacha": {
+      "exit": 0,
+      "seconds": 1.453,
+      "stderr_tail": "   Compiling typenum v1.20.1\n   Compiling zeroize v1.9.2\n   Compiling generic-array v0.14.7\n   Compiling crypto-common v0.1.7\n   Compiling inout v0.1.4\n   Compiling universal-hash v0.5.1\n   Compiling aead v0.5.2\n   Compiling cipher v0.4.4\n   Compiling poly1305 v0.8.0\n   Compiling chacha20 v0.9.1\n   Compiling chacha20poly1305 v0.10.1\n   Compiling aead-xchacha v0.1.0 (/agent/repos/junebug/spikes/jcp-0009/aead-xchacha)\n    Finished `release` profile [optimized] target(s) in 1.44s\n"
+    },
+    "aead-aes": {
+      "exit": 0,
+      "seconds": 0.913,
+      "stderr_tail": "   Compiling cipher v0.4.4\n   Compiling polyval v0.6.2\n   Compiling ghash v0.5.1\n   Compiling aes v0.8.4\n   Compiling ctr v0.9.2\n   Compiling aes-gcm v0.10.3\n   Compiling aead-aes v0.1.0 (/agent/repos/junebug/spikes/jcp-0009/aead-aes)\n    Finished `release` profile [optimized] target(s) in 0.90s\n"
+    },
+    "leak": {
+      "exit": 0,
+      "seconds": 0.137,
+      "stderr_tail": "   Compiling leak v0.1.0 (/agent/repos/junebug/spikes/jcp-0009/leak)\nwarning: function `secret_acc` is never used\n  --> leak/src/main.rs:48:4\n   |\n48 | fn secret_acc(a: &[u8], b: &[u8]) -> u8 {\n   |    ^^^^^^^^^^\n   |\n   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: function `bad_eq` is never used\n  --> leak/src/main.rs:58:4\n   |\n58 | fn bad_eq(a: &[u8], b: &[u8]) -> bool {\n   |    ^^^^^^\n\nwarning: `leak` (bin \"leak\") generated 2 warnings\nwarning: unused dependency `libcrux-ml-kem`\n  --> leak/Cargo.toml:12:1\n   |\n12 | libcrux-ml-kem = { version = \"0.0.13\", default-features = false, features = [\"mlkem768\"] }\n   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n   |\n   = note: `cargo::unused_dependencies` is set to `warn` by default\nhelp: consider removing the dependency on `libcrux-ml-kem`\nwarning: unused dependency `ml-kem`\n  --> leak/Cargo.toml:13:1\n   |\n13 | ml-kem = { version = \"0.3.7\", default-features = false, features = [\"alloc\"] }\n   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n   |\nhelp: consider removing the dependency on `ml-kem`\nwarning: `leak` (manifest) gen\n... truncated, 1280 bytes total"
+    },
+    "bundle-libcrux": {
+      "exit": 101,
+      "seconds": 0.506,
+      "stderr_tail": "   Compiling cipher v0.4.4\n   Compiling slh-dsa v0.2.0\nerror[E0432]: unresolved imports `pkcs8::der::asn1::BitString`, `pkcs8::spki::SignatureBitStringEncoding`\n  --> /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/slh-dsa-0.2.0/src/signature_encoding.rs:21:17\n   |\n21 |     der::{self, asn1::BitString},\n   |                 ^^^^^^---------\n   |                       |\n   |                       no `BitString` in `asn1`\n22 |     spki::SignatureBitStringEncoding,\n   |     ^^^^^^--------------------------\n   |           |\n   |           no `SignatureBitStringEncoding` in the root\n   |\nnote: found an item that was configured out\n  --> /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/der-0.8.3/src/asn1.rs:60:17\n   |\n57 | #[cfg(feature = \"alloc\")]\n   |       ----------------- the item is gated behind the `alloc` feature\n...\n60 |     bit_string::BitString,\n   |                 ^^^^^^^^^\nnote: found an item that was configured out\n  --> /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spki-0.8.1/src/lib.rs:60:13\n   |\n53 | #[cfg(feature = \"alloc\")]\n   |       ----------------- the item is gated behind the `alloc` feature\n...\n60 |             Signat\n... truncated, 5428 bytes total"
+    },
+    "bundle-rustcrypto": {
+      "exit": 101,
+      "seconds": 1.095,
+      "stderr_tail": "   Compiling ctr v0.9.2\n   Compiling slh-dsa v0.2.0\n   Compiling chacha20poly1305 v0.10.1\n   Compiling ml-dsa v0.1.3\nerror[E0432]: unresolved imports `pkcs8::der::asn1::BitString`, `pkcs8::spki::SignatureBitStringEncoding`\n  --> /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/slh-dsa-0.2.0/src/signature_encoding.rs:21:17\n   |\n21 |     der::{self, asn1::BitString},\n   |                 ^^^^^^---------\n   |                       |\n   |                       no `BitString` in `asn1`\n22 |     spki::SignatureBitStringEncoding,\n   |     ^^^^^^--------------------------\n   |           |\n   |           no `SignatureBitStringEncoding` in the root\n   |\nnote: found an item that was configured out\n  --> /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/der-0.8.3/src/asn1.rs:60:17\n   |\n57 | #[cfg(feature = \"alloc\")]\n   |       ----------------- the item is gated behind the `alloc` feature\n...\n60 |     bit_string::BitString,\n   |                 ^^^^^^^^^\nnote: found an item that was configured out\n  --> /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spki-0.8.1/src/lib.rs:60:13\n   |\n53 | #[cfg(feature = \"alloc\")]\n   |       ----------------- the item i\n... truncated, 5466 bytes total"
+    },
+    "hello-unused": {
+      "exit": 0,
+      "seconds": 15.987,
+      "stderr_tail": "   Compiling wasi v0.11.1+wasi-snapshot-preview1\n   Compiling getrandom v0.4.4\n   Compiling zeroize v1.9.2\n   Compiling rand v0.10.5\n   Compiling crypto-common v0.2.2\n   Compiling getrandom v0.2.17\n   Compiling der v0.8.3\n   Compiling rand_core v0.6.4\n   Compiling crypto-common v0.1.7\n   Compiling cipher v0.4.4\n   Compiling universal-hash v0.5.1\n   Compiling libcrux-traits v0.0.11\n   Compiling polyval v0.6.2\n   Compiling aead v0.5.2\n   Compiling libcrux-ml-kem v0.0.13\n   Compiling libcrux-sha3 v0.0.13\n   Compiling ghash v0.5.1\n   Compiling digest v0.11.3\n   Compiling shake v0.1.0\n   Compiling signature v3.0.0\n   Compiling sha3 v0.12.0\n   Compiling sha2 v0.11.3\n   Compiling spki v0.8.1\n   Compiling pkcs8 v0.11.0\n   Compiling hmac v0.13.0\n   Compiling kem v0.3.0\n   Compiling poly1305 v0.8.0\n   Compiling ctr v0.9.2\n   Compiling chacha20 v0.9.1\n   Compiling aes v0.8.4\n   Compiling slh-dsa v0.2.0\n   Compiling chacha20poly1305 v0.10.1\n   Compiling ml-kem v0.3.7\n   Compiling aes-gcm v0.10.3\n   Compiling ml-dsa v0.1.3\n   Compiling hello-unused v0.1.0 (/agent/repos/junebug/spikes/jcp-0009/hello-unused)\nwarning: unused dependency `aes-gcm`\n  --> hello-unused/Cargo.toml:19:1\n   |\n19 | aes-gcm = \"0.10.3\"\n   | ^^^^^^^^^^^^^^^^^^\n   |\n   = note: `cargo::unused_dependencies` is set to `warn` by default\nhelp: consider removing the dependency on `aes-gcm`\nwarning: unused dependency `chacha20poly1305`\n  --> hello-unused/Cargo.toml:18:1\n   |\n18 | chacha20poly1305 = \"0.10.1\"\n   | ^^^^^^^^^^^^^^^\n... truncated, 2440 bytes total"
+    },
+    "kem-touch": {
+      "exit": 0,
+      "seconds": 0.066,
+      "stderr_tail": "   Compiling kem-touch v0.1.0 (/agent/repos/junebug/spikes/jcp-0009/kem-touch)\n    Finished `release` profile [optimized] target(s) in 0.05s\n"
+    }
+  },
+  "wasm_sizes": {
+    "hello": {
+      "cmd_exit": 3,
+      "raw": "",
+      "stderr": "size: /agent/repos/junebug/spikes/jcp-0009/target/wasm32-wasip1/release/hello.wasm: file format not recognized\n",
+      "file_bytes": 51946,
+      "strip_exit": 0,
+      "stripped_file_bytes": 51946
+    },
+    "kem-libcrux": {
+      "cmd_exit": 3,
+      "raw": "",
+      "stderr": "size: /agent/repos/junebug/spikes/jcp-0009/target/wasm32-wasip1/release/kem-libcrux.wasm: file format not recognized\n",
+      "file_bytes": 303153,
+      "strip_exit": 0,
+      "stripped_file_bytes": 303153
+    },
+    "kem-rustcrypto": {
+      "cmd_exit": 3,
+      "raw": "",
+      "stderr": "size: /agent/repos/junebug/spikes/jcp-0009/target/wasm32-wasip1/release/kem-rustcrypto.wasm: file format not recognized\n",
+      "file_bytes": 132397,
+      "strip_exit": 0,
+      "stripped_file_bytes": 132397
+    },
+    "dsa-libcrux": {
+      "cmd_exit": 3,
+      "raw": "",
+      "stderr": "size: /agent/repos/junebug/spikes/jcp-0009/target/wasm32-wasip1/release/dsa-libcrux.wasm: file format not recognized\n",
+      "file_bytes": 342633,
+      "strip_exit": 0,
+      "stripped_file_bytes": 342633
+    },
+    "dsa-rustcrypto": {
+      "cmd_exit": 3,
+      "raw": "",
+      "stderr": "size: /agent/repos/junebug/spikes/jcp-0009/target/wasm32-wasip1/release/dsa-rustcrypto.wasm: file format not recognized\n",
+      "file_bytes": 165531,
+      "strip_exit": 0,
+      "stripped_file_bytes": 165531
+    },
+    "slh-rustcrypto": {
+      "missing": true,
+      "path": "/agent/repos/junebug/spikes/jcp-0009/target/wasm32-wasip1/release/slh-rustcrypto.wasm"
+    },
+    "aead-xchacha": {
+      "cmd_exit": 3,
+      "raw": "",
+      "stderr": "size: /agent/repos/junebug/spikes/jcp-0009/target/wasm32-wasip1/release/aead-xchacha.wasm: file format not recognized\n",
+      "file_bytes": 111643,
+      "strip_exit": 0,
+      "stripped_file_bytes": 111643
+    },
+    "aead-aes": {
+      "cmd_exit": 3,
+      "raw": "",
+      "stderr": "size: /agent/repos/junebug/spikes/jcp-0009/target/wasm32-wasip1/release/aead-aes.wasm: file format not recognized\n",
+      "file_bytes": 121544,
+      "strip_exit": 0,
+      "stripped_file_bytes": 121544
+    },
+    "leak": {
+      "cmd_exit": 3,
+      "raw": "",
+      "stderr": "size: /agent/repos/junebug/spikes/jcp-0009/target/wasm32-wasip1/release/leak.wasm: file format not recognized\n",
+      "file_bytes": 66972,
+      "strip_exit": 0,
+      "stripped_file_bytes": 66972
+    },
+    "bundle-libcrux": {
+      "missing": true,
+      "path": "/agent/repos/junebug/spikes/jcp-0009/target/wasm32-wasip1/release/bundle-libcrux.wasm"
+    },
+    "bundle-rustcrypto": {
+      "missing": true,
+      "path": "/agent/repos/junebug/spikes/jcp-0009/target/wasm32-wasip1/release/bundle-rustcrypto.wasm"
+    },
+    "hello-unused": {
+      "cmd_exit": 3,
+      "raw": "",
+      "stderr": "size: /agent/repos/junebug/spikes/jcp-0009/target/wasm32-wasip1/release/hello-unused.wasm: file format not recognized\n",
+      "file_bytes": 51946,
+      "strip_exit": 0,
+      "stripped_file_bytes": 51946
+    },
+    "kem-touch": {
+      "cmd_exit": 3,
+      "raw": "",
+      "stderr": "size: kem_touch-ed6c2057a5091c4d.kem_touch.4edc0095f8b6aef2-cgu.0.rcgu.o: file format not recognized\nsize: kem_touch-ed6c2057a5091c4d.01vttclosa020biq0o4z5elk5.rcgu.o: file format not recognized\nsize: libcrux_ml_kem-ec7f69c18a538260.libcrux_ml_kem.86766a957f455937-cgu.0.rcgu.o: file format not recognized\nsize: libcrux_platform-c81c7978179d1551.libcrux_platform.98f47201bfed90f-cgu.0.rcgu.o: file format not recognized\nsize: libcrux_sha3-da5972f2e4fc9dcc.libcrux_sha3.bbe81556683fb54c-cgu.0.rcgu.o: \n... truncated, 37816 bytes total",
+      "file_bytes": 11902710
+    }
+  },
+  "dead_strip_wasm": {
+    "hello_file_bytes": 51946,
+    "hello_unused_file_bytes": 51946,
+    "file_delta": 0,
+    "hello_text": null,
+    "hello_unused_text": null
+  },
+  "wasm_bench": {
+    "kem-libcrux": {
+      "cmd": [
+        "/home/ubuntu/.wasmtime/bin/wasmtime",
+        "run",
+        "-W",
+        "max-wasm-stack=16777216",
+        "/agent/repos/junebug/spikes/jcp-0009/target/wasm32-wasip1/release/kem-libcrux.wasm",
+        "bench"
+      ],
+      "exit": 0,
+      "seconds": 0.175,
+      "rows": [
+        {
+          "bin": "kem-libcrux",
+          "op": "keygen",
+          "n": 400,
+          "mean_ns": 45298.0,
+          "stdev_ns": 3575.5,
+          "checksum": 0
+        },
+        {
+          "bin": "kem-libcrux",
+          "op": "encaps",
+          "n": 400,
+          "mean_ns": 52568.6,
+          "stdev_ns": 3622.9,
+          "checksum": 0
+        },
+        {
+          "bin": "kem-libcrux",
+          "op": "decaps",
+          "n": 400,
+          "mean_ns": 63607.3,
+          "stdev_ns": 3911.0,
+          "checksum": 0
+        }
+      ],
+      "stdout_tail": "{\"bin\":\"kem-libcrux\",\"op\":\"keygen\",\"n\":400,\"mean_ns\":45298.0,\"stdev_ns\":3575.5,\"checksum\":0}\n{\"bin\":\"kem-libcrux\",\"op\":\"encaps\",\"n\":400,\"mean_ns\":52568.6,\"stdev_ns\":3622.9,\"checksum\":0}\n{\"bin\":\"kem-libcrux\",\"op\":\"decaps\",\"n\":400,\"mean_ns\":63607.3,\"stdev_ns\":3911.0,\"checksum\":0}\n",
+      "stderr": ""
+    },
+    "kem-rustcrypto": {
+      "cmd": [
+        "/home/ubuntu/.wasmtime/bin/wasmtime",
+        "run",
+        "-W",
+        "max-wasm-stack=16777216",
+        "/agent/repos/junebug/spikes/jcp-0009/target/wasm32-wasip1/release/kem-rustcrypto.wasm",
+        "bench"
+      ],
+      "exit": 0,
+      "seconds": 0.102,
+      "rows": [
+        {
+          "bin": "kem-rustcrypto",
+          "op": "keygen",
+          "n": 400,
+          "mean_ns": 56914.7,
+          "stdev_ns": 4669.9,
+          "checksum": 13951362691972378597
+        },
+        {
+          "bin": "kem-rustcrypto",
+          "op": "encaps",
+          "n": 400,
+          "mean_ns": 31868.3,
+          "stdev_ns": 2365.5,
+          "checksum": 8869148866600961819
+        },
+        {
+          "bin": "kem-rustcrypto",
+          "op": "decaps",
+          "n": 400,
+          "mean_ns": 48017.6,
+          "stdev_ns": 2934.7,
+          "checksum": 0
+        }
+      ],
+      "stdout_tail": "{\"bin\":\"kem-rustcrypto\",\"op\":\"keygen\",\"n\":400,\"mean_ns\":56914.7,\"stdev_ns\":4669.9,\"checksum\":13951362691972378597}\n{\"bin\":\"kem-rustcrypto\",\"op\":\"encaps\",\"n\":400,\"mean_ns\":31868.3,\"stdev_ns\":2365.5,\"checksum\":8869148866600961819}\n{\"bin\":\"kem-rustcrypto\",\"op\":\"decaps\",\"n\":400,\"mean_ns\":48017.6,\"stdev_ns\":2934.7,\"checksum\":0}\n",
+      "stderr": ""
+    },
+    "dsa-libcrux": {
+      "cmd": [
+        "/home/ubuntu/.wasmtime/bin/wasmtime",
+        "run",
+        "-W",
+        "max-wasm-stack=16777216",
+        "/agent/repos/junebug/spikes/jcp-0009/target/wasm32-wasip1/release/dsa-libcrux.wasm",
+        "bench"
+      ],
+      "exit": 0,
+      "seconds": 0.389,
+      "rows": [
+        {
+          "bin": "dsa-libcrux",
+          "op": "keygen",
+          "n": 200,
+          "mean_ns": 183459.9,
+          "stdev_ns": 16032.5,
+          "checksum": 14752620601432832062
+        },
+        {
+          "bin": "dsa-libcrux",
+          "op": "sign",
+          "n": 200,
+          "mean_ns": 525540.7,
+          "stdev_ns": 391321.0,
+          "checksum": 7668603772118050924
+        },
+        {
+          "bin": "dsa-libcrux",
+          "op": "verify",
+          "n": 200,
+          "mean_ns": 162513.6,
+          "stdev_ns": 9812.8,
+          "checksum": 0
+        }
+      ],
+      "stdout_tail": "{\"bin\":\"dsa-libcrux\",\"op\":\"keygen\",\"n\":200,\"mean_ns\":183459.9,\"stdev_ns\":16032.5,\"checksum\":14752620601432832062}\n{\"bin\":\"dsa-libcrux\",\"op\":\"sign\",\"n\":200,\"mean_ns\":525540.7,\"stdev_ns\":391321.0,\"checksum\":7668603772118050924}\n{\"bin\":\"dsa-libcrux\",\"op\":\"verify\",\"n\":200,\"mean_ns\":162513.6,\"stdev_ns\":9812.8,\"checksum\":0}\n",
+      "stderr": ""
+    },
+    "dsa-rustcrypto": {
+      "cmd": [
+        "/home/ubuntu/.wasmtime/bin/wasmtime",
+        "run",
+        "-W",
+        "max-wasm-stack=16777216",
+        "/agent/repos/junebug/spikes/jcp-0009/target/wasm32-wasip1/release/dsa-rustcrypto.wasm",
+        "bench"
+      ],
+      "exit": 0,
+      "seconds": 0.225,
+      "rows": [
+        {
+          "bin": "dsa-rustcrypto",
+          "op": "keygen",
+          "n": 200,
+          "mean_ns": 375479.9,
+          "stdev_ns": 24316.0,
+          "checksum": 10885098272498300283
+        },
+        {
+          "bin": "dsa-rustcrypto",
+          "op": "sign",
+          "n": 200,
+          "mean_ns": 322725.2,
+          "stdev_ns": 16213.8,
+          "checksum": 0
+        },
+        {
+          "bin": "dsa-rustcrypto",
+          "op": "verify",
+          "n": 200,
+          "mean_ns": 115215.5,
+          "stdev_ns": 5908.2,
+          "checksum": 0
+        }
+      ],
+      "stdout_tail": "{\"bin\":\"dsa-rustcrypto\",\"op\":\"keygen\",\"n\":200,\"mean_ns\":375479.9,\"stdev_ns\":24316.0,\"checksum\":10885098272498300283}\n{\"bin\":\"dsa-rustcrypto\",\"op\":\"sign\",\"n\":200,\"mean_ns\":322725.2,\"stdev_ns\":16213.8,\"checksum\":0}\n{\"bin\":\"dsa-rustcrypto\",\"op\":\"verify\",\"n\":200,\"mean_ns\":115215.5,\"stdev_ns\":5908.2,\"checksum\":0}\n",
+      "stderr": ""
+    },
+    "slh-rustcrypto": {
+      "missing": true
+    },
+    "aead-xchacha": {
+      "cmd": [
+        "/home/ubuntu/.wasmtime/bin/wasmtime",
+        "run",
+        "-W",
+        "max-wasm-stack=16777216",
+        "/agent/repos/junebug/spikes/jcp-0009/target/wasm32-wasip1/release/aead-xchacha.wasm",
+        "bench"
+      ],
+      "exit": 0,
+      "seconds": 0.145,
+      "rows": [
+        {
+          "kind": "misuse",
+          "cipher": "xchacha20-poly1305",
+          "nonce_bytes": 24,
+          "tag_bytes": 16,
+          "reuse_breaks_confidentiality": true
+        },
+        {
+          "bin": "aead-xchacha",
+          "op": "seal-16",
+          "n": 12800,
+          "mean_ns": 447.9,
+          "stdev_ns": 30.6,
+          "checksum": 0
+        },
+        {
+          "bin": "aead-xchacha",
+          "op": "seal-1024",
+          "n": 12800,
+          "mean_ns": 3877.3,
+          "stdev_ns": 252.3,
+          "checksum": 0
+        },
+        {
+          "bin": "aead-xchacha",
+          "op": "open-16",
+          "n": 12800,
+          "mean_ns": 428.2,
+          "stdev_ns": 17.2,
+          "checksum": 0
+        },
+        {
+          "bin": "aead-xchacha",
+          "op": "open-1024",
+          "n": 12800,
+          "mean_ns": 3814.2,
+          "stdev_ns": 200.8,
+          "checksum": 0
+        }
+      ],
+      "stdout_tail": "{\"kind\":\"misuse\",\"cipher\":\"xchacha20-poly1305\",\"nonce_bytes\":24,\"tag_bytes\":16,\"reuse_breaks_confidentiality\":true}\n{\"bin\":\"aead-xchacha\",\"op\":\"seal-16\",\"n\":12800,\"mean_ns\":447.9,\"stdev_ns\":30.6,\"checksum\":0}\n{\"bin\":\"aead-xchacha\",\"op\":\"seal-1024\",\"n\":12800,\"mean_ns\":3877.3,\"stdev_ns\":252.3,\"checksum\":0}\n{\"bin\":\"aead-xchacha\",\"op\":\"open-16\",\"n\":12800,\"mean_ns\":428.2,\"stdev_ns\":17.2,\"checksum\":0}\n{\"bin\":\"aead-xchacha\",\"op\":\"open-1024\",\"n\":12800,\"mean_ns\":3814.2,\"stdev_ns\":200.8,\"checksum\":0}\n",
+      "stderr": ""
+    },
+    "aead-aes": {
+      "cmd": [
+        "/home/ubuntu/.wasmtime/bin/wasmtime",
+        "run",
+        "-W",
+        "max-wasm-stack=16777216",
+        "/agent/repos/junebug/spikes/jcp-0009/target/wasm32-wasip1/release/aead-aes.wasm",
+        "bench"
+      ],
+      "exit": 0,
+      "seconds": 0.777,
+      "rows": [
+        {
+          "kind": "misuse",
+          "cipher": "aes-256-gcm",
+          "nonce_bytes": 12,
+          "tag_bytes": 16,
+          "reuse_breaks_confidentiality": true
+        },
+        {
+          "bin": "aead-aes",
+          "op": "seal-16",
+          "n": 12800,
+          "mean_ns": 2585.0,
+          "stdev_ns": 257.1,
+          "checksum": 0
+        },
+        {
+          "bin": "aead-aes",
+          "op": "seal-1024",
+          "n": 12800,
+          "mean_ns": 26060.3,
+          "stdev_ns": 2062.4,
+          "checksum": 0
+        },
+        {
+          "bin": "aead-aes",
+          "op": "open-16",
+          "n": 12800,
+          "mean_ns": 2563.7,
+          "stdev_ns": 304.2,
+          "checksum": 0
+        },
+        {
+          "bin": "aead-aes",
+          "op": "open-1024",
+          "n": 12800,
+          "mean_ns": 26335.7,
+          "stdev_ns": 1555.0,
+          "checksum": 0
+        }
+      ],
+      "stdout_tail": "{\"kind\":\"misuse\",\"cipher\":\"aes-256-gcm\",\"nonce_bytes\":12,\"tag_bytes\":16,\"reuse_breaks_confidentiality\":true}\n{\"bin\":\"aead-aes\",\"op\":\"seal-16\",\"n\":12800,\"mean_ns\":2585.0,\"stdev_ns\":257.1,\"checksum\":0}\n{\"bin\":\"aead-aes\",\"op\":\"seal-1024\",\"n\":12800,\"mean_ns\":26060.3,\"stdev_ns\":2062.4,\"checksum\":0}\n{\"bin\":\"aead-aes\",\"op\":\"open-16\",\"n\":12800,\"mean_ns\":2563.7,\"stdev_ns\":304.2,\"checksum\":0}\n{\"bin\":\"aead-aes\",\"op\":\"open-1024\",\"n\":12800,\"mean_ns\":26335.7,\"stdev_ns\":1555.0,\"checksum\":0}\n",
+      "stderr": ""
+    },
+    "bundle-libcrux": {
+      "missing": true
+    },
+    "bundle-rustcrypto": {
+      "missing": true
+    }
+  }
+}

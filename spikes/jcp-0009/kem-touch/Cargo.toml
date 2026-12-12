@@ -1,0 +1,13 @@
+[package]
+name = "kem-touch"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "kem_touch"
+crate-type = ["staticlib"]
+path = "src/lib.rs"
+
+[dependencies]
+libcrux-ml-kem = { version = "0.0.13", default-features = false, features = ["mlkem768"] }

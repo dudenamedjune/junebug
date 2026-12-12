@@ -1,0 +1,12 @@
+[package]
+name = "kem-rustcrypto"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "kem-rustcrypto"
+path = "src/main.rs"
+
+[dependencies]
+ml-kem = { version = "0.3.7", default-features = false, features = ["alloc"] }

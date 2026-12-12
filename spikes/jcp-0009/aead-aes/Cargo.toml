@@ -1,0 +1,12 @@
+[package]
+name = "aead-aes"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "aead-aes"
+path = "src/main.rs"
+
+[dependencies]
+aes-gcm = { version = "0.10.3", default-features = false, features = ["aes", "alloc"] }

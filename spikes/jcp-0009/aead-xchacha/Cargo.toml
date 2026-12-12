@@ -1,0 +1,12 @@
+[package]
+name = "aead-xchacha"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "aead-xchacha"
+path = "src/main.rs"
+
+[dependencies]
+chacha20poly1305 = { version = "0.10.1", default-features = false, features = ["alloc"] }

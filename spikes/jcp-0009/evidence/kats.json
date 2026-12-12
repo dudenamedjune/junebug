@@ -1,0 +1,114 @@
+{
+  "cctv_modulus_768": {
+    "failed": 0,
+    "notes": [],
+    "passed": 780,
+    "skipped": 0
+  },
+  "cctv_strcmp_768": {
+    "failed": 0,
+    "notes": [],
+    "passed": 1,
+    "skipped": 0
+  },
+  "cctv_unlucky_768": {
+    "failed": 1,
+    "notes": [
+      "unlucky mismatch [\"lc_ek\", \"lc_dk\", \"rc_ek\", \"rc_dk\", \"lc_c\", \"lc_k\", \"rc_c\", \"rc_k\", \"lc_decap\", \"rc_decap\"] libs_agree_ek true libs_agree_dk true first_ek_diff Some(0) file_ek_encaps_lc true file_ek_encaps_rc true"
+    ],
+    "passed": 0,
+    "skipped": 0
+  },
+  "fuzz_768": {
+    "failed": 0,
+    "notes": [
+      "decaps_differed 1994/2000 ek_rejected 10/500 panics 0"
+    ],
+    "passed": 2500,
+    "skipped": 0
+  },
+  "implicit_rejection_768": {
+    "failed": 0,
+    "notes": [],
+    "passed": 2,
+    "skipped": 0
+  },
+  "mldsa_keygen_libcrux": {
+    "failed": 0,
+    "notes": [],
+    "passed": 75,
+    "skipped": 0
+  },
+  "mldsa_keygen_rustcrypto": {
+    "failed": 0,
+    "notes": [],
+    "passed": 75,
+    "skipped": 0
+  },
+  "mldsa_sig_libcrux": {
+    "failed": 0,
+    "notes": [],
+    "passed": 90,
+    "skipped": 270
+  },
+  "mldsa_sig_rustcrypto": {
+    "failed": 0,
+    "notes": [],
+    "passed": 90,
+    "skipped": 270
+  },
+  "mldsa_ver_libcrux": {
+    "failed": 0,
+    "notes": [],
+    "passed": 45,
+    "skipped": 135
+  },
+  "mldsa_ver_rustcrypto": {
+    "failed": 0,
+    "notes": [],
+    "passed": 45,
+    "skipped": 135
+  },
+  "mlkem_encap_libcrux": {
+    "failed": 0,
+    "notes": [],
+    "passed": 165,
+    "skipped": 0
+  },
+  "mlkem_encap_rustcrypto": {
+    "failed": 0,
+    "notes": [],
+    "passed": 165,
+    "skipped": 0
+  },
+  "mlkem_keygen_libcrux": {
+    "failed": 0,
+    "notes": [],
+    "passed": 75,
+    "skipped": 0
+  },
+  "mlkem_keygen_rustcrypto": {
+    "failed": 0,
+    "notes": [],
+    "passed": 75,
+    "skipped": 0
+  },
+  "slh_keygen": {
+    "failed": 0,
+    "notes": [],
+    "passed": 120,
+    "skipped": 0
+  },
+  "slh_sig": {
+    "failed": 0,
+    "notes": [],
+    "passed": 168,
+    "skipped": 456
+  },
+  "slh_ver": {
+    "failed": 0,
+    "notes": [],
+    "passed": 168,
+    "skipped": 336
+  }
+}
