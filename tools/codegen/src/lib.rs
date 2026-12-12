@@ -8,16 +8,28 @@
 //! and `sdiv` / `srem` only after the zero and minimum-`Int` checks.
 //! Float ops carry no fast-math flags. A NaN result is stored as the quiet
 //! NaN `0x7ff8000000000000`.
+//!
+//! `--debug` emits DWARF `DICompileUnit`, `DIFile`, `DISubprogram`, and
+//! `DILocation` metadata so native binaries map instructions back to `.jb`
+//! lines. Controlled English is lowered before spans are recorded; those
+//! span lines are mapped back onto the original `.jb` lines for `Say`,
+//! `Remember`, and `From` pipelines. Wasm builds keep a `name` section
+//! (Junebug function names, without the `jb.user.` prefix) and a sibling
+//! `<output>.wasm.map` source map.
 
 #![forbid(unsafe_code)]
 
+mod dbg_ir;
 mod driver;
 mod emit;
 mod host;
+mod source_lines;
+mod wasm_map;
 
 pub use driver::{build_source, host_target, run_program, Artifact, BuildOpts, Run};
-pub use emit::{emit_llvm, CodegenError, Target};
+pub use emit::{emit_llvm, emit_llvm_with, CodegenError, EmitOpts, Target};
 pub use host::{
     host_c_header, host_dts, host_kotlin, host_py, host_swift, HostLang, HOST_ABI_MAJOR,
     HOST_ABI_MINOR,
 };
+pub use source_lines::debug_source_line;

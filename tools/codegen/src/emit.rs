@@ -59,11 +59,30 @@ fn err(message: impl Into<String>) -> CodegenError {
     }
 }
 
+pub struct EmitOpts {
+    pub target: Target,
+    pub debug: bool,
+    /// Recorded on the compile unit when `debug` is set. The IR itself is
+    /// unoptimized; clang applies `-O2` when this is true.
+    pub optimized: bool,
+}
+
 pub fn emit_llvm(module: &Module, target: Target) -> Result<String, CodegenError> {
+    emit_llvm_with(
+        module,
+        EmitOpts {
+            target,
+            debug: false,
+            optimized: false,
+        },
+    )
+}
+
+pub fn emit_llvm_with(module: &Module, opts: EmitOpts) -> Result<String, CodegenError> {
     if !module.funcs.iter().any(|f| f.name == "main") {
         return Err(err("module has no main"));
     }
-    let mut cg = Cg::new(module, target);
+    let mut cg = Cg::new(module, opts.target, opts.debug, opts.optimized);
     let mut funcs = String::new();
     for func in &module.funcs {
         funcs.push_str(&cg.emit_func(func)?);
@@ -80,6 +99,7 @@ struct Cg<'a> {
     texts: Vec<(String, usize, String)>,
     needed: BTreeMap<&'static str, &'static str>,
     intrinsics: BTreeMap<&'static str, ()>,
+    dbg: Option<crate::dbg_ir::Dbg>,
 }
 
 struct FnEmit {
@@ -88,6 +108,8 @@ struct FnEmit {
     tmp: u32,
     label: u32,
     scratch: Option<String>,
+    sub_md: Option<u32>,
+    span_marks: Vec<(usize, Span)>,
 }
 
 const DECLARES: &[(&str, &str)] = &[
@@ -217,8 +239,14 @@ const DECLARES: &[(&str, &str)] = &[
         "jb_rt_enum_field",
         "declare void @jb_rt_enum_field(ptr, ptr, i32)",
     ),
-    ("jb_rt_text_count", "declare void @jb_rt_text_count(ptr, ptr)"),
-    ("jb_rt_text_empty", "declare void @jb_rt_text_empty(ptr, ptr)"),
+    (
+        "jb_rt_text_count",
+        "declare void @jb_rt_text_count(ptr, ptr)",
+    ),
+    (
+        "jb_rt_text_empty",
+        "declare void @jb_rt_text_empty(ptr, ptr)",
+    ),
     ("jb_rt_int_parse", "declare void @jb_rt_int_parse(ptr, ptr)"),
     (
         "jb_rt_float_parse",
@@ -238,12 +266,18 @@ const DECLARES: &[(&str, &str)] = &[
         "jb_rt_text_ends",
         "declare void @jb_rt_text_ends(ptr, ptr, ptr)",
     ),
-    ("jb_rt_contains", "declare void @jb_rt_contains(ptr, ptr, ptr)"),
+    (
+        "jb_rt_contains",
+        "declare void @jb_rt_contains(ptr, ptr, ptr)",
+    ),
     (
         "jb_rt_text_replace",
         "declare void @jb_rt_text_replace(ptr, ptr, ptr, ptr)",
     ),
-    ("jb_rt_list_at", "declare void @jb_rt_list_at(ptr, ptr, ptr)"),
+    (
+        "jb_rt_list_at",
+        "declare void @jb_rt_list_at(ptr, ptr, ptr)",
+    ),
     ("jb_rt_or_map", "declare void @jb_rt_or_map(ptr, ptr, ptr)"),
     ("jb_rt_abs", "declare void @jb_rt_abs(ptr, ptr)"),
     ("jb_rt_as_float", "declare void @jb_rt_as_float(ptr, ptr)"),
@@ -259,7 +293,10 @@ const DECLARES: &[(&str, &str)] = &[
         "jb_rt_text_trimmed",
         "declare void @jb_rt_text_trimmed(ptr, ptr)",
     ),
-    ("jb_rt_text_lines", "declare void @jb_rt_text_lines(ptr, ptr)"),
+    (
+        "jb_rt_text_lines",
+        "declare void @jb_rt_text_lines(ptr, ptr)",
+    ),
     (
         "jb_rt_list_indexed",
         "declare void @jb_rt_list_indexed(ptr, ptr)",
@@ -276,7 +313,10 @@ const DECLARES: &[(&str, &str)] = &[
         "jb_rt_float_fixed",
         "declare void @jb_rt_float_fixed(ptr, ptr, ptr)",
     ),
-    ("jb_rt_crypto_prove", "declare void @jb_rt_crypto_prove(ptr)"),
+    (
+        "jb_rt_crypto_prove",
+        "declare void @jb_rt_crypto_prove(ptr)",
+    ),
     ("jb_rt_paint", "declare void @jb_rt_paint(ptr)"),
     ("jb_rt_event", "declare void @jb_rt_event(ptr)"),
     (
@@ -299,7 +339,7 @@ const DECLARES: &[(&str, &str)] = &[
 ];
 
 impl<'a> Cg<'a> {
-    fn new(module: &'a Module, target: Target) -> Self {
+    fn new(module: &'a Module, target: Target, debug: bool, optimized: bool) -> Self {
         Cg {
             module,
             target,
@@ -307,6 +347,7 @@ impl<'a> Cg<'a> {
             texts: Vec::new(),
             needed: BTreeMap::new(),
             intrinsics: BTreeMap::new(),
+            dbg: debug.then(|| crate::dbg_ir::Dbg::new(&module.name, optimized)),
         }
     }
 
@@ -351,6 +392,11 @@ impl<'a> Cg<'a> {
         out.push_str("; checked int mod traps JB5003 on a zero divisor, yields 0 for minimum Int modulo -1, then srem\n");
         out.push_str("; float ops are ieee binary64 with no fast-math flags\n");
         out.push_str("; a nan result is stored as quiet nan 0x7ff8000000000000\n");
+        if self.dbg.is_some() {
+            out.push_str("source_filename = ");
+            out.push_str(&crate::dbg_ir::md_str(&self.module.name));
+            out.push('\n');
+        }
         out.push_str(&format!(
             "target datalayout = \"{}\"\n",
             self.target.datalayout()
@@ -389,6 +435,10 @@ impl<'a> Cg<'a> {
         }
         out.push('\n');
         out.push_str(&funcs);
+        if let Some(dbg) = &self.dbg {
+            out.push('\n');
+            out.push_str(&dbg.render());
+        }
         out
     }
 
@@ -402,12 +452,15 @@ impl<'a> Cg<'a> {
                 func.name
             )));
         }
+        let sub_md = self.subprogram(func);
         let mut fe = FnEmit {
             prelude: String::new(),
             body: String::new(),
             tmp: 0,
             label: 0,
             scratch: None,
+            sub_md,
+            span_marks: Vec::new(),
         };
         for i in 0..func.value_tys.len() {
             fe.prelude
@@ -432,19 +485,67 @@ impl<'a> Cg<'a> {
             }
             self.emit_term(&mut fe, func, &block.term)?;
         }
+        let dbg_at = self.finish_debug(func, &mut fe);
         let mut out = String::new();
+        let attr = match dbg_at {
+            Some((sub, _)) => format!(" !dbg !{sub}"),
+            None => String::new(),
+        };
         out.push_str(&format!(
-            "define void {}(ptr %out, ptr %args, i32 %argc) {{\n",
+            "define void {}(ptr %out, ptr %args, i32 %argc){attr} {{\n",
             llvm_fn(&func.name)?
         ));
         out.push_str("entry:\n");
         out.push_str(&fe.prelude);
         if let Some(scratch) = &fe.scratch {
-            out.push_str(&format!("  {scratch} = alloca i64, align 8\n"));
+            let line = format!("  {scratch} = alloca i64, align 8\n");
+            if let Some((_, head)) = dbg_at {
+                out.push_str(&crate::dbg_ir::tag_instructions(&line, head));
+            } else {
+                out.push_str(&line);
+            }
         }
         out.push_str(&fe.body);
         out.push_str("}\n");
         Ok(out)
+    }
+
+    fn subprogram(&mut self, func: &Func) -> Option<u32> {
+        if self.dbg.is_none() {
+            return None;
+        }
+        let file = span_file(self.module, &func.span);
+        let linkage = format!("jb.user.{}", func.name);
+        Some(
+            self.dbg
+                .as_mut()
+                .unwrap()
+                .subprogram(&func.name, &linkage, &file, func.span.line),
+        )
+    }
+
+    fn finish_debug(&mut self, func: &Func, fe: &mut FnEmit) -> Option<(u32, u32)> {
+        let sub = fe.sub_md?;
+        let file = span_file(self.module, &func.span);
+        let head = self
+            .dbg
+            .as_mut()
+            .unwrap()
+            .location(sub, &file, func.span.line, func.span.col);
+        let marks: Vec<(usize, Span)> = fe.span_marks.clone();
+        let mut locs = Vec::with_capacity(marks.len());
+        for (start, span) in &marks {
+            let loc = self.dbg.as_mut().unwrap().location(
+                sub,
+                &span_file(self.module, span),
+                span.line,
+                span.col,
+            );
+            locs.push((*start, loc));
+        }
+        fe.body = crate::dbg_ir::apply_ranges(&fe.body, &locs, head);
+        fe.prelude = crate::dbg_ir::tag_instructions(&fe.prelude, head);
+        Some((sub, head))
     }
 
     fn emit_inst(
@@ -453,6 +554,7 @@ impl<'a> Cg<'a> {
         func: &Func,
         inst: &jb_ir::Inst,
     ) -> Result<(), CodegenError> {
+        fe.note(inst.span.clone());
         let dst = inst.dst;
         match &inst.op {
             Op::ConstInt(n) => {
@@ -936,6 +1038,11 @@ impl<'a> Cg<'a> {
     }
 
     fn emit_term(&mut self, fe: &mut FnEmit, func: &Func, term: &Term) -> Result<(), CodegenError> {
+        let span = match term {
+            Term::Panic { span, .. } => span.clone(),
+            _ => func.span.clone(),
+        };
+        fe.note(span);
         match term {
             Term::Return(v) => {
                 let r = fe.load(*v);
@@ -1281,6 +1388,12 @@ impl<'a> Cg<'a> {
 }
 
 impl FnEmit {
+    fn note(&mut self, span: Span) {
+        if self.sub_md.is_some() {
+            self.span_marks.push((self.body.len(), span));
+        }
+    }
+
     fn tmp(&mut self) -> String {
         let n = self.tmp;
         self.tmp += 1;
@@ -1438,11 +1551,52 @@ impl<'a> Cg<'a> {
             .find(|f| f.name == "main")
             .expect("main");
         let can_fail = matches!(main.ret, Ty::Or { fail: Some(_), .. });
-        if !can_fail {
-            return "define i32 @jb_entry() {\nentry:\n  %out = alloca %jb.val, align 8\n  call void @\"jb.user.main\"(ptr %out, ptr null, i32 0)\n  call void @jb_rt_shutdown()\n  ret i32 0\n}\n".into();
+        let raw = if !can_fail {
+            "define i32 @jb_entry() {\nentry:\n  %out = alloca %jb.val, align 8\n  call void @\"jb.user.main\"(ptr %out, ptr null, i32 0)\n  call void @jb_rt_shutdown()\n  ret i32 0\n}\n".to_string()
+        } else {
+            self.need("jb_rt_eprint");
+            "define i32 @jb_entry() {\nentry:\n  %out = alloca %jb.val, align 8\n  call void @\"jb.user.main\"(ptr %out, ptr null, i32 0)\n  %ret = load %jb.val, ptr %out, align 8\n  %tag = extractvalue %jb.val %ret, 0\n  %is_or = icmp eq i32 %tag, 9\n  br i1 %is_or, label %chk, label %done\nchk:\n  %bits = extractvalue %jb.val %ret, 1\n  %op = inttoptr i64 %bits to ptr\n  %kind = load i32, ptr %op, align 4\n  %bad = icmp eq i32 %kind, 2\n  br i1 %bad, label %fail, label %done\nfail:\n  %pl = getelementptr inbounds i8, ptr %op, i64 8\n  call void @jb_rt_eprint(ptr %pl)\n  call void @jb_rt_shutdown()\n  ret i32 1\ndone:\n  call void @jb_rt_shutdown()\n  ret i32 0\n}\n".to_string()
+        };
+        self.tag_entry(raw)
+    }
+
+    fn tag_entry(&mut self, raw: String) -> String {
+        if self.dbg.is_none() {
+            return raw;
         }
-        self.need("jb_rt_eprint");
-        "define i32 @jb_entry() {\nentry:\n  %out = alloca %jb.val, align 8\n  call void @\"jb.user.main\"(ptr %out, ptr null, i32 0)\n  %ret = load %jb.val, ptr %out, align 8\n  %tag = extractvalue %jb.val %ret, 0\n  %is_or = icmp eq i32 %tag, 9\n  br i1 %is_or, label %chk, label %done\nchk:\n  %bits = extractvalue %jb.val %ret, 1\n  %op = inttoptr i64 %bits to ptr\n  %kind = load i32, ptr %op, align 4\n  %bad = icmp eq i32 %kind, 2\n  br i1 %bad, label %fail, label %done\nfail:\n  %pl = getelementptr inbounds i8, ptr %op, i64 8\n  call void @jb_rt_eprint(ptr %pl)\n  call void @jb_rt_shutdown()\n  ret i32 1\ndone:\n  call void @jb_rt_shutdown()\n  ret i32 0\n}\n".into()
+        let (file, line, col) = {
+            let main = self
+                .module
+                .funcs
+                .iter()
+                .find(|f| f.name == "main")
+                .expect("main");
+            (
+                span_file(self.module, &main.span),
+                main.span.line,
+                main.span.col,
+            )
+        };
+        let sub = self
+            .dbg
+            .as_mut()
+            .unwrap()
+            .subprogram("jb_entry", "jb_entry", &file, line);
+        let loc = self.dbg.as_mut().unwrap().location(sub, &file, line, col);
+        let raw = raw.replacen(
+            "define i32 @jb_entry() {",
+            &format!("define i32 @jb_entry() !dbg !{sub} {{"),
+            1,
+        );
+        crate::dbg_ir::tag_instructions(&raw, loc)
+    }
+}
+
+fn span_file(module: &Module, span: &Span) -> String {
+    if span.file.is_empty() {
+        module.name.clone()
+    } else {
+        span.file.clone()
     }
 }
 
