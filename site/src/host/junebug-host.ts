@@ -1,4 +1,5 @@
 import type { JunebugExports, JunebugImports } from "../generated/junebug-host";
+import { readModuleAbi } from "./abi";
 import { cell } from "./cell";
 import { openJournal, type Journal } from "./journal";
 
@@ -69,7 +70,7 @@ export type JbStatus = {
 };
 
 export type WasmLoader = {
-  readonly compile: (bytes: Uint8Array) => WebAssembly.Module;
+  readonly compile: (bytes: Uint8Array) => Promise<WebAssembly.Module>;
   readonly instantiate: (module: WebAssembly.Module, imports: WebAssembly.Imports) => WebAssembly.Instance;
 };
 
@@ -143,8 +144,9 @@ const wasmImports = (imports: JunebugImports): WebAssembly.Imports => ({
   },
 });
 
+// Compile only after readModuleAbi accepts the bytes. Streaming compile would start before that handshake.
 export const browserLoader: WasmLoader = {
-  compile: (bytes) => new WebAssembly.Module(moduleBytes(bytes)),
+  compile: (bytes) => WebAssembly.compile(moduleBytes(bytes)),
   instantiate: (module, imports) => new WebAssembly.Instance(module, imports),
 };
 
@@ -272,18 +274,21 @@ const withPanicNote = (bag: JbCapabilityBag, notes: Journal): JbCapabilityBag =>
   },
 });
 
-export const runModule = (
+export const runModule = async (
   bytes: Uint8Array,
   bag: JbCapabilityBag,
-  abi: JbAbi,
   loader: WasmLoader = browserLoader,
-): JbStatus => {
+): Promise<JbStatus> => {
+  const abi = readModuleAbi(bytes);
+  if (abi === null) {
+    throw new JbAbiError(0, 0);
+  }
   jb_host_abi_check(abi.major, abi.minor);
   const panicNotes = openJournal();
   const wrapped = withPanicNote(bag, panicNotes);
   const guest = cell<WebAssembly.Instance | null>(null);
   const imports = wasmImports(importsFor(wrapped, () => guestBytes(guest.read())));
-  const module = loader.compile(bytes);
+  const module = await loader.compile(bytes);
   const instance = loader.instantiate(module, imports);
   guest.put(instance);
   const exports = asGuest(instance);

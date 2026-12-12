@@ -111,35 +111,34 @@ export const Why = () => (
         </article>
         <article className="card pillar reveal" style={at(2)} id="pillar-tokens">
           <h3>Token efficient</h3>
-          <p>Real v0.3.0 counts from JCP-0010, in cl100k BPE tokens.</p>
+          <p>Real v0.3.0 counts from JCP-0010, in cl100k BPE tokens, compared with the previous Junebug syntax.</p>
           <div>
             <p className="big-n">-75%</p>
             <p className="ad-meta" style={{ marginTop: 6 }}>
-              Counter screen, 177 → 45 tokens and 25 → 5 lines, against the previous Junebug syntax.
+              <code className="inline">05-counter</code>, 177 → 45 BPE tokens and 25 → 5 lines.
             </p>
           </div>
-          <div className="bars" role="img" aria-label="Counter screen. 177 tokens before, 45 tokens in v0.3.0.">
+          <div className="bars" role="img" aria-label="05-counter. 177 tokens before, 45 tokens in v0.3.0.">
             <Bar label="before" width={100} delay={0} value="177" />
             <Bar label="v0.3.0" width={25.4} delay={1} value="45" accent />
           </div>
           <div>
             <p className="big-n">
-              104 tokens<small>06-words</small>
+              6<small>01-hello</small>
             </p>
             <p className="ad-meta" style={{ marginTop: 6 }}>
-              against 120 for TypeScript and 150 for Swift. <code className="inline">01-hello</code> is 6 tokens.
+              <code className="inline">01-hello</code> is 6 tokens. <code className="inline">06-words</code> is 104 tokens.
             </p>
           </div>
-          <div className="bars" role="img" aria-label="06-words. Junebug 104, TypeScript 120, Swift 150.">
-            <Bar label="Junebug" width={69.3} delay={2} value="104" accent />
-            <Bar label="TypeScript" width={80} delay={3} value="120" />
-            <Bar label="Swift" width={100} delay={4} value="150" />
+          <div className="bars" role="img" aria-label="01-hello is 6 tokens. 06-words is 104 tokens.">
+            <Bar label="01-hello" width={5.8} delay={2} value="6" accent />
+            <Bar label="06-words" width={100} delay={3} value="104" />
           </div>
           <p>
             21 closed sentence frames, one canonical spelling, and a single-pass <code className="inline">jb check --json</code> leave little syntax to guess.
           </p>
           <p className="note" data-honest-note>
-            Across all six examples the new sentences cost more tokens, 1313 → 1895. The screen and 06-words get smaller.
+            Across all six examples the corpus grew, 1313 → 1895.
           </p>
           <a className="link" href="https://github.com/dudenamedjune/junebug/blob/main/changes/JCP-0010.md" rel="noopener">
             See the counts in JCP-0010

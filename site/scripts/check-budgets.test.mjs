@@ -28,7 +28,7 @@ function passingModules() {
     {
       id: "01-hello",
       source: "examples/01-hello/main.jb",
-      wasmPath: "wasm/hello.wasm",
+      wasmPath: "src/wasm/01-hello.wasm",
       rawBytes: wasmBytes.length,
       gzipBytes: wasmGzip,
     },
@@ -38,9 +38,9 @@ function passingModules() {
 function passingFiles() {
   return {
     "dist/index.html": '<!doctype html><script type="module" src="/assets/index.js"></script>',
-    "dist/assets/index.js": "console.log('junebug');\n",
-    "dist/wasm/hello.wasm": wasmBytes,
-    "public/wasm/hello.wasm": wasmBytes,
+    "dist/assets/index.js": "console.log('junebug');\nconst url = './01-hello-abc123.wasm';\n",
+    "dist/assets/01-hello-abc123.wasm": wasmBytes,
+    "src/wasm/01-hello.wasm": wasmBytes,
     "src/generated/wasm-metrics.json": metrics(passingModules()),
   };
 }
@@ -90,7 +90,7 @@ test("a matching build passes and prints a markdown table plus json", () => {
   assert.equal(report.modules[0].abiMinor, 0);
   const text = renderReport(report);
   assert.match(text, /\| Asset \| Raw bytes \| Gzip bytes \| Gzip limit \| Status \|/);
-  assert.match(text, /\| Module \| Declared bytes \| public\/wasm \| dist\/wasm \| Gzip \| ABI \| Status \|/);
+  assert.match(text, /\| Module \| Declared bytes \| source wasm \| hashed wasm \| Gzip \| ABI \| Status \|/);
   assert.match(text, /1\.0 \| pass/);
   const parsed = lastJson(text);
   assert.equal(parsed.ok, true);
@@ -142,18 +142,18 @@ test("a missing dist index fails closed", () => {
   assert.equal(report.ok, false);
 });
 
-test("a missing public wasm file fails", () => {
-  const files = withoutFile(passingFiles(), "public/wasm/hello.wasm");
+test("a missing source wasm file fails", () => {
+  const files = withoutFile(passingFiles(), "src/wasm/01-hello.wasm");
   const report = reportFor(files);
-  assert.equal(report.modules[0].publicBytes, null);
+  assert.equal(report.modules[0].sourceBytes, null);
   assert.equal(report.modules[0].ok, false);
   assert.equal(report.ok, false);
 });
 
-test("a missing dist wasm file fails", () => {
-  const files = withoutFile(passingFiles(), "dist/wasm/hello.wasm");
+test("a missing hashed wasm file fails", () => {
+  const files = withoutFile(passingFiles(), "dist/assets/01-hello-abc123.wasm");
   const report = reportFor(files);
-  assert.equal(report.modules[0].distBytes, null);
+  assert.equal(report.modules[0].hashedBytes, null);
   assert.equal(report.ok, false);
 });
 
@@ -161,7 +161,7 @@ test("a declared byte size that does not match the file fails", () => {
   const modules = passingModules().map((demo) => ({ ...demo, rawBytes: demo.rawBytes + 4 }));
   const files = { ...passingFiles(), "src/generated/wasm-metrics.json": metrics(modules) };
   const report = reportFor(files);
-  assert.deepEqual(report.modules[0].failed, ["public", "dist"]);
+  assert.deepEqual(report.modules[0].failed, ["source", "hashed"]);
   assert.equal(report.ok, false);
 });
 

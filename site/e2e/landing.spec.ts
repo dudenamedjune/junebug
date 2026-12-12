@@ -1,19 +1,19 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { withAbiSection } from "../src/host/abi";
+import { PQ_BROWSER_CAVEAT } from "../src/data/pq-caveat";
 
 const demos = [
-  { id: "01-hello", url: "/wasm/01-hello.wasm", stdout: "hello, world\n", rawBytes: 30972, gzipBytes: 16971 },
+  { id: "01-hello", stdout: "hello, world\n", rawBytes: 30972, gzipBytes: 16971 },
   {
     id: "06-words",
-    url: "/wasm/06-words.wasm",
     stdout: "5 distinct words\nthe x3, and x2\n",
     rawBytes: 63788,
     gzipBytes: 31982,
   },
   {
     id: "05-counter",
-    url: "/wasm/05-counter.wasm",
     stdout: [
       "count 0 (step 1, ok)",
       "count 1 (step 1, ok)",
@@ -27,7 +27,7 @@ const demos = [
     rawBytes: 48398,
     gzipBytes: 24693,
   },
-  { id: "pq-browser", url: "/wasm/pq-browser.wasm", stdout: "pq ok\n", rawBytes: 1987370, gzipBytes: 420236 },
+  { id: "pq-browser", stdout: "pq ok\n", rawBytes: 1987370, gzipBytes: 420236 },
 ] as const;
 
 const hostCommands = [
@@ -40,8 +40,10 @@ const hostCommands = [
 
 const themes = ["light", "dark"] as const;
 const sentinelHello = readFileSync(new URL("./fixtures/sentinel-hello.wasm", import.meta.url));
+const helloWasm = readFileSync(new URL("../src/wasm/01-hello.wasm", import.meta.url));
+const mismatchedHello = Buffer.from(withAbiSection(new Uint8Array(helloWasm), 2, 0));
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page }, testInfo) => {
   page.on("pageerror", (error) => {
     throw new Error(`page error: ${error.message}`);
   });
@@ -49,8 +51,13 @@ test.beforeEach(async ({ page }) => {
     if (message.type() !== "error") {
       return;
     }
+    const text = message.text();
+    const expectedMissingWasm = testInfo.title.includes("missing wasm") && text.includes("404");
+    if (expectedMissingWasm) {
+      return;
+    }
     const where = message.location().url;
-    throw new Error(`console error: ${message.text()} ${where}`);
+    throw new Error(`console error: ${text} ${where}`);
   });
 });
 
@@ -87,18 +94,49 @@ async function horizontalOverflow(page: Page): Promise<number> {
   return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 }
 
-async function cumulativeLayoutShift(page: Page): Promise<number> {
-  return page.evaluate(() => {
-    const observer = new PerformanceObserver(() => undefined);
+async function armLayoutShift(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const slot = [0];
+    const observer = new PerformanceObserver((list) => {
+      const added = list.getEntries().reduce((total, entry) => {
+        const shift = entry as PerformanceEntry & { value?: number; hadRecentInput?: boolean };
+        if (shift.hadRecentInput) {
+          return total;
+        }
+        return total + (shift.value ?? 0);
+      }, 0);
+      slot.splice(0, 1, (slot[0] ?? 0) + added);
+    });
     observer.observe({ type: "layout-shift", buffered: true });
-    return observer.takeRecords().reduce((total, entry) => {
-      const shift = entry as PerformanceEntry & { value?: number; hadRecentInput?: boolean };
-      if (shift.hadRecentInput) {
-        return total;
-      }
-      return total + (shift.value ?? 0);
-    }, 0);
+    (window as Window & { __jbLayoutShift?: readonly number[] }).__jbLayoutShift = slot;
   });
+}
+
+async function readLayoutShift(page: Page): Promise<number> {
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => resolve(0));
+        });
+      }),
+  );
+  return page.evaluate(() => {
+    const slot = (window as Window & { __jbLayoutShift?: readonly number[] }).__jbLayoutShift;
+    if (slot === undefined) {
+      return 0;
+    }
+    return slot[0] ?? 0;
+  });
+}
+
+async function passesZeroCls(page: Page): Promise<boolean> {
+  const shift = await readLayoutShift(page);
+  return Number(shift.toFixed(2)) === 0;
+}
+
+async function showWorkbench(page: Page): Promise<void> {
+  await page.locator("#workbench").evaluate((element) => element.scrollIntoView({ block: "center" }));
 }
 
 function guardedText(text: string): string {
@@ -107,15 +145,19 @@ function guardedText(text: string): string {
 
 test("workbench runs each precompiled wasm module", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("#workbench")).toBeVisible();
+  await showWorkbench(page);
+  await expect(page.locator("[data-pq-caveat]")).toHaveText(PQ_BROWSER_CAVEAT);
   for (const demo of demos) {
-    const response = await page.request.get(demo.url);
-    expect(response.status()).toBe(200);
-    expect(response.headers()["content-type"]).toContain("application/wasm");
-    expect((await response.body()).byteLength).toBe(demo.rawBytes);
+    const pending = page.waitForResponse(
+      (response) => response.url().includes(`${demo.id}-`) && response.url().endsWith(".wasm"),
+    );
     await page.locator(`[data-module-tab="${demo.id}"]`).click();
-    await runVisibleModule(page);
+    const response = await pending;
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"] ?? "").toContain("application/wasm");
+    expect((await response.body()).byteLength).toBe(demo.rawBytes);
     await expect(page.locator("#workbench")).toHaveAttribute("data-module", demo.id);
+    await expect(page.locator("[data-wasm-status]")).toHaveText("jb_entry returned 0");
     expect(await outputText(page)).toBe(demo.stdout);
     await expect(page.locator("[data-raw-bytes]")).toHaveAttribute("data-raw-bytes", String(demo.rawBytes));
     await expect(page.locator("[data-gzip-bytes]")).toHaveAttribute("data-gzip-bytes", String(demo.gzipBytes));
@@ -123,10 +165,11 @@ test("workbench runs each precompiled wasm module", async ({ page }) => {
 });
 
 test("hello output is the wasm stdout, not a hardcoded fallback", async ({ page }) => {
-  await page.route("**/wasm/01-hello.wasm", async (route) => {
+  await page.route("**/*01-hello*.wasm", async (route) => {
     await route.fulfill({ status: 200, contentType: "application/wasm", body: sentinelHello });
   });
   await page.goto("/");
+  await showWorkbench(page);
   await page.locator("[data-module-tab='01-hello']").click();
   await runVisibleModule(page);
   const shown = await outputText(page);
@@ -134,8 +177,38 @@ test("hello output is the wasm stdout, not a hardcoded fallback", async ({ page 
   expect(shown).not.toBe("hello, world\n");
 });
 
+test("a missing wasm shows an error and retry loads it", async ({ page }) => {
+  await page.route("**/*01-hello*.wasm", async (route) => {
+    await route.fulfill({ status: 404, contentType: "text/plain", body: "missing" });
+  });
+  await page.goto("/");
+  await showWorkbench(page);
+  await expect(page.locator(".st-error")).toContainText("The module did not start.");
+  await expect(page.locator("[data-retry]")).toBeVisible();
+  await page.locator("[data-retry]").click();
+  await expect(page.locator(".st-error")).toContainText("missing 01-hello.wasm (404)");
+  await page.locator("[data-module-tab='06-words']").click();
+  await expect(page.locator("[data-wasm-output]")).toHaveText("5 distinct words\nthe x3, and x2\n");
+  await page.unroute("**/*01-hello*.wasm");
+  await page.locator("[data-module-tab='01-hello']").click();
+  await expect(page.locator("[data-wasm-output]")).toHaveText("hello, world\n");
+});
+
+test("an ABI mismatch is rejected before the module runs", async ({ page }) => {
+  await page.route("**/*01-hello*.wasm", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/wasm", body: mismatchedHello });
+  });
+  await page.goto("/");
+  await showWorkbench(page);
+  await expect(page.locator(".st-error")).toContainText("not supported");
+  await expect(page.locator("[data-wasm-output]")).toHaveCount(0);
+  await page.locator("[data-module-tab='06-words']").click();
+  await expect(page.locator("[data-wasm-output]")).toHaveText("5 distinct words\nthe x3, and x2\n");
+});
+
 test("accessibility has no critical or serious violations in light and dark", async ({ page }) => {
   await page.goto("/");
+  await showWorkbench(page);
   await expect(page.locator("[data-wasm-status]")).toHaveText("jb_entry returned 0");
   for (const theme of themes) {
     await showTheme(page, theme);
@@ -160,6 +233,7 @@ test("page does not scroll horizontally", async ({ page }) => {
 });
 
 test("cumulative layout shift stays at 0.00", async ({ page }) => {
+  await armLayoutShift(page);
   await page.goto("/", { waitUntil: "networkidle" });
   await showTheme(page, "dark");
   await showTheme(page, "light");
@@ -170,8 +244,19 @@ test("cumulative layout shift stays at 0.00", async ({ page }) => {
     await page.locator(`[data-module-tab="${demo.id}"]`).click();
     await runVisibleModule(page);
   }
-  const shift = await cumulativeLayoutShift(page);
-  expect(Number(shift.toFixed(2))).toBe(0);
+  expect(await passesZeroCls(page)).toBe(true);
+});
+
+test("a forced layout shift fails the CLS check", async ({ page }) => {
+  await armLayoutShift(page);
+  await page.goto("/");
+  await page.evaluate(() => {
+    const node = document.createElement("div");
+    node.setAttribute("data-forced-shift", "1");
+    node.style.height = "80px";
+    document.body.prepend(node);
+  });
+  expect(await passesZeroCls(page)).toBe(false);
 });
 
 test("reduced motion stops animation and the page still runs", async ({ page }) => {

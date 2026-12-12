@@ -5,7 +5,7 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 site="$root/site"
 generated="$site/src/generated"
-wasm_dir="$site/public/wasm"
+wasm_dir="$site/src/wasm"
 host_dts="$generated/junebug-host.d.ts"
 metrics="$generated/wasm-metrics.json"
 
@@ -142,7 +142,7 @@ const demos = lines.map((line) => {
   return {
     id,
     source,
-    wasmPath: `wasm/${id}.wasm`,
+    wasmPath: `src/wasm/${id}.wasm`,
     rawBytes: bytes.byteLength,
     gzipBytes: gzipSync(bytes).byteLength,
   };

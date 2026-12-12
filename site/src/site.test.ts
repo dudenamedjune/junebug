@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { ADAPTERS } from "./data/adapters";
+import { PQ_BROWSER_CAVEAT } from "./data/pq-caveat";
 import { DEMO_ORDER, sourceText, demoModule } from "./data/modules";
 import metrics from "./generated/wasm-metrics.json";
 import { JB_HOST_ABI_MAJOR, JB_HOST_ABI_MINOR, JB_HOST_TOKENS, jb_host_abi_check } from "./host/junebug-host";
@@ -58,7 +59,7 @@ describe("host contract", () => {
     expect(metrics.abi).toEqual({ major: 1, minor: 0 });
     expect(metrics.demos.map((demo) => demo.id)).toEqual([...DEMO_ORDER]);
     metrics.demos.forEach((demo) => {
-      const bytes = readFileSync(join(site, "public", demo.wasmPath));
+      const bytes = readFileSync(join(site, demo.wasmPath));
       expect(bytes.length).toBe(demo.rawBytes);
       expect(gzipSync(bytes).length).toBe(demo.gzipBytes);
     });
@@ -122,6 +123,21 @@ describe("source bar", () => {
     JB_HOST_TOKENS.forEach((token) => {
       expect(css).toContain(token);
     });
+  });
+
+  it("cites only the verified Junebug token counts", () => {
+    const text = readFileSync(join(import.meta.dirname, "components", "Why.tsx"), "utf8");
+    expect(text).toContain("05-counter");
+    expect(text).toContain("177 → 45");
+    expect(text).toContain("01-hello");
+    expect(text).toContain("06-words");
+    expect(text).toContain("104");
+    expect(text).toContain("1313 → 1895");
+    expect(text).not.toContain("TypeScript");
+    expect(text).not.toContain("Swift");
+    expect(PQ_BROWSER_CAVEAT).toBe(
+      "Browser Wasm demo uses throwaway ephemeral keys and carries no constant-time or memory-zeroing guarantee under a browser JIT; keep long-lived and release keys on native or WASI.",
+    );
   });
 
   it("does not claim a hybrid kem, a compiler frontend, or an unmeasured cut", () => {

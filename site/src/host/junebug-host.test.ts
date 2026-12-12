@@ -1,26 +1,23 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createElement } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
-import metrics from "../generated/wasm-metrics.json";
-import { HostError, HostRole, HostTheme, hostThemeCss } from "./host-theme";
+import { describe, expect, it } from "vitest";
+import { guestImportNames, readModuleAbi, withAbiSection } from "./abi";
 import { openJournal } from "./journal";
 import {
   JB_HOST_ABI_MAJOR,
   JB_HOST_ABI_MINOR,
   JB_HOST_TOKENS,
   JbAbiError,
+  browserLoader,
   jb_host_abi_check,
   openRecording,
   runModule,
-  type JbAbi,
   type WasmLoader,
 } from "./junebug-host";
 
-const wasmDir = join(dirname(fileURLToPath(import.meta.url)), "../../public/wasm");
-const contract: JbAbi = { major: JB_HOST_ABI_MAJOR, minor: JB_HOST_ABI_MINOR };
+const wasmDir = join(dirname(fileURLToPath(import.meta.url)), "../wasm");
+const styleDir = join(dirname(fileURLToPath(import.meta.url)), "../styles");
 
 const helloStdout = "hello, world\n";
 const wordsStdout = "5 distinct words\nthe x3, and x2\n";
@@ -35,13 +32,10 @@ const counterStdout = [
   "count 0 (step 1, ok)",
 ].join("\n").concat("\n");
 
-const readWasm = (id: string): Uint8Array<ArrayBuffer> =>
-  Uint8Array.from(readFileSync(join(wasmDir, `${id}.wasm`))) as Uint8Array<ArrayBuffer>;
+const readWasm = (id: string): Uint8Array => Uint8Array.from(readFileSync(join(wasmDir, `${id}.wasm`)));
 
-const importNames = (bytes: Uint8Array<ArrayBuffer>): readonly string[] => {
-  const module = new WebAssembly.Module(bytes);
-  return WebAssembly.Module.imports(module).map((item) => `${item.module}.${item.name}`);
-};
+const shippedCss = (): string =>
+  ["tokens.css", "direction-b.css", "base.css"].map((name) => readFileSync(join(styleDir, name), "utf8")).join("\n");
 
 const loaderThatMustNotRun = (): { readonly loader: WasmLoader; readonly notes: ReturnType<typeof openJournal> } => {
   const notes = openJournal();
@@ -58,9 +52,9 @@ const loaderThatMustNotRun = (): { readonly loader: WasmLoader; readonly notes: 
   return { loader, notes };
 };
 
-const catchRun = (major: number, minor: number, loader: WasmLoader): unknown => {
+const catchRun = async (major: number, minor: number, loader: WasmLoader): Promise<unknown> => {
   try {
-    runModule(new Uint8Array(new ArrayBuffer(0)), openRecording(), { major, minor }, loader);
+    await runModule(withAbiSection(readWasm("01-hello"), major, minor), openRecording(), loader);
     return null;
   } catch (error) {
     return error;
@@ -74,18 +68,16 @@ const asAbiError = (error: unknown): JbAbiError => {
   throw new Error("expected JbAbiError");
 };
 
-afterEach(() => {
-  cleanup();
-});
+const paint = (element: Element, name: string): string => getComputedStyle(element).getPropertyValue(name).trim();
 
 describe("junebug host adapter", () => {
-  it("runs the compiled browser demos", () => {
+  it("runs the compiled browser demos", async () => {
     const hello = openRecording();
     const words = openRecording();
     const counter = openRecording();
-    const helloRun = runModule(readWasm("01-hello"), hello, contract);
-    const wordsRun = runModule(readWasm("06-words"), words, contract);
-    const counterRun = runModule(readWasm("05-counter"), counter, contract);
+    const helloRun = await runModule(readWasm("01-hello"), hello);
+    const wordsRun = await runModule(readWasm("06-words"), words);
+    const counterRun = await runModule(readWasm("05-counter"), counter);
     expect(helloRun.status).toBe(0);
     expect(hello.transcript().stdout).toBe(helloStdout);
     expect(hello.transcript().stderr).toBe("");
@@ -99,8 +91,8 @@ describe("junebug host adapter", () => {
   });
 
   it("keeps jb_paint off the counter module", () => {
-    const counterImports = importNames(readWasm("05-counter"));
-    const helloImports = importNames(readWasm("01-hello"));
+    const counterImports = guestImportNames(readWasm("05-counter"));
+    const helloImports = guestImportNames(readWasm("01-hello"));
     expect(counterImports).toContain("jb.jb_print");
     expect(counterImports).toContain("jb.jb_panic");
     expect(counterImports).not.toContain("jb.jb_paint");
@@ -108,10 +100,10 @@ describe("junebug host adapter", () => {
     expect(helloImports).not.toContain("jb.jb_random");
   });
 
-  it("runs the browser post-quantum prove", () => {
+  it("runs the browser post-quantum prove", async () => {
     const pq = openRecording();
-    const pqRun = runModule(readWasm("pq-browser"), pq, contract);
-    const names = importNames(readWasm("pq-browser"));
+    const pqRun = await runModule(readWasm("pq-browser"), pq);
+    const names = guestImportNames(readWasm("pq-browser"));
     expect(pqRun.status).toBe(0);
     expect(pq.transcript().stdout).toBe("pq ok\n");
     expect(pq.transcript().randomFills).toBeGreaterThan(0);
@@ -119,32 +111,40 @@ describe("junebug host adapter", () => {
     expect(names).not.toContain("jb.jb_paint");
   });
 
-  it("rejects an ABI major other than 1 before instantiation", () => {
+  it("reads ABI 1.0 from the module and compiles asynchronously", async () => {
+    expect(readModuleAbi(readWasm("01-hello"))).toEqual({ major: 1, minor: 0 });
+    expect(readModuleAbi(withAbiSection(readWasm("01-hello"), 1, 0))).toEqual({ major: 1, minor: 0 });
+    const compiled = browserLoader.compile(readWasm("01-hello"));
+    expect(compiled).toBeInstanceOf(Promise);
+    expect(await compiled).toBeInstanceOf(WebAssembly.Module);
+  });
+
+  it("rejects an ABI major other than 1 before instantiation", async () => {
     const gate = loaderThatMustNotRun();
-    const error = asAbiError(catchRun(2, 0, gate.loader));
+    const error = asAbiError(await catchRun(2, 0, gate.loader));
     expect(error.major).toBe(2);
     expect(error.minor).toBe(0);
     expect(error.code).toBe("ABI_MISMATCH");
     expect(gate.notes.read()).toEqual([]);
-    const zero = asAbiError(catchRun(0, 0, gate.loader));
+    const zero = asAbiError(await catchRun(0, 0, gate.loader));
     expect(zero.major).toBe(0);
     expect(gate.notes.read()).toEqual([]);
   });
 
-  it("rejects an ABI minor newer than 0 before instantiation", () => {
+  it("rejects an ABI minor newer than 0 before instantiation", async () => {
     const gate = loaderThatMustNotRun();
-    const error = asAbiError(catchRun(1, 1, gate.loader));
+    const error = asAbiError(await catchRun(1, 1, gate.loader));
     expect(error.major).toBe(1);
     expect(error.minor).toBe(1);
     expect(gate.notes.read()).toEqual([]);
     expect(() => jb_host_abi_check(1, 0)).not.toThrow();
   });
 
-  it("does not leak logs or capabilities across bags", () => {
+  it("does not leak logs or capabilities across bags", async () => {
     const left = openRecording();
     const right = openRecording();
-    const leftRun = runModule(readWasm("01-hello"), left, contract);
-    const rightRun = runModule(readWasm("06-words"), right, contract);
+    const leftRun = await runModule(readWasm("01-hello"), left);
+    const rightRun = await runModule(readWasm("06-words"), right);
     expect(leftRun.status).toBe(0);
     expect(rightRun.status).toBe(0);
     expect(left.transcript().stdout).toBe(helloStdout);
@@ -162,8 +162,8 @@ describe("junebug host adapter", () => {
     expect(sample.some((byte) => byte !== 0)).toBe(true);
   });
 
-  it("lists the host tokens and applies role fonts with the font shorthand", () => {
-    expect(metrics.abi).toEqual({ major: 1, minor: 0 });
+  it("lists the host tokens from the shipped theme CSS", () => {
+    const css = shippedCss();
     expect(JB_HOST_ABI_MAJOR).toBe(1);
     expect(JB_HOST_ABI_MINOR).toBe(0);
     expect([...JB_HOST_TOKENS]).toEqual([
@@ -177,35 +177,32 @@ describe("junebug host adapter", () => {
       "--jb-host-role-title",
       "--jb-host-surface",
     ]);
-    for (const name of JB_HOST_TOKENS) {
-      expect(hostThemeCss).toContain(`${name}:`);
-    }
-    expect(hostThemeCss).toContain('[data-jb-theme="light"]');
-    expect(hostThemeCss).toContain('[data-jb-theme="dark"]');
-    expect(hostThemeCss).toContain("font: var(--jb-host-role-body)");
-    expect(hostThemeCss).toContain("font: var(--jb-host-role-title)");
-    expect(hostThemeCss).not.toContain("font-size:");
-    render(
-      createElement(
-        HostTheme,
-        { theme: "light" },
-        createElement(HostRole, { role: "title" }, "Junebug"),
-        createElement(HostRole, { role: "body" }, "body copy"),
-        createElement(HostError, null, "problem"),
-      ),
-    );
-    const theme = document.querySelector("[data-jb-theme]");
-    expect(theme?.getAttribute("data-jb-theme")).toBe("light");
-    const title = screen.getByRole("heading", { name: "Junebug" });
-    expect(title.getAttribute("style")).toBe("font: var(--jb-host-role-title)");
-    expect(title.getAttribute("style")).not.toContain("font-size");
-    const problem = screen.getByText("problem");
-    expect(problem.getAttribute("style")).toBe(
-      "font: var(--jb-host-role-body); color: var(--jb-host-role-error-color)",
-    );
-    cleanup();
-    render(createElement(HostTheme, { theme: "dark" }, createElement(HostRole, { role: "body" }, "night")));
-    expect(document.querySelector("[data-jb-theme]")?.getAttribute("data-jb-theme")).toBe("dark");
-    expect(screen.getByText("night").getAttribute("style")).toBe("font: var(--jb-host-role-body)");
+    JB_HOST_TOKENS.forEach((name) => {
+      expect(css).toContain(`${name}:`);
+    });
+    expect(css).toContain('[data-jb-theme="light"]');
+    expect(css).toContain('[data-jb-theme="dark"]');
+    expect(css).toContain("font: var(--jb-host-role-body)");
+    expect(css).toContain("font: var(--jb-host-role-title)");
+    expect(css).not.toMatch(/font-size:\s*var\(--jb-host-role/);
+    document.documentElement.setAttribute("data-jb-theme", "dark");
+    const style = document.createElement("style");
+    style.textContent = css;
+    document.head.append(style);
+    const island = document.createElement("div");
+    island.setAttribute("data-jb-theme", "light");
+    document.body.append(island);
+    JB_HOST_TOKENS.forEach((name) => {
+      expect(paint(document.documentElement, name).length).toBeGreaterThan(0);
+      expect(paint(island, name).length).toBeGreaterThan(0);
+    });
+    expect(paint(document.documentElement, "--jb-host-accent").toLowerCase()).toBe("#8fd5b0");
+    expect(paint(island, "--jb-host-accent").toLowerCase()).toBe("#1d5c40");
+    expect(paint(island, "--jb-host-surface").toLowerCase()).toBe("#ffffff");
+    expect(paint(island, "--jb-host-role-body")).toContain("16px");
+    expect(paint(island, "--jb-host-role-title")).toContain("44px");
+    island.remove();
+    style.remove();
+    document.documentElement.removeAttribute("data-jb-theme");
   });
 });

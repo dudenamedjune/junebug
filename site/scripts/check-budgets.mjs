@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
@@ -73,32 +73,50 @@ function readMetrics(path) {
   }
 }
 
-function wasmFile(wasmPath) {
-  return String(wasmPath ?? "").split("/").at(-1) ?? "";
+function listDir(path) {
+  if (!existsSync(path)) {
+    return [];
+  }
+  return readdirSync(path);
 }
 
-function moduleReport(demo, publicWasmDir, distWasmDir, abi) {
-  const file = wasmFile(demo.wasmPath);
-  const publicBytes = readBytes(join(publicWasmDir, file));
-  const distBytes = readBytes(join(distWasmDir, file));
-  const publicSize = publicBytes ? publicBytes.length : null;
-  const distSize = distBytes ? distBytes.length : null;
-  const gzipSize = publicBytes ? gzipSync(publicBytes).length : null;
+function hashedWasm(distDir, id) {
+  const assetsDir = join(distDir, "assets");
+  const names = listDir(assetsDir).filter((name) => name.startsWith(`${id}-`) && name.endsWith(".wasm"));
+  if (names.length !== 1) {
+    return { bytes: null, referenced: false };
+  }
+  const file = names[0];
+  const referenced = listDir(assetsDir)
+    .filter((name) => name.endsWith(".js"))
+    .some((name) => {
+      const text = readText(join(assetsDir, name));
+      return text !== null && text.includes(file);
+    });
+  return { bytes: readBytes(join(assetsDir, file)), referenced };
+}
+
+function moduleReport(demo, root, distDir, abi) {
+  const sourceBytes = readBytes(join(root, String(demo.wasmPath ?? "")));
+  const hashed = hashedWasm(distDir, String(demo.id ?? ""));
+  const sourceSize = sourceBytes ? sourceBytes.length : null;
+  const hashedSize = hashed.bytes ? hashed.bytes.length : null;
+  const gzipSize = sourceBytes ? gzipSync(sourceBytes).length : null;
   const abiMajor = abi?.major;
   const abiMinor = abi?.minor;
   const checks = [
     { name: "abi", pass: abiMajor === 1 && abiMinor === 0 },
-    { name: "public", pass: publicSize === demo.rawBytes },
-    { name: "dist", pass: distSize === demo.rawBytes },
+    { name: "source", pass: sourceSize === demo.rawBytes },
+    { name: "hashed", pass: hashedSize === demo.rawBytes && hashed.referenced },
     { name: "gzip", pass: gzipSize === demo.gzipBytes },
   ];
   const failed = checks.filter((check) => !check.pass).map((check) => check.name);
   return {
-    file,
+    file: String(demo.id ?? ""),
     bytes: demo.rawBytes,
     gzipBytes: demo.gzipBytes,
-    publicBytes: publicSize,
-    distBytes: distSize,
+    sourceBytes: sourceSize,
+    hashedBytes: hashedSize,
     measuredGzip: gzipSize,
     abiMajor,
     abiMinor,
@@ -116,7 +134,7 @@ export function evaluateBudgets(paths) {
   const html = readText(indexPath);
   const chunks = html === null ? [] : scriptSources(html).map((src) => chunkReport(paths.distDir, src));
   const metrics = readMetrics(paths.metricsPath);
-  const modules = metrics.demos.map((demo) => moduleReport(demo, paths.publicWasmDir, paths.distWasmDir, metrics.abi));
+  const modules = metrics.demos.map((demo) => moduleReport(demo, paths.root, paths.distDir, metrics.abi));
   const jsGzipTotal = chunks.reduce((sum, chunk) => sum + chunk.gzipBytes, 0);
   const chunksOk = chunks.every((chunk) => chunk.ok);
   const modulesOk = modules.every((module) => module.ok);
@@ -154,8 +172,8 @@ export function renderReport(report) {
   const wasmRows = report.modules.map((module) => [
     String(module.file),
     String(module.bytes),
-    String(module.publicBytes),
-    String(module.distBytes),
+    String(module.sourceBytes),
+    String(module.hashedBytes),
     String(module.measuredGzip),
     `${module.abiMajor}.${module.abiMinor}`,
     module.ok ? "pass" : "fail",
@@ -167,7 +185,7 @@ export function renderReport(report) {
     "",
     markdownTable(["Asset", "Raw bytes", "Gzip bytes", "Gzip limit", "Status"], jsRows),
     "",
-    markdownTable(["Module", "Declared bytes", "public/wasm", "dist/wasm", "Gzip", "ABI", "Status"], wasmRows),
+    markdownTable(["Module", "Declared bytes", "source wasm", "hashed wasm", "Gzip", "ABI", "Status"], wasmRows),
     "",
     "---",
     JSON.stringify(report),
@@ -178,10 +196,9 @@ export function renderReport(report) {
 
 export function defaultPaths(root) {
   return {
+    root,
     distDir: join(root, "dist"),
     metricsPath: join(root, "src", "generated", "wasm-metrics.json"),
-    publicWasmDir: join(root, "public", "wasm"),
-    distWasmDir: join(root, "dist", "wasm"),
   };
 }
 
