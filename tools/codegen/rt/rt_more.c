@@ -1,0 +1,403 @@
+/* Extra runtime: enums, prelude calls the lowerer already emits, adapter hooks.
+ * Included at the bottom of rt.c so it can see the static helpers.
+ */
+
+static jb_enum *enum_ptr(jb_val v) {
+  if (v.tag != JB_ENUM || v.payload == 0) {
+    bad("expected enum");
+  }
+  return (jb_enum *)(uintptr_t)v.payload;
+}
+
+void jb_rt_enum_new(jb_val *out, int32_t tag, int32_t n, jb_val *fields) {
+  jb_enum *e = xalloc(sizeof(jb_enum));
+  e->tag = tag;
+  e->n = n;
+  e->fields = 0;
+  if (n > 0) {
+    e->fields = xalloc((size_t)n * sizeof(jb_val));
+    memcpy(e->fields, fields, (size_t)n * sizeof(jb_val));
+  }
+  *out = ptr_val(JB_ENUM, e);
+}
+
+void jb_rt_enum_tag(jb_val *out, jb_val *v) {
+  jb_enum *e = enum_ptr(*v);
+  *out = tagged(JB_INT, e->tag);
+}
+
+void jb_rt_enum_field(jb_val *out, jb_val *v, int32_t index) {
+  jb_enum *e = enum_ptr(*v);
+  if (index < 0 || index >= e->n) {
+    bad("enum field");
+  }
+  *out = e->fields[index];
+}
+
+void jb_rt_eprint(jb_val *v) {
+  jb_text *t = show_text(*v);
+  jb_fail_bytes = t->bytes;
+  jb_fail_len_v = t->len > 0x7fffffff ? 0x7fffffff : (int32_t)t->len;
+#ifndef JB_FREESTANDING
+  if (t->len > 0 && t->bytes) {
+    fwrite(t->bytes, 1, (size_t)t->len, stderr);
+  }
+  fflush(stderr);
+#else
+  (void)t;
+#endif
+}
+
+static jb_val jb_nothing_or(void) { return or_new(0, tagged(JB_NOTHING, 0)); }
+
+static jb_val jb_success(jb_val v) { return or_new(1, v); }
+
+void jb_rt_text_count(jb_val *out, jb_val *text) {
+  jb_text *t = text_ptr(*text);
+  *out = tagged(JB_INT, t->len);
+}
+
+void jb_rt_text_empty(jb_val *out, jb_val *text) {
+  jb_text *t = text_ptr(*text);
+  *out = tagged(JB_BOOL, t->len == 0 ? 1 : 0);
+}
+
+void jb_rt_int_parse(jb_val *out, jb_val *text) {
+  jb_text *t = text_ptr(*text);
+  const char *s = t->bytes ? t->bytes : "";
+  int64_t n = t->len;
+  int64_t i = 0;
+  int neg = 0;
+  if (n > 0 && (s[0] == '-' || s[0] == '+')) {
+    neg = s[0] == '-';
+    i++;
+  }
+  if (i >= n) {
+    *out = jb_nothing_or();
+    return;
+  }
+  uint64_t acc = 0;
+  int any = 0;
+  for (; i < n; i++) {
+    if (s[i] < '0' || s[i] > '9') {
+      *out = jb_nothing_or();
+      return;
+    }
+    any = 1;
+    uint64_t d = (uint64_t)(s[i] - '0');
+    if (acc > (uint64_t)INT64_MAX / 10) {
+      *out = jb_nothing_or();
+      return;
+    }
+    acc = acc * 10 + d;
+  }
+  if (!any) {
+    *out = jb_nothing_or();
+    return;
+  }
+  if (!neg) {
+    if (acc > (uint64_t)INT64_MAX) {
+      *out = jb_nothing_or();
+      return;
+    }
+    *out = jb_success(tagged(JB_INT, (int64_t)acc));
+    return;
+  }
+  if (acc > (uint64_t)INT64_MAX + 1) {
+    *out = jb_nothing_or();
+    return;
+  }
+  int64_t v = acc == (uint64_t)INT64_MAX + 1 ? INT64_MIN : -(int64_t)acc;
+  *out = jb_success(tagged(JB_INT, v));
+}
+
+void jb_rt_float_parse(jb_val *out, jb_val *text) {
+  jb_text *t = text_ptr(*text);
+  uint64_t bits = 0;
+  if (!t->bytes || !jb_parse_float_text(t->bytes, t->len, &bits)) {
+    *out = jb_nothing_or();
+    return;
+  }
+  *out = jb_success(tagged(JB_FLOAT, (int64_t)bits));
+}
+
+static int jb_less(jb_val a, jb_val b) { return jb_cmp(a, b) < 0; }
+
+void jb_rt_min(jb_val *out, jb_val *a, jb_val *b) {
+  jb_val av = *a;
+  jb_val bv = *b;
+  *out = jb_less(av, bv) ? av : bv;
+}
+
+void jb_rt_max(jb_val *out, jb_val *a, jb_val *b) {
+  jb_val av = *a;
+  jb_val bv = *b;
+  *out = jb_less(bv, av) ? av : bv;
+}
+
+static int jb_bytes_has(const char *s, int64_t n, const char *p, int64_t m) {
+  if (m < 0) {
+    return 0;
+  }
+  if (m == 0) {
+    return 1;
+  }
+  if (m > n) {
+    return 0;
+  }
+  for (int64_t i = 0; i + m <= n; i++) {
+    if (memcmp(s + i, p, (size_t)m) == 0) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
+void jb_rt_text_starts(jb_val *out, jb_val *text, jb_val *prefix) {
+  jb_text *t = text_ptr(*text);
+  jb_text *p = text_ptr(*prefix);
+  int ok = p->len <= t->len && (p->len == 0 || memcmp(t->bytes, p->bytes, (size_t)p->len) == 0);
+  *out = tagged(JB_BOOL, ok ? 1 : 0);
+}
+
+void jb_rt_text_ends(jb_val *out, jb_val *text, jb_val *suffix) {
+  jb_text *t = text_ptr(*text);
+  jb_text *p = text_ptr(*suffix);
+  int ok = p->len <= t->len &&
+           (p->len == 0 || memcmp(t->bytes + (t->len - p->len), p->bytes, (size_t)p->len) == 0);
+  *out = tagged(JB_BOOL, ok ? 1 : 0);
+}
+
+void jb_rt_contains(jb_val *out, jb_val *recv, jb_val *item) {
+  jb_val rv = *recv;
+  if (rv.tag == JB_TEXT) {
+    jb_text *t = text_ptr(rv);
+    jb_text *p = text_ptr(*item);
+    int ok = jb_bytes_has(t->bytes, t->len, p->bytes, p->len);
+    *out = tagged(JB_BOOL, ok ? 1 : 0);
+    return;
+  }
+  jb_seq *xs = seq_ptr(rv, JB_LIST, "list");
+  jb_val iv = *item;
+  int found = 0;
+  for (int64_t i = 0; i < xs->len; i++) {
+    if (jb_eq(xs->data[i], iv)) {
+      found = 1;
+      break;
+    }
+  }
+  *out = tagged(JB_BOOL, found ? 1 : 0);
+}
+
+void jb_rt_text_split(jb_val *out, jb_val *text, jb_val *sep) {
+  jb_text *t = text_ptr(*text);
+  jb_text *p = text_ptr(*sep);
+  jb_seq *xs = seq_new();
+  if (p->len == 0) {
+    for (int64_t i = 0; i < t->len; i++) {
+      seq_push(xs, text_val(text_new(t->bytes + i, 1)));
+    }
+    if (t->len == 0) {
+      seq_push(xs, text_val(text_new("", 0)));
+    }
+    *out = ptr_val(JB_LIST, xs);
+    return;
+  }
+  int64_t start = 0;
+  for (int64_t i = 0; i + p->len <= t->len;) {
+    if (memcmp(t->bytes + i, p->bytes, (size_t)p->len) == 0) {
+      seq_push(xs, text_val(text_new(t->bytes + start, i - start)));
+      i += p->len;
+      start = i;
+    } else {
+      i++;
+    }
+  }
+  seq_push(xs, text_val(text_new(t->bytes + start, t->len - start)));
+  *out = ptr_val(JB_LIST, xs);
+}
+
+void jb_rt_text_replace(jb_val *out, jb_val *text, jb_val *from, jb_val *to) {
+  jb_text *t = text_ptr(*text);
+  jb_text *f = text_ptr(*from);
+  jb_text *r = text_ptr(*to);
+  if (f->len == 0) {
+    *out = text_val(text_new(t->bytes, t->len));
+    return;
+  }
+  size_t cap = (size_t)t->len + 1;
+  char *buf = xalloc(cap);
+  size_t n = 0;
+  for (int64_t i = 0; i < t->len;) {
+    int hit = i + f->len <= t->len && memcmp(t->bytes + i, f->bytes, (size_t)f->len) == 0;
+    int64_t take = hit ? r->len : 1;
+    const char *src = hit ? r->bytes : t->bytes + i;
+    if (n + (size_t)take + 1 > cap) {
+      cap = (n + (size_t)take + 16) * 2;
+      buf = xrealloc(buf, cap);
+    }
+    if (take > 0) {
+      memcpy(buf + n, src, (size_t)take);
+      n += (size_t)take;
+    }
+    i += hit ? f->len : 1;
+  }
+  buf[n] = 0;
+  *out = text_val(text_new(buf, (int64_t)n));
+}
+
+void jb_rt_list_at(jb_val *out, jb_val *list, jb_val *index) {
+  jb_seq *xs = seq_ptr(*list, JB_LIST, "list");
+  int64_t i = (int64_t)index->payload;
+  if (index->tag != JB_INT || i < 0 || i >= xs->len) {
+    *out = jb_nothing_or();
+    return;
+  }
+  *out = jb_success(xs->data[i]);
+}
+
+void jb_rt_or_map(jb_val *out, jb_val *orv, jb_val *fn) {
+  jb_or *o = or_ptr(*orv);
+  if (o->kind != 1) {
+    *out = *orv;
+    return;
+  }
+  jb_fn f = fn_ptr(*fn);
+  jb_val arg = o->payload;
+  jb_val result;
+  f(&result, &arg, 1);
+  *out = or_new(1, result);
+}
+
+void jb_rt_abs(jb_val *out, jb_val *v) {
+  jb_val src = *v;
+  if (src.tag == JB_INT) {
+    if (src.payload == INT64_MIN) {
+      write_panic(5001, "", 0, 0, "integer overflow", 16);
+    }
+    int64_t n = (int64_t)src.payload;
+    if (n < 0) {
+      n = -n;
+    }
+    *out = tagged(JB_INT, n);
+    return;
+  }
+  uint64_t bits = (uint64_t)src.payload & 0x7fffffffffffffffULL;
+  *out = tagged(JB_FLOAT, (int64_t)bits);
+}
+
+void jb_rt_as_float(jb_val *out, jb_val *v) {
+  double d = (double)(int64_t)v->payload;
+  *out = tagged(JB_FLOAT, (int64_t)jb_to_bits(d));
+}
+
+void jb_rt_as_text(jb_val *out, jb_val *v) { *out = text_val(show_text(*v)); }
+
+static int64_t jb_fit_int(double x) {
+  if (jb_nan_bits(jb_to_bits(x)) || jb_inf_bits(jb_to_bits(x))) {
+    write_panic(5001, "", 0, 0, "integer overflow", 16);
+  }
+  if (x >= 9223372036854775808.0 || x < -9223372036854775808.0) {
+    write_panic(5001, "", 0, 0, "integer overflow", 16);
+  }
+  return (int64_t)x;
+}
+
+static double jb_floor_d(double x) {
+  double t = jb_trunc(x);
+  if (x < 0 && t != x) {
+    t -= 1.0;
+  }
+  return t;
+}
+
+static double jb_ceil_d(double x) {
+  double t = jb_trunc(x);
+  if (x > 0 && t != x) {
+    t += 1.0;
+  }
+  return t;
+}
+
+void jb_rt_floor(jb_val *out, jb_val *v) {
+  double x = bits_to_f64(v->payload);
+  *out = tagged(JB_INT, jb_fit_int(jb_floor_d(x)));
+}
+
+void jb_rt_ceil(jb_val *out, jb_val *v) {
+  double x = bits_to_f64(v->payload);
+  *out = tagged(JB_INT, jb_fit_int(jb_ceil_d(x)));
+}
+
+void jb_rt_rounded(jb_val *out, jb_val *v) {
+  double x = bits_to_f64(v->payload);
+  double r;
+  if (x >= 0) {
+    double f = jb_floor_d(x);
+    r = (x - f) >= 0.5 ? f + 1.0 : f;
+  } else {
+    double c = jb_ceil_d(x);
+    r = (c - x) >= 0.5 ? c - 1.0 : c;
+  }
+  *out = tagged(JB_INT, jb_fit_int(r));
+}
+
+void jb_rt_is_nothing(jb_val *out, jb_val *v) {
+  jb_val src = *v;
+  int yes = 0;
+  if (src.tag == JB_NOTHING) {
+    yes = 1;
+  } else if (src.tag == JB_OR) {
+    yes = or_ptr(src)->kind == 0;
+  }
+  *out = tagged(JB_BOOL, yes ? 1 : 0);
+}
+
+#ifdef JB_LINK_PAINT
+#ifdef JB_FREESTANDING
+__attribute__((import_module("jb"), import_name("jb_paint"))) void
+jb_paint(const uint8_t *bytes, int32_t len);
+#else
+__attribute__((weak)) void jb_paint(const uint8_t *bytes, int32_t len) {
+  (void)bytes;
+  (void)len;
+}
+#endif
+
+/* Provisional paint buffer, one layout on every triple:
+ * byte 0 is version 1, the rest is the value's description. */
+void jb_rt_paint(jb_val *nodes) {
+  jb_text *t = show_text(*nodes);
+  size_t n = (size_t)t->len + 1;
+  unsigned char *buf = xalloc(n);
+  buf[0] = 1;
+  if (t->len > 0 && t->bytes) {
+    memcpy(buf + 1, t->bytes, (size_t)t->len);
+  }
+  int32_t len = n > 0x7fffffff ? 0x7fffffff : (int32_t)n;
+  jb_paint(buf, len);
+}
+#endif
+
+#ifdef JB_LINK_EVENT
+static unsigned char jb_ev_buf[4096];
+static int32_t jb_ev_len;
+
+void jb_event(const uint8_t *bytes, int32_t len) {
+  if (!bytes || len <= 0) {
+    jb_ev_len = 0;
+    return;
+  }
+  if (len > (int32_t)sizeof jb_ev_buf) {
+    len = (int32_t)sizeof jb_ev_buf;
+  }
+  memcpy(jb_ev_buf, bytes, (size_t)len);
+  jb_ev_len = len;
+}
+
+void jb_rt_event(jb_val *text) {
+  jb_text *t = text_ptr(*text);
+  int32_t n = t->len > 0x7fffffff ? 0x7fffffff : (int32_t)t->len;
+  jb_event((const uint8_t *)(t->bytes ? t->bytes : ""), n);
+}
+#endif

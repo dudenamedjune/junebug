@@ -1,20 +1,29 @@
-/* Runtime linked by clang for the host triple and for wasm32-wasip1.
+/* Runtime linked with the emitted LLVM IR.
  *
- * Values are a tag plus an i64 payload. Pointers are stored with ptrtoint
- * and read back with inttoptr. Collections are immutable after they are
- * stored in a value: an update copies the spine and shares the elements.
- * This file does not free those copies. A program that exits leaks them.
+ * Values are a tag plus an i64 payload. Pointers are stored in that payload.
+ * Every allocation is a chunk in one arena. jb_rt_shutdown frees the chunks
+ * on a hosted target and resets the bump pointer on freestanding wasm32.
  *
  * jb_val matches `%jb.val = type { i32, i64 }` in the emitted LLVM IR.
- * Both clangs that compile this file with that IR agree on the layout.
+ *
+ * -DJB_FREESTANDING is wasm32-unknown-unknown: no WASI, no libc.
+ * Imports are jb.jb_print and jb.jb_panic. jb.jb_paint is imported only
+ * with -DJB_LINK_PAINT. jb_event is exported only with -DJB_LINK_EVENT.
  */
 
-#include <inttypes.h>
-#include <math.h>
+#include <stddef.h>
 #include <stdint.h>
+#ifdef JB_FREESTANDING
+void *memcpy(void *dst, const void *src, size_t n);
+void *memset(void *dst, int c, size_t n);
+int memcmp(const void *a, const void *b, size_t n);
+size_t strlen(const char *s);
+#else
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#endif
+#include "showf.c"
 
 enum {
   JB_NOTHING = 0,
@@ -27,7 +36,8 @@ enum {
   JB_SET = 7,
   JB_RECORD = 8,
   JB_OR = 9,
-  JB_FUNC = 10
+  JB_FUNC = 10,
+  JB_ENUM = 11
 };
 
 typedef struct {
@@ -56,33 +66,183 @@ typedef struct {
   jb_val payload;
 } jb_or;
 
+typedef struct {
+  int32_t tag;
+  int32_t n;
+  jb_val *fields;
+} jb_enum;
+
 typedef void (*jb_fn)(jb_val *out, jb_val *args, int32_t argc);
 
-static void bad(const char *msg) {
-  fprintf(stderr, "jb-rt: %s\n", msg);
-  exit(71);
+#ifdef JB_FREESTANDING
+__attribute__((import_module("jb"), import_name("jb_print"))) void
+jb_host_print(const void *p, int32_t n);
+__attribute__((import_module("jb"), import_name("jb_panic"))) void
+jb_host_panic(const void *p, int32_t n);
+
+void *memcpy(void *dst, const void *src, size_t n) {
+  unsigned char *d = dst;
+  const unsigned char *s = src;
+  for (size_t i = 0; i < n; i++) {
+    d[i] = s[i];
+  }
+  return dst;
 }
 
-static void *xalloc(size_t n) {
-  if (n == 0) {
-    n = 1;
+void *memset(void *dst, int c, size_t n) {
+  unsigned char *d = dst;
+  for (size_t i = 0; i < n; i++) {
+    d[i] = (unsigned char)c;
   }
-  void *p = malloc(n);
+  return dst;
+}
+
+int memcmp(const void *a, const void *b, size_t n) {
+  const unsigned char *x = a;
+  const unsigned char *y = b;
+  for (size_t i = 0; i < n; i++) {
+    if (x[i] != y[i]) {
+      return x[i] < y[i] ? -1 : 1;
+    }
+  }
+  return 0;
+}
+
+size_t strlen(const char *s) {
+  size_t n = 0;
+  while (s[n]) {
+    n++;
+  }
+  return n;
+}
+#endif
+
+static int32_t jb_halt_code;
+static const char *jb_fail_bytes;
+static int32_t jb_fail_len_v;
+
+int32_t jb_fail_ptr(void) { return (int32_t)(uintptr_t)jb_fail_bytes; }
+
+int32_t jb_fail_len(void) { return jb_fail_len_v; }
+
+int32_t jb_halt_code_get(void) { return jb_halt_code; }
+
+static void jb_halt(int code) __attribute__((noreturn));
+static void jb_halt(int code) {
+#ifdef JB_FREESTANDING
+  (void)code;
+  __builtin_trap();
+#else
+  exit(code);
+#endif
+}
+
+static void bad(const char *msg) {
+  jb_halt_code = 71;
+#ifdef JB_FREESTANDING
+  jb_host_panic(msg, (int32_t)strlen(msg));
+#else
+  fprintf(stderr, "jb-rt: %s\n", msg);
+#endif
+  jb_halt(71);
+}
+
+typedef struct jb_hdr {
+  struct jb_hdr *next;
+  void *raw;
+  size_t size;
+  uint64_t force_align;
+} jb_hdr;
+
+static jb_hdr *jb_chunks;
+
+#ifdef JB_FREESTANDING
+extern unsigned char __heap_base;
+static uintptr_t jb_bump;
+
+static void *raw_alloc(size_t n) {
+  if (jb_bump == 0) {
+    jb_bump = ((uintptr_t)&__heap_base + 7u) & ~(uintptr_t)7;
+  }
+  n = (n + 7u) & ~(size_t)7;
+  uintptr_t end = (uintptr_t)__builtin_wasm_memory_size(0) << 16;
+  if (jb_bump + n > end) {
+    size_t pages = (size_t)((jb_bump + n - end + 65535u) >> 16);
+    if (pages == 0) {
+      pages = 1;
+    }
+    if (__builtin_wasm_memory_grow(0, pages) == (size_t)-1) {
+      bad("out of memory");
+    }
+  }
+  void *p = (void *)jb_bump;
+  jb_bump += n;
+  return p;
+}
+#else
+static void *raw_alloc(size_t n) {
+  void *p = malloc(n ? n : 1);
   if (!p) {
     bad("out of memory");
   }
   return p;
 }
+#endif
 
-static void *xrealloc(void *p, size_t n) {
+static void *xalloc(size_t n) {
   if (n == 0) {
     n = 1;
   }
-  void *q = realloc(p, n);
-  if (!q) {
-    bad("out of memory");
+  unsigned char *raw = raw_alloc(sizeof(jb_hdr) + n + 16);
+  uintptr_t user = ((uintptr_t)raw + sizeof(jb_hdr) + 7u) & ~(uintptr_t)7;
+  jb_hdr *h = (jb_hdr *)(user - sizeof(jb_hdr));
+  h->next = jb_chunks;
+  h->raw = raw;
+  h->size = n;
+  h->force_align = 0;
+  jb_chunks = h;
+  return (void *)user;
+}
+
+static void *xrealloc(void *p, size_t n) {
+  if (!p) {
+    return xalloc(n);
   }
+  if (n == 0) {
+    n = 1;
+  }
+  jb_hdr *h = (jb_hdr *)((unsigned char *)p - sizeof(jb_hdr));
+  if (n <= h->size) {
+    return p;
+  }
+  void *q = xalloc(n);
+  memcpy(q, p, h->size);
   return q;
+}
+
+void jb_rt_shutdown(void) {
+#ifdef JB_FREESTANDING
+  /* The host always provides both imports. A module that never panics
+     still names jb_panic so the trap line has somewhere to go. */
+  static volatile int jb_keep;
+  if (jb_keep) {
+    jb_host_print("", 0);
+    jb_host_panic("", 0);
+  }
+#endif
+#ifndef JB_FREESTANDING
+  jb_hdr *c = jb_chunks;
+  while (c) {
+    jb_hdr *next = c->next;
+    void *raw = c->raw;
+    free(raw);
+    c = next;
+  }
+#endif
+  jb_chunks = 0;
+#ifdef JB_FREESTANDING
+  jb_bump = 0;
+#endif
 }
 
 static jb_text *text_ptr(jb_val v) {
@@ -199,6 +359,72 @@ static double bits_to_f64(int64_t bits) {
   return d;
 }
 
+static int jb_nan_bits(uint64_t u) {
+  return (u & 0x7fffffffffffffffULL) > 0x7ff0000000000000ULL;
+}
+
+static int jb_inf_bits(uint64_t u) {
+  return (u & 0x7fffffffffffffffULL) == 0x7ff0000000000000ULL;
+}
+
+static int jb_fmt_i64(char *buf, size_t n, int64_t v) {
+  if (n < 2) {
+    return 0;
+  }
+  if (v == 0) {
+    buf[0] = '0';
+    buf[1] = 0;
+    return 1;
+  }
+  int neg = v < 0;
+  uint64_t u;
+  if (v == INT64_MIN) {
+    u = (uint64_t)1 << 63;
+  } else if (neg) {
+    u = (uint64_t)(-v);
+  } else {
+    u = (uint64_t)v;
+  }
+  char tmp[24];
+  int i = 0;
+  while (u) {
+    tmp[i++] = (char)('0' + (u % 10));
+    u /= 10;
+  }
+  int k = 0;
+  if (neg) {
+    buf[k++] = '-';
+  }
+  while (i > 0 && (size_t)k + 1 < n) {
+    buf[k++] = tmp[--i];
+  }
+  buf[k] = 0;
+  return k;
+}
+
+static void jb_fmt_u32(char *buf, int32_t v) {
+  if (v < 0) {
+    v = 0;
+  }
+  char tmp[16];
+  int i = 0;
+  uint32_t u = (uint32_t)v;
+  if (u == 0) {
+    buf[0] = '0';
+    buf[1] = 0;
+    return;
+  }
+  while (u) {
+    tmp[i++] = (char)('0' + (u % 10));
+    u /= 10;
+  }
+  int k = 0;
+  while (i > 0) {
+    buf[k++] = tmp[--i];
+  }
+  buf[k] = 0;
+}
+
 static int jb_eq(jb_val a, jb_val b);
 
 static int64_t map_find(const jb_seq *m, jb_val key) {
@@ -222,11 +448,11 @@ static int jb_eq(jb_val a, jb_val b) {
   case JB_FUNC:
     return a.payload == b.payload;
   case JB_FLOAT: {
-    double x = bits_to_f64(a.payload);
-    double y = bits_to_f64(b.payload);
-    if (isnan(x) || isnan(y)) {
+    if (jb_nan_bits((uint64_t)a.payload) || jb_nan_bits((uint64_t)b.payload)) {
       return 0;
     }
+    double x = bits_to_f64(a.payload);
+    double y = bits_to_f64(b.payload);
     return x == y;
   }
   case JB_TEXT: {
@@ -304,6 +530,19 @@ static int jb_eq(jb_val a, jb_val b) {
     }
     return jb_eq(x->payload, y->payload);
   }
+  case JB_ENUM: {
+    jb_enum *x = (jb_enum *)(uintptr_t)a.payload;
+    jb_enum *y = (jb_enum *)(uintptr_t)b.payload;
+    if (!x || !y || x->tag != y->tag || x->n != y->n) {
+      return 0;
+    }
+    for (int32_t i = 0; i < x->n; i++) {
+      if (!jb_eq(x->fields[i], y->fields[i])) {
+        return 0;
+      }
+    }
+    return 1;
+  }
   default:
     return 0;
   }
@@ -325,11 +564,11 @@ static int jb_cmp(jb_val a, jb_val b) {
     }
     return 0;
   case JB_FLOAT: {
-    double x = bits_to_f64(a.payload);
-    double y = bits_to_f64(b.payload);
-    if (isnan(x) || isnan(y)) {
+    if (jb_nan_bits((uint64_t)a.payload) || jb_nan_bits((uint64_t)b.payload)) {
       return 0;
     }
+    double x = bits_to_f64(a.payload);
+    double y = bits_to_f64(b.payload);
     if (x < y) {
       return -1;
     }
@@ -371,20 +610,88 @@ int32_t jb_rt_cmp(jb_val *a, jb_val *b) {
   return jb_cmp(av, bv);
 }
 
-static void json_escape(FILE *fp, const char *s, int64_t len) {
-  for (int64_t i = 0; i < len; i++) {
+typedef struct {
+  char *p;
+  size_t n;
+  size_t cap;
+} JbBuf;
+
+static void jb_buf_add(JbBuf *b, const char *s, size_t n) {
+  if (b->n + n + 1 > b->cap) {
+    size_t cap = b->cap ? b->cap * 2 : 64;
+    while (b->n + n + 1 > cap) {
+      cap *= 2;
+    }
+    char *q = xalloc(cap);
+    if (b->n && b->p) {
+      memcpy(q, b->p, b->n);
+    }
+    b->p = q;
+    b->cap = cap;
+  }
+  if (n && s) {
+    memcpy(b->p + b->n, s, n);
+  }
+  b->n += n;
+  b->p[b->n] = 0;
+}
+
+static void jb_add_str(JbBuf *b, const char *s) { jb_buf_add(b, s, strlen(s)); }
+
+static void jb_add_esc(JbBuf *b, const char *s, size_t n) {
+  static const char hex[] = "0123456789abcdef";
+  for (size_t i = 0; i < n; i++) {
     unsigned char c = (unsigned char)s[i];
     if (c == '"' || c == '\\') {
-      fputc('\\', fp);
-      fputc((int)c, fp);
+      char tmp[2];
+      tmp[0] = '\\';
+      tmp[1] = (char)c;
+      jb_buf_add(b, tmp, 2);
     } else if (c == '\n') {
-      fputs("\\n", fp);
+      jb_buf_add(b, "\\n", 2);
     } else if (c < 0x20) {
-      fprintf(fp, "\\u%04x", c);
+      char tmp[6];
+      tmp[0] = '\\';
+      tmp[1] = 'u';
+      tmp[2] = '0';
+      tmp[3] = '0';
+      tmp[4] = hex[c >> 4];
+      tmp[5] = hex[c & 0xf];
+      jb_buf_add(b, tmp, 6);
     } else {
-      fputc((int)c, fp);
+      char ch = (char)c;
+      jb_buf_add(b, &ch, 1);
     }
   }
+}
+
+static void jb_write_out(const void *p, size_t n) {
+  if (n == 0 || !p) {
+    return;
+  }
+#ifdef JB_FREESTANDING
+  if (n > 0x7fffffff) {
+    n = 0x7fffffff;
+  }
+  jb_host_print(p, (int32_t)n);
+#else
+  fwrite(p, 1, n, stdout);
+  fflush(stdout);
+#endif
+}
+
+static void jb_write_err(const void *p, size_t n) {
+  if (!p) {
+    return;
+  }
+#ifdef JB_FREESTANDING
+  jb_host_panic(p, (int32_t)n);
+#else
+  if (n) {
+    fwrite(p, 1, n, stderr);
+  }
+  fflush(stderr);
+#endif
 }
 
 static const char *panic_sentence(int32_t code) {
@@ -400,27 +707,59 @@ static const char *panic_sentence(int32_t code) {
   }
 }
 
-static _Noreturn void write_panic(int32_t code, const char *file, int32_t line,
-                                  int32_t col, const char *msg, int64_t msg_len) {
-  char codebuf[16];
-  snprintf(codebuf, sizeof codebuf, "JB%04d", code);
-  fputs("{\"code\":\"", stderr);
-  json_escape(stderr, codebuf, (int64_t)strlen(codebuf));
-  fputs("\",\"severity\":\"panic\",\"file\":\"", stderr);
-  json_escape(stderr, file ? file : "", file ? (int64_t)strlen(file) : 0);
-  fprintf(stderr, "\",\"line\":%d,\"end_line\":%d,\"col\":%d,\"message\":\"", line, line, col);
-  json_escape(stderr, msg ? msg : "", msg_len);
-  fputs("\"}\n", stderr);
-  fflush(stderr);
-  exit(70);
+static void write_panic(int32_t code, const char *file, int32_t line, int32_t col,
+                        const char *msg, int64_t msg_len) __attribute__((noreturn));
+
+static void write_panic(int32_t code, const char *file, int32_t line, int32_t col,
+                        const char *msg, int64_t msg_len) {
+  JbBuf b;
+  b.p = 0;
+  b.n = 0;
+  b.cap = 0;
+  char codebuf[8];
+  int c = code;
+  if (c < 0) {
+    c = 0;
+  }
+  if (c > 9999) {
+    c = 9999;
+  }
+  codebuf[0] = 'J';
+  codebuf[1] = 'B';
+  codebuf[2] = (char)('0' + (c / 1000) % 10);
+  codebuf[3] = (char)('0' + (c / 100) % 10);
+  codebuf[4] = (char)('0' + (c / 10) % 10);
+  codebuf[5] = (char)('0' + c % 10);
+  codebuf[6] = 0;
+  jb_add_str(&b, "{\"code\":\"");
+  jb_add_esc(&b, codebuf, 6);
+  jb_add_str(&b, "\",\"severity\":\"panic\",\"file\":\"");
+  jb_add_esc(&b, file ? file : "", file ? strlen(file) : 0);
+  jb_add_str(&b, "\",\"line\":");
+  char num[16];
+  jb_fmt_u32(num, line);
+  jb_add_str(&b, num);
+  jb_add_str(&b, ",\"end_line\":");
+  jb_fmt_u32(num, line);
+  jb_add_str(&b, num);
+  jb_add_str(&b, ",\"col\":");
+  jb_fmt_u32(num, col);
+  jb_add_str(&b, num);
+  jb_add_str(&b, ",\"message\":\"");
+  jb_add_esc(&b, msg ? msg : "", msg_len < 0 ? 0 : (size_t)msg_len);
+  jb_add_str(&b, "\"}\n");
+  jb_halt_code = 70;
+  jb_write_err(b.p, b.n);
+  jb_rt_shutdown();
+  jb_halt(70);
 }
 
-_Noreturn void jb_rt_panic(int32_t code, const char *file, int32_t line, int32_t col) {
+void jb_rt_panic(int32_t code, const char *file, int32_t line, int32_t col) {
   const char *msg = panic_sentence(code);
   write_panic(code, file, line, col, msg, (int64_t)strlen(msg));
 }
 
-_Noreturn void jb_rt_panic_msg(const char *file, int32_t line, int32_t col, jb_val *msg) {
+void jb_rt_panic_msg(const char *file, int32_t line, int32_t col, jb_val *msg) {
   jb_val mv = *msg;
   if (mv.tag == JB_TEXT) {
     jb_text *t = text_ptr(mv);
@@ -429,33 +768,10 @@ _Noreturn void jb_rt_panic_msg(const char *file, int32_t line, int32_t col, jb_v
   write_panic(5000, file, line, col, "panic", 5);
 }
 
-static void finish_finite(char *buf, size_t n) {
-  if (strchr(buf, '.') || strchr(buf, 'e') || strchr(buf, 'E')) {
-    return;
-  }
-  size_t len = strlen(buf);
-  if (len + 2 < n) {
-    buf[len] = '.';
-    buf[len + 1] = '0';
-    buf[len + 2] = 0;
-  }
-}
-
 static void show_f(char *buf, size_t n, double v) {
-  if (isnan(v)) {
-    snprintf(buf, n, "nan");
-    return;
-  }
-  if (isinf(v)) {
-    snprintf(buf, n, "%s", signbit(v) ? "-inf" : "inf");
-    return;
-  }
-  if (v == 0.0) {
-    snprintf(buf, n, "%s", signbit(v) ? "-0.0" : "0.0");
-    return;
-  }
-  snprintf(buf, n, "%.16g", v);
-  finish_finite(buf, n);
+  uint64_t bits = 0;
+  memcpy(&bits, &v, sizeof bits);
+  jb_format_float(buf, n, bits);
 }
 
 static jb_text *show_text(jb_val v);
@@ -464,13 +780,15 @@ static jb_text *show_text(jb_val v) {
   char buf[128];
   switch (v.tag) {
   case JB_INT:
-    snprintf(buf, sizeof buf, "%" PRId64, (int64_t)v.payload);
+    jb_fmt_i64(buf, sizeof buf, (int64_t)v.payload);
     return text_new(buf, (int64_t)strlen(buf));
   case JB_BOOL:
     return text_new(v.payload ? "true" : "false", v.payload ? 4 : 5);
-  case JB_FLOAT:
-    show_f(buf, sizeof buf, bits_to_f64(v.payload));
-    return text_new(buf, (int64_t)strlen(buf));
+  case JB_FLOAT: {
+    char *wide = xalloc(1400);
+    show_f(wide, 1400, bits_to_f64(v.payload));
+    return text_new(wide, (int64_t)strlen(wide));
+  }
   case JB_TEXT:
     return text_ptr(v);
   case JB_NOTHING:
@@ -518,10 +836,9 @@ void jb_rt_print(jb_val *v) {
   jb_val src = *v;
   jb_text *t = src.tag == JB_TEXT ? text_ptr(src) : show_text(src);
   if (t->len > 0) {
-    fwrite(t->bytes, 1, (size_t)t->len, stdout);
+    jb_write_out(t->bytes, (size_t)t->len);
   }
-  fputc('\n', stdout);
-  fflush(stdout);
+  jb_write_out("\n", 1);
 }
 
 void jb_rt_text_concat(jb_val *out, jb_val *a, jb_val *b) {
@@ -920,13 +1237,55 @@ void jb_rt_or_failure_value(jb_val *out, jb_val *v) {
   *out = o->payload;
 }
 
-double jb_fmod_trunc(double a, double b) {
-  if (isnan(a) || isnan(b) || b == 0.0 || isinf(a)) {
-    return NAN;
+static double jb_from_bits(uint64_t u) {
+  double d;
+  memcpy(&d, &u, sizeof d);
+  return d;
+}
+
+static uint64_t jb_to_bits(double d) {
+  uint64_t u = 0;
+  memcpy(&u, &d, sizeof u);
+  return u;
+}
+
+static double jb_canon_nan(void) { return jb_from_bits(0x7ff8000000000000ULL); }
+
+static double jb_trunc(double x) {
+  uint64_t u = jb_to_bits(x);
+  if (jb_nan_bits(u) || jb_inf_bits(u)) {
+    return x;
   }
-  if (isinf(b)) {
+  int exp = (int)((u >> 52) & 0x7ff) - 1023;
+  if ((u & 0x7fffffffffffffffULL) == 0) {
+    return x;
+  }
+  if (exp < 0) {
+    return jb_from_bits(u & 0x8000000000000000ULL);
+  }
+  if (exp >= 52) {
+    return x;
+  }
+  int shift = 52 - exp;
+  uint64_t cleared = u & ~((1ULL << shift) - 1);
+  return jb_from_bits(cleared);
+}
+
+double jb_fmod_trunc(double a, double b) {
+  uint64_t ab = jb_to_bits(a);
+  uint64_t bb = jb_to_bits(b);
+  if (jb_nan_bits(ab) || jb_nan_bits(bb) || (bb & 0x7fffffffffffffffULL) == 0 || jb_inf_bits(ab)) {
+    return jb_canon_nan();
+  }
+  if (jb_inf_bits(bb)) {
     return a;
   }
-  double q = trunc(a / b);
-  return a - b * q;
+  double q = jb_trunc(a / b);
+  double r = a - b * q;
+  if (jb_nan_bits(jb_to_bits(r))) {
+    return jb_canon_nan();
+  }
+  return r;
 }
+
+#include "rt_more.c"

@@ -55,6 +55,31 @@ fn words_llvm_matches_golden() {
 }
 
 #[test]
+fn browser_triple_is_unknown() {
+    let path = repo().join("examples/01-hello/main.jb");
+    let src = fs::read_to_string(&path).unwrap();
+    let compiled = compile(&src, "examples/01-hello/main.jb").unwrap();
+    let ll = emit_llvm(&compiled.module, Target::Wasm32Unknown).unwrap();
+    assert!(ll.contains("target triple = \"wasm32-unknown-unknown\""));
+    assert!(ll.contains("call void @jb_rt_shutdown()"));
+    assert!(!ll.contains("wasi"));
+    assert!(!ll.contains("jb_rt_paint"));
+    assert!(!ll.contains("jb_rt_event"));
+}
+
+#[test]
+fn enum_llvm_lowers_cases() {
+    let path = repo().join("tools/ir/tests/fixtures/enums.jb");
+    let src = fs::read_to_string(&path).unwrap();
+    let compiled = compile(&src, "enums.jb").unwrap();
+    let ll = emit_llvm(&compiled.module, Target::X86_64PcLinuxGnu).unwrap();
+    assert!(ll.contains("call void @jb_rt_enum_new("));
+    assert!(ll.contains("call void @jb_rt_enum_tag("));
+    assert!(ll.contains("call void @jb_rt_enum_field("));
+    assert!(ll.contains("i32 2"));
+}
+
+#[test]
 fn wasm_triple_is_wasip1() {
     let ll = {
         let path = repo().join("examples/01-hello/main.jb");

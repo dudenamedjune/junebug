@@ -7,6 +7,8 @@ use std::collections::BTreeMap;
 pub enum Target {
     X86_64PcLinuxGnu,
     Wasm32Wasip1,
+    /// Browser module. No WASI imports.
+    Wasm32Unknown,
 }
 
 impl Target {
@@ -14,6 +16,7 @@ impl Target {
         match self {
             Target::X86_64PcLinuxGnu => "x86_64-pc-linux-gnu",
             Target::Wasm32Wasip1 => "wasm32-unknown-wasip1",
+            Target::Wasm32Unknown => "wasm32-unknown-unknown",
         }
     }
 
@@ -22,7 +25,9 @@ impl Target {
             Target::X86_64PcLinuxGnu => {
                 "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
             }
-            Target::Wasm32Wasip1 => "e-m:e-p:32:32-p10:8:8-p20:8:8-i64:64-n32:64-S128-ni:1:10:20",
+            Target::Wasm32Wasip1 | Target::Wasm32Unknown => {
+                "e-m:e-p:32:32-p10:8:8-p20:8:8-i64:64-n32:64-S128-ni:1:10:20"
+            }
         }
     }
 
@@ -32,6 +37,7 @@ impl Target {
         match self {
             Target::X86_64PcLinuxGnu => "x86_64-pc-linux-gnu",
             Target::Wasm32Wasip1 => "wasm32-wasip1",
+            Target::Wasm32Unknown => "wasm32-unknown-unknown",
         }
     }
 }
@@ -63,7 +69,7 @@ pub fn emit_llvm(module: &Module, target: Target) -> Result<String, CodegenError
         funcs.push_str(&cg.emit_func(func)?);
         funcs.push('\n');
     }
-    funcs.push_str(&emit_entry());
+    funcs.push_str(&cg.emit_entry());
     Ok(cg.finish(funcs))
 }
 
@@ -200,6 +206,57 @@ const DECLARES: &[(&str, &str)] = &[
         "jb_rt_or_failure",
         "declare void @jb_rt_or_failure(ptr, ptr)",
     ),
+    ("jb_rt_shutdown", "declare void @jb_rt_shutdown()"),
+    ("jb_rt_eprint", "declare void @jb_rt_eprint(ptr)"),
+    (
+        "jb_rt_enum_new",
+        "declare void @jb_rt_enum_new(ptr, i32, i32, ptr)",
+    ),
+    ("jb_rt_enum_tag", "declare void @jb_rt_enum_tag(ptr, ptr)"),
+    (
+        "jb_rt_enum_field",
+        "declare void @jb_rt_enum_field(ptr, ptr, i32)",
+    ),
+    ("jb_rt_text_count", "declare void @jb_rt_text_count(ptr, ptr)"),
+    ("jb_rt_text_empty", "declare void @jb_rt_text_empty(ptr, ptr)"),
+    ("jb_rt_int_parse", "declare void @jb_rt_int_parse(ptr, ptr)"),
+    (
+        "jb_rt_float_parse",
+        "declare void @jb_rt_float_parse(ptr, ptr)",
+    ),
+    ("jb_rt_min", "declare void @jb_rt_min(ptr, ptr, ptr)"),
+    ("jb_rt_max", "declare void @jb_rt_max(ptr, ptr, ptr)"),
+    (
+        "jb_rt_text_split",
+        "declare void @jb_rt_text_split(ptr, ptr, ptr)",
+    ),
+    (
+        "jb_rt_text_starts",
+        "declare void @jb_rt_text_starts(ptr, ptr, ptr)",
+    ),
+    (
+        "jb_rt_text_ends",
+        "declare void @jb_rt_text_ends(ptr, ptr, ptr)",
+    ),
+    ("jb_rt_contains", "declare void @jb_rt_contains(ptr, ptr, ptr)"),
+    (
+        "jb_rt_text_replace",
+        "declare void @jb_rt_text_replace(ptr, ptr, ptr, ptr)",
+    ),
+    ("jb_rt_list_at", "declare void @jb_rt_list_at(ptr, ptr, ptr)"),
+    ("jb_rt_or_map", "declare void @jb_rt_or_map(ptr, ptr, ptr)"),
+    ("jb_rt_abs", "declare void @jb_rt_abs(ptr, ptr)"),
+    ("jb_rt_as_float", "declare void @jb_rt_as_float(ptr, ptr)"),
+    ("jb_rt_as_text", "declare void @jb_rt_as_text(ptr, ptr)"),
+    ("jb_rt_floor", "declare void @jb_rt_floor(ptr, ptr)"),
+    ("jb_rt_ceil", "declare void @jb_rt_ceil(ptr, ptr)"),
+    ("jb_rt_rounded", "declare void @jb_rt_rounded(ptr, ptr)"),
+    (
+        "jb_rt_is_nothing",
+        "declare void @jb_rt_is_nothing(ptr, ptr)",
+    ),
+    ("jb_rt_paint", "declare void @jb_rt_paint(ptr)"),
+    ("jb_rt_event", "declare void @jb_rt_event(ptr)"),
     (
         "jb_rt_or_is_success",
         "declare void @jb_rt_or_is_success(ptr, ptr)",
@@ -713,13 +770,30 @@ impl<'a> Cg<'a> {
                 fe.store_reg(dst, 10, &p);
             }
             Op::Call { func: name } => {
-                if !self.module.funcs.iter().any(|f| f.name == *name) {
+                if self.module.funcs.iter().any(|f| f.name == *name) {
+                    let fname = llvm_fn(name)?;
+                    fe.call_direct(&fname, dst, &inst.args);
+                } else if name == "value" {
+                    self.emit_indirect(fe, dst, &inst.args)?;
+                } else if let Some(rt) = prelude_fn(name) {
+                    if inst.args.len() != rt.1 {
+                        return Err(err(format!(
+                            "call to {name} has {} values; the runtime helper takes {}",
+                            inst.args.len(),
+                            rt.1
+                        )));
+                    }
+                    self.need(rt.0);
+                    let mut args = format!("ptr %v{}", dst.0);
+                    for arg in &inst.args {
+                        args.push_str(&format!(", ptr %v{}", arg.0));
+                    }
+                    fe.call_void(rt.0, &args);
+                } else {
                     return Err(err(format!(
                         "call to {name} is not lowered; it is not a function in this module"
                     )));
                 }
-                let fname = llvm_fn(name)?;
-                fe.call_direct(&fname, dst, &inst.args);
             }
             Op::Print => {
                 self.need("jb_rt_print");
@@ -783,15 +857,57 @@ impl<'a> Cg<'a> {
                     ),
                 );
             }
-            Op::EnumNew { .. } | Op::EnumTag | Op::EnumField { .. } => {
-                return Err(err(
-                    "enum lowering is not in this backend yet. hello and words do not need it",
-                ));
+            Op::EnumNew { ty, case } => {
+                self.need("jb_rt_enum_new");
+                let tag = enum_case_index(self.module, ty, case)?;
+                let n = inst.args.len();
+                if n == 0 {
+                    fe.call_void(
+                        "jb_rt_enum_new",
+                        &format!("ptr %v{}, i32 {tag}, i32 0, ptr null", dst.0),
+                    );
+                } else {
+                    let arr = fe.alloca_n(n);
+                    for (i, arg) in inst.args.iter().enumerate() {
+                        let loaded = fe.load(*arg);
+                        let p = fe.tmp();
+                        fe.body.push_str(&format!(
+                            "  {p} = getelementptr inbounds %jb.val, ptr {arr}, i64 {i}\n"
+                        ));
+                        fe.body
+                            .push_str(&format!("  store %jb.val {loaded}, ptr {p}, align 8\n"));
+                    }
+                    fe.call_void(
+                        "jb_rt_enum_new",
+                        &format!("ptr %v{}, i32 {tag}, i32 {n}, ptr {arr}", dst.0),
+                    );
+                }
             }
-            Op::Paint | Op::Event => {
-                return Err(err(
-                    "jb_paint and jb_event are named in the ir and are not lowered yet",
-                ));
+            Op::EnumTag => {
+                self.need("jb_rt_enum_tag");
+                fe.call_void(
+                    "jb_rt_enum_tag",
+                    &format!("ptr %v{}, ptr %v{}", dst.0, inst.args[0].0),
+                );
+            }
+            Op::EnumField { case, name } => {
+                self.need("jb_rt_enum_field");
+                let ty = &func.value_tys[inst.args[0].0 as usize];
+                let index = enum_field_index(self.module, ty, case, name)?;
+                fe.call_void(
+                    "jb_rt_enum_field",
+                    &format!("ptr %v{}, ptr %v{}, i32 {index}", dst.0, inst.args[0].0),
+                );
+            }
+            Op::Paint => {
+                self.need("jb_rt_paint");
+                fe.call_void("jb_rt_paint", &format!("ptr %v{}", inst.args[0].0));
+                fe.store_nothing(dst);
+            }
+            Op::Event => {
+                self.need("jb_rt_event");
+                fe.call_void("jb_rt_event", &format!("ptr %v{}", inst.args[0].0));
+                fe.store_nothing(dst);
             }
         }
         Ok(())
@@ -842,8 +958,12 @@ impl<'a> Cg<'a> {
                 }
                 fe.body.push_str(&format!("  br label %b{}\n", target.0));
             }
-            Term::Panic { code, message } => {
-                self.emit_panic(fe, *code, message.as_ref(), &func.span)?;
+            Term::Panic {
+                code,
+                message,
+                span,
+            } => {
+                self.emit_panic(fe, *code, message.as_ref(), span)?;
             }
         }
         Ok(())
@@ -1243,10 +1363,91 @@ impl FnEmit {
     }
 }
 
-fn emit_entry() -> String {
-    // The process entry is `main` in rt/entry.c. WASI clang rewrites a `main`
-    // defined in LLVM IR into a symbol the command crt does not call.
-    "define i32 @jb_entry() {\nentry:\n  %out = alloca %jb.val, align 8\n  call void @\"jb.user.main\"(ptr %out, ptr null, i32 0)\n  ret i32 0\n}\n".into()
+impl<'a> Cg<'a> {
+    fn emit_indirect(
+        &mut self,
+        fe: &mut FnEmit,
+        dst: Value,
+        args: &[Value],
+    ) -> Result<(), CodegenError> {
+        if args.is_empty() {
+            return Err(err("indirect call is missing the function value"));
+        }
+        let loaded = fe.load(args[0]);
+        let bits = fe.payload(&loaded);
+        let fp = fe.tmp();
+        fe.body
+            .push_str(&format!("  {fp} = inttoptr i64 {bits} to ptr\n"));
+        let rest = &args[1..];
+        if rest.is_empty() {
+            fe.body.push_str(&format!(
+                "  call void {fp}(ptr %v{}, ptr null, i32 0)\n",
+                dst.0
+            ));
+            return Ok(());
+        }
+        let arr = fe.alloca_n(rest.len());
+        for (i, arg) in rest.iter().enumerate() {
+            let reg = fe.load(*arg);
+            let p = fe.tmp();
+            fe.body.push_str(&format!(
+                "  {p} = getelementptr inbounds %jb.val, ptr {arr}, i64 {i}\n"
+            ));
+            fe.body
+                .push_str(&format!("  store %jb.val {reg}, ptr {p}, align 8\n"));
+        }
+        fe.body.push_str(&format!(
+            "  call void {fp}(ptr %v{}, ptr {arr}, i32 {})\n",
+            dst.0,
+            rest.len()
+        ));
+        Ok(())
+    }
+
+    fn emit_entry(&mut self) -> String {
+        // The process entry is `main` in rt/entry.c for hosted targets.
+        // WASI clang rewrites an LLVM `main`, so the symbol stays `jb_entry`.
+        // Browser wasm exports `jb_entry` and does not link entry.c.
+        self.need("jb_rt_shutdown");
+        let main = self
+            .module
+            .funcs
+            .iter()
+            .find(|f| f.name == "main")
+            .expect("main");
+        let can_fail = matches!(main.ret, Ty::Or { fail: Some(_), .. });
+        if !can_fail {
+            return "define i32 @jb_entry() {\nentry:\n  %out = alloca %jb.val, align 8\n  call void @\"jb.user.main\"(ptr %out, ptr null, i32 0)\n  call void @jb_rt_shutdown()\n  ret i32 0\n}\n".into();
+        }
+        self.need("jb_rt_eprint");
+        "define i32 @jb_entry() {\nentry:\n  %out = alloca %jb.val, align 8\n  call void @\"jb.user.main\"(ptr %out, ptr null, i32 0)\n  %ret = load %jb.val, ptr %out, align 8\n  %tag = extractvalue %jb.val %ret, 0\n  %is_or = icmp eq i32 %tag, 9\n  br i1 %is_or, label %chk, label %done\nchk:\n  %bits = extractvalue %jb.val %ret, 1\n  %op = inttoptr i64 %bits to ptr\n  %kind = load i32, ptr %op, align 4\n  %bad = icmp eq i32 %kind, 2\n  br i1 %bad, label %fail, label %done\nfail:\n  %pl = getelementptr inbounds i8, ptr %op, i64 8\n  call void @jb_rt_eprint(ptr %pl)\n  call void @jb_rt_shutdown()\n  ret i32 1\ndone:\n  call void @jb_rt_shutdown()\n  ret i32 0\n}\n".into()
+    }
+}
+
+fn prelude_fn(name: &str) -> Option<(&'static str, usize)> {
+    Some(match name {
+        "Text.count" => ("jb_rt_text_count", 1),
+        "Text.isEmpty" => ("jb_rt_text_empty", 1),
+        "Int.parse" => ("jb_rt_int_parse", 1),
+        "Float.parse" => ("jb_rt_float_parse", 1),
+        "min" => ("jb_rt_min", 2),
+        "max" => ("jb_rt_max", 2),
+        "split" => ("jb_rt_text_split", 2),
+        "startsWith" => ("jb_rt_text_starts", 2),
+        "endsWith" => ("jb_rt_text_ends", 2),
+        "contains" => ("jb_rt_contains", 2),
+        "replace" => ("jb_rt_text_replace", 3),
+        "at" => ("jb_rt_list_at", 2),
+        "map" => ("jb_rt_or_map", 2),
+        "rt.abs" => ("jb_rt_abs", 1),
+        "rt.asFloat" => ("jb_rt_as_float", 1),
+        "rt.asText" => ("jb_rt_as_text", 1),
+        "rt.floor" => ("jb_rt_floor", 1),
+        "rt.ceil" => ("jb_rt_ceil", 1),
+        "rt.rounded" => ("jb_rt_rounded", 1),
+        "rt.isNothing" => ("jb_rt_is_nothing", 1),
+        _ => return None,
+    })
 }
 
 fn llvm_fn(name: &str) -> Result<String, CodegenError> {
@@ -1299,5 +1500,50 @@ fn field_index(module: &Module, ty: &Ty, field: &str) -> Result<i32, CodegenErro
         .iter()
         .position(|(n, _)| n == field)
         .ok_or_else(|| err(format!("{name} has no field {field}")))?;
+    Ok(index as i32)
+}
+
+fn enum_case_index(module: &Module, ty: &str, case: &str) -> Result<i32, CodegenError> {
+    let def = module
+        .types
+        .iter()
+        .find(|t| t.name == ty)
+        .ok_or_else(|| err(format!("unknown type {ty}")))?;
+    let TypeBody::Enum { cases } = &def.body else {
+        return Err(err(format!("{ty} is not an enum")));
+    };
+    let index = cases
+        .iter()
+        .position(|c| c.name == case)
+        .ok_or_else(|| err(format!("{ty} has no case {case}")))?;
+    Ok(index as i32)
+}
+
+fn enum_field_index(
+    module: &Module,
+    ty: &Ty,
+    case: &str,
+    field: &str,
+) -> Result<i32, CodegenError> {
+    let Ty::Named { name, .. } = ty else {
+        return Err(err(format!("enum field {field} is not on a named type")));
+    };
+    let def = module
+        .types
+        .iter()
+        .find(|t| t.name == *name)
+        .ok_or_else(|| err(format!("unknown type {name}")))?;
+    let TypeBody::Enum { cases } = &def.body else {
+        return Err(err(format!("{name} is not an enum")));
+    };
+    let found = cases
+        .iter()
+        .find(|c| c.name == case)
+        .ok_or_else(|| err(format!("{name} has no case {case}")))?;
+    let index = found
+        .fields
+        .iter()
+        .position(|(n, _)| n == field)
+        .ok_or_else(|| err(format!("{case} has no field {field}")))?;
     Ok(index as i32)
 }

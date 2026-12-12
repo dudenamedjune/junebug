@@ -214,6 +214,7 @@ pub enum Term {
     Panic {
         code: u16,
         message: Option<Value>,
+        span: Span,
     },
 }
 
@@ -467,10 +468,12 @@ fn fmt_term(term: &Term) -> String {
         Term::Panic {
             code,
             message: None,
+            ..
         } => format!("panic JB{code}"),
         Term::Panic {
             code,
             message: Some(v),
+            ..
         } => format!("panic JB{code} {}", fmt_val(*v)),
     }
 }

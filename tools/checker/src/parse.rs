@@ -222,6 +222,9 @@ impl<'a> P<'a> {
     fn at(&self, lit: &str) -> bool {
         self.cur().is_some_and(|t| t.kind == Kind::Lit && t.value == lit)
     }
+    fn col_here(&self) -> i64 {
+        self.cur().map(|t| t.col as i64).unwrap_or(1)
+    }
     fn eat(&mut self, lit: &str) -> bool {
         if self.at(lit) {
             self.i += 1;
@@ -952,9 +955,10 @@ impl<'a> P<'a> {
 
     fn orelse(&mut self) -> Result<Node, Fail> {
         let left = self.or_expr()?;
+        let col = self.col_here();
         if self.eat("or else") {
             let right = self.expr()?;
-            Ok(bin("orelse", left, right))
+            Ok(bin("orelse", left, right, col))
         } else {
             Ok(left)
         }
@@ -962,18 +966,26 @@ impl<'a> P<'a> {
 
     fn or_expr(&mut self) -> Result<Node, Fail> {
         let mut acc = self.and_expr()?;
-        while self.eat("or") {
+        loop {
+            let col = self.col_here();
+            if !self.eat("or") {
+                break;
+            }
             let r = self.and_expr()?;
-            acc = bin("or", acc, r);
+            acc = bin("or", acc, r, col);
         }
         Ok(acc)
     }
 
     fn and_expr(&mut self) -> Result<Node, Fail> {
         let mut acc = self.not_expr()?;
-        while self.eat("and") {
+        loop {
+            let col = self.col_here();
+            if !self.eat("and") {
+                break;
+            }
             let r = self.not_expr()?;
-            acc = bin("and", acc, r);
+            acc = bin("and", acc, r, col);
         }
         Ok(acc)
     }
@@ -991,6 +1003,7 @@ impl<'a> P<'a> {
 
     fn cmp(&mut self) -> Result<Node, Fail> {
         let left = self.add()?;
+        let col = self.col_here();
         let op = if self.eat("is not") {
             Some("ne")
         } else if self.eat("is") {
@@ -1008,7 +1021,7 @@ impl<'a> P<'a> {
         };
         if let Some(op) = op {
             let right = self.add()?;
-            Ok(bin(op, left, right))
+            Ok(bin(op, left, right, col))
         } else {
             Ok(left)
         }
@@ -1017,6 +1030,7 @@ impl<'a> P<'a> {
     fn add(&mut self) -> Result<Node, Fail> {
         let mut acc = self.mul()?;
         loop {
+            let col = self.col_here();
             let op = if self.eat("+") {
                 "add"
             } else if self.at("-") {
@@ -1026,7 +1040,7 @@ impl<'a> P<'a> {
                 break;
             };
             let r = self.mul()?;
-            acc = bin(op, acc, r);
+            acc = bin(op, acc, r, col);
         }
         Ok(acc)
     }
@@ -1034,6 +1048,7 @@ impl<'a> P<'a> {
     fn mul(&mut self) -> Result<Node, Fail> {
         let mut acc = self.unary()?;
         loop {
+            let col = self.col_here();
             let op = if self.eat("*") {
                 "mul"
             } else if self.eat("/") {
@@ -1044,16 +1059,19 @@ impl<'a> P<'a> {
                 break;
             };
             let r = self.unary()?;
-            acc = bin(op, acc, r);
+            acc = bin(op, acc, r, col);
         }
         Ok(acc)
     }
 
     fn unary(&mut self) -> Result<Node, Fail> {
-        if self.eat("-") {
+        if self.at("-") {
+            let col = self.col_here();
+            self.bump();
             let x = self.unary()?;
             let n = Node::new("neg");
             n.set("x", node::n(x));
+            n.set("_col", node::i(col));
             Ok(n)
         } else if self.eat("try") {
             let x = self.unary()?;
@@ -1091,12 +1109,15 @@ impl<'a> P<'a> {
                 n.set("fn", node::n(acc));
                 n.set("args", node::ls(args));
                 acc = n;
-            } else if self.eat("[") {
+            } else if self.at("[") {
+                let col = self.col_here();
+                self.bump();
                 let idx = self.expr()?;
                 self.expect("]")?;
                 let n = Node::new("index");
                 n.set("obj", node::n(acc));
                 n.set("idx", node::n(idx));
+                n.set("_col", node::i(col));
                 acc = n;
             } else if self.eat("with") {
                 self.expect("(")?;
@@ -1222,9 +1243,11 @@ impl<'a> P<'a> {
             return Ok(Node::new("self"));
         }
         if self.at_kind(Kind::LName) {
+            let col = self.col_here();
             let v = self.bump().value;
             let n = Node::new("name");
             n.set("v", node::s(v));
+            n.set("_col", node::i(col));
             return Ok(n);
         }
         if self.at_kind(Kind::UName) {
@@ -1311,11 +1334,12 @@ fn text_part(value: &str) -> Node {
     n
 }
 
-fn bin(op: &str, l: Node, r: Node) -> Node {
+fn bin(op: &str, l: Node, r: Node, col: i64) -> Node {
     let n = Node::new("bin");
     n.set("op", node::s(op));
     n.set("l", node::n(l));
     n.set("r", node::n(r));
+    n.set("_col", node::i(col));
     n
 }
 

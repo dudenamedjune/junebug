@@ -35,6 +35,7 @@ struct Builder {
     blocks: Vec<BBlock>,
     cur: usize,
     line: u32,
+    col: u32,
 }
 
 impl Builder {
@@ -52,7 +53,14 @@ impl Builder {
             }],
             cur: 0,
             line: 1,
+            col: 1,
         }
+    }
+
+    fn span_here(&self) -> Span {
+        let mut span = Span::new(&self.file, self.line);
+        span.col = self.col;
+        span
     }
 
     fn alloc(&mut self, ty: Ty) -> Value {
@@ -78,7 +86,9 @@ impl Builder {
 
     fn emit(&mut self, op: Op, args: Vec<Value>, ty: Ty) -> Value {
         let dst = self.alloc(ty);
-        let span = Span::new(&self.file, self.line);
+        let mut span = Span::new(&self.file, self.line);
+        span.col = self.col;
+        self.col = 1;
         self.blocks[self.cur].insts.push(Inst {
             dst,
             op,
@@ -2466,6 +2476,7 @@ impl Cx {
                     b.term(Term::Panic {
                         code: 5000,
                         message: Some(msg),
+                        span: b.span_here(),
                     });
                 }
             }
@@ -2677,6 +2688,11 @@ impl Cx {
                 } else {
                     Op::IntNeg
                 };
+                if let Some(c) = n.int("_col") {
+                    if c > 0 {
+                        b.col = c as u32;
+                    }
+                }
                 Ok(Flow::Value(b.emit(op, vec![v], inner.clone()), inner))
             }
             "not" => {
@@ -2710,6 +2726,11 @@ impl Cx {
                 let Ty::List(elem) = oty else {
                     return Err(self.err("JB2003", "only a List can be indexed", b.line));
                 };
+                if let Some(c) = n.int("_col") {
+                    if c > 0 {
+                        b.col = c as u32;
+                    }
+                }
                 Ok(Flow::Value(
                     b.emit(Op::ListGet, vec![obj, idx], *elem.clone()),
                     *elem,
@@ -2951,6 +2972,11 @@ impl Cx {
             ("ge", _, _) => (Op::CmpGe, Ty::Bool),
             _ => return Err(self.err("JB2003", "cannot lower this operator", b.line)),
         };
+        if let Some(c) = n.int("_col") {
+            if c > 0 {
+                b.col = c as u32;
+            }
+        }
         Ok(Flow::Value(b.emit(op, vec![lv, rv], ty.clone()), ty))
     }
 
@@ -3748,9 +3774,15 @@ impl Cx {
                 let Flow::Value(v, _) = self.emit_arg(b, &args[0], env)? else {
                     return Ok(Flow::Diverge);
                 };
+                if let Some(c) = callee.int("_col") {
+                    if c > 0 {
+                        b.col = c as u32;
+                    }
+                }
                 b.term(Term::Panic {
                     code: 5000,
                     message: Some(v),
+                    span: b.span_here(),
                 });
                 return Ok(Flow::Diverge);
             }
@@ -3766,6 +3798,7 @@ impl Cx {
                 b.term(Term::Panic {
                     code: 5000,
                     message: None,
+                    span: b.span_here(),
                 });
                 return Ok(Flow::Diverge);
             }

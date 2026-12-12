@@ -11,6 +11,7 @@ target triple = "x86_64-pc-linux-gnu"
 %jb.val = type { i32, i64 }
 
 declare void @jb_rt_print(ptr)
+declare void @jb_rt_shutdown()
 
 @c0 = private unnamed_addr constant [13 x i8] c"hello, world\00", align 1
 @txt0 = private constant { i64, ptr } { i64 12, ptr @c0 }, align 8
@@ -35,5 +36,6 @@ define i32 @jb_entry() {
 entry:
   %out = alloca %jb.val, align 8
   call void @"jb.user.main"(ptr %out, ptr null, i32 0)
+  call void @jb_rt_shutdown()
   ret i32 0
 }
