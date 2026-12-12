@@ -4,13 +4,26 @@
 
 #include <stdint.h>
 
+#define JB_HOST_ABI_MAJOR 1
+#define JB_HOST_ABI_MINOR 0
+
 /*
  * Pointers are host pointers on native targets and indexes into the
  * exported linear memory on wasm32. Lengths are int32.
  *
  * The host implements imports. The module implements exports.
  * Optional functions are present only when the program references them.
+ *
+ * jb_host_abi_check returns 0 when major matches and minor is not newer
+ * than this contract. Nonzero means stop: the ABI does not match.
  */
+
+static inline int jb_host_abi_check(int32_t major, int32_t minor) {
+    if (major != JB_HOST_ABI_MAJOR || minor > JB_HOST_ABI_MINOR) {
+        return 1;
+    }
+    return 0;
+}
 
 /* Bytes are the printed text, including the trailing newline. */
 void jb_print(const uint8_t *bytes, int32_t len);

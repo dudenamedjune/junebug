@@ -17,4 +17,7 @@ mod host;
 
 pub use driver::{build_source, host_target, run_program, Artifact, BuildOpts, Run};
 pub use emit::{emit_llvm, CodegenError, Target};
-pub use host::{host_c_header, host_dts};
+pub use host::{
+    host_c_header, host_dts, host_kotlin, host_py, host_swift, HostLang, HOST_ABI_MAJOR,
+    HOST_ABI_MINOR,
+};
