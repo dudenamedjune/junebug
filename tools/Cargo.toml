@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["tokens", "checker", "conformance", "docs", "ir", "codegen", "pkg"]
+members = ["tokens", "checker", "conformance", "docs", "ir", "codegen", "pkg", "rt-crypto"]
 
 # Shake256s is generic, so the hot path is monomorphized into jb-pkg.
 # opt-level 0 makes one root signature take minutes. The dev profile
@@ -33,6 +33,72 @@ debug-assertions = false
 overflow-checks = false
 
 [profile.dev.package.digest]
+opt-level = 3
+debug-assertions = false
+overflow-checks = false
+
+# ML-DSA-65 at opt-level 0 is too slow for the proof test.
+[profile.dev.package.jb-rt-crypto]
+opt-level = 3
+debug-assertions = false
+overflow-checks = false
+
+[profile.dev.package.ml-dsa]
+opt-level = 3
+debug-assertions = false
+overflow-checks = false
+
+[profile.dev.package.chacha20poly1305]
+opt-level = 3
+debug-assertions = false
+overflow-checks = false
+
+[profile.dev.package.sha3]
+opt-level = 3
+debug-assertions = false
+overflow-checks = false
+
+[profile.dev.package.keccak]
+opt-level = 3
+debug-assertions = false
+overflow-checks = false
+
+[profile.dev.package.poly1305]
+opt-level = 3
+debug-assertions = false
+overflow-checks = false
+
+[profile.dev.package.chacha20]
+opt-level = 3
+debug-assertions = false
+overflow-checks = false
+
+[profile.dev.package.cipher]
+opt-level = 3
+debug-assertions = false
+overflow-checks = false
+
+[profile.dev.package.aead]
+opt-level = 3
+debug-assertions = false
+overflow-checks = false
+
+[profile.dev.package.universal-hash]
+opt-level = 3
+debug-assertions = false
+overflow-checks = false
+
+[profile.dev.package.crypto-common]
+opt-level = 3
+debug-assertions = false
+overflow-checks = false
+
+[profile.dev.package.signature]
+opt-level = 3
+debug-assertions = false
+overflow-checks = false
+
+[profile.dev.package.hybrid-array]
 opt-level = 3
 debug-assertions = false
 overflow-checks = false

@@ -255,6 +255,28 @@ const DECLARES: &[(&str, &str)] = &[
         "jb_rt_is_nothing",
         "declare void @jb_rt_is_nothing(ptr, ptr)",
     ),
+    (
+        "jb_rt_text_trimmed",
+        "declare void @jb_rt_text_trimmed(ptr, ptr)",
+    ),
+    ("jb_rt_text_lines", "declare void @jb_rt_text_lines(ptr, ptr)"),
+    (
+        "jb_rt_list_indexed",
+        "declare void @jb_rt_list_indexed(ptr, ptr)",
+    ),
+    (
+        "jb_rt_list_trymap",
+        "declare void @jb_rt_list_trymap(ptr, ptr, ptr)",
+    ),
+    (
+        "jb_rt_list_scan",
+        "declare void @jb_rt_list_scan(ptr, ptr, ptr, ptr)",
+    ),
+    (
+        "jb_rt_float_fixed",
+        "declare void @jb_rt_float_fixed(ptr, ptr, ptr)",
+    ),
+    ("jb_rt_crypto_prove", "declare void @jb_rt_crypto_prove(ptr)"),
     ("jb_rt_paint", "declare void @jb_rt_paint(ptr)"),
     ("jb_rt_event", "declare void @jb_rt_event(ptr)"),
     (
@@ -1446,6 +1468,13 @@ fn prelude_fn(name: &str) -> Option<(&'static str, usize)> {
         "rt.ceil" => ("jb_rt_ceil", 1),
         "rt.rounded" => ("jb_rt_rounded", 1),
         "rt.isNothing" => ("jb_rt_is_nothing", 1),
+        "Text.trimmed" => ("jb_rt_text_trimmed", 1),
+        "Text.lines" => ("jb_rt_text_lines", 1),
+        "List.indexed" => ("jb_rt_list_indexed", 1),
+        "tryMap" => ("jb_rt_list_trymap", 2),
+        "scan" => ("jb_rt_list_scan", 3),
+        "fixed" => ("jb_rt_float_fixed", 2),
+        "cryptoProve" => ("jb_rt_crypto_prove", 0),
         _ => return None,
     })
 }

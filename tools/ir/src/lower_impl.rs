@@ -174,20 +174,20 @@ impl Cx {
         for i in rest {
             self.infer_fn(i)?;
         }
+        self.check_protocols()?;
         self.write_dump()?;
         Ok(())
     }
 
     fn collect(&mut self, items: &[Node]) -> Result<(), FrontError> {
+        self.forward_types = true;
         for item in items {
-            if matches!(
-                item.k().as_str(),
-                "blank" | "comment" | "use" | "protocol" | "test"
-            ) {
+            if matches!(item.k().as_str(), "blank" | "comment" | "use" | "test") {
                 continue;
             }
             let line = self.line_of(item, 1);
             match item.k().as_str() {
+                "protocol" => self.collect_protocol(item, line)?,
                 "struct" | "enum" => self.collect_type(item, line)?,
                 "fn" => self.collect_fn(item, None, line)?,
                 "let" => self.collect_let(item, line)?,
@@ -200,6 +200,9 @@ impl Cx {
                 }
             }
         }
+        self.forward_types = false;
+        self.check_nominals()?;
+        self.materialize_protocols()?;
         Ok(())
     }
 
@@ -287,6 +290,7 @@ impl Cx {
         } else {
             TypeBody::Record { fields }
         };
+        let conforms = n.strs("conforms");
         self.type_order.push(name.clone());
         self.noms.insert(
             name.clone(),
@@ -298,6 +302,7 @@ impl Cx {
                 },
                 derived,
                 methods,
+                conforms,
             },
         );
         self.push_type_fns(&name)?;
@@ -470,7 +475,13 @@ impl Cx {
                         if !self.noms.contains_key(&name)
                             && !matches!(name.as_str(), "Int" | "Float")
                         {
+                            if self.forward_types {
+                                return Ok(Ty::named(name, args));
+                            }
                             return Err(self.err("JB2005", format!("unknown type {name}"), line));
+                        }
+                        if name == "Indexed" {
+                            self.used_indexed = true;
                         }
                         Ok(Ty::named(name, args))
                     }
@@ -595,6 +606,9 @@ impl Cx {
         self_ty: &Ty,
         env: &mut Env,
     ) -> Result<(), FrontError> {
+        if self.bind_protocol_members(owner, env) {
+            return Ok(());
+        }
         let Ty::Named { args, .. } = self.store.resolve(self_ty) else {
             return Ok(());
         };
@@ -634,6 +648,9 @@ impl Cx {
                 return Ok(());
             }
             if !matches!(body, Ty::Or { .. }) {
+                if self.accepts(ok, &body) {
+                    return Ok(());
+                }
                 return self
                     .store
                     .expect_ty(&body, ok)
@@ -646,15 +663,20 @@ impl Cx {
         } = ret
         {
             if !matches!(body, Ty::Or { .. }) {
+                if self.accepts(ok, &body) {
+                    return Ok(());
+                }
                 return self
                     .store
                     .expect_ty(&body, ok)
                     .map_err(|m| self.err("JB2003", m, line));
             }
         }
-        self.store
-            .expect_ty(&body, &ret)
-            .map_err(|m| self.err("JB2003", m, line))?;
+        if let Err(m) = self.store.expect_ty(&body, &ret) {
+            if !self.accepts(&ret, &body) {
+                return Err(self.err("JB2003", m, line));
+            }
+        }
         self.fn_ret = self.store.resolve(&self.fn_ret);
         Ok(())
     }
@@ -846,6 +868,9 @@ impl Cx {
                     is_last,
                     line,
                 )?;
+                if !is_last {
+                    self.narrow_open_maybe(n, env);
+                }
                 self.expr_ty.insert(n.ptr(), self.store.resolve(&ty));
                 Ok(ty)
             }
@@ -943,6 +968,9 @@ impl Cx {
         }
         if let Some(exp) = expected {
             let exp = self.store.resolve(exp);
+            if exp == Ty::Text && show_as_text(&next) {
+                return Ok(Ty::Text);
+            }
             if let Ty::Or { ok, .. } = &exp {
                 if !matches!(next, Ty::Or { .. }) {
                     self.store
@@ -982,6 +1010,7 @@ impl Cx {
         let mut seen = Vec::new();
         let mut wild = false;
         let mut result: Option<Ty> = None;
+        let mut all_never = true;
         for arm in n.list("arms") {
             if matches!(arm.k().as_str(), "blank" | "comment") {
                 continue;
@@ -1010,6 +1039,9 @@ impl Cx {
                 )?
             };
             let aty = self.store.resolve(&aty);
+            if !matches!(aty, Ty::Never) {
+                all_never = false;
+            }
             if is_value {
                 result = Some(self.merge_ty(result, aty, expected, al)?);
             } else if is_or(&aty) {
@@ -1021,7 +1053,10 @@ impl Cx {
             }
         }
         if !wild {
-            self.exhaust(&subject, &seen, line)?;
+            let open = !is_value && all_never && self.open_maybe_nothing(&subject, &seen);
+            if !open {
+                self.exhaust(&subject, &seen, line)?;
+            }
         }
         if is_value {
             Ok(result.unwrap_or(Ty::Never))
@@ -1299,6 +1334,9 @@ impl Cx {
                 {
                     return Ok(item.ret.clone());
                 }
+                if let Some(ty) = self.unique_field_ty(env, &name)? {
+                    return Ok(ty);
+                }
                 Err(self.err("JB2005", format!("unknown name {name}"), line))
             }
             "self" => env
@@ -1403,13 +1441,24 @@ impl Cx {
             return Ok(self.store.resolve(&ty));
         }
         let first = self.infer_expr(&items[0], exp_elem.as_ref(), env, line)?;
+        let mut got = vec![self.store.resolve(&first)];
+        let mut mismatch = None;
         for item in items.iter().skip(1) {
             let ty = self.infer_expr(item, Some(&first), env, line)?;
-            self.store
-                .expect_ty(&ty, &first)
-                .map_err(|m| self.err("JB2003", m, line))?;
+            if let Err(m) = self.store.expect_ty(&ty, &first) {
+                if mismatch.is_none() {
+                    mismatch = Some(m);
+                }
+            }
+            got.push(self.store.resolve(&ty));
         }
-        Ok(Ty::list(self.store.resolve(&first)))
+        if mismatch.is_none() {
+            return Ok(Ty::list(self.store.resolve(&first)));
+        }
+        if let Some(proto) = self.common_protocol(&got) {
+            return Ok(Ty::list(Ty::named(proto, vec![])));
+        }
+        Err(self.err("JB2003", mismatch.unwrap_or_else(|| "list elements differ".into()), line))
     }
 
     fn infer_lambda(
@@ -1598,6 +1647,8 @@ impl Cx {
                 (Ty::Int, Ty::Int, _) => Ok(Ty::Int),
                 (Ty::Float, Ty::Float, _) => Ok(Ty::Float),
                 (Ty::Text, Ty::Text, "add") => Ok(Ty::Text),
+                (Ty::Text, _, "add") if show_as_text(&rt) => Ok(Ty::Text),
+                (_, Ty::Text, "add") if show_as_text(&lt) => Ok(Ty::Text),
                 (Ty::List(a), Ty::List(b), "add") if a == b => Ok(Ty::list(*a.clone())),
                 _ => Err(self.err("JB2003", "these operands do not have this operator", line)),
             },
@@ -1753,7 +1804,8 @@ impl Cx {
         }
         let ty = match recv {
             Ty::Text => match name {
-                "words" => Ty::list(Ty::Text),
+                "words" | "lines" => Ty::list(Ty::Text),
+                "trimmed" => Ty::Text,
                 "count" | "isEmpty" => {
                     if name == "count" {
                         Ty::Int
@@ -1766,6 +1818,11 @@ impl Cx {
             Ty::List(_) => match name {
                 "count" => Ty::Int,
                 "isEmpty" => Ty::Bool,
+                "indexed" => {
+                    self.ensure_indexed();
+                    let Ty::List(t) = recv else { unreachable!() };
+                    Ty::list(Ty::named("Indexed", vec![*t.clone()]))
+                }
                 "first" | "last" => {
                     let Ty::List(t) = recv else { unreachable!() };
                     Ty::maybe(*t.clone())
@@ -1822,6 +1879,16 @@ impl Cx {
                 }
             },
             Ty::Named { name: tyname, args } => {
+                if let Some(proto) = self.protos.get(tyname).cloned() {
+                    if let Some((_, t)) = proto.fields.iter().find(|(n, _)| n == name) {
+                        return Ok(t.clone());
+                    }
+                    return Err(self.err(
+                        "JB2005",
+                        format!("unknown field {name} on {tyname}"),
+                        line,
+                    ));
+                }
                 let nom = self
                     .noms
                     .get(tyname)
@@ -1836,6 +1903,10 @@ impl Cx {
                     return Ok(subst_params(&d.ty, &params, args));
                 }
                 return Err(self.err("JB2005", format!("unknown field {name} on {tyname}"), line));
+            }
+            Ty::Or { ok, fail: None } if name != "isNothing" => {
+                let inner = self.member_type(ok, name, line)?;
+                return Ok(Ty::maybe(inner));
             }
             Ty::Or { .. } => match name {
                 "isNothing" => Ty::Bool,
@@ -1895,6 +1966,9 @@ impl Cx {
                 self.infer_fixed(&args, &sig.0, env, line)?;
                 return Ok(sig.1);
             }
+            if let Some((proto, method)) = self.unique_proto_method(&name) {
+                return self.infer_proto_call(&proto, &method, &args, env, line);
+            }
         }
         let ty = self.infer_expr(&callee, None, env, line)?;
         if let Ty::Func { params, ret } = self.store.resolve(&ty) {
@@ -1937,9 +2011,13 @@ impl Cx {
         }
         for (arg, param) in args.iter().zip(params) {
             let ty = self.infer_arg(arg, Some(param), env, line)?;
-            self.store
-                .expect_ty(&ty, param)
-                .map_err(|m| self.err("JB2003", m, line))?;
+            if let Err(m) = self.store.expect_ty(&ty, param) {
+                let got = self.store.resolve(&ty);
+                let want = self.store.resolve(param);
+                if !self.accepts(&want, &got) {
+                    return Err(self.err("JB2003", m, line));
+                }
+            }
         }
         Ok(())
     }
@@ -2137,6 +2215,13 @@ impl Cx {
                 }
                 _ => Err(self.err("JB2005", format!("unknown method {name} on Int"), line)),
             },
+            Ty::Float => match name {
+                "fixed" => {
+                    self.infer_fixed(args, &[Ty::Int], env, line)?;
+                    Ok(Ty::Text)
+                }
+                _ => Err(self.err("JB2005", format!("unknown method {name} on Float"), line)),
+            },
             Ty::Text => match name {
                 "split" | "startsWith" | "endsWith" | "contains" => {
                     self.infer_fixed(args, &[Ty::Text], env, line)?;
@@ -2252,6 +2337,39 @@ impl Cx {
             "at" => {
                 self.infer_fixed(args, &[Ty::Int], env, line)?;
                 Ok(Ty::maybe(elem.clone()))
+            }
+            "tryMap" => {
+                if args.len() != 1 {
+                    return Err(self.err("JB2003", "tryMap takes a transform", line));
+                }
+                let u = self.store.fresh();
+                let e = self.store.fresh();
+                let step = Ty::func(vec![elem.clone()], Ty::result(u.clone(), e.clone()));
+                self.infer_fixed(args, &[step], env, line)?;
+                let u = self.freeze(&u, line)?;
+                let e = self.freeze(&e, line)?;
+                Ok(Ty::result(Ty::list(u), e))
+            }
+            "scan" => {
+                if args.len() != 2 {
+                    return Err(self.err(
+                        "JB2003",
+                        "scan takes a start value and a step",
+                        line,
+                    ));
+                }
+                let acc = self.store.fresh();
+                let start = self.infer_arg(&args[0], Some(&acc), env, line)?;
+                self.store
+                    .expect_ty(&start, &acc)
+                    .map_err(|m| self.err("JB2003", m, line))?;
+                let acc = self.store.resolve(&acc);
+                let step = Ty::func(vec![acc.clone(), elem.clone()], acc.clone());
+                let got = self.infer_arg(&args[1], Some(&step), env, line)?;
+                self.store
+                    .expect_ty(&got, &step)
+                    .map_err(|m| self.err("JB2003", m, line))?;
+                Ok(Ty::list(self.freeze(&acc, line)?))
             }
             _ => Err(self.err("JB2005", format!("unknown method {name} on List"), line)),
         }
@@ -2388,6 +2506,9 @@ impl Cx {
         if self.used_entry {
             types.push(entry_schema());
         }
+        if self.used_indexed {
+            types.push(ty::indexed_schema());
+        }
         for name in &self.type_order.clone() {
             if let Some(nom) = self.noms.get(name) {
                 if matches!(name.as_str(), "Role" | "Axis" | "Row" | "Node") {
@@ -2404,6 +2525,9 @@ impl Cx {
         let fn_count = self.fns.len();
         for i in 0..fn_count {
             funcs.push(self.emit_fn(i)?);
+        }
+        for d in self.dispatches.clone() {
+            funcs.push(self.build_dispatch(&d)?);
         }
         Ok(Module {
             name: self.file.clone(),
@@ -2496,23 +2620,21 @@ impl Cx {
         self_v: Value,
         self_ty: &Ty,
         env: &mut VEnv,
-        current: &str,
+        _current: &str,
     ) -> Result<(), FrontError> {
+        if self.emit_protocol_binds(b, owner, self_v, self_ty, env, _current) {
+            return Ok(());
+        }
         let Ty::Named { args, .. } = self_ty else {
             return Ok(());
         };
-        let (params, fields, derived) = {
+        let (params, fields) = {
             let nom = self.noms.get(owner).unwrap();
             let fields = match &nom.def.body {
                 TypeBody::Record { fields } => fields.clone(),
                 _ => vec![],
             };
-            let derived = nom
-                .derived
-                .iter()
-                .map(|d| (d.name.clone(), d.ty.clone()))
-                .collect::<Vec<_>>();
-            (nom.def.params.clone(), fields, derived)
+            (nom.def.params.clone(), fields)
         };
         for (name, ty) in &fields {
             let ty = subst_params(ty, &params, args);
@@ -2523,15 +2645,8 @@ impl Cx {
             );
             env.insert(name, v, ty);
         }
-        for (name, ty) in &derived {
-            let fname = format!("{owner}.{name}");
-            if current == fname {
-                continue;
-            }
-            let ty = subst_params(ty, &params, args);
-            let v = b.emit(Op::Call { func: fname }, vec![self_v], ty.clone());
-            env.insert(name, v, ty);
-        }
+        // Derived siblings stay as calls at the read. Calling them all here
+        // makes area call name and name call area before either body runs.
         env.insert("self", self_v, self_ty.clone());
         Ok(())
     }
@@ -2547,6 +2662,21 @@ impl Cx {
             if fail.is_none() && from == &Ty::Nothing {
                 let _ = v;
                 return b.emit(Op::OrNothing, vec![], to.clone());
+            }
+        }
+        if to == &Ty::Text && show_as_text(from) {
+            return b.emit(Op::Show, vec![v], Ty::Text);
+        }
+        if let (Ty::Named { name: from_name, .. }, Ty::Named { name: to_name, .. }) = (from, to) {
+            if self.conforms_to(from_name, to_name) {
+                return b.emit(
+                    Op::EnumNew {
+                        ty: to_name.clone(),
+                        case: from_name.clone(),
+                    },
+                    vec![v],
+                    to.clone(),
+                );
             }
         }
         v
@@ -2815,6 +2945,10 @@ impl Cx {
             let v = b.emit(Op::Call { func: f.name }, vec![], f.ret.clone());
             return Ok(Flow::Value(v, f.ret));
         }
+        if let Some((recv, hit)) = self.unique_field_val(env, name) {
+            let (v, ty) = self.emit_field_hit(b, recv, hit);
+            return Ok(Flow::Value(v, ty));
+        }
         Err(self.err("JB2005", format!("unknown name {name}"), b.line))
     }
 
@@ -2830,9 +2964,10 @@ impl Cx {
         };
         let mut cur = b.emit(Op::ListEmpty, vec![], ty.clone());
         for item in n.list("items") {
-            let Flow::Value(v, _) = self.emit_expr(b, &item, env)? else {
+            let Flow::Value(v, vty) = self.emit_expr(b, &item, env)? else {
                 return Ok(Flow::Diverge);
             };
+            let v = self.coerce(b, v, &vty, elem);
             cur = b.emit(Op::ListPush, vec![cur, v], ty.clone());
         }
         let _ = elem;
@@ -2944,6 +3079,16 @@ impl Cx {
             ("mul", Ty::Float, Ty::Float) => (Op::FloatMul, Ty::Float),
             ("div", Ty::Float, Ty::Float) => (Op::FloatDiv, Ty::Float),
             ("mod", Ty::Float, Ty::Float) => (Op::FloatMod, Ty::Float),
+            ("add", Ty::Text, _) if show_as_text(&rt) => {
+                let shown = b.emit(Op::Show, vec![rv], Ty::Text);
+                let v = b.emit(Op::TextConcat, vec![lv, shown], Ty::Text);
+                return Ok(Flow::Value(v, Ty::Text));
+            }
+            ("add", _, Ty::Text) if show_as_text(&lt) => {
+                let shown = b.emit(Op::Show, vec![lv], Ty::Text);
+                let v = b.emit(Op::TextConcat, vec![shown, rv], Ty::Text);
+                return Ok(Flow::Value(v, Ty::Text));
+            }
             ("add", Ty::Text, Ty::Text) => (Op::TextConcat, Ty::Text),
             ("add", Ty::List(_), Ty::List(_)) => (Op::ListConcat, lt.clone()),
             ("eq", _, _) if self.comparable(&lt) && matches!(lt, Ty::Named { .. }) => {
@@ -3336,6 +3481,9 @@ impl Cx {
         let Flow::Value(sub, sty) = self.emit_expr(b, &subject_node, env)? else {
             return Ok(Flow::Diverge);
         };
+        if !is_value && self.open_maybe_shape(n, &sty) {
+            return self.emit_open_maybe(b, n, env, sub, &sty);
+        }
         let result_ty = if is_value {
             self.node_ty(n)
         } else {
@@ -3608,6 +3756,22 @@ impl Cx {
         let Flow::Value(recv, rty) = self.emit_expr(b, &obj, env)? else {
             return Ok(Flow::Diverge);
         };
+        if let Ty::Or { ok, fail: None } = &rty {
+            if name != "isNothing" && name != "description" {
+                return self.emit_maybe_member(b, recv, ok.as_ref().clone(), name, ty);
+            }
+        }
+        self.emit_loaded_member(b, recv, rty, name, ty)
+    }
+
+    fn emit_loaded_member(
+        &mut self,
+        b: &mut Builder,
+        recv: Value,
+        rty: Ty,
+        name: String,
+        ty: Ty,
+    ) -> Result<Flow, FrontError> {
         let op = match (&rty, name.as_str()) {
             (Ty::Text, "words") => Op::TextWords,
             (Ty::Text, "count") => {
@@ -3620,6 +3784,42 @@ impl Cx {
                         Ty::Int,
                     ),
                     Ty::Int,
+                ));
+            }
+            (Ty::Text, "trimmed") => {
+                return Ok(Flow::Value(
+                    b.emit(
+                        Op::Call {
+                            func: "Text.trimmed".into(),
+                        },
+                        vec![recv],
+                        Ty::Text,
+                    ),
+                    Ty::Text,
+                ));
+            }
+            (Ty::Text, "lines") => {
+                return Ok(Flow::Value(
+                    b.emit(
+                        Op::Call {
+                            func: "Text.lines".into(),
+                        },
+                        vec![recv],
+                        ty.clone(),
+                    ),
+                    ty,
+                ));
+            }
+            (Ty::List(_), "indexed") => {
+                return Ok(Flow::Value(
+                    b.emit(
+                        Op::Call {
+                            func: "List.indexed".into(),
+                        },
+                        vec![recv],
+                        ty.clone(),
+                    ),
+                    ty,
                 ));
             }
             (Ty::List(_), "count") => Op::ListLen,
@@ -3645,6 +3845,18 @@ impl Cx {
                             (is_field, is_derived)
                         })
                         .unwrap_or((false, false));
+                    if self.protocol_field(tyname, &name) {
+                        return Ok(Flow::Value(
+                            b.emit(
+                                Op::Call {
+                                    func: format!("{tyname}.{name}"),
+                                },
+                                vec![recv],
+                                ty.clone(),
+                            ),
+                            ty,
+                        ));
+                    }
                     if is_field {
                         return Ok(Flow::Value(
                             b.emit(Op::FieldGet { name: name.clone() }, vec![recv], ty.clone()),
@@ -3786,10 +3998,25 @@ impl Cx {
                 });
                 return Ok(Flow::Diverge);
             }
+            let sig = self.fn_sig(&name);
+            if sig.is_none() {
+                if let Some((proto, method)) = self.unique_proto_method(&name) {
+                    return self.emit_proto_call(b, &proto, &method, &args, env, &ty);
+                }
+            }
             let mut vals = Vec::new();
-            for a in &args {
-                let Flow::Value(v, _) = self.emit_arg(b, a, env)? else {
+            for (i, a) in args.iter().enumerate() {
+                let Flow::Value(v, vty) = self.emit_arg(b, a, env)? else {
                     return Ok(Flow::Diverge);
+                };
+                let v = if let Some((ps, _)) = &sig {
+                    if let Some(p) = ps.get(i) {
+                        self.coerce(b, v, &vty, p)
+                    } else {
+                        v
+                    }
+                } else {
+                    v
                 };
                 vals.push(v);
             }
@@ -4058,10 +4285,18 @@ fn is_or(ty: &Ty) -> bool {
     matches!(ty, Ty::Or { .. })
 }
 
+fn show_as_text(ty: &Ty) -> bool {
+    !matches!(
+        ty,
+        Ty::Text | Ty::Never | Ty::Nothing | Ty::Or { .. } | Ty::Func { .. } | Ty::Var(_)
+    )
+}
+
 fn builtin_fn_ty(name: &str) -> Option<Ty> {
     match name {
         "print" => Some(Ty::func(vec![Ty::Text], Ty::Nothing)),
         "panic" => Some(Ty::func(vec![Ty::Text], Ty::Never)),
+        "cryptoProve" => Some(Ty::func(vec![], Ty::Int)),
         _ => None,
     }
 }

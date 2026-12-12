@@ -13,6 +13,8 @@
 
 mod driver;
 mod emit;
+mod host;
 
 pub use driver::{build_source, host_target, run_program, Artifact, BuildOpts, Run};
 pub use emit::{emit_llvm, CodegenError, Target};
+pub use host::{host_c_header, host_dts};

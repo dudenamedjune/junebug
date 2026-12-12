@@ -6,6 +6,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Mutex;
 
 #[derive(Clone, Debug)]
 pub struct BuildOpts {
@@ -14,6 +15,9 @@ pub struct BuildOpts {
     pub debug: bool,
     /// Also copy the `.ll` text to this path.
     pub emit_ll: Option<PathBuf>,
+    /// Pass the crypto archive on the link line even when the IR does not
+    /// call it. The linker must leave the binary the same size.
+    pub link_unused_crypto: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -128,6 +132,9 @@ fn compile_ll(ll: &str, opts: &BuildOpts, out: &Path) -> Result<(), String> {
             .arg("-ffreestanding")
             .arg("-fno-builtin")
             .arg("-nostdlib")
+            .arg("-ffunction-sections")
+            .arg("-fdata-sections")
+            .arg("-Wl,--gc-sections")
             .arg(format!("-fuse-ld={}", wasm_ld()?.display()))
             .arg("-Wl,--no-entry")
             .arg("-Wl,--export-memory")
@@ -151,7 +158,16 @@ fn compile_ll(ll: &str, opts: &BuildOpts, out: &Path) -> Result<(), String> {
             cmd.arg("-DJB_LINK_EVENT");
         }
     }
+    let crypto = references_crypto(ll);
+    if crypto {
+        cmd.arg("-DJB_LINK_CRYPTO");
+        // ML-DSA-65 keygen and sign use more stack than the default wasm stack.
+        cmd.arg("-Wl,-z,stack-size=8388608");
+    }
     cmd.arg(rt_dir.join("rt.c"));
+    if crypto || opts.link_unused_crypto {
+        cmd.arg(crypto_archive(opts.target)?);
+    }
     if opts.debug {
         cmd.arg("-g");
     }
@@ -272,6 +288,60 @@ fn which(name: &str) -> Option<PathBuf> {
 }
 
 static SEQ: AtomicU64 = AtomicU64::new(0);
+static CRYPTO_BUILD: Mutex<()> = Mutex::new(());
+
+fn references_crypto(ll: &str) -> bool {
+    ll.contains("@jb_rt_crypto_prove") || ll.contains("@jb_crypto_")
+}
+
+fn rustc_target(target: Target) -> &'static str {
+    match target {
+        Target::X86_64PcLinuxGnu => "x86_64-unknown-linux-gnu",
+        Target::Wasm32Wasip1 => "wasm32-wasip1",
+        Target::Wasm32Unknown => "wasm32-unknown-unknown",
+    }
+}
+
+fn crypto_archive(target: Target) -> Result<PathBuf, String> {
+    let _guard = CRYPTO_BUILD.lock().unwrap_or_else(|err| err.into_inner());
+    let triple = rustc_target(target);
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR")).join("../Cargo.toml");
+    let target_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../rt-crypto/target");
+    let archive = target_dir
+        .join(triple)
+        .join("release")
+        .join("libjb_rt_crypto.a");
+    let mut cmd = Command::new("cargo");
+    cmd.current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join(".."))
+        .arg("rustc")
+        .arg("--release")
+        .arg("-p")
+        .arg("jb-rt-crypto")
+        .arg("--target")
+        .arg(triple)
+        .arg("--manifest-path")
+        .arg(&manifest)
+        .env("CARGO_TARGET_DIR", &target_dir)
+        .env("RUSTFLAGS", "-C panic=abort")
+        .arg("--")
+        .arg("-C")
+        .arg("panic=abort");
+    let output = cmd
+        .output()
+        .map_err(|e| format!("cargo rustc jb-rt-crypto: {e}"))?;
+    if !output.status.success() {
+        return Err(format!(
+            "jb-rt-crypto build failed ({})\n{}",
+            output.status,
+            String::from_utf8_lossy(&output.stderr)
+        ));
+    }
+    if archive.is_file() {
+        Ok(archive)
+    } else {
+        Err(format!("missing crypto archive {}", archive.display()))
+    }
+}
 
 #[cfg(test)]
 mod paint_link {
@@ -307,6 +377,7 @@ entry:
                 opt: 0,
                 debug: false,
                 emit_ll: None,
+                link_unused_crypto: false,
             },
             &out,
         )

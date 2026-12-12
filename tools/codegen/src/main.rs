@@ -58,6 +58,7 @@ fn run(args: Vec<String>) -> Result<(), String> {
         opt: opt.unwrap_or(0),
         debug,
         emit_ll,
+        link_unused_crypto: false,
     };
     let artifact = build_source(&file, &opts, &out)?;
     eprintln!(

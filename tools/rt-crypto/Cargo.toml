@@ -1,0 +1,21 @@
+[package]
+name = "jb-rt-crypto"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Post-quantum runtime linked by jb-codegen only when the IR calls crypto."
+
+[lib]
+crate-type = ["staticlib"]
+path = "src/lib.rs"
+
+[dependencies]
+ml-dsa = { version = "0.1.3", default-features = false, features = ["alloc"] }
+chacha20poly1305 = { version = "0.10.1", default-features = false, features = ["alloc"] }
+getrandom = "0.2"
+zeroize = { version = "1.8", default-features = false, features = ["alloc"] }
+
+# The browser module imports `jb_random`. The custom feature is enabled only
+# for that target, so native and WASI keep the operating-system source.
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
+getrandom = { version = "0.2", features = ["custom"] }

@@ -401,3 +401,204 @@ void jb_rt_event(jb_val *text) {
   jb_event((const uint8_t *)(t->bytes ? t->bytes : ""), n);
 }
 #endif
+
+static int jb_is_ws(char c) {
+  return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f';
+}
+
+void jb_rt_text_trimmed(jb_val *out, jb_val *text) {
+  jb_text *t = text_ptr(*text);
+  const char *s = t->bytes ? t->bytes : "";
+  int64_t a = 0;
+  int64_t b = t->len;
+  while (a < b && jb_is_ws(s[a])) {
+    a++;
+  }
+  while (b > a && jb_is_ws(s[b - 1])) {
+    b--;
+  }
+  *out = text_val(text_new(s + a, b - a));
+}
+
+void jb_rt_text_lines(jb_val *out, jb_val *text) {
+  jb_text *t = text_ptr(*text);
+  const char *s = t->bytes ? t->bytes : "";
+  jb_seq *xs = seq_new();
+  int64_t start = 0;
+  int64_t i = 0;
+  while (i < t->len) {
+    if (s[i] == '\n') {
+      int64_t end = i;
+      if (end > start && s[end - 1] == '\r') {
+        end--;
+      }
+      seq_push(xs, text_val(text_new(s + start, end - start)));
+      i++;
+      start = i;
+    } else {
+      i++;
+    }
+  }
+  if (start < t->len || t->len == 0 || (t->len > 0 && s[t->len - 1] == '\n')) {
+    int64_t end = t->len;
+    if (end > start && s[end - 1] == '\r') {
+      end--;
+    }
+    seq_push(xs, text_val(text_new(s + start, end - start)));
+  }
+  *out = ptr_val(JB_LIST, xs);
+}
+
+void jb_rt_list_indexed(jb_val *out, jb_val *list) {
+  jb_seq *xs = seq_ptr(*list, JB_LIST, "list");
+  jb_seq *dst = seq_new();
+  for (int64_t i = 0; i < xs->len; i++) {
+    jb_val fields[2];
+    fields[0] = tagged(JB_INT, i);
+    fields[1] = xs->data[i];
+    jb_val rec;
+    jb_rt_record_new(&rec, 2, fields);
+    seq_push(dst, rec);
+  }
+  *out = ptr_val(JB_LIST, dst);
+}
+
+void jb_rt_list_trymap(jb_val *out, jb_val *list, jb_val *func) {
+  jb_val lv = *list;
+  jb_fn f = fn_ptr(*func);
+  jb_seq *xs = seq_ptr(lv, JB_LIST, "list");
+  jb_seq *dst = seq_new();
+  for (int64_t i = 0; i < xs->len; i++) {
+    jb_val arg = xs->data[i];
+    jb_val item;
+    f(&item, &arg, 1);
+    jb_or *o = or_ptr(item);
+    if (o->kind != 1) {
+      *out = item;
+      return;
+    }
+    seq_push(dst, o->payload);
+  }
+  *out = or_new(1, ptr_val(JB_LIST, dst));
+}
+
+void jb_rt_list_scan(jb_val *out, jb_val *list, jb_val *start, jb_val *func) {
+  jb_val lv = *list;
+  jb_fn f = fn_ptr(*func);
+  jb_seq *xs = seq_ptr(lv, JB_LIST, "list");
+  jb_seq *dst = seq_new();
+  jb_val acc = *start;
+  seq_push(dst, acc);
+  for (int64_t i = 0; i < xs->len; i++) {
+    jb_val args[2];
+    args[0] = acc;
+    args[1] = xs->data[i];
+    f(&acc, args, 2);
+    seq_push(dst, acc);
+  }
+  *out = ptr_val(JB_LIST, dst);
+}
+
+static void jb_put_u64(char *buf, int *n, uint64_t v) {
+  char tmp[24];
+  int i = 0;
+  if (v == 0) {
+    buf[(*n)++] = '0';
+    return;
+  }
+  while (v > 0 && i < 24) {
+    tmp[i++] = (char)('0' + (v % 10));
+    v /= 10;
+  }
+  while (i > 0) {
+    buf[(*n)++] = tmp[--i];
+  }
+}
+
+void jb_rt_float_fixed(jb_val *out, jb_val *v, jb_val *digits) {
+  if (digits->tag != JB_INT || digits->payload < 0 || digits->payload > 12) {
+    write_panic(5000, "", 0, 0, "fixed digits", 12);
+  }
+  int d = (int)digits->payload;
+  uint64_t bits = (uint64_t)v->payload;
+  if (jb_nan_bits(bits)) {
+    *out = text_val(text_new("nan", 3));
+    return;
+  }
+  if (jb_inf_bits(bits)) {
+    if (bits >> 63) {
+      *out = text_val(text_new("-inf", 4));
+    } else {
+      *out = text_val(text_new("inf", 3));
+    }
+    return;
+  }
+  double x = bits_to_f64(v->payload);
+  int neg = (bits >> 63) != 0;
+  double ax = x < 0 ? -x : x;
+  double scale = 1.0;
+  for (int i = 0; i < d; i++) {
+    scale *= 10.0;
+  }
+  double scaled = jb_floor_d(ax * scale + 0.5);
+  double ip = d == 0 ? scaled : jb_floor_d(scaled / scale);
+  double frac = scaled - ip * scale;
+  if (ip >= 1e18 || frac < 0 || frac >= 1e18) {
+    write_panic(5000, "", 0, 0, "fixed overflow", 14);
+  }
+  char buf[64];
+  int n = 0;
+  if (neg && (ax != 0.0 || (bits >> 63))) {
+    buf[n++] = '-';
+  }
+  jb_put_u64(buf, &n, (uint64_t)ip);
+  if (d > 0) {
+    buf[n++] = '.';
+    uint64_t f = (uint64_t)frac;
+    char fracbuf[16];
+    int fn = 0;
+    jb_put_u64(fracbuf, &fn, f);
+    for (int i = 0; i < d - fn; i++) {
+      buf[n++] = '0';
+    }
+    for (int i = 0; i < fn; i++) {
+      buf[n++] = fracbuf[i];
+    }
+  }
+  *out = text_val(text_new(buf, n));
+}
+
+#ifdef JB_LINK_CRYPTO
+extern int32_t jb_crypto_prove(void);
+void jb_rt_crypto_prove(jb_val *out) {
+  *out = tagged(JB_INT, (int64_t)jb_crypto_prove());
+}
+#endif
+
+#ifdef JB_FREESTANDING
+/* Checked Int multiplication lowers to a 128-bit product. The freestanding
+   link has no compiler runtime, so this is that product, in 64-bit pieces. */
+static uint64_t jb_mul_hi64(uint64_t a, uint64_t b) {
+  uint64_t a0 = (uint32_t)a;
+  uint64_t a1 = a >> 32;
+  uint64_t b0 = (uint32_t)b;
+  uint64_t b1 = b >> 32;
+  uint64_t p0 = a0 * b0;
+  uint64_t p1 = a0 * b1;
+  uint64_t p2 = a1 * b0;
+  uint64_t p3 = a1 * b1;
+  uint64_t mid = (p0 >> 32) + (uint32_t)p1 + (uint32_t)p2;
+  return p3 + (p1 >> 32) + (p2 >> 32) + (mid >> 32);
+}
+
+__int128 __multi3(__int128 a, __int128 b) {
+  uint64_t a0 = (uint64_t)a;
+  uint64_t b0 = (uint64_t)b;
+  int64_t a1 = (int64_t)(a >> 64);
+  int64_t b1 = (int64_t)(b >> 64);
+  uint64_t lo = a0 * b0;
+  uint64_t hi = jb_mul_hi64(a0, b0) + (uint64_t)((int64_t)a1 * (int64_t)b0) +
+                (uint64_t)((int64_t)a0 * (int64_t)b1);
+  return ((__int128)(int64_t)hi << 64) | (__int128)lo;
+}
+#endif
