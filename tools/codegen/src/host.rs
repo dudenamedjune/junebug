@@ -372,6 +372,24 @@ pub fn host_swift() -> String {
         push_swift_cdecl(&mut out, func);
     }
     for func in exports() {
+        if func.name == "jb_event" {
+            // Optional export. A strong @_silgen_name reference is an undefined
+            // symbol, so a module that does not lower an event fails to link.
+            // Weak linkage resolves to the module's jb_event when it exists and
+            // to a null address when it does not. Darwin C symbols carry a
+            // leading underscore; ELF symbols do not. The thin-function cast is
+            // the symbol address. A C convention cast of the Swift declaration
+            // would be a thunk, which stays non-null even when jb_event is absent.
+            push_swift_weak_symbol(&mut out, func);
+            out.push('\n');
+            out.push_str("private typealias JunebugEventC = @convention(c) (UnsafePointer<UInt8>?, Int32) -> Void\n");
+            out.push_str("private typealias JunebugEventThin = @convention(thin) (UnsafePointer<UInt8>?, Int32) -> Void\n\n");
+            out.push_str("@_optimize(none)\n");
+            out.push_str("private func c_jb_event_address() -> UInt {\n");
+            out.push_str("    unsafeBitCast(c_jb_event as JunebugEventThin, to: UInt.self)\n");
+            out.push_str("}\n");
+            continue;
+        }
         out.push_str("@_silgen_name(\"");
         out.push_str(func.name);
         out.push_str("\")\n");
@@ -388,9 +406,12 @@ pub fn host_swift() -> String {
     out.push_str("        JunebugBytes.string(c_jb_fail_ptr(), c_jb_fail_len())\n");
     out.push_str("    }\n");
     out.push_str("    public static func send(_ data: Data) {\n");
+    out.push_str("        let addr = c_jb_event_address()\n");
+    out.push_str("        if addr == 0 { return }\n");
+    out.push_str("        let event = unsafeBitCast(addr, to: JunebugEventC.self)\n");
     out.push_str("        data.withUnsafeBytes { raw in\n");
     out.push_str("            let ptr = raw.bindMemory(to: UInt8.self).baseAddress\n");
-    out.push_str("            c_jb_event(ptr, Int32(raw.count))\n");
+    out.push_str("            event(ptr, Int32(raw.count))\n");
     out.push_str("        }\n");
     out.push_str("    }\n");
     out.push_str("}\n\n");
@@ -492,9 +513,18 @@ pub fn host_kotlin() -> String {
                 out.push_str("(copy(bytes, len).asJunebugText())\n");
             }
             Kind::Fill => {
-                out.push_str("        return bound().");
+                // The host fills a buffer of exactly `len` bytes. Copy those
+                // bytes into the caller's array on success. A nonzero status
+                // leaves the caller unchanged.
+                out.push_str("        val dest = if (len > 0) ByteArray(len) else ByteArray(0)\n");
+                out.push_str("        val status = bound().");
                 out.push_str(func.name);
-                out.push_str("(copy(bytes, len))\n");
+                out.push_str("(dest)\n");
+                out.push_str("        if (status == 0 && len > 0 && bytes.isNotEmpty()) {\n");
+                out.push_str("            val n = if (len < bytes.size) len else bytes.size\n");
+                out.push_str("            dest.copyInto(bytes, endIndex = n)\n");
+                out.push_str("        }\n");
+                out.push_str("        return status\n");
             }
             Kind::Bytes => {
                 out.push_str("        bound().");
@@ -709,6 +739,19 @@ fn push_py_define(out: &mut String, func: &Func) {
     out.push_str("    ),\n");
     out.push_str(indent);
     out.push_str(")\n");
+}
+
+fn push_swift_weak_symbol(out: &mut String, func: &Func) {
+    out.push_str("#if canImport(Darwin)\n");
+    out.push_str(&format!("@_silgen_name(\"_{}\")\n", func.name));
+    out.push_str("#else\n");
+    out.push_str(&format!("@_silgen_name(\"{}\")\n", func.name));
+    out.push_str("#endif\n");
+    out.push_str("@_weakLinked\n");
+    out.push_str("private func c_");
+    out.push_str(func.name);
+    out.push_str(&swift_c_signature(func));
+    out.push('\n');
 }
 
 fn push_swift_cdecl(out: &mut String, func: &Func) {
