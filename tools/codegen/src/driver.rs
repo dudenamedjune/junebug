@@ -1,6 +1,6 @@
 //! Invoke clang on the emitted LLVM IR and the C runtime.
 
-use crate::emit::{emit_llvm, Target};
+use crate::emit::{emit_llvm_with, EmitOpts, Target};
 use jb_ir::compile;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -56,7 +56,19 @@ pub fn build_source(file: &Path, opts: &BuildOpts, out: &Path) -> Result<Artifac
     let src = fs::read_to_string(file).map_err(|e| format!("read {}: {e}", file.display()))?;
     let file_name = file.display().to_string();
     let compiled = compile(&src, &file_name).map_err(|e| e.to_string())?;
-    let ll = emit_llvm(&compiled.module, opts.target).map_err(|e| e.to_string())?;
+    let mut module = compiled.module;
+    if opts.debug {
+        crate::source_lines::apply(&mut module, &src);
+    }
+    let ll = emit_llvm_with(
+        &module,
+        EmitOpts {
+            target: opts.target,
+            debug: opts.debug,
+            optimized: opts.opt != 0,
+        },
+    )
+    .map_err(|e| e.to_string())?;
     if let Some(path) = &opts.emit_ll {
         if let Some(parent) = path.parent() {
             if !parent.as_os_str().is_empty() {
@@ -66,6 +78,9 @@ pub fn build_source(file: &Path, opts: &BuildOpts, out: &Path) -> Result<Artifac
         fs::write(path, &ll).map_err(|e| format!("write {}: {e}", path.display()))?;
     }
     compile_ll(&ll, opts, out)?;
+    if opts.debug && matches!(opts.target, Target::Wasm32Wasip1 | Target::Wasm32Unknown) {
+        crate::wasm_map::attach(out, &module, &src)?;
+    }
     let bytes = fs::metadata(out).map_err(|e| e.to_string())?.len();
     Ok(Artifact {
         triple: opts.target.triple().to_string(),
@@ -151,6 +166,9 @@ fn compile_ll(ll: &str, opts: &BuildOpts, out: &Path) -> Result<(), String> {
         }
     } else {
         cmd.arg(rt_dir.join("entry.c"));
+        if opts.target == Target::Wasm32Wasip1 {
+            cmd.arg(rt_dir.join("wasi_tls.c"));
+        }
         if ll.contains("@jb_rt_paint") {
             cmd.arg("-DJB_LINK_PAINT");
         }
@@ -169,6 +187,7 @@ fn compile_ll(ll: &str, opts: &BuildOpts, out: &Path) -> Result<(), String> {
         cmd.arg(crypto_archive(opts.target)?);
     }
     if opts.debug {
+        // Keeps the DICompileUnit / DILocation metadata emitted for .jb lines.
         cmd.arg("-g");
     }
     if opts.target == Target::X86_64PcLinuxGnu {
@@ -250,7 +269,8 @@ fn wasm_ld() -> Result<PathBuf, String> {
     if bundled.is_file() {
         return Ok(bundled);
     }
-    which("wasm-ld").ok_or_else(|| "wasm-ld was not found (JB_WASM_LD, /opt/wasi-sdk, or PATH)".into())
+    which("wasm-ld")
+        .ok_or_else(|| "wasm-ld was not found (JB_WASM_LD, /opt/wasi-sdk, or PATH)".into())
 }
 
 fn node() -> Result<PathBuf, String> {

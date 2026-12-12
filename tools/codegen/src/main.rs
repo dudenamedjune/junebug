@@ -35,7 +35,8 @@ fn run(args: Vec<String>) -> Result<(), String> {
             "--emit-ll" => emit_ll = Some(PathBuf::from(need(&mut it, "--emit-ll")?)),
             "--help" | "-h" => {
                 println!(
-                    "jb-codegen --target native|wasm32-wasip1|wasm32-unknown-unknown --opt 0|2 [--debug] [-o out] [--emit-ll file.ll] file.jb"
+                    "jb-codegen --target native|wasm32-wasip1|wasm32-unknown-unknown --opt 0|2 [--debug] [-o out] [--emit-ll file.ll] file.jb\n\
+--debug  emit DWARF line info for .jb sources; wasm also writes a name section and <out>.wasm.map"
                 );
                 return Ok(());
             }
