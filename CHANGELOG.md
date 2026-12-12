@@ -1,6 +1,21 @@
 # changelog
 
-0.1.2 was approved on 2026-12-09 (SPEC §16.1). 0.2.0 folds JCP-0001 through JCP-0004. further changes go through numbered JCP proposals only.
+0.1.2 was approved on 2026-12-09 (SPEC §16.1). 0.3.0 folds JCP-0005 through JCP-0010. further changes go through numbered JCP proposals only.
+
+## 0.3.0, 2026-12-12: JCP-0005 through JCP-0010 folded in
+
+june's locked word calls and category 3 defaults, recorded in `changes/JCP-0010.md` and `changes/JCP-0009.md`.
+
+- controlled English is the source language for a new file. the first word picks one of 21 sentence patterns. a period ends a leaf sentence. a colon opens a block. `a whole number` is `Int`. `Say` prints. `followed by` joins text.
+- a sentence lowers to the 0.2.0 tree. a file whose first code word is lowercase still parses. examples 01 through 06 use the new sentences. examples 07 through 10 stay as they were.
+- a misspelled sentence gets one deterministic hint. the hint is a closed synonym table, then Levenshtein distance at most 2. a name uses distance at most 1. no model is called.
+- the parser emits four highlight classes: `stem`, `value`, `action`, `unrecognized`.
+- `Int.min` is the minimum `Int`. an integer token that does not fit is JB0004. unary minus of `9223372036854775808` fixes to `Int.min`.
+- float `.description` is `inf`, `-inf`, `nan`, `-0.0`, `0.0`, or the shortest decimal with a point. bool `.description` is `true` or `false`.
+- a panic is one json object on stderr and exit 70.
+- the adapter boundary is `jb_paint` and `jb_event`.
+- secret defaults are `ML-KEM-768` and `ML-DSA-65`. the cipher is `XChaCha20-Poly1305`. `SigningKey`, `DecapsulationKey`, and `SecretBytes` have no text conversion. `Say the release key.` is JB2021. a quoted secret literal is JB4101. a vault load is a branded host handle.
+- `jb-rt-crypto` is specified and not linked. hello and words do not link it.
 
 ## 0.2.0, 2026-12-11: JCP-0001 through JCP-0004 folded in
 

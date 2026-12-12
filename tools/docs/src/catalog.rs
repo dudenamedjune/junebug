@@ -121,6 +121,11 @@ pub fn task_error(code: &str) -> Option<Task> {
             src: src("to main\n  let let be 1\n"),
             spec_code: "JB0003".into(),
         },
+        "JB0004" => Task::Diag {
+            src: src("to main\n  print(9223372036854775808)\n"),
+            code: code.into(),
+            via: Via::Parse,
+        },
         "JB1001" => Task::Diag {
             src: src("to f(n: Int) gives Int\n  n is 1 is 2\n"),
             code: code.into(),
@@ -236,6 +241,11 @@ pub fn task_error(code: &str) -> Option<Task> {
             code: code.into(),
             via: Via::Types,
         },
+        "JB2021" => Task::Diag {
+            src: src("Say the release key.\n"),
+            code: code.into(),
+            via: Via::Parse,
+        },
         "JB3001" => Task::Diag {
             src: src(
                 "to classify(size: Int) gives Text\n  if size > 0\n    if size > 100\n      \"big\"\n    else\n      \"small\"\n  else\n    \"not positive\"\n",
@@ -255,9 +265,14 @@ pub fn task_error(code: &str) -> Option<Task> {
             code: code.into(),
         },
         "JB3103" => Task::Query("let:made-up-fact".into()),
-        "JB4001" | "JB4002" | "JB4005" => Task::Absent {
+        "JB4001" | "JB4002" | "JB4005" | "JB4006" => Task::Absent {
             src: src(plain),
             code: code.into(),
+        },
+        "JB4101" => Task::Diag {
+            src: src("Say \"sk-live-4eC39HqLyjWDarjtT1zdp7dc\".\n"),
+            code: code.into(),
+            via: Via::Parse,
         },
         "JB4003" => Task::Absent {
             src: src("use missing\n"),

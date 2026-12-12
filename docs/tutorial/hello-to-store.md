@@ -110,42 +110,50 @@ The conformance suite prints that file with its TypeScript twin.
 The output below matches the expected file.
 
 ```junebug witness examples/02-config/main.jb examples/02-config/expected.txt
--- parse "key = value" lines; every failure is a value, never an exception
-type ConfigError is one of
-  badLine(line: Int, content: Text)
-  badNumber(line: Int, content: Text)
+-- parse "key = value" lines. every failure is a value.
+A config error is one of these.
+It can be a bad line, with the line as a whole number and the content as text.
+It can be a bad number, with the line as a whole number and the content as text.
 
-type Entry has
-  key: Text
-  value: Int
+An entry has a key as text and a value as a whole number.
 
-to describe(error: ConfigError) gives Text
-  match error
-    badLine(line, content) => "line {line}: expected key = value, got \"{content}\""
-    badNumber(line, content) => "line {line}: not a number: \"{content}\""
+To describe, given the error as a config error, answer with text:
+  Look at the error.
+  When it is a bad line, answer "line ", followed by the line, followed by ": expected key = value, got ", followed by the content, followed by ".".
+  When it is a bad number, answer "line ", followed by the line, followed by ": not a number: ", followed by the content, followed by ".".
 
-to isContent(line: Text) gives Bool
-  not line.trimmed.isEmpty and not line.trimmed.startsWith("#")
+To wanted, given the line as text, answer with yes or no:
+  If the trimmed line is empty, answer no.
+  If the trimmed line starts with "#", answer no.
+  Answer yes.
 
-to parseLine(number: Int, content: Text) gives Entry or ConfigError
-  let parts be content.split("=")
-  guard parts.count is 2 else fail ConfigError.badLine(line: number, content: content)
-  let raw be parts[1].trimmed
-  let value be Int.parse(raw) or else fail ConfigError.badNumber(line: number, content: raw)
-  Entry(key: parts[0].trimmed, value: value)
+To parse, given the number as a whole number and the content as text, answer with an entry or a config error:
+  Remember the parts as the content split on "=".
+  If the count of the parts is not 2, stop, because a bad line with the line as the number and the content as the content.
+  Remember the raw as the trimmed item 1 of the parts.
+  Remember the reading as the whole number in the raw.
+  Look at the reading.
+  When it is nothing, stop, because a bad number with the line as the number and the content as the raw.
+  Answer an entry with the key as the trimmed item 0 of the parts and the value as the reading.
 
-to parseConfig(source: Text) gives List of Entry or ConfigError
-  source.lines.indexed
-    .filter(row => isContent(row.value))
-    .tryMap(row => parseLine(row.index + 1, row.value.trimmed))
+To read, given the source as text, answer with a list of an entry or a config error:
+  From the lines of the source:
+    Number each line.
+    Keep each line where wanted of the line.
+    Try parse, given the number as the index plus 1 and the content as the trimmed line.
+    Call the result entries.
+  Answer the entries.
 
-to main
-  let good be "# limits\nwidth = 80\nheight = 24"
-  let bad be "width = 80\ndepth = deep"
-  for each source in [good, bad]
-    match parseConfig(source)
-      ok(entries) => print(entries.map(entry => "{entry.key} -> {entry.value}").join(", "))
-      failed(error) => print("error: {describe(error)}")
+Remember the good as "# limits", followed by a new line, followed by "width = 80", followed by a new line, followed by "height = 24".
+Remember the bad as "width = 80", followed by a new line, followed by "depth = deep".
+For each source in the list of the good and the bad:
+  Look at the result of read applied to the source.
+  When it works:
+    From it:
+      Write each entry as the key, followed by " -> ", followed by the value.
+      Call the result shown.
+    Say the shown joined with ", ".
+  When it fails, say "error: ", followed by the result of describe applied to it.
 ```
 
 ```output

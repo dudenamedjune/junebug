@@ -53,6 +53,7 @@ This frontend does not report them for the sample program.
 - JB4003
 - JB4004
 - JB4005
+- JB4006
 - JB5000
 - JB5002
 
