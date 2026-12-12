@@ -5,6 +5,7 @@ import { spawnSync } from "node:child_process";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
+import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import {
   JS_GZIP_LIMIT,
@@ -16,13 +17,22 @@ import {
 
 const scriptPath = fileURLToPath(new URL("./check-budgets.mjs", import.meta.url));
 const wasmBytes = Buffer.from([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00]);
+const wasmGzip = gzipSync(wasmBytes).length;
 
-function metrics(modules) {
-  return JSON.stringify({ modules });
+function metrics(demos, abi = { major: 1, minor: 0 }) {
+  return JSON.stringify({ abi, demos });
 }
 
 function passingModules() {
-  return [{ file: "hello.wasm", bytes: wasmBytes.length, abi: { major: 1, minor: 0 } }];
+  return [
+    {
+      id: "01-hello",
+      source: "examples/01-hello/main.jb",
+      wasmPath: "wasm/hello.wasm",
+      rawBytes: wasmBytes.length,
+      gzipBytes: wasmGzip,
+    },
+  ];
 }
 
 function passingFiles() {
@@ -80,7 +90,7 @@ test("a matching build passes and prints a markdown table plus json", () => {
   assert.equal(report.modules[0].abiMinor, 0);
   const text = renderReport(report);
   assert.match(text, /\| Asset \| Raw bytes \| Gzip bytes \| Gzip limit \| Status \|/);
-  assert.match(text, /\| Module \| Declared bytes \| public\/wasm \| dist\/wasm \| ABI \| Status \|/);
+  assert.match(text, /\| Module \| Declared bytes \| public\/wasm \| dist\/wasm \| Gzip \| ABI \| Status \|/);
   assert.match(text, /1\.0 \| pass/);
   const parsed = lastJson(text);
   assert.equal(parsed.ok, true);
@@ -148,7 +158,7 @@ test("a missing dist wasm file fails", () => {
 });
 
 test("a declared byte size that does not match the file fails", () => {
-  const modules = [{ file: "hello.wasm", bytes: wasmBytes.length + 4, abi: { major: 1, minor: 0 } }];
+  const modules = passingModules().map((demo) => ({ ...demo, rawBytes: demo.rawBytes + 4 }));
   const files = { ...passingFiles(), "src/generated/wasm-metrics.json": metrics(modules) };
   const report = reportFor(files);
   assert.deepEqual(report.modules[0].failed, ["public", "dist"]);
@@ -156,16 +166,14 @@ test("a declared byte size that does not match the file fails", () => {
 });
 
 test("abi major other than 1 fails", () => {
-  const modules = [{ file: "hello.wasm", bytes: wasmBytes.length, abi: { major: 2, minor: 0 } }];
-  const files = { ...passingFiles(), "src/generated/wasm-metrics.json": metrics(modules) };
+  const files = { ...passingFiles(), "src/generated/wasm-metrics.json": metrics(passingModules(), { major: 2, minor: 0 }) };
   const report = reportFor(files);
   assert.deepEqual(report.modules[0].failed, ["abi"]);
   assert.equal(report.ok, false);
 });
 
 test("abi minor other than 0 fails", () => {
-  const modules = [{ file: "hello.wasm", bytes: wasmBytes.length, abi: { major: 1, minor: 1 } }];
-  const files = { ...passingFiles(), "src/generated/wasm-metrics.json": metrics(modules) };
+  const files = { ...passingFiles(), "src/generated/wasm-metrics.json": metrics(passingModules(), { major: 1, minor: 1 }) };
   const report = reportFor(files);
   assert.deepEqual(report.modules[0].failed, ["abi"]);
   assert.equal(report.ok, false);

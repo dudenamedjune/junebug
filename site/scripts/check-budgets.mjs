@@ -59,38 +59,47 @@ function chunkReport(distDir, src) {
 function readMetrics(path) {
   const text = readText(path);
   if (text === null) {
-    return { modules: [], ok: false, detail: "missing metrics" };
+    return { demos: [], abi: null, ok: false, detail: "missing metrics" };
   }
   try {
     const parsed = JSON.parse(text);
-    if (!Array.isArray(parsed.modules)) {
-      return { modules: [], ok: false, detail: "metrics.modules is not a list" };
+    if (!Array.isArray(parsed.demos)) {
+      return { demos: [], abi: parsed.abi ?? null, ok: false, detail: "metrics.demos is not a list" };
     }
-    return { modules: parsed.modules, ok: true, detail: "ok" };
+    return { demos: parsed.demos, abi: parsed.abi ?? null, ok: true, detail: "ok" };
   } catch (error) {
     const message = error instanceof Error ? error.message : "invalid metrics json";
-    return { modules: [], ok: false, detail: message };
+    return { demos: [], abi: null, ok: false, detail: message };
   }
 }
 
-function moduleReport(module, publicWasmDir, distWasmDir) {
-  const publicBytes = readBytes(join(publicWasmDir, module.file ?? ""));
-  const distBytes = readBytes(join(distWasmDir, module.file ?? ""));
+function wasmFile(wasmPath) {
+  return String(wasmPath ?? "").split("/").at(-1) ?? "";
+}
+
+function moduleReport(demo, publicWasmDir, distWasmDir, abi) {
+  const file = wasmFile(demo.wasmPath);
+  const publicBytes = readBytes(join(publicWasmDir, file));
+  const distBytes = readBytes(join(distWasmDir, file));
   const publicSize = publicBytes ? publicBytes.length : null;
   const distSize = distBytes ? distBytes.length : null;
-  const abiMajor = module.abi?.major;
-  const abiMinor = module.abi?.minor;
+  const gzipSize = publicBytes ? gzipSync(publicBytes).length : null;
+  const abiMajor = abi?.major;
+  const abiMinor = abi?.minor;
   const checks = [
     { name: "abi", pass: abiMajor === 1 && abiMinor === 0 },
-    { name: "public", pass: publicSize === module.bytes },
-    { name: "dist", pass: distSize === module.bytes },
+    { name: "public", pass: publicSize === demo.rawBytes },
+    { name: "dist", pass: distSize === demo.rawBytes },
+    { name: "gzip", pass: gzipSize === demo.gzipBytes },
   ];
   const failed = checks.filter((check) => !check.pass).map((check) => check.name);
   return {
-    file: module.file,
-    bytes: module.bytes,
+    file,
+    bytes: demo.rawBytes,
+    gzipBytes: demo.gzipBytes,
     publicBytes: publicSize,
     distBytes: distSize,
+    measuredGzip: gzipSize,
     abiMajor,
     abiMinor,
     ok: failed.length === 0,
@@ -107,7 +116,7 @@ export function evaluateBudgets(paths) {
   const html = readText(indexPath);
   const chunks = html === null ? [] : scriptSources(html).map((src) => chunkReport(paths.distDir, src));
   const metrics = readMetrics(paths.metricsPath);
-  const modules = metrics.modules.map((module) => moduleReport(module, paths.publicWasmDir, paths.distWasmDir));
+  const modules = metrics.demos.map((demo) => moduleReport(demo, paths.publicWasmDir, paths.distWasmDir, metrics.abi));
   const jsGzipTotal = chunks.reduce((sum, chunk) => sum + chunk.gzipBytes, 0);
   const chunksOk = chunks.every((chunk) => chunk.ok);
   const modulesOk = modules.every((module) => module.ok);
@@ -147,6 +156,7 @@ export function renderReport(report) {
     String(module.bytes),
     String(module.publicBytes),
     String(module.distBytes),
+    String(module.measuredGzip),
     `${module.abiMajor}.${module.abiMinor}`,
     module.ok ? "pass" : "fail",
   ]);
@@ -157,7 +167,7 @@ export function renderReport(report) {
     "",
     markdownTable(["Asset", "Raw bytes", "Gzip bytes", "Gzip limit", "Status"], jsRows),
     "",
-    markdownTable(["Module", "Declared bytes", "public/wasm", "dist/wasm", "ABI", "Status"], wasmRows),
+    markdownTable(["Module", "Declared bytes", "public/wasm", "dist/wasm", "Gzip", "ABI", "Status"], wasmRows),
     "",
     "---",
     JSON.stringify(report),
