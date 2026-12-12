@@ -1,0 +1,19 @@
+version = 1
+
+[[package]]
+name = "app"
+version = "0.1.0"
+source = "path:."
+dependencies = ["mathkit"]
+capabilities = ["stdout"]
+blake3 = "db0fd6fda7fb1deb3de8795b53c296e2569fd5060886450a82d8811170a174e1"
+sha3-256 = "999a4cdb59023cc85ecdc373a461f97dc690fa2f6e46d8f5e8171a5bec6f643b"
+
+[[package]]
+name = "mathkit"
+version = "0.1.5"
+source = "path:../mathkit"
+dependencies = []
+capabilities = []
+blake3 = "446b7c43e46c3594ff62aa892206b18067a8b4899d07eb4246245259cc586ba6"
+sha3-256 = "f1e78ff56a43fae416699f4138c2df3f6d86b8391193b0f543af65cbb7ce7fd1"

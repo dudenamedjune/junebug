@@ -2,7 +2,7 @@
   "items": [
     {
       "k": "comment",
-      "text": "count words with a pipeline: no loops that accumulate, no mutation"
+      "text": "count the words. the table is built by the pipeline, not by a changing total."
     },
     {
       "body": [

@@ -11,9 +11,13 @@ FORMS = ["junebug", "ts"]
 PARTICIPANTS = 36
 SEED = 20261209
 
-# 6 short items written for the study + 6 worked programs from SPEC §15
+# 6 short items written for the study + 6 worked programs from SPEC §15.
+# examples 02 through 06 are controlled English as of SPEC v0.3.0. the study
+# items stay the v0.2 programs the participants read, so those five are not
+# copied from examples/. 08-modules is still the legacy text.
 EXAMPLES = {"p2-config": "02-config", "p3-shapes": "03-shapes", "p4-eval": "04-eval",
             "p5-counter": "05-counter", "p6-words": "06-words", "p8-modules": "08-modules"}
+FROZEN = {"p2-config", "p3-shapes", "p4-eval", "p5-counter", "p6-words"}
 
 
 def items():
@@ -23,6 +27,9 @@ def items():
     for name, ex in EXAMPLES.items():
         d = STUDY / "items" / name
         d.mkdir(exist_ok=True)
+        if name in FROZEN:
+            yield name, d
+            continue
         src = ROOT / "examples" / ex
         if ex == "08-modules":
             (d / "junebug.jb").write_text("-- file geometry.jb\n" + (src / "geometry.jb").read_text() + "\n-- file main.jb\n" + (src / "main.jb").read_text())

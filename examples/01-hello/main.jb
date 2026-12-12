@@ -1,3 +1,2 @@
 -- the smallest program
-to main
-  print("hello, world")
+Say "hello, world".

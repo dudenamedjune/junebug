@@ -34,3 +34,8 @@ export interface JunebugExports {
   /** Present only when the module lowers an event. The adapter calls this. */
   jb_event?(ptr: number, len: number): void;
 }
+
+/** A vault handle. The bytes stay in the host. */
+export type SigningKeyHandle = string & { readonly __brand: "SigningKey" };
+export type DecapsulationKeyHandle = string & { readonly __brand: "DecapsulationKey" };
+export type SecretBytesHandle = string & { readonly __brand: "SecretBytes" };

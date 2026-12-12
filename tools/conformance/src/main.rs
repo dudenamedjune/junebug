@@ -1,6 +1,6 @@
 //! The conformance suite. Language checks run in this crate. Grammar export,
 //! the Lark ambiguity scan, the TS twins, and the study materials stay where they are.
-use jb_check::{check, parse, print, shadow, total};
+use jb_check::{check, english, parse, print, shadow, total};
 use regex::Regex;
 use serde_json::Value;
 use std::fs;
@@ -198,6 +198,23 @@ fn fmt_contract(root: &Path) -> bool {
             Ok(t) => t,
             Err(_) => return false,
         };
+        if english::is_controlled(&src) {
+            if english::canonicalize(&src) != src {
+                return false;
+            }
+            let messy = messy(&src);
+            if english::canonicalize(&messy) != src {
+                return false;
+            }
+            let tm = match parse(&messy) {
+                Ok(t) => t,
+                Err(_) => return false,
+            };
+            if tree.to_json() != tm.to_json() {
+                return false;
+            }
+            continue;
+        }
         let out = print::render(&tree);
         if out != src {
             return false;

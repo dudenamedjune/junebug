@@ -1,27 +1,24 @@
--- swift-style protocols and value structs; derived values are computed, never stored
-protocol Shape
-  area: Float
-  name: Text
-  to describe gives Text
-    "{name} with area {area.fixed(2)}"
+-- a shape is a promise. a circle keeps the promise. the area is computed.
+A shape can do these.
+Its area is a decimal.
+Its name is text.
+To describe it, answer with text:
+  Answer the name, followed by " with area ", followed by the area shown to 2 places.
 
-type Circle: Shape has
-  radius: Float
-  let area be 3.14159 * radius * radius
-  let name be "circle"
+A circle is a shape.
+It has a radius as a decimal.
+Its area is 3.14159 times the radius times the radius.
+Its name is "circle".
 
-type Rect: Shape has
-  width: Float
-  height: Float
-  let area be width * height
-  let name be if width is height then "square" else "rect"
+A rectangle is a shape.
+It has a width as a decimal and a height as a decimal.
+Its area is the width times the height.
+Its name is "square" when the width is the height, and "rect" otherwise.
 
-to biggest(shapes: List of T) gives T or nothing where T: Shape
-  shapes.sortedBy(shape => shape.area).last
+To largest, given the shapes as a list of a shape, answer with a shape or nothing:
+  Answer the last of the shapes ordered by the area.
 
-to main
-  let shapes: List of Shape be [Circle(radius: 1.0), Rect(width: 2.0, height: 3.0), Rect(width: 2.0, height: 2.0)]
-  for each shape in shapes
-    print(shape.describe())
-  let big be biggest(shapes)
-  print("biggest: {big.map(shape => shape.name) or else "none"}")
+Remember the shapes as the list of a circle with the radius as 1.0, and a rectangle with the width as 2.0 and the height as 3.0, and a rectangle with the width as 2.0 and the height as 2.0.
+For each shape in the shapes, say describe of the shape.
+Remember the winner as largest of the shapes.
+Say "biggest: ", followed by the name of the winner, or else "none".

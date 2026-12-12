@@ -12,15 +12,15 @@ Do not edit them by hand.
 
 Edit the generator and run the command.
 
-This set has 246 markdown pages.
+This set has 257 markdown pages.
 
-This set has 99 svg diagrams.
+This set has 106 svg diagrams.
 
 Word pages: 35.
 
 Node pages: 45.
 
-Error pages: 42.
+Error pages: 46.
 
 GitHub Actions is not the gate for these docs.
 

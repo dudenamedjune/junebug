@@ -1,0 +1,15 @@
+[package]
+name = "app"
+version = "0.1.0"
+junebug = "0.2"
+kind = "bin"
+
+[dependencies]
+mathkit = { path = "../mathkit", version = "0.1" }
+
+[capabilities]
+require = ["stdout"]
+allow-deps = { mathkit = [] }
+
+[profiles]
+members = ["june.junebug-profile"]
