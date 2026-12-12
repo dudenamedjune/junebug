@@ -1,0 +1,3 @@
+to main
+  print("ok")
+  print("{1 / 0}")
