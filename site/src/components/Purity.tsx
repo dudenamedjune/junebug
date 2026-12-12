@@ -78,7 +78,7 @@ export const Purity = () => (
         <h2 className="h-sec" id="purity-h">
           Purity by construction
         </h2>
-        <p>The compiler checks purity at build time. Nothing is left to catch at run time.</p>
+        <p>The compiler checks purity at build time. A panic still halts the module through jb_panic.</p>
       </div>
       <ul className="grid-4">
         {CARDS.map((card, index) => (

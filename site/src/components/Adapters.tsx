@@ -9,8 +9,9 @@ import { at } from "./style";
 import { moveTab, useTabMotion } from "./tabs";
 
 const bagLines: readonly CodeLine[] = [
-  [stem("const"), plain(" "), name("bag"), plain(" = capabilityBag();   "), comment("// ui, log, random")],
-  [plain("execute("), name("bytes"), plain(", "), name("bag"), plain(");           "), comment("// throws ABI_MISMATCH if major is not 1")],
+  [stem("const"), plain(" "), name("recording"), plain(" = openRecording();")],
+  [plain("await runModule("), name("bytes"), plain(", "), name("recording"), plain(");")],
+  [comment("// throws JbAbiError unless the module ABI is 1.0")],
 ];
 
 const tokenLines: readonly CodeLine[] = [
@@ -140,9 +141,9 @@ export const Adapters = ({
             <div className="win" data-jb-theme="dark">
               <div className="win-bar sm">
                 <span className="dots" aria-hidden="true"><i /><i /><i /></span>
-                <span className="file">hosts/web, capability bag</span>
+                <span className="file">site/src/host/junebug-host.ts</span>
               </div>
-              <CodeBlock lines={bagLines} label="Web host capability bag" />
+              <CodeBlock lines={bagLines} label="Junebug host runModule" />
             </div>
             <div className="win" data-jb-theme="dark">
               <div className="win-bar sm">

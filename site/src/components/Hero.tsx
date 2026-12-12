@@ -18,7 +18,7 @@ export const Hero = ({ selectedHost }: { readonly selectedHost: HostId }) => (
         </s>
       </h1>
       <p className="lede rise" style={at(2)}>
-        Plain sentences that check like a strict compiler and build to tiny native binaries and .wasm modules for any host.
+        Plain sentences that check like a strict compiler and build to native binaries and .wasm modules for any host.
       </p>
       <div className="cta-row rise" style={at(3)}>
         <a className="btn btn-filled" data-primary href="#workbench">

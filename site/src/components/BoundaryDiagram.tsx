@@ -4,6 +4,12 @@ import { DIAGRAM_HOSTS, DIAGRAM_LABEL } from "../data/diagram";
 import { cascadeComets, prefersReducedMotion, pulseComet } from "../motion";
 import { cell } from "../host/cell";
 
+const hostClass = (tone: "ok" | "em", selected: boolean): string => {
+  const toneClass = tone === "ok" ? "bd-host ok" : "bd-host em";
+  const selectedClass = selected ? " sel" : "";
+  return `${toneClass}${selectedClass}`;
+};
+
 const ConnectorLines = () => (
   <svg className="bd-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
     <line x1="34" y1="50" x2="42" y2="50" />
@@ -80,7 +86,7 @@ export const BoundaryDiagram = ({
       </div>
       {DIAGRAM_HOSTS.map((host) => (
         <div
-          className={host.tone === "ok" ? `bd-host ok${selectedHost === host.id ? " sel" : ""}` : `bd-host em${selectedHost === host.id ? " sel" : ""}`}
+          className={hostClass(host.tone, selectedHost === host.id)}
           data-bd-host={host.id}
           key={host.id}
           style={{ gridRow: host.row }}

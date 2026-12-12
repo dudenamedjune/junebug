@@ -1,29 +1,38 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLive } from "../live";
-
-const writeCommand = (text: string): void => {
-  const clipboard = navigator.clipboard;
-  if (clipboard === undefined) {
-    return;
-  }
-  clipboard.writeText(text).then(
-    () => undefined,
-    () => undefined,
-  );
-};
 
 export const CopyButton = ({ text }: { readonly text: string }) => {
   const say = useLive();
   const [done, setDone] = useState(false);
   const [timer, setTimer] = useState<number | null>(null);
+  useEffect(() => {
+    if (timer === null) {
+      return undefined;
+    }
+    return () => window.clearTimeout(timer);
+  }, [timer]);
   const onCopy = () => {
+    const clipboard = navigator.clipboard;
+    if (clipboard === undefined) {
+      setDone(false);
+      say("Copy failed");
+      return;
+    }
     if (timer !== null) {
       window.clearTimeout(timer);
     }
-    writeCommand(text);
-    setDone(true);
-    say(`Copied ${text}`);
-    setTimer(window.setTimeout(() => setDone(false), 1600));
+    clipboard.writeText(text).then(
+      () => {
+        setDone(true);
+        say(`Copied ${text}`);
+        setTimer(window.setTimeout(() => setDone(false), 1600));
+      },
+      () => {
+        setDone(false);
+        setTimer(null);
+        say("Copy failed");
+      },
+    );
   };
   return (
     <button className={done ? "copy done" : "copy"} type="button" aria-label="Copy command" onClick={onCopy}>
