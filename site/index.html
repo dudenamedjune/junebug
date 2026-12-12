@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-dir="b" data-default-theme="light" data-jb-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Junebug. A programming language for humans and agents</title>
+    <meta
+      name="description"
+      content="Plain sentences that check like a strict compiler and build to tiny native binaries and .wasm modules for any host."
+    />
+    <script>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add("js");
+        var theme = "light";
+        try {
+          var params = new URLSearchParams(location.search);
+          var saved = localStorage.getItem("jb-theme-b");
+          var requested = params.get("theme") || saved || "light";
+          theme = requested === "dark" ? "dark" : "light";
+        } catch (error) {
+          theme = "light";
+        }
+        root.setAttribute("data-jb-theme", theme);
+        root.setAttribute("data-default-theme", "light");
+        root.setAttribute("data-dir", "b");
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
