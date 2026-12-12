@@ -409,12 +409,16 @@ mod tests {
         assert_eq!(let_node.from, "let_decl");
         assert_eq!(
             s.errors.len(),
-            42,
+            46,
             "{:?}",
             s.errors.iter().map(|e| &e.code).collect::<Vec<_>>()
         );
         assert!(s.errors.iter().any(|e| e.code == "JB0001"));
+        assert!(s.errors.iter().any(|e| e.code == "JB0004"));
         assert!(s.errors.iter().any(|e| e.code == "JB2020"));
+        assert!(s.errors.iter().any(|e| e.code == "JB2021"));
+        assert!(s.errors.iter().any(|e| e.code == "JB4006"));
+        assert!(s.errors.iter().any(|e| e.code == "JB4101"));
         assert!(s.errors.iter().any(|e| e.code == "JB5003"));
         assert!(s.errors.iter().any(|e| e.code == "JB3103"));
         assert!(s

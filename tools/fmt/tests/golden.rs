@@ -25,12 +25,8 @@ fn examples_01_through_06_are_canonical_and_idempotent() {
         assert_eq!(got, golden, "{name}");
         assert_eq!(format_source(&got).unwrap(), got, "{name} idempotent");
         assert!(
-            got.contains("to ") || got.contains("type ") || got.contains("let "),
-            "{name} lost v0.2 spelling"
-        );
-        assert!(
-            !got.contains("\nSay "),
-            "{name} was rewritten into a sentence"
+            got.contains("Say ") || got.contains("To "),
+            "{name} lost its sentence"
         );
     }
 }

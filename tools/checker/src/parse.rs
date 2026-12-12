@@ -56,15 +56,24 @@ struct Fail {
 struct P<'a> {
     toks: &'a [Tok],
     i: usize,
+    hard: Option<ParseError>,
 }
 
 pub fn parse(src: &str) -> Result<Node, ParseError> {
+    if crate::english::is_controlled(src) {
+        let legacy = crate::english::lower_source(src)?;
+        return parse_legacy(&legacy);
+    }
+    parse_legacy(src)
+}
+
+fn parse_legacy(src: &str) -> Result<Node, ParseError> {
     let toks = match lex::lex(src) {
         Ok(t) => t,
         Err(e) => return Err(lex_error(src, e)),
     };
-    let mut p = P { toks: &toks, i: 0 };
-    match p.module() {
+    let mut p = P { toks: &toks, i: 0, hard: None };
+    let result = match p.module() {
         Ok(n) => {
             if p.i < toks.len() {
                 Err(classify(&toks, p.i))
@@ -73,7 +82,11 @@ pub fn parse(src: &str) -> Result<Node, ParseError> {
             }
         }
         Err(Fail { index }) => Err(classify(&toks, index)),
+    };
+    if let Some(err) = p.hard {
+        return Err(err);
     }
+    result
 }
 
 fn lex_error(src: &str, e: LexError) -> ParseError {
@@ -210,6 +223,12 @@ impl<'a> P<'a> {
     }
     fn fail(&self) -> Result<Node, Fail> {
         Err(Fail { index: self.i.min(self.toks.len()) })
+    }
+    fn reject(&mut self, err: ParseError) -> Fail {
+        if self.hard.is_none() {
+            self.hard = Some(err);
+        }
+        Fail { index: self.i.min(self.toks.len()) }
     }
     fn bump(&mut self) -> Tok {
         let t = self.toks[self.i].clone();
@@ -773,12 +792,39 @@ impl<'a> P<'a> {
             return Ok(n);
         }
         if self.at("-") || self.at_kind(Kind::Int) {
-            let neg = self.eat("-");
-            let raw = self.expect_kind(Kind::Int)?.value;
-            let mut v: i64 = raw.parse().unwrap_or(0);
-            if neg {
-                v = -v;
+            if self.at("-") {
+                if let Some(nxt) = self.toks.get(self.i + 1) {
+                    if nxt.kind == Kind::Int && nxt.value == "9223372036854775808" {
+                        let line = self.cur().unwrap().line;
+                        let col = self.cur().unwrap().col;
+                        let end = nxt.col + nxt.value.len();
+                        return Err(self.reject(ParseError {
+                            msg: "this integer does not fit in Int. the minimum value is Int.min".into(),
+                            line,
+                            col,
+                            code: "JB0004".into(),
+                            hint: Some("write Int.min".into()),
+                            edit: Some(Edit { line, col, end_col: end, text: "Int.min".into() }),
+                        }));
+                    }
+                }
             }
+            let neg = self.eat("-");
+            let raw_tok = self.expect_kind(Kind::Int)?;
+            let v: i64 = match raw_tok.value.parse::<i64>() {
+                Ok(v) => v,
+                Err(_) => {
+                    return Err(self.reject(ParseError {
+                        msg: "this integer does not fit in Int".into(),
+                        line: raw_tok.line,
+                        col: raw_tok.col,
+                        code: "JB0004".into(),
+                        hint: None,
+                        edit: None,
+                    }))
+                }
+            };
+            let v = if neg { -v } else { v };
             let lit = Node::new("int");
             lit.set("v", node::i(v));
             let n = Node::new("plit");
@@ -1066,6 +1112,21 @@ impl<'a> P<'a> {
 
     fn unary(&mut self) -> Result<Node, Fail> {
         if self.at("-") {
+            if let Some(nxt) = self.toks.get(self.i + 1) {
+                if nxt.kind == Kind::Int && nxt.value == "9223372036854775808" {
+                    let line = self.cur().unwrap().line;
+                    let col = self.cur().unwrap().col;
+                    let end = nxt.col + nxt.value.len();
+                    return Err(self.reject(ParseError {
+                        msg: "this integer does not fit in Int. the minimum value is Int.min".into(),
+                        line,
+                        col,
+                        code: "JB0004".into(),
+                        hint: Some("write Int.min".into()),
+                        edit: Some(Edit { line, col, end_col: end, text: "Int.min".into() }),
+                    }));
+                }
+            }
             let col = self.col_here();
             self.bump();
             let x = self.unary()?;
@@ -1216,7 +1277,20 @@ impl<'a> P<'a> {
 
     fn primary(&mut self) -> Result<Node, Fail> {
         if self.at_kind(Kind::Int) {
-            let v: i64 = self.bump().value.parse().unwrap_or(0);
+            let raw_tok = self.bump();
+            let v: i64 = match raw_tok.value.parse::<i64>() {
+                Ok(v) => v,
+                Err(_) => {
+                    return Err(self.reject(ParseError {
+                        msg: "this integer does not fit in Int".into(),
+                        line: raw_tok.line,
+                        col: raw_tok.col,
+                        code: "JB0004".into(),
+                        hint: None,
+                        edit: None,
+                    }))
+                }
+            };
             let n = Node::new("int");
             n.set("v", node::i(v));
             return Ok(n);

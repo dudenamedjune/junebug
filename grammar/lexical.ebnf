@@ -1,4 +1,6 @@
-(* junebug v0.2 lexical grammar. no bitwise, shift, power, xor or implies token. *)
+(* junebug v0.3 lexical grammar. no bitwise, shift, power, xor or implies token.
+   a controlled-English stem is a UNAME. the sentence grammar reads it.
+   yes and no are the source spellings of the two Bool values. *)
 token          = LNAME | UNAME | INT | FLOAT | TEXT | TEXT_HEAD | TEXT_MID | TEXT_TAIL
                | COMMENT | NEWLINE | INDENT | DEDENT | BLANK | keyword | phrase | punct ;
 LNAME          = lower { letter | digit } ;

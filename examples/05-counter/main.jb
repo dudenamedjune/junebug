@@ -1,27 +1,23 @@
--- the elm architecture: state flows down into view, messages flow up into update
-type Model has
-  count: Int
-  step: Int
-  let label be if count < 0 then "below zero" else "ok"
+-- state moves forward. each message makes the next counter.
+A counter has a count as a whole number and a step as a whole number.
+Its label is "below zero" when the count is less than 0, and "ok" otherwise.
 
-type Msg is one of
-  increment
-  decrement
-  setStep(step: Int)
-  reset
+A message is one of these.
+It can be an increment.
+It can be a decrement.
+It can be a new step, with the amount as a whole number.
+It can be a reset.
 
-to update(model: Model, msg: Msg) gives Model
-  match msg
-    increment => model with (count: model.count + model.step)
-    decrement => model with (count: model.count - model.step)
-    setStep(step) => model with (step: step)
-    reset => Model(count: 0, step: 1)
+To update, given the counter as a counter and the message as a message, answer with a counter:
+  Look at the message.
+  When it is an increment, answer the counter with the count changed to the count plus the step.
+  When it is a decrement, answer the counter with the count changed to the count minus the step.
+  When it is a new step, answer the counter with the step changed to the amount.
+  When it is a reset, answer a counter with the count as 0 and the step as 1.
 
-to view(model: Model) gives Text
-  "count {model.count} (step {model.step}, {model.label})"
+To report, given the counter as a counter, answer with text:
+  Answer "count ", followed by the count, followed by " (step ", followed by the step, followed by ", ", followed by the label, followed by ")".
 
-to main
-  let start be Model(count: 0, step: 1)
-  let messages be [Msg.increment, Msg.setStep(step: 5), Msg.increment, Msg.decrement, Msg.decrement, Msg.decrement, Msg.reset]
-  for each model in messages.scan(start, update)
-    print(view(model))
+Remember the start as a counter with the count as 0 and the step as 1.
+Remember the messages as the list of an increment, and a new step with the amount as 5, and an increment, and a decrement, and a decrement, and a decrement, and a reset.
+For each counter in the messages applied one by one to the start through update, say report of the counter.

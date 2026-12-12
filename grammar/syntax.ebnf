@@ -1,7 +1,10 @@
-(* junebug v0.2 syntactic grammar. start symbol: module.
-   v0.2 adds no bitwise, shift, power, xor or implies token. *)
+(* junebug v0.3 syntactic grammar. start symbol: module.
+   v0.2 adds no bitwise, shift, power, xor or implies token.
+   v0.3 adds controlled-English sentences. a capital word starts one.
+   the first word picks the pattern. "." ends a leaf. ":" opens a block.
+   the sentence still lowers to the v0.2 items below. *)
 module         = { top_line } ;
-top_line       = trivia | item ;
+top_line       = trivia | item | ce_line ;
 trivia         = COMMENT NEWLINE | BLANK ;
 end_line       = [ COMMENT ] NEWLINE ;
 item           = [ "export" ] decl | use_decl | test_decl ;
@@ -88,3 +91,19 @@ base_type      = type_name [ "of" type_arg { "and" type_arg } ] | "(" type ")" ;
 type_arg       = type_name | "(" type ")" ;
 type_name      = [ LNAME "." ] UNAME ;
 fn_type        = "(" [ type { "," type } ] ")" "gives" type ;
+
+(* controlled English. one sentence or a same-line run of them.
+   a block sentence ends with ":" and an indented group.
+   ce_atom is every word the 21 patterns may contain between the stem and the end mark. *)
+ce_line        = { ce_dot } ce_rest ;
+ce_rest        = ce_dot end_line | ce_headed ;
+ce_dot         = UNAME { ce_atom } "." ;
+ce_headed      = UNAME { ce_atom } ":" end_line ce_block ;
+ce_block       = INDENT { ce_inner } DEDENT ;
+ce_inner       = trivia | ce_line ;
+ce_atom        = LNAME | UNAME | INT | FLOAT | TEXT | TEXT_HEAD | TEXT_MID | TEXT_TAIL
+               | "," | "and" | "as" | "be" | "else" | "export" | "fail" | "false" | "gives"
+               | "has" | "if" | "in" | "is" | "let" | "match" | "mod" | "not"
+               | "nothing" | "of" | "or" | "protocol" | "self" | "test" | "then"
+               | "to" | "true" | "try" | "type" | "use" | "where" | "with" | "guard"
+               | "is one of" | "is not" | "for each" | "or else" ;

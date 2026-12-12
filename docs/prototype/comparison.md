@@ -64,7 +64,7 @@ The keyword rule lists 31 keywords.
 
 The hello tree lists 8 node kinds.
 
-The shipped set lists 35 words, 45 nodes, and 42 codes.
+The shipped set lists 35 words, 45 nodes, and 46 codes.
 
 The EBNF parse is one read of the grammar files.
 

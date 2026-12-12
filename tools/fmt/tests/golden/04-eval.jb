@@ -1,39 +1,40 @@
--- a recursive enum, exhaustive match, and errors that travel with try
-type Expr is one of
-  num(value: Int)
-  neg(inner: Expr)
-  add(left: Expr, right: Expr)
-  mul(left: Expr, right: Expr)
-  div(left: Expr, right: Expr)
+-- an expression tree. division by zero is a value, and every shape is named.
+An expression is one of these.
+It can be a number, with the value as a whole number.
+It can be a negation, with the inner as an expression.
+It can be a sum, with the left as an expression and the right as an expression.
+It can be a product, with the left as an expression and the right as an expression.
+It can be a quotient, with the left as an expression and the right as an expression.
 
-type EvalError is one of
-  divByZero
+An evaluation error is one of these.
+It can be division by zero.
 
-to eval(expr: Expr) gives Int or EvalError
-  match expr
-    num(value) => value
-    neg(inner) => -try eval(inner)
-    add(left, right) => try eval(left) + try eval(right)
-    mul(left, right) => try eval(left) * try eval(right)
-    div(left, right) =>
-      let divisor be try eval(right)
-      guard divisor is not 0 else fail EvalError.divByZero
-      try eval(left) / divisor
+To evaluate, given the expression as an expression, answer with a whole number or an evaluation error:
+  Look at the expression.
+  When it is a number, answer the value.
+  When it is a negation, answer minus the result of evaluate applied to the inner.
+  When it is a sum, answer the result of evaluate applied to the left plus the result of evaluate applied to the right.
+  When it is a product, answer the result of evaluate applied to the left times the result of evaluate applied to the right.
+  When it is a quotient:
+    Remember the divisor as the result of evaluate applied to the right.
+    If the divisor is 0, stop, because division by zero.
+    Answer the result of evaluate applied to the left divided by the divisor.
 
-to render(expr: Expr) gives Text
-  match expr
-    num(value) => if value < 0 then "({value})" else "{value}"
-    neg(inner) => "-{render(inner)}"
-    add(left, right) => "({render(left)} + {render(right)})"
-    mul(left, right) => "{render(left)} * {render(right)}"
-    div(left, right) => "{render(left)} / {render(right)}"
+To render, given the expression as an expression, answer with text:
+  Look at the expression.
+  When it is a number:
+    If the value is less than 0, answer "(", followed by the value, followed by ")".
+    Answer the value.
+  When it is a negation, answer "-", followed by the result of render applied to the inner.
+  When it is a sum, answer "(", followed by the result of render applied to the left, followed by " + ", followed by the result of render applied to the right, followed by ")".
+  When it is a product, answer the result of render applied to the left, followed by " * ", followed by the result of render applied to the right.
+  When it is a quotient, answer the result of render applied to the left, followed by " / ", followed by the result of render applied to the right.
 
-to main
-  let sum be Expr.add(left: Expr.num(value: 2), right: Expr.num(value: 3))
-  let sample be Expr.mul(left: sum, right: Expr.neg(inner: Expr.num(value: 4)))
-  let zero be Expr.add(left: Expr.num(value: 2), right: Expr.num(value: -2))
-  let broken be Expr.div(left: Expr.num(value: 1), right: zero)
-  for each expr in [sample, broken]
-    match eval(expr)
-      ok(value) => print("{render(expr)} = {value}")
-      failed(error) => print("{render(expr)} = error: division by zero")
+Remember the sum as a sum with the left as a number with the value as 2 and the right as a number with the value as 3.
+Remember the sample as a product with the left as the sum and the right as a negation with the inner as a number with the value as 4.
+Remember the zero as a sum with the left as a number with the value as 2 and the right as a number with the value as minus 2.
+Remember the broken as a quotient with the left as a number with the value as 1 and the right as the zero.
+For each expression in the list of the sample and the broken:
+  Look at the result of evaluate applied to the expression.
+  When it works, say the result of render applied to the expression, followed by " = ", followed by it.
+  When it fails, say the result of render applied to the expression, followed by " = error: division by zero".
