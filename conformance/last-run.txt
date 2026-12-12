@@ -1,14 +1,17 @@
 PASS  §16      SPEC.md is up to date with grammar, examples and results
-PASS  §5.2     all 28 `junebug` blocks in SPEC.md parse (2 negative examples expected to fail)
+PASS  §5.2     all 30 `junebug` blocks in SPEC.md parse (2 negative examples expected to fail)
 PASS  §5.2     EBNF: no undefined/unused nonterminals, SPEC embeds grammar verbatim
 PASS  §5.2     every example parses unambiguously
 PASS  §7.2     formatter: examples are canonical, formatting is idempotent, keeps comments, never changes the tree
 PASS  §4/11.5  negative cmp-nonassoc.jb fails with JB1001
+PASS  §4/11.5  negative did-you-mean.jb fails with JB1001
 PASS  §4/11.5  negative foreign-and.jb fails with JB0002
 PASS  §4/11.5  negative foreign-class.jb fails with JB1005
 PASS  §4/11.5  negative foreign-const.jb fails with JB1005
 PASS  §4/11.5  negative foreign-eq.jb fails with JB0002
 PASS  §4/11.5  negative foreign-while.jb fails with JB1005
+PASS  §4/11.5  negative int-literal-min.jb fails with JB0004
+PASS  §4/11.5  negative int-literal-range.jb fails with JB0004
 PASS  §4/11.5  negative lambda-not-arg.jb fails with JB1001
 PASS  §4/11.5  negative let-equals.jb fails with JB0002
 PASS  §4/11.5  negative lex-escape.jb fails with JB0001
@@ -19,6 +22,8 @@ PASS  §4/11.5  negative no-bitwise.jb fails with JB0001
 PASS  §4/11.5  negative no-return.jb fails with JB1004
 PASS  §4/11.5  negative no-var.jb fails with JB1003
 PASS  §4/11.5  negative reassign.jb fails with JB1002
+PASS  §4/11.5  negative secret-literal.jb fails with JB4101
+PASS  §4/11.5  negative secret-print.jb fails with JB2021
 PASS  §4/11.5  negative struct-missing-has.jb fails with JB1001
 PASS  §13.8    every must-rule in june.junebug-profile has a failing program
 PASS  §13.5    nested-if.jb fails the build with june.no-nested-if
@@ -57,7 +62,7 @@ PASS  §13.5    09-store/main.jb has no must violations
 PASS  §13.5    09-store/store.jb has no must violations
 PASS  §13.5    10-narrowing/main.jb has no must violations
 PASS  §13.4    unknown facts are rejected (JB3103)
-PASS  §11.4    all 21 diagnostics have the fixed field set, and no removed field (view, path, key)
+PASS  §11.4    all 26 diagnostics have the fixed field set, and no removed field (view, path, key)
 PASS  §11.4    foreign-eq.jb: applying the suggested span edit gives a program that parses
 PASS  §11.4    foreign-and.jb: applying the suggested span edit gives a program that parses
 PASS  §13.6    conflicting severities without a resolve entry fail with JB3101
@@ -221,5 +226,4 @@ PASS  §8.1     golden float negation of 0.0 is -0.0
 PASS  §8.1     golden float negation of -0.0 is 0.0
 PASS  §8.1     golden negating Int.min panics JB5001
 PASS  §8.1     integer division identity checked 341
-
-223 passed, 0 failed
+228 passed, 0 failed

@@ -1,6 +1,6 @@
 # junebug v0.2.0 conformance plan
 
-every normative statement in SPEC.md maps to at least one test here. a conforming implementation passes all of them. **built** tests run today with `tools/conformance.py` (last run: `conformance/last-run.txt`, 223 passed, 0 failed). **planned** tests need the rest of the compiler, the interpreter or the package manager (SPEC §1.4). the operator rules are built in `tools/checker` and `conformance/ops/`. generated docs in `docs/` are checked locally with `cargo run --manifest-path tools/Cargo.toml -p jb-docs -- check` and `cargo run --manifest-path tools/Cargo.toml -p jb-conformance -- doctest`. every keyword, node kind, and JB code has a page, and every fenced sample runs. github actions does not run that gate.
+every normative statement in SPEC.md maps to at least one test here. a conforming implementation passes all of them. **built** tests run today with `tools/conformance.py` (last run: `conformance/last-run.txt`, 228 passed, 0 failed). **planned** tests need the rest of the compiler, the interpreter or the package manager (SPEC §1.4). the operator rules are built in `tools/checker` and `conformance/ops/`. generated docs in `docs/` are checked locally with `cargo run --manifest-path tools/Cargo.toml -p jb-docs -- check` and `cargo run --manifest-path tools/Cargo.toml -p jb-conformance -- doctest`. every keyword, node kind, and JB code has a page, and every fenced sample runs. github actions does not run that gate.
 
 ## test kinds
 
