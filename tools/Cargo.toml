@@ -1,3 +1,12 @@
 [workspace]
 resolver = "2"
-members = ["tokens", "checker", "conformance", "docs", "ir", "codegen"]
+members = ["tokens", "checker", "conformance", "docs", "ir", "codegen", "rt-crypto"]
+
+# SLH-DSA is generic, so its sign path is monomorphized into jb-rt-crypto.
+# At opt-level 0 one SHAKE-256s signature runs for many minutes. The test
+# profile for this crate is optimized so `cargo test` can round-trip it.
+# Other workspace members stay at the default dev profile.
+[profile.test.package.jb-rt-crypto]
+opt-level = 3
+debug-assertions = false
+overflow-checks = false
