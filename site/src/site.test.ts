@@ -1,0 +1,138 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { gzipSync } from "node:zlib";
+import { describe, expect, it } from "vitest";
+import { ADAPTERS } from "./data/adapters";
+import { DEMO_ORDER, sourceText, demoModule } from "./data/modules";
+import metrics from "./generated/wasm-metrics.json";
+import { JB_HOST_ABI_MAJOR, JB_HOST_ABI_MINOR, JB_HOST_TOKENS, jb_host_abi_check } from "./host/junebug-host";
+
+const sourceFiles = (dir: string): readonly string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      return sourceFiles(path);
+    }
+    if (!entry.name.endsWith(".ts") && !entry.name.endsWith(".tsx")) {
+      return [];
+    }
+    if (entry.name.endsWith(".test.ts") || entry.name.endsWith(".test.tsx")) {
+      return [];
+    }
+    return [path];
+  });
+
+const FORBIDDEN = [
+  { label: "let", pattern: /\blet\s/ },
+  { label: "push", pattern: /\.push\(/ },
+  { label: "in-place sort", pattern: /\.sort\(/ },
+] as const;
+
+const repoFile = (relative: string): string => readFileSync(join(import.meta.dirname, "..", "..", relative), "utf8");
+
+describe("host contract", () => {
+  it("names the nine host tokens and accepts ABI 1.0", () => {
+    expect(JB_HOST_TOKENS).toEqual([
+      "--jb-host-accent",
+      "--jb-host-corner",
+      "--jb-host-on-accent",
+      "--jb-host-on-surface",
+      "--jb-host-outline",
+      "--jb-host-role-body",
+      "--jb-host-role-error-color",
+      "--jb-host-role-title",
+      "--jb-host-surface",
+    ]);
+    expect(JB_HOST_ABI_MAJOR).toBe(1);
+    expect(JB_HOST_ABI_MINOR).toBe(0);
+    expect(() => jb_host_abi_check(1, 0)).not.toThrow();
+  });
+
+  it("rejects a newer major or minor before any module runs", () => {
+    expect(() => jb_host_abi_check(2, 0)).toThrow(/not supported/);
+    expect(() => jb_host_abi_check(1, 1)).toThrow(/not supported/);
+  });
+
+  it("matches wasm-metrics.json to the four compiled modules", () => {
+    const site = join(import.meta.dirname, "..");
+    expect(metrics.abi).toEqual({ major: 1, minor: 0 });
+    expect(metrics.demos.map((demo) => demo.id)).toEqual([...DEMO_ORDER]);
+    metrics.demos.forEach((demo) => {
+      const bytes = readFileSync(join(site, "public", demo.wasmPath));
+      expect(bytes.length).toBe(demo.rawBytes);
+      expect(gzipSync(bytes).length).toBe(demo.gzipBytes);
+    });
+  });
+});
+
+describe("workbench sources", () => {
+  it("shows the real hello and words programs", () => {
+    expect(sourceText(demoModule("01-hello"))).toBe(repoFile("examples/01-hello/main.jb"));
+    expect(sourceText(demoModule("06-words"))).toBe(repoFile("examples/06-words/main.jb"));
+  });
+
+  it("shows the real counter and pq-browser programs", () => {
+    expect(sourceText(demoModule("05-counter"))).toBe(repoFile("examples/05-counter/main.jb"));
+    expect(sourceText(demoModule("pq-browser"))).toBe(repoFile("site/demos/pq-browser.jb"));
+  });
+});
+
+describe("verified build commands", () => {
+  it("keeps the five host emit lines", () => {
+    const commands = {
+      ts: "jb build main.jb --target browser --emit-host ts",
+      c: "jb build main.jb --target native --emit-host c",
+      py: "jb build main.jb --target wasi --emit-host py",
+      swift: "jb build main.jb --target native --emit-host swift",
+      kt: "jb build main.jb --target native --emit-host kt",
+    } as const;
+    ADAPTERS.forEach((adapter) => {
+      expect(adapter.command).toBe(commands[adapter.id]);
+    });
+    expect(ADAPTERS.filter((adapter) => adapter.status === "verified").map((adapter) => adapter.id)).toEqual([
+      "ts",
+      "c",
+      "py",
+    ]);
+    expect(ADAPTERS.filter((adapter) => adapter.status === "emitted").map((adapter) => adapter.id)).toEqual([
+      "swift",
+      "kt",
+    ]);
+  });
+});
+
+describe("source bar", () => {
+  it("keeps site source free of let, push, and in-place sort", () => {
+    const root = join(import.meta.dirname, ".");
+    const hits = sourceFiles(root).flatMap((path) => {
+      const text = readFileSync(path, "utf8");
+      return FORBIDDEN.flatMap((rule) => (rule.pattern.test(text) ? [`${path} uses ${rule.label}`] : []));
+    });
+    expect(hits).toEqual([]);
+  });
+
+  it("sets host roles with the font shorthand", () => {
+    const css = ["tokens.css", "base.css", "direction-b.css"]
+      .map((name) => readFileSync(join(import.meta.dirname, "styles", name), "utf8"))
+      .join("\n");
+    expect(css).toMatch(/font:\s*var\(--jb-host-role-body\)/);
+    expect(css).toMatch(/font:\s*var\(--jb-host-role-title\)/);
+    expect(css).toMatch(/--jb-host-role-error-color/);
+    expect(css).not.toMatch(/font-size:\s*var\(--jb-host-role/);
+    JB_HOST_TOKENS.forEach((token) => {
+      expect(css).toContain(token);
+    });
+  });
+
+  it("does not claim a hybrid kem, a compiler frontend, or an unmeasured cut", () => {
+    const root = join(import.meta.dirname, ".");
+    const text = sourceFiles(root)
+      .map((path) => readFileSync(path, "utf8"))
+      .join("\n")
+      .replaceAll("micro-frontend", "");
+    expect(text).not.toMatch(/crypto\.hybrid/);
+    expect(text).not.toMatch(/X25519MLKEM768/);
+    expect(text).not.toMatch(/frontend/i);
+    expect(text).not.toMatch(/-20%/);
+  });
+});

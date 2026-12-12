@@ -1,0 +1,188 @@
+/* Junebug hi-fi tokens. M3 roles from the #2F6B4F tonal-spot scheme (material-color-utilities 0.3.0).
+   Atoms only. Direction files (direction-a/a.css, direction-b/b.css) re-declare the same color roles to calibrate
+   each direction. Host tokens (--jb-host-*) are the only names a host adapter or micro-frontend reads. */
+
+/* ---------- Type: Inter for every M3 role ---------- */
+:root {
+  --md-ref-typeface-brand: "Inter Variable", "Inter", "Inter var", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --md-ref-typeface-plain: "Inter Variable", "Inter", "Inter var", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --jb-ref-typeface-mono: "JetBrains Mono Variable", "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+  --jb-font-features: "zero" 1, "cv05" 1;
+  --jb-font-features-numeric: "tnum" 1, "zero" 1, "cv05" 1; /* tnum is scoped to numerals; Inter's tnum also widens the hyphen */
+
+  /* M3 type scale, sizes and line heights kept. Weights raised for headings (June's call). */
+  --md-sys-typescale-display-large-size: 57px;  --md-sys-typescale-display-large-line-height: 64px;
+  --md-sys-typescale-display-medium-size: 45px; --md-sys-typescale-display-medium-line-height: 52px;
+  --md-sys-typescale-display-small-size: 36px;  --md-sys-typescale-display-small-line-height: 44px;
+  --md-sys-typescale-headline-large-size: 32px; --md-sys-typescale-headline-large-line-height: 40px;
+  --md-sys-typescale-headline-medium-size: 28px;--md-sys-typescale-headline-medium-line-height: 36px;
+  --md-sys-typescale-headline-small-size: 24px; --md-sys-typescale-headline-small-line-height: 32px;
+  --md-sys-typescale-title-large-size: 22px;    --md-sys-typescale-title-large-line-height: 28px;
+  --md-sys-typescale-title-medium-size: 16px;   --md-sys-typescale-title-medium-line-height: 24px;
+  --md-sys-typescale-title-small-size: 14px;    --md-sys-typescale-title-small-line-height: 20px;
+  --md-sys-typescale-body-large-size: 16px;     --md-sys-typescale-body-large-line-height: 24px;
+  --md-sys-typescale-body-medium-size: 14px;    --md-sys-typescale-body-medium-line-height: 20px;
+  --md-sys-typescale-body-small-size: 12px;     --md-sys-typescale-body-small-line-height: 16px;
+  --md-sys-typescale-label-large-size: 14px;    --md-sys-typescale-label-large-line-height: 20px;
+  --md-sys-typescale-label-medium-size: 12px;   --md-sys-typescale-label-medium-line-height: 16px;
+
+  /* Custom hero role, built on display-large. 52px floor keeps display/body >= 3.25x at 16px body. */
+  --jb-typescale-hero-size: clamp(52px, 7.4vw, 96px);
+  --jb-typescale-hero-line-height: 0.98;
+  --jb-typescale-hero-weight: 650;
+  --jb-typescale-hero-tracking: -0.04em;
+  --jb-typescale-section-size: clamp(32px, 4.2vw, 52px);
+  --jb-typescale-section-tracking: -0.035em;
+  --jb-typescale-headline-tracking: -0.025em;
+  --jb-typescale-lede-size: clamp(17px, 1.5vw, 20px);
+  --jb-typescale-lede-line-height: 1.5;
+
+  /* ---------- Shape (M3) ---------- */
+  --md-sys-shape-corner-extra-small: 4px;
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-full: 9999px;
+
+  /* ---------- Motion (M3 easing + duration) ---------- */
+  --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md-sys-motion-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --md-sys-motion-duration-short2: 100ms;
+  --md-sys-motion-duration-short4: 200ms;
+  --md-sys-motion-duration-medium2: 300ms;
+  --md-sys-motion-duration-medium4: 400ms;
+  --md-sys-motion-duration-long2: 500ms;
+  --md-sys-motion-duration-long4: 700ms;
+
+  /* ---------- State layers (M3) ---------- */
+  --md-sys-state-hover-state-layer-opacity: 0.08;
+  --md-sys-state-focus-state-layer-opacity: 0.10;
+  --md-sys-state-pressed-state-layer-opacity: 0.10;
+
+  /* ---------- Space ---------- */
+  --jb-space-section: 96px;
+  --jb-gutter: 24px;
+  --jb-container: 1200px;
+
+  /* ---------- Host layer (shape + type). Color host tokens live in the theme blocks. ---------- */
+  --jb-host-corner: var(--md-sys-shape-corner-medium);
+  --jb-host-role-body: 400 16px/24px var(--md-ref-typeface-plain);
+  --jb-host-role-title: 650 44px/52px var(--md-ref-typeface-brand);
+}
+@media (max-width: 599px) { :root { --jb-space-section: 64px; --jb-gutter: 16px; } }
+
+/* ---------- Light. Archy bridge fix 1: [data-jb-theme="light"] carries color-scheme: light, so a light
+   micro-frontend mounted inside a dark page resolves light roles on its own subtree. ---------- */
+:root, [data-jb-theme="light"] {
+  color-scheme: light;
+  --md-sys-color-primary: #2f6b4f;            /* June's seed, within 1 tone of M3 primary40 #236a4c */
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #aaf2cb;  /* primary90 */
+  --md-sys-color-on-primary-container: #002113;
+  --md-sys-color-secondary-container: #d0e8d8;
+  --md-sys-color-on-secondary-container: #0a1f15;
+  --md-sys-color-tertiary: #3c6472;
+  --md-sys-color-surface: #ffffff;            /* neutral100 */
+  --md-sys-color-surface-container-low: #f3f8f2;  /* neutral97 */
+  --md-sys-color-surface-container-high: #eaefe9; /* neutral94 */
+  --md-sys-color-on-surface: #171d19;         /* neutral10 */
+  --md-sys-color-on-surface-variant: #404943; /* neutralVariant30 */
+  --md-sys-color-outline: #707973;            /* neutralVariant50, 4.6:1 on white, interactive borders */
+  --md-sys-color-outline-variant: #c0c9c1;    /* neutralVariant80, decorative hairlines only */
+  --md-sys-color-inverse-surface: #2c322e;
+  --md-sys-color-error: #ba1a1a;
+  --md-sys-color-on-error: #ffffff;
+
+  /* 3-tier surface ladder + hairlines */
+  --surface-0: var(--md-sys-color-surface);
+  --surface-1: var(--md-sys-color-surface-container-low);
+  --surface-2: var(--md-sys-color-surface-container-high);
+  --hairline: rgba(23, 29, 25, 0.10);
+  --rim: rgba(255, 255, 255, 1);              /* top-edge highlight, inset 0 1px */
+  --shadow-1: 0 1px 2px rgba(15, 21, 17, 0.06), 0 4px 16px -6px rgba(15, 21, 17, 0.10);
+  --text-muted: #58605a;                      /* neutralVariant40, 6.4:1 on white */
+
+  /* 4 highlight classes. Non-color cues: name is weight 600, action is a dotted underline, unrecognized is a wavy underline. */
+  --jb-syn-stem: #404943;
+  --jb-syn-name: #0f1511;
+  --jb-syn-literal: #1d5468;
+  --jb-syn-action: #1d5c40;
+  --jb-syn-unrec: #ba1a1a;
+  --jb-syn-comment: #5a605b;
+  --jb-code-surface: #f8fbf7;
+  --jb-code-chrome: #eef3ed;
+  --jb-code-on-surface: #171d19;
+  --jb-code-gutter: #5a605b;
+
+  /* Host color tokens. Archy bridge fix 2: one error token, --jb-host-role-error-color. */
+  --jb-host-surface: var(--md-sys-color-surface);
+  --jb-host-on-surface: var(--md-sys-color-on-surface);
+  --jb-host-accent: var(--md-sys-color-primary);
+  --jb-host-on-accent: var(--md-sys-color-on-primary);
+  --jb-host-outline: var(--md-sys-color-outline);
+  --jb-host-role-error-color: var(--md-sys-color-error);
+}
+
+[data-jb-theme="dark"] {
+  color-scheme: dark;
+  --md-sys-color-primary: #8fd5b0;            /* primary80 */
+  --md-sys-color-on-primary: #003824;         /* primary20 */
+  --md-sys-color-primary-container: #005235;
+  --md-sys-color-on-primary-container: #aaf2cb;
+  --md-sys-color-secondary-container: #364b3f;
+  --md-sys-color-on-secondary-container: #d0e8d8;
+  --md-sys-color-tertiary: #a4cdde;
+  --md-sys-color-surface: #0a0f0c;            /* neutral4 */
+  --md-sys-color-surface-container-low: #131915;  /* neutral8 */
+  --md-sys-color-surface-container-high: #212723; /* neutral15 */
+  --md-sys-color-on-surface: #dee4de;         /* neutral90 */
+  --md-sys-color-on-surface-variant: #c0c9c1; /* neutralVariant80 */
+  --md-sys-color-outline: #8a938c;            /* neutralVariant60 */
+  --md-sys-color-outline-variant: #404943;
+  --md-sys-color-inverse-surface: #dee4de;
+  --md-sys-color-error: #ffb4ab;
+  --md-sys-color-on-error: #690005;
+
+  --surface-0: var(--md-sys-color-surface);
+  --surface-1: var(--md-sys-color-surface-container-low);
+  --surface-2: var(--md-sys-color-surface-container-high);
+  --hairline: rgba(222, 228, 222, 0.09);
+  --rim: rgba(255, 255, 255, 0.09);
+  --shadow-1: 0 1px 0 rgba(0, 0, 0, 0.4), 0 24px 48px -24px rgba(0, 0, 0, 0.7);
+  --text-muted: #a4ada6;
+
+  --jb-syn-stem: #a4ada6;
+  --jb-syn-name: #f0f5ef;
+  --jb-syn-literal: #a4cdde;
+  --jb-syn-action: #8fd5b0;
+  --jb-syn-unrec: #ffb4ab;
+  --jb-syn-comment: #8c928d;
+  --jb-code-surface: #0d1210;
+  --jb-code-chrome: #131915;
+  --jb-code-on-surface: #dee4de;
+  --jb-code-gutter: #8c928d;
+
+  --jb-host-surface: var(--md-sys-color-surface-container-low);
+  --jb-host-on-surface: var(--md-sys-color-on-surface);
+  --jb-host-accent: var(--md-sys-color-primary);
+  --jb-host-on-accent: var(--md-sys-color-on-primary);
+  --jb-host-outline: var(--md-sys-color-outline);
+  --jb-host-role-error-color: var(--md-sys-color-error);
+}
+
+/* ---------- Highlight atoms (shared) ---------- */
+.bar-row .v, .host-title, .ver, .file-badge, .diag { font-feature-settings: var(--jb-font-features-numeric); }
+.hl-stem { color: var(--jb-syn-stem); }
+.hl-name { color: var(--jb-syn-name); font-weight: 600; }
+.hl-literal { color: var(--jb-syn-literal); }
+.hl-action { color: var(--jb-syn-action); font-weight: 600; text-decoration: underline dotted 1.5px; text-underline-offset: 4px; }
+.hl-unrec { color: var(--jb-syn-unrec); text-decoration: underline wavy 1.5px; text-underline-offset: 4px; }
+.hl-comment { color: var(--jb-syn-comment); font-style: italic; }
+
+/* ---------- Reduced motion: 0ms everywhere, final states static ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root { --md-sys-motion-duration-short2: 0ms; --md-sys-motion-duration-short4: 0ms; --md-sys-motion-duration-medium2: 0ms; --md-sys-motion-duration-medium4: 0ms; --md-sys-motion-duration-long2: 0ms; --md-sys-motion-duration-long4: 0ms; }
+  *, *::before, *::after { animation-duration: 0ms !important; animation-delay: 0ms !important; transition-duration: 0ms !important; transition-delay: 0ms !important; }
+}

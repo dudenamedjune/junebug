@@ -1,9 +1,33 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-dir="b" data-default-theme="light" data-jb-theme="light">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Junebug</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16" />
+    <title>Junebug. A programming language for humans and agents</title>
+    <meta
+      name="description"
+      content="Plain sentences that check like a strict compiler and build to tiny native binaries and .wasm modules for any host."
+    />
+    <script>
+      (function () {
+        const root = document.documentElement;
+        root.classList.add("js");
+        const requested = (() => {
+          try {
+            const params = new URLSearchParams(location.search);
+            const saved = localStorage.getItem("jb-theme-b");
+            const value = params.get("theme") || saved || "light";
+            return value === "dark" ? "dark" : "light";
+          } catch (error) {
+            return "light";
+          }
+        })();
+        root.setAttribute("data-jb-theme", requested);
+        root.setAttribute("data-default-theme", "light");
+        root.setAttribute("data-dir", "b");
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
