@@ -1,3 +1,38 @@
 [workspace]
 resolver = "2"
-members = ["tokens", "checker", "conformance", "docs", "ir", "codegen"]
+members = ["tokens", "checker", "conformance", "docs", "ir", "codegen", "pkg"]
+
+# Shake256s is generic, so the hot path is monomorphized into jb-pkg.
+# opt-level 0 makes one root signature take minutes. The dev profile
+# optimizes this package so `cargo test` can run the trust-chain tests.
+[profile.dev.package.jb-pkg]
+opt-level = 3
+debug-assertions = false
+overflow-checks = false
+
+# SLH-DSA-SHAKE-256s is not usable at opt-level 0 with debug assertions.
+[profile.dev.package.slh-dsa]
+opt-level = 3
+debug-assertions = false
+overflow-checks = false
+codegen-units = 1
+
+[profile.dev.package.sha2]
+opt-level = 3
+debug-assertions = false
+overflow-checks = false
+
+[profile.dev.package.shake]
+opt-level = 3
+debug-assertions = false
+overflow-checks = false
+
+[profile.dev.package.hmac]
+opt-level = 3
+debug-assertions = false
+overflow-checks = false
+
+[profile.dev.package.digest]
+opt-level = 3
+debug-assertions = false
+overflow-checks = false

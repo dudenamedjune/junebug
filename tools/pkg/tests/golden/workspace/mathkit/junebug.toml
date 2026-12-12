@@ -1,0 +1,7 @@
+capabilities = []
+
+[package]
+name = "mathkit"
+version = "0.1.5"
+junebug = "0.2"
+kind = "lib"

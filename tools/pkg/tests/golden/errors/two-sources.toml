@@ -1,0 +1,6 @@
+[package]
+name = "app"
+version = "0.1.0"
+
+[dependencies]
+leftpad = { path = "../leftpad", git = "https://example.com/leftpad.git", rev = "0123456789abcdef0123456789abcdef01234567", version = "1.0.0" }

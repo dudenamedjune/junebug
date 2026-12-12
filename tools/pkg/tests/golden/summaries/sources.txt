@@ -1,0 +1,11 @@
+name app
+version 1.2.3
+junebug -
+kind lib
+flat true
+capability fs
+capability network
+capability vault
+dep leftpad git https://example.com/leftpad.git 0123456789abcdef0123456789abcdef01234567 minimum 1.0.0
+dep local path ../local minimum 0.2.0
+dep widgets registry https://packages.example/junebug minimum 2.1.0

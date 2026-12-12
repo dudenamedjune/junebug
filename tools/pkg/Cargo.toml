@@ -1,0 +1,22 @@
+[package]
+name = "jb-pkg"
+version = "0.2.0"
+edition = "2021"
+description = "Post-quantum verified package manager for junebug"
+publish = false
+
+[[bin]]
+name = "jb-pkg"
+path = "src/main.rs"
+
+[dependencies]
+blake3 = "1"
+ml-dsa = { version = "=0.1.3", features = ["zeroize"] }
+rand = "0.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha3 = "0.10"
+signature = "3"
+slh-dsa = { version = "=0.2.0", features = ["zeroize"] }
+toml = "0.8"
+zeroize = { version = "1", features = ["alloc"] }
