@@ -13,7 +13,7 @@ use ml_kem::{Decapsulate, ExpandedKeyEncoding, Key, KeyExport, Seed, B32};
 use crate::error::CryptoError;
 use crate::kinds::KemKind;
 use crate::random::fill_random;
-use crate::secret::{wipe, DecapsulationKey, SecretBytes};
+use crate::secret::{DecapsulationKey, SecretBytes};
 
 /// Public encapsulation key. The bytes are ordinary public data.
 #[derive(Clone, PartialEq, Eq)]
@@ -64,10 +64,9 @@ pub fn kem(kind: KemKind) -> (EncapsulationKey, DecapsulationKey) {
 
 /// Check `key`, then encapsulate a fresh shared secret.
 pub fn encapsulate(key: &EncapsulationKey) -> Result<(Vec<u8>, SecretBytes), CryptoError> {
-    match key.kind {
-        KemKind::MlKem768 => encapsulate768(key.bytes()),
-        KemKind::MlKem1024 => encapsulate1024(key.bytes()),
-    }
+    let mut msg = zeroize::Zeroizing::new([0u8; 32]);
+    fill_random(&mut msg[..]);
+    encapsulate_with_message(key, &msg)
 }
 
 /// Decapsulate.
@@ -86,10 +85,33 @@ pub fn decapsulate(key: &DecapsulationKey, ciphertext: &[u8]) -> Result<SecretBy
 }
 
 fn kem768() -> (EncapsulationKey, DecapsulationKey) {
-    let mut raw = [0u8; 64];
-    fill_random(&mut raw);
-    let dk = ml_kem_768::DecapsulationKey::from_seed(Seed::from(raw));
-    wipe(&mut raw);
+    let mut raw = zeroize::Zeroizing::new([0u8; 64]);
+    fill_random(&mut raw[..]);
+    kem_from_seed(KemKind::MlKem768, &raw)
+}
+
+fn kem1024() -> (EncapsulationKey, DecapsulationKey) {
+    let mut raw = zeroize::Zeroizing::new([0u8; 64]);
+    fill_random(&mut raw[..]);
+    kem_from_seed(KemKind::MlKem1024, &raw)
+}
+
+/// Key generation from a 64-byte seed, `d` then `z` (FIPS 203).
+///
+/// [`kem`] draws the seed and calls this. The known-answer tests pass a
+/// fixed seed.
+pub(crate) fn kem_from_seed(
+    kind: KemKind,
+    seed: &[u8; 64],
+) -> (EncapsulationKey, DecapsulationKey) {
+    match kind {
+        KemKind::MlKem768 => kem_from_seed_768(seed),
+        KemKind::MlKem1024 => kem_from_seed_1024(seed),
+    }
+}
+
+fn kem_from_seed_768(seed: &[u8; 64]) -> (EncapsulationKey, DecapsulationKey) {
+    let dk = ml_kem_768::DecapsulationKey::from_seed(Seed::from(*seed));
     let ek = dk.encapsulation_key().to_bytes();
     #[allow(deprecated)]
     let expanded = dk.to_expanded_bytes();
@@ -102,11 +124,8 @@ fn kem768() -> (EncapsulationKey, DecapsulationKey) {
     )
 }
 
-fn kem1024() -> (EncapsulationKey, DecapsulationKey) {
-    let mut raw = [0u8; 64];
-    fill_random(&mut raw);
-    let dk = ml_kem_1024::DecapsulationKey::from_seed(Seed::from(raw));
-    wipe(&mut raw);
+fn kem_from_seed_1024(seed: &[u8; 64]) -> (EncapsulationKey, DecapsulationKey) {
+    let dk = ml_kem_1024::DecapsulationKey::from_seed(Seed::from(*seed));
     let ek = dk.encapsulation_key().to_bytes();
     #[allow(deprecated)]
     let expanded = dk.to_expanded_bytes();
@@ -119,32 +138,39 @@ fn kem1024() -> (EncapsulationKey, DecapsulationKey) {
     )
 }
 
-fn fresh_message() -> B32 {
-    let mut m = [0u8; 32];
-    fill_random(&mut m);
-    let msg = B32::from(m);
-    wipe(&mut m);
-    msg
+/// Encapsulate with a fixed 32-byte message.
+///
+/// [`encapsulate`] draws the message and calls this. The known-answer tests
+/// pass the message from the vector.
+pub(crate) fn encapsulate_with_message(
+    key: &EncapsulationKey,
+    message: &[u8; 32],
+) -> Result<(Vec<u8>, SecretBytes), CryptoError> {
+    match key.kind {
+        KemKind::MlKem768 => encapsulate768(key.bytes(), message),
+        KemKind::MlKem1024 => encapsulate1024(key.bytes(), message),
+    }
 }
 
-fn encapsulate768(bytes: &[u8]) -> Result<(Vec<u8>, SecretBytes), CryptoError> {
+fn encapsulate768(bytes: &[u8], message: &[u8; 32]) -> Result<(Vec<u8>, SecretBytes), CryptoError> {
     let key =
         Key::<ml_kem_768::EncapsulationKey>::try_from(bytes).map_err(|_| CryptoError::BadLength)?;
     let ek = ml_kem_768::EncapsulationKey::new(&key).map_err(|_| CryptoError::Rejected)?;
-    let msg = fresh_message();
-    let (ct, ss) = ek.encapsulate_deterministic(&msg);
+    let (ct, ss) = ek.encapsulate_deterministic(&B32::from(*message));
     Ok((
         ct.as_slice().to_vec(),
         SecretBytes::from_bytes(ss.as_slice().to_vec()),
     ))
 }
 
-fn encapsulate1024(bytes: &[u8]) -> Result<(Vec<u8>, SecretBytes), CryptoError> {
+fn encapsulate1024(
+    bytes: &[u8],
+    message: &[u8; 32],
+) -> Result<(Vec<u8>, SecretBytes), CryptoError> {
     let key = Key::<ml_kem_1024::EncapsulationKey>::try_from(bytes)
         .map_err(|_| CryptoError::BadLength)?;
     let ek = ml_kem_1024::EncapsulationKey::new(&key).map_err(|_| CryptoError::Rejected)?;
-    let msg = fresh_message();
-    let (ct, ss) = ek.encapsulate_deterministic(&msg);
+    let (ct, ss) = ek.encapsulate_deterministic(&B32::from(*message));
     Ok((
         ct.as_slice().to_vec(),
         SecretBytes::from_bytes(ss.as_slice().to_vec()),
