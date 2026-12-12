@@ -8,7 +8,7 @@ use sha3::Sha3_256;
 use shake::{ExtendableOutput, Shake256, Update, XofReader};
 
 use crate::error::CryptoError;
-use crate::secret::{wipe, SecretBytes};
+use crate::secret::SecretBytes;
 
 pub const DIGEST_LEN: usize = 32;
 
@@ -25,33 +25,50 @@ pub fn sha3(body: &[u8]) -> Vec<u8> {
 }
 
 /// SHAKE256 of `body`, `count` bytes.
-pub fn shake(body: &[u8], count: usize) -> Vec<u8> {
+///
+/// A `count` that does not fit in an allocation is [`CryptoError::BadLength`].
+/// The failure returns before `Vec` asks the allocator for that many bytes.
+pub fn shake(body: &[u8], count: usize) -> Result<Vec<u8>, CryptoError> {
+    if count > isize::MAX as usize {
+        return Err(CryptoError::BadLength);
+    }
+    let mut out = Vec::new();
+    if out.try_reserve_exact(count).is_err() {
+        return Err(CryptoError::BadLength);
+    }
+    out.resize(count, 0);
     let mut hasher = Shake256::default();
     hasher.update(body);
     let mut reader = hasher.finalize_xof();
-    let mut out = vec![0u8; count];
     reader.read(&mut out);
-    out
+    Ok(out)
 }
+
+/// HKDF-SHA3-256 output is at most 255 blocks (RFC 5869).
+pub const DERIVE_MAX: usize = 255 * DIGEST_LEN;
 
 /// HKDF-SHA3-256. The result is `count` secret bytes.
 ///
-/// A `count` HKDF cannot produce is [`CryptoError::BadLength`].
+/// A `count` above [`DERIVE_MAX`] is [`CryptoError::BadLength`] and allocates
+/// nothing. A shorter count that `expand` still rejects wipes the buffer
+/// before returning.
 pub fn derive(
     secret: &SecretBytes,
     salt: &[u8],
     info: &[u8],
     count: usize,
 ) -> Result<SecretBytes, CryptoError> {
+    if count > DERIVE_MAX {
+        return Err(CryptoError::BadLength);
+    }
     // SHA-3 0.12 is not a digest CoreProxy, so HMAC goes through SimpleHkdf.
     // That is still HMAC-SHA3-256.
     let hk = hkdf::SimpleHkdf::<Sha3_256>::new(Some(salt), secret.expose());
-    let mut okm = vec![0u8; count];
+    let mut okm = zeroize::Zeroizing::new(vec![0u8; count]);
     if hk.expand(info, &mut okm).is_err() {
-        wipe(&mut okm);
         return Err(CryptoError::BadLength);
     }
-    Ok(SecretBytes::from_bytes(okm))
+    Ok(SecretBytes::from_bytes(std::mem::take(&mut *okm)))
 }
 
 #[cfg(test)]
@@ -82,10 +99,14 @@ mod tests {
     #[test]
     fn shake256_known_answer_and_length() {
         let shake_empty_32 = "46b9dd2b0ba88d13233b3feb743eeb243fcd52ea62b81b82b50c27646ed5762f";
-        assert_eq!(shake(b"", 32), unhex(shake_empty_32));
-        assert_eq!(shake(b"junebug", 0), Vec::<u8>::new());
-        assert_eq!(shake(b"junebug", 64).len(), 64);
-        assert_ne!(shake(b"a", 32), shake(b"b", 32));
+        assert_eq!(shake(b"", 32).unwrap(), unhex(shake_empty_32));
+        assert_eq!(shake(b"junebug", 0).unwrap(), Vec::<u8>::new());
+        assert_eq!(shake(b"junebug", 64).unwrap().len(), 64);
+        assert_ne!(shake(b"a", 32).unwrap(), shake(b"b", 32).unwrap());
+        assert_eq!(
+            shake(b"junebug", usize::MAX).err(),
+            Some(CryptoError::BadLength)
+        );
     }
 
     #[test]

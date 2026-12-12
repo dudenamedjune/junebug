@@ -4,8 +4,12 @@
 /* C ABI of libjb_rt_crypto. Callers own every buffer.
  * Secret outputs are wiped with jb_crypto_wipe.
  *
- * Status: 0 ok, 1 rejected, 2 bad length, 3 null pointer, 4 bad kind.
+ * Status: 0 ok, 1 rejected, 2 bad length, 3 null pointer, 4 bad kind,
+ * 5 internal (a panic was caught and did not unwind into the caller).
+ * Overlapping output ranges are status 2 and are not written.
  * jb_crypto_verify returns 1 or 0, or -1 on a null pointer.
+ * jb_fill_random panics if the operating system returns no bytes.
+ * Every other entry point returns 5 instead of unwinding.
  *
  * KEM kind: 0 ML-KEM-768, 1 ML-KEM-1024.
  * Signer kind: 0 ML-DSA-65, 1 ML-DSA-87, 2 SLH-DSA-SHAKE-256s.
@@ -22,6 +26,7 @@
 #define JB_CRYPTO_BAD_LENGTH 2
 #define JB_CRYPTO_NULL 3
 #define JB_CRYPTO_BAD_KIND 4
+#define JB_CRYPTO_INTERNAL 5
 
 #define JB_KEM_ML_KEM_768 0u
 #define JB_KEM_ML_KEM_1024 1u
@@ -87,5 +92,9 @@ int32_t jb_crypto_shake(const uint8_t *body, size_t body_len, uint8_t *out, size
 int32_t jb_crypto_derive(const uint8_t *secret, size_t secret_len, const uint8_t *salt,
                          size_t salt_len, const uint8_t *info, size_t info_len, uint8_t *out,
                          size_t out_cap, size_t *out_len);
+
+/* Self-check. Returns 0 when ML-DSA-65 and XChaCha20-Poly1305 round-trip
+ * and a flipped signature and tag are rejected. */
+int32_t jb_crypto_prove(void);
 
 #endif

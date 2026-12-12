@@ -276,6 +276,30 @@ mod tests {
     }
 
     #[test]
+    fn every_secret_kind_wipes_a_known_pattern() {
+        let mut secret = SecretBytes::from_bytes(vec![0x11; 32]);
+        assert!(secret.bytes.contains(&0x11));
+        wipe(&mut secret.bytes);
+        assert!(secret.bytes.iter().all(|b| *b == 0));
+
+        for kind in [
+            crate::kinds::SignerKind::MlDsa65,
+            crate::kinds::SignerKind::MlDsa87,
+            crate::kinds::SignerKind::SlhDsaShake256s,
+        ] {
+            let mut sk = SigningKey::new(kind, vec![0xA5; kind.signing_len()]);
+            sk.assert_wipe();
+        }
+        for kind in [
+            crate::kinds::KemKind::MlKem768,
+            crate::kinds::KemKind::MlKem1024,
+        ] {
+            let mut dk = DecapsulationKey::new(kind, vec![0x5A; kind.decapsulation_len()]);
+            dk.assert_wipe();
+        }
+    }
+
+    #[test]
     fn secret_eq_checks_every_byte_and_length() {
         let a = SecretBytes::from_bytes(vec![1, 2, 3, 4]);
         let same = SecretBytes::from_bytes(vec![1, 2, 3, 4]);

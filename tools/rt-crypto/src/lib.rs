@@ -34,6 +34,9 @@ pub use random::fill_random;
 pub use secret::{secret_eq, wipe, DecapsulationKey, SecretBytes, SigningKey};
 pub use sign::{sign, signer, verify, VerifyingKey};
 
+#[cfg(test)]
+mod kat;
+
 /// Draw `count` bytes from the operating system.
 ///
 /// A failure panics with `the operating system returned no random bytes`
