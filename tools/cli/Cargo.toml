@@ -1,0 +1,16 @@
+[package]
+name = "jb"
+version = "0.3.0"
+edition = "2021"
+publish = false
+description = "Junebug command line"
+
+[[bin]]
+name = "jb"
+path = "src/main.rs"
+
+[dependencies]
+jb-codegen = { path = "../codegen" }
+jb-fmt = { path = "../fmt" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

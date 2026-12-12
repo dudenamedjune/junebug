@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["tokens", "checker", "conformance", "docs", "ir", "codegen", "pkg", "rt-crypto", "fmt", "lsp"]
+members = ["tokens", "checker", "conformance", "docs", "ir", "codegen", "pkg", "rt-crypto", "fmt", "lsp", "cli"]
 
 # Shake256s is generic, so the hot path is monomorphized into jb-pkg.
 # opt-level 0 makes one root signature take minutes. The dev profile

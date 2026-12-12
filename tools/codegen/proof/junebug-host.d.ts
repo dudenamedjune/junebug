@@ -7,7 +7,20 @@
  * There are no WASI imports.
  *
  * Pointers are indexes into the exported linear memory. Lengths are int32.
+ *
+ * jb_host_abi_check throws when major differs from JB_HOST_ABI_MAJOR or
+ * minor is newer than JB_HOST_ABI_MINOR. Call it before the first import
+ * or export.
  */
+
+export const JB_HOST_ABI_MAJOR: 1;
+export const JB_HOST_ABI_MINOR: 0;
+
+/**
+ * Fail fast. Throw when `major` is not JB_HOST_ABI_MAJOR or `minor` is
+ * greater than JB_HOST_ABI_MINOR.
+ */
+export function jb_host_abi_check(major: number, minor: number): void;
 
 export interface JunebugImports {
   jb: {
