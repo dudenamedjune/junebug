@@ -1,0 +1,42 @@
+{
+  "name": "Junebug",
+  "scopeName": "source.junebug",
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#string" },
+    { "include": "#number" },
+    { "include": "#action" },
+    { "include": "#stem" },
+    { "include": "#keyword" }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.line.junebug",
+      "match": "--.*$"
+    },
+    "string": {
+      "name": "string.quoted.double.junebug",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        { "name": "constant.character.escape.junebug", "match": "\\\\." }
+      ]
+    },
+    "number": {
+      "name": "constant.numeric.junebug",
+      "match": "\\b\\d+(?:\\.\\d+)?\\b"
+    },
+    "action": {
+      "name": "keyword.control.action.junebug",
+      "match": "\\b(When clicked|When it is|When it works|When it fails)\\b"
+    },
+    "stem": {
+      "name": "keyword.control.junebug",
+      "match": "\\b(Start with|Show|Say|Remember|For each|If|Otherwise|To|given|answer with|Look at|Answer|Stop|because|From|Add|Subtract|Change|as the title|button|Number each|Keep each|Count each|Order by|Write each|Call the result)\\b"
+    },
+    "keyword": {
+      "name": "keyword.junebug",
+      "match": "\\b(to|let|be|gives|if|else|match|type|has|protocol|use|export|for|each|in|guard|fail|test|where|with|and|or|not|is|mod|true|false|nothing|self|try|then|of)\\b"
+    }
+  }
+}

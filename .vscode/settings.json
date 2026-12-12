@@ -1,0 +1,21 @@
+{
+  "[junebug]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "junebug.junebug",
+    "editor.semanticHighlighting.enabled": true,
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true
+  },
+  "editor.semanticTokenColorCustomizations": {
+    "enabled": true,
+    "rules": {
+      "stem": "#7aa2f7",
+      "value": "#9ece6a",
+      "action": "#bb9af7",
+      "unrecognized": {
+        "foreground": "#f7768e",
+        "fontStyle": "underline"
+      }
+    }
+  }
+}

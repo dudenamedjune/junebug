@@ -1,0 +1,24 @@
+-- a shape is a promise. a circle keeps the promise. the area is computed.
+A shape can do these.
+Its area is a decimal.
+Its name is text.
+To describe it, answer with text:
+  Answer the name, followed by " with area ", followed by the area shown to 2 places.
+
+A circle is a shape.
+It has a radius as a decimal.
+Its area is 3.14159 times the radius times the radius.
+Its name is "circle".
+
+A rectangle is a shape.
+It has a width as a decimal and a height as a decimal.
+Its area is the width times the height.
+Its name is "square" when the width is the height, and "rect" otherwise.
+
+To largest, given the shapes as a list of a shape, answer with a shape or nothing:
+  Answer the last of the shapes ordered by the area.
+
+Remember the shapes as the list of a circle with the radius as 1.0, and a rectangle with the width as 2.0 and the height as 3.0, and a rectangle with the width as 2.0 and the height as 2.0.
+For each shape in the shapes, say describe of the shape.
+Remember the winner as largest of the shapes.
+Say "biggest: ", followed by the name of the winner, or else "none".

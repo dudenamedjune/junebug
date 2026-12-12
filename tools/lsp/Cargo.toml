@@ -1,0 +1,14 @@
+[package]
+name = "jb-lsp"
+version = "0.3.0"
+edition = "2021"
+publish = false
+description = "Language server for junebug source"
+
+[[bin]]
+name = "jb-lsp"
+path = "src/main.rs"
+
+[dependencies]
+jb-fmt = { path = "../fmt" }
+serde_json = { version = "1", features = ["preserve_order"] }

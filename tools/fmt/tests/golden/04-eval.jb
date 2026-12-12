@@ -1,0 +1,40 @@
+-- an expression tree. division by zero is a value, and every shape is named.
+An expression is one of these.
+It can be a number, with the value as a whole number.
+It can be a negation, with the inner as an expression.
+It can be a sum, with the left as an expression and the right as an expression.
+It can be a product, with the left as an expression and the right as an expression.
+It can be a quotient, with the left as an expression and the right as an expression.
+
+An evaluation error is one of these.
+It can be division by zero.
+
+To evaluate, given the expression as an expression, answer with a whole number or an evaluation error:
+  Look at the expression.
+  When it is a number, answer the value.
+  When it is a negation, answer minus the result of evaluate applied to the inner.
+  When it is a sum, answer the result of evaluate applied to the left plus the result of evaluate applied to the right.
+  When it is a product, answer the result of evaluate applied to the left times the result of evaluate applied to the right.
+  When it is a quotient:
+    Remember the divisor as the result of evaluate applied to the right.
+    If the divisor is 0, stop, because division by zero.
+    Answer the result of evaluate applied to the left divided by the divisor.
+
+To render, given the expression as an expression, answer with text:
+  Look at the expression.
+  When it is a number:
+    If the value is less than 0, answer "(", followed by the value, followed by ")".
+    Answer the value.
+  When it is a negation, answer "-", followed by the result of render applied to the inner.
+  When it is a sum, answer "(", followed by the result of render applied to the left, followed by " + ", followed by the result of render applied to the right, followed by ")".
+  When it is a product, answer the result of render applied to the left, followed by " * ", followed by the result of render applied to the right.
+  When it is a quotient, answer the result of render applied to the left, followed by " / ", followed by the result of render applied to the right.
+
+Remember the sum as a sum with the left as a number with the value as 2 and the right as a number with the value as 3.
+Remember the sample as a product with the left as the sum and the right as a negation with the inner as a number with the value as 4.
+Remember the zero as a sum with the left as a number with the value as 2 and the right as a number with the value as minus 2.
+Remember the broken as a quotient with the left as a number with the value as 1 and the right as the zero.
+For each expression in the list of the sample and the broken:
+  Look at the result of evaluate applied to the expression.
+  When it works, say the result of render applied to the expression, followed by " = ", followed by it.
+  When it fails, say the result of render applied to the expression, followed by " = error: division by zero".
