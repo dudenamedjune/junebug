@@ -1,0 +1,10 @@
+capabilities = ["vault", "network", "fs"]
+
+[package]
+name = "app"
+version = "1.2.3"
+
+[dependencies]
+leftpad = { git = "https://example.com/leftpad.git", rev = "0123456789abcdef0123456789abcdef01234567", version = "1.0.0" }
+widgets = { registry = "https://packages.example/junebug", version = "2.1.0" }
+local = { path = "../local", version = "0.2.0" }

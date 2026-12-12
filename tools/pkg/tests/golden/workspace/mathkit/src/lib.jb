@@ -1,0 +1,2 @@
+to add(left: Int, right: Int) gives Int
+  left + right
