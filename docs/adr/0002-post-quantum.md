@@ -1,8 +1,8 @@
 # Post-quantum
 
-spec: 0.2.0
+spec: 0.3.0
 
-sources: SPEC.md §8.4, §9.6, §9.7, §10.2, §10.6, §12.3, §12.4, §14, tools/ir/src/ir.rs, tools/ir/src/verify.rs, tools/ir/tests/golden/01-hello.ir, changes/JCP-0009.md
+sources: SPEC.md §8.4, §9.6, §9.7, §10.2, §10.6, §12.3, §12.4, §14, tools/rt-crypto/src/lib.rs, tools/rt-crypto/src/kinds.rs, tools/pkg/src/lib.rs, tools/pkg/src/manifest.rs, tools/codegen/src/driver.rs, tools/ir/src/ir.rs, tools/ir/src/verify.rs, tools/ir/tests/golden/01-hello.ir, changes/JCP-0009.md
 
 - [SPEC.md](../../SPEC.md)
 - [Targets](0001-targets.md)
@@ -14,15 +14,64 @@ It does not change SPEC.md.
 
 It does not change the grammar.
 
-`jb-rt-crypto` does not exist yet.
+## Implementation
 
-The byte counts for keys and signatures are the sizes from the standards.
+`jb-rt-crypto` is the crate in `tools/rt-crypto`.
 
-The byte counts for compiled code, and the times, are from `spikes/jcp-0009` on the machine in [Measurements](#measurements).
+`jb-codegen` is the crate in `tools/codegen`.
 
-That spike is a stand-in for `examples/01-hello`.
+`jb-codegen` links `libjb_rt_crypto.a` when the LLVM text contains `@jb_rt_crypto_prove` or `@jb_crypto_` (`references_crypto` in `tools/codegen/src/driver.rs`).
 
-`jb-codegen` does not exist, so hello is still the IR text in `tools/ir/tests/golden/01-hello.ir`.
+Hello and words do not contain those names.
+
+`hello_and_words_do_not_grow_when_crypto_is_linked` in `tools/codegen/tests/execute.rs` passes the unused archive on the link line.
+
+Those two programs stay the same size on linux `x86_64-pc-linux-gnu`, `wasm32-wasip1`, and `wasm32-unknown-unknown`.
+
+The growth is 0 bytes.
+
+Hello's golden IR is still `tools/ir/tests/golden/01-hello.ir`.
+
+The byte counts for keys and signatures below are the sizes from the standards.
+
+The compiled sizes and the times in [Measurements](#measurements) are from `spikes/jcp-0009`.
+
+Those rows are the measurements that chose the crates.
+
+They are not the file sizes from `jb-codegen`.
+
+The runtime defaults, from `tools/rt-crypto/src/lib.rs` and `tools/rt-crypto/src/kinds.rs`:
+
+| job | implemented |
+| --- | --- |
+| KEM | ML-KEM-768. `KemKind::default`. ML-KEM-1024 is the other named set |
+| signature | ML-DSA-65. `SignerKind::default`. ML-DSA-87 is the other named set |
+| root | SLH-DSA-SHAKE-256s. packages and releases stay ML-DSA-65 |
+| cipher | XChaCha20-Poly1305 |
+| hashes | BLAKE3, SHA-3-256, SHAKE256, HKDF-SHA3-256. each digest this module returns is 32 bytes, except SHAKE256, which takes a length |
+| lockfile | BLAKE3-256 and SHA-3-256 of one canonical package encoding. ML-DSA-65 signs the raw concatenation, BLAKE3 then SHA-3-256, not the hex (`tools/pkg/src/lib.rs`) |
+
+`crypto.hybrid` is X25519 with ML-KEM-768.
+
+It is specified.
+
+`jb-rt-crypto` does not build it.
+
+Whether that module ships in v1 is still open.
+
+`jb-pkg` rejects install and build script keys with JB4003.
+
+The message is `install and build scripts are not allowed.`
+
+The keys are `build`, `build-script`, `install`, `install-script`, `postinstall`, `preinstall`, `prepare`, `script`, and `scripts` (`tools/pkg/src/manifest.rs`).
+
+SPEC §12.3 already says there is no install script and no build-time code execution.
+
+SPEC §11.5 still defines JB4003 as unknown module.
+
+Numbering this ban as JB4003 in SPEC §12.4 will be proposed.
+
+This record does not make that edit.
 
 ## Decision
 
@@ -52,9 +101,11 @@ ML-KEM-512, ML-DSA-44, and the other eleven SLH-DSA parameter sets are not names
 
 FIPS 203 recommends ML-KEM-768.
 
-Which category a program gets when it does not name one is open.
+A program that does not name a set gets that recommendation: ML-KEM-768 and ML-DSA-65.
 
-The toolchain's choice is not open: packages and releases are ML-DSA-65.
+That is `KemKind::default` and `SignerKind::default` in `tools/rt-crypto/src/kinds.rs`.
+
+Packages and releases are ML-DSA-65.
 
 The fast SLH-DSA sets exist to sign often.
 
@@ -508,9 +559,9 @@ A signature that does not verify is JB4006.
 
 There is no registry in 0.2.0 (§2.2), and this record does not add one.
 
-Path dependencies are signed the same way once the package manager exists.
+`jb-pkg` signs a path dependency the same way: BLAKE3-256 and SHA-3-256, then ML-DSA-65 over the raw concatenation.
 
-This repo has no `junebug.lock` today, so nothing in the tree fails the new check.
+This repo has no `junebug.lock` today, so nothing in the tree fails that check.
 
 ## Sizes
 
@@ -579,9 +630,13 @@ The browser does not get a constant-time promise.
 
 The details are below.
 
-SHA-256 stops being the lockfile digest when this is folded, and the line becomes BLAKE3-256 and SHA-3-256.
+`jb-pkg` writes `blake3` and `sha3-256` on each locked package.
 
-No lockfile in this repo uses it yet.
+SPEC §12.3 still names sha-256.
+
+This record does not edit SPEC.md.
+
+No `junebug.lock` in this repo uses either line yet.
 
 A seeded random generator is not in the surface.
 
@@ -885,31 +940,37 @@ Hello and words goldens are unchanged.
 
 They are the evidence that those programs do not name a crypto symbol.
 
-When `jb-rt-crypto` exists, the further gate is the same shape the spike already ran:
+`jb-rt-crypto` is linked by `jb-codegen`.
 
-the link of a program whose IR does not name `crypto` grows by 0 bytes of that library.
+The size gate is `hello_and_words_do_not_grow_when_crypto_is_linked` in `tools/codegen/tests/execute.rs`.
 
-the LLVM of a `SecretBytes` drop still contains the volatile stores, or the memset plus the asm barrier, that `zeroize` 1.9.2 emitted here.
+A program whose IR does not name `crypto` grows by 0 bytes when the unused archive is on the link line.
+
+The spike's LLVM excerpts for `zeroize` 1.9.2 stay in [Zeroing](#zeroing): volatile stores, or `llvm.memset` plus the empty asm barrier.
 
 `jb_secret_eq` is the accumulator, and a `slice ==` is not that function.
 
 ## Open questions
 
-Two choices are left.
+The unnamed default is category 3.
 
-An experiment does not settle them.
+`KemKind::default` is ML-KEM-768.
 
-The module names ML-KEM-768 and ML-KEM-1024, and ML-DSA-65 and ML-DSA-87.
+`SignerKind::default` is ML-DSA-65.
+
+The module also names ML-KEM-1024 and ML-DSA-87.
 
 The toolchain signs with ML-DSA-65.
 
-The open choice is the default a program gets when it does not say: category 3 (ML-KEM-768 and ML-DSA-65) or category 5 (ML-KEM-1024 and ML-DSA-87).
+The root is SLH-DSA-SHAKE-256s.
 
 The benches and the CCTV files ran at 768 and 65.
 
 The ACVP files ran at every set.
 
-`crypto.hybrid` is specified as X25519MLKEM768 (RFC 10024).
+`crypto.hybrid` is specified as X25519 with ML-KEM-768, the X25519MLKEM768 construction in RFC 10024.
+
+`tools/rt-crypto` does not build that module.
 
 It does not speak TLS.
 
