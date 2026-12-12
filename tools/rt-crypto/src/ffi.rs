@@ -444,11 +444,64 @@ pub extern "C" fn jb_crypto_derive(
     }
 }
 
+/// ML-DSA-65 sign and verify, then XChaCha20-Poly1305 seal and open.
+/// A flipped signature and a flipped tag are rejected. Returns 0 when both hold.
+#[no_mangle]
+pub extern "C" fn jb_crypto_prove() -> i32 {
+    if !prove_dsa() {
+        return 1;
+    }
+    if !prove_aead() {
+        return 2;
+    }
+    STATUS_OK
+}
+
+fn prove_dsa() -> bool {
+    let (vk, sk) = sign::signer(crate::kinds::SignerKind::MlDsa65);
+    let message = b"junebug";
+    let sig = sign::sign(&sk, message);
+    if !sign::verify(&vk, message, &sig) {
+        return false;
+    }
+    let mut bad = sig;
+    let Some(first) = bad.first_mut() else {
+        return false;
+    };
+    *first ^= 0xff;
+    !sign::verify(&vk, message, &bad)
+}
+
+fn prove_aead() -> bool {
+    let key = crate::secret::SecretBytes::random(aead::AEAD_KEY_LEN);
+    let plain = b"junebug seal";
+    let Ok(sealed) = aead::seal(&key, plain) else {
+        return false;
+    };
+    let Ok(opened) = aead::open(&key, &sealed) else {
+        return false;
+    };
+    if opened.as_slice() != plain {
+        return false;
+    }
+    let mut bad = sealed;
+    let Some(last) = bad.last_mut() else {
+        return false;
+    };
+    *last ^= 0xff;
+    aead::open(&key, &bad).is_err()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::aead::AEAD_OVERHEAD;
     use crate::kinds::KemKind;
+
+    #[test]
+    fn prove_signs_and_seals() {
+        assert_eq!(jb_crypto_prove(), STATUS_OK);
+    }
 
     #[test]
     fn ffi_aead_hash_and_null() {

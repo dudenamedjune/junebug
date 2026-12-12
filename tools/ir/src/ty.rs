@@ -252,6 +252,10 @@ pub fn adapter_schema() -> Vec<TypeDef> {
     ]
 }
 
+pub fn indexed_schema() -> TypeDef {
+    rec("Indexed", &["T"], &[("index", Ty::Int), ("value", Ty::param("T"))])
+}
+
 pub fn entry_schema() -> TypeDef {
     rec(
         "Entry",

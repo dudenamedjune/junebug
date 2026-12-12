@@ -357,6 +357,24 @@ struct Nom {
     def: TypeDef,
     derived: Vec<Derived>,
     methods: Vec<Method>,
+    /// Protocols this nominal type declares (`type Circle: Shape`).
+    conforms: Vec<String>,
+}
+
+#[derive(Clone)]
+struct ProtoDef {
+    fields: Vec<(String, Ty)>,
+    methods: Vec<Method>,
+    line: u32,
+}
+
+#[derive(Clone)]
+struct Dispatch {
+    proto: String,
+    name: String,
+    ret: Ty,
+    extra: Vec<(String, Ty)>,
+    line: u32,
 }
 
 #[derive(Clone)]
@@ -398,6 +416,12 @@ struct Cx {
     dump: Vec<String>,
     used_entry: bool,
     user_entry: bool,
+    used_indexed: bool,
+    /// While type bodies are collected, a nominal name may refer to a type
+    /// declared later in the file, including the type being defined.
+    forward_types: bool,
+    protos: BTreeMap<String, ProtoDef>,
+    dispatches: Vec<Dispatch>,
     current_fn: String,
     fn_ret: Ty,
     cur_fn: usize,
@@ -425,6 +449,10 @@ impl Cx {
             dump: vec![],
             used_entry: false,
             user_entry: false,
+            used_indexed: false,
+            forward_types: false,
+            protos: BTreeMap::new(),
+            dispatches: Vec::new(),
             current_fn: String::new(),
             fn_ret: Ty::Nothing,
             cur_fn: 0,
@@ -441,6 +469,7 @@ impl Cx {
                     def,
                     derived: vec![],
                     methods: vec![],
+                    conforms: vec![],
                 },
             );
         }
@@ -451,6 +480,17 @@ impl Cx {
                 def: entry,
                 derived: vec![],
                 methods: vec![],
+                conforms: vec![],
+            },
+        );
+        let indexed = ty::indexed_schema();
+        self.noms.insert(
+            indexed.name.clone(),
+            Nom {
+                def: indexed,
+                derived: vec![],
+                methods: vec![],
+                conforms: vec![],
             },
         );
     }
@@ -471,3 +511,4 @@ impl Cx {
 }
 
 include!("lower_impl.rs");
+include!("lower_gap.rs");

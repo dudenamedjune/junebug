@@ -117,7 +117,15 @@ const imports = {
   jb: {
     jb_print(ptr, len) { stdout += readMem(ptr, len); },
     jb_panic(ptr, len) { panicked = true; stderr += readMem(ptr, len); },
-    jb_paint(ptr, len) { stdout += ""; void ptr; void len; }
+    jb_paint(ptr, len) { stdout += ""; void ptr; void len; },
+    jb_random(ptr, len) {
+      const n = len < 0 ? 0 : len;
+      if (n === 0) return 0;
+      const mem = new Uint8Array(instance.exports.memory.buffer);
+      const start = ptr >>> 0;
+      crypto.getRandomValues(mem.subarray(start, (start + n) >>> 0));
+      return 0;
+    }
   }
 };
 try {

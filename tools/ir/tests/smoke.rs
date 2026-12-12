@@ -15,6 +15,32 @@ fn must_err(src: &str, code: &str) {
 }
 
 #[test]
+fn examples_02_through_05_lower() {
+    for name in ["02-config", "03-shapes", "04-eval", "05-counter"] {
+        let path = format!("../../examples/{name}/main.jb");
+        let src = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
+        match jb_ir::compile(&src, "snippet.jb") {
+            Ok(_) => {}
+            Err(e) => {
+                let canon = jb_check::english::lower_source(&src).unwrap_or_else(|err| err.msg);
+                panic!("{name}: {e}\n--- canonical ---\n{canon}");
+            }
+        }
+        let ir = must(&src);
+        assert!(
+            ir.contains("func main") || ir.contains("@main") || ir.contains("main"),
+            "{name} did not lower a main\n{ir}"
+        );
+    }
+    let screen = must(
+        "Counter screen.\nStart with count at 0.\nShow the count as the title.\nShow a \"+\" button. When clicked, add 1 to count.\nShow a \"-\" button. When clicked, subtract 1 from count.\n",
+    );
+    assert!(screen.contains("Node"), "{screen}");
+    assert!(screen.contains("stack"), "{screen}");
+    assert!(screen.contains("update") && screen.contains("view"), "{screen}");
+}
+
+#[test]
 fn hello_and_words() {
     let hello = must(include_str!("../../../examples/01-hello/main.jb"));
     assert!(hello.contains("call.rt jb_print"));

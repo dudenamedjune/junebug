@@ -30,6 +30,7 @@ fn build(file: &Path, target: Target, opt: u8) -> PathBuf {
             opt,
             debug: true,
             emit_ll: None,
+            link_unused_crypto: false,
         },
         &out,
     )
@@ -271,6 +272,124 @@ fn prelude_methods_run() {
     for target in [Target::X86_64PcLinuxGnu, Target::Wasm32Wasip1, Target::Wasm32Unknown] {
         assert_stdout(target, 2, &file, expected);
     }
+}
+
+#[test]
+fn examples_02_through_05_run() {
+    // 02's English concatenates the content and a period. The TypeScript
+    // twin quotes the content; expected.txt records that twin. SPEC.md
+    // embeds the English, so the junebug program keeps the source's sentence.
+    let config = b"width -> 80, height -> 24\nerror: line 2: not a number: deep.\n";
+    let cases = [
+        ("examples/03-shapes/main.jb", "examples/03-shapes/expected.txt"),
+        ("examples/04-eval/main.jb", "examples/04-eval/expected.txt"),
+        ("examples/05-counter/main.jb", "examples/05-counter/expected.txt"),
+    ];
+    for target in [Target::X86_64PcLinuxGnu, Target::Wasm32Wasip1, Target::Wasm32Unknown] {
+        assert_stdout(target, 2, &repo().join("examples/02-config/main.jb"), config);
+        for (src, expected) in cases {
+            let want = fs::read(repo().join(expected)).unwrap();
+            assert_stdout(target, 2, &repo().join(src), &want);
+        }
+    }
+}
+
+#[test]
+fn pq_roundtrip_on_every_target() {
+    let file = repo().join("tools/codegen/proof/pq.jb");
+    for target in [Target::X86_64PcLinuxGnu, Target::Wasm32Wasip1, Target::Wasm32Unknown] {
+        let bin = build(&file, target, 2);
+        if target == Target::Wasm32Unknown {
+            let dump = wasm_imports(&bin);
+            assert!(dump.contains("jb_random"), "{dump}");
+        }
+        if target == Target::Wasm32Wasip1 {
+            let dump = wasm_imports(&bin);
+            assert!(!dump.contains("jb_random"), "{dump}");
+        }
+        assert_stdout(target, 2, &file, b"pq ok\n");
+    }
+}
+
+#[test]
+fn hello_and_words_do_not_grow_when_crypto_is_linked() {
+    for (name, src) in [
+        ("01-hello", "examples/01-hello/main.jb"),
+        ("06-words", "examples/06-words/main.jb"),
+    ] {
+        for target in [Target::X86_64PcLinuxGnu, Target::Wasm32Wasip1, Target::Wasm32Unknown] {
+            let plain = build(&repo().join(src), target, 2);
+            let with = build_unused(&repo().join(src), target, 2);
+            let plain_len = fs::metadata(&plain).unwrap().len();
+            let with_len = fs::metadata(&with).unwrap().len();
+            assert_eq!(
+                plain_len, with_len,
+                "{name} {target:?} grew from {plain_len} to {with_len}"
+            );
+            match target {
+                Target::X86_64PcLinuxGnu => {
+                    let symbols = nm(&plain);
+                    assert!(!symbols.contains("jb_crypto"), "{name}\n{symbols}");
+                    assert!(!symbols.contains("jb_random"), "{name}\n{symbols}");
+                    assert!(!symbols.contains("ml_dsa"), "{name}\n{symbols}");
+                }
+                Target::Wasm32Wasip1 | Target::Wasm32Unknown => {
+                    let dump = wasm_imports(&plain);
+                    assert!(!dump.contains("jb_random"), "{name}\n{dump}");
+                    assert!(!dump.contains("jb_crypto"), "{name}\n{dump}");
+                }
+            }
+        }
+    }
+}
+
+fn build_unused(file: &Path, target: Target, opt: u8) -> PathBuf {
+    let ext = match target {
+        Target::Wasm32Wasip1 | Target::Wasm32Unknown => "wasm",
+        Target::X86_64PcLinuxGnu => "bin",
+    };
+    // Same filename length as `prog.{ext}`, so the wasm module name
+    // does not change the file size.
+    let out = scratch(&format!("link.{ext}"));
+    build_source(
+        file,
+        &BuildOpts {
+            target,
+            opt,
+            debug: true,
+            emit_ll: None,
+            link_unused_crypto: true,
+        },
+        &out,
+    )
+    .unwrap_or_else(|e| panic!("unused crypto link {}: {e}", file.display()));
+    out
+}
+
+fn wasm_imports(wasm: &Path) -> String {
+    let dump = Command::new("wasm-objdump")
+        .args(["-j", "Import", "-x"])
+        .arg(wasm)
+        .output()
+        .expect("wasm-objdump");
+    let text = String::from_utf8_lossy(&dump.stdout).into_owned();
+    assert!(
+        dump.status.success(),
+        "{text}{}",
+        String::from_utf8_lossy(&dump.stderr)
+    );
+    text
+}
+
+fn nm(bin: &Path) -> String {
+    let dump = Command::new("nm").arg(bin).output().expect("nm");
+    let text = String::from_utf8_lossy(&dump.stdout).into_owned();
+    assert!(
+        dump.status.success(),
+        "{text}{}",
+        String::from_utf8_lossy(&dump.stderr)
+    );
+    text
 }
 
 fn assert_no_paint(wasm: &Path) {

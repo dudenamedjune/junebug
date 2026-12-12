@@ -16,6 +16,7 @@ fn new_p(lines: Vec<Line>) -> P {
         ti: 0,
         defined: HashSet::new(),
         known: HashMap::new(),
+        returns: HashMap::new(),
         open: None,
         items: Vec::new(),
         stop_and: false,
@@ -433,6 +434,9 @@ impl P {
                 let _ = self.eat_comma()?;
             }
             let ret = if self.eat_phrase("answer with", Paint::Stem)? { Some(self.parse_type()?) } else { None };
+            if let Some(t) = &ret {
+                self.returns.insert(name.clone(), t.clone());
+            }
             for (n, _) in &params {
                 self.define(n);
             }
@@ -564,6 +568,12 @@ impl P {
             return Err(self.err("expected `at`"));
         }
         let expr = self.parse_expr()?;
+        // "Look at the result of f applied to x" matches the or-value.
+        // `try` would demand that the enclosing function itself gives an or-type.
+        let expr = match expr {
+            Expr::TryCall(verb, arg) => Expr::Call(verb, vec![*arg]),
+            other => other,
+        };
         self.eat_dot()?;
         let mut arms = Vec::new();
         while self.at_word("When") && self.peek_word(1, "it") {
@@ -1096,6 +1106,9 @@ impl P {
                 self.bump(Paint::Stem)?;
             }
             let arg = self.parse_unary()?;
+            if self.returns.get(&verb).is_some_and(|t| !matches!(t, Type::Or(_, _))) {
+                return Ok(Expr::Call(verb, vec![arg]));
+            }
             return Ok(Expr::TryCall(verb, Box::new(arg)));
         }
         if self.at_word("item") {
@@ -1758,11 +1771,12 @@ fn emit_screen(s: &Screen) -> String {
     out.push_str(&format!("\nto view(state: {}) gives Node of Action\n", s.name));
     out.push_str("  Node.stack(axis: Axis.down, children: [\n");
     ai = 0;
+    let mut children = Vec::new();
     for show in &s.shows {
         match show {
             Show::Title(e) => {
                 let text = state_text(e);
-                out.push_str(&format!("    Node.text(value: \"{text}\", role: Role.title),\n"));
+                children.push(format!("    Node.text(value: \"{text}\", role: Role.title)"));
             }
             Show::Button { label, click } => {
                 let action = if click.is_some() {
@@ -1772,9 +1786,16 @@ fn emit_screen(s: &Screen) -> String {
                 } else {
                     "Action.stay".into()
                 };
-                out.push_str(&format!("    Node.button(label: {}, enabled: true, action: {action}),\n", quote(label)));
+                children.push(format!(
+                    "    Node.button(label: {}, enabled: true, action: {action})",
+                    quote(label)
+                ));
             }
         }
+    }
+    out.push_str(&children.join(",\n"));
+    if !children.is_empty() {
+        out.push('\n');
     }
     out.push_str("  ])\n");
     out

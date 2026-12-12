@@ -28,6 +28,7 @@ fn os_fill(buf: &mut [u8]) -> Result<(), ()> {
 fn os_fill(buf: &mut [u8]) -> Result<(), ()> {
     // The browser loader defines this import. A non-zero return means it
     // could not fill the buffer.
+    #[link(wasm_import_module = "jb")]
     #[allow(unsafe_code)]
     extern "C" {
         fn jb_random(out: *mut u8, len: usize) -> i32;

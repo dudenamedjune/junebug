@@ -25,7 +25,7 @@ jobs:
         run: |
           set -o pipefail
           python tools/conformance.py | tee conformance-out.txt
-          grep -q "223 passed, 0 failed" conformance-out.txt
+          grep -q "228 passed, 0 failed" conformance-out.txt
       - name: SPEC.md matches spec/SPEC.src.md
         run: python tools/build_spec.py --check
       - name: screen sources parse and stay pure
