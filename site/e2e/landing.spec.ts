@@ -189,9 +189,12 @@ test("a missing wasm shows an error and retry loads it", async ({ page }) => {
   await expect(page.locator(".st-error")).toContainText("missing 01-hello.wasm (404)");
   await page.locator("[data-module-tab='06-words']").click();
   await expect(page.locator("[data-wasm-output]")).toHaveText("5 distinct words\nthe x3, and x2\n");
-  await page.unroute("**/*01-hello*.wasm");
   await page.locator("[data-module-tab='01-hello']").click();
-  await expect(page.locator("[data-wasm-output]")).toHaveText("hello, world\n");
+  await expect(page.locator(".st-error")).toContainText("missing 01-hello.wasm (404)");
+  await page.unroute("**/*01-hello*.wasm");
+  await page.locator("[data-retry]").click();
+  await expect(page.locator("[data-wasm-status]")).toHaveText("jb_entry returned 0");
+  expect(await outputText(page)).toBe("hello, world\n");
 });
 
 test("an ABI mismatch is rejected before the module runs", async ({ page }) => {

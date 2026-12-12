@@ -115,10 +115,10 @@ export const Why = () => (
           <div>
             <p className="big-n">-75%</p>
             <p className="ad-meta" style={{ marginTop: 6 }}>
-              <code className="inline">05-counter</code>, 177 → 45 BPE tokens and 25 → 5 lines.
+              a counter screen, 177 → 45 BPE tokens and 25 → 5 lines. Separate from <code className="inline">examples/05-counter</code>.
             </p>
           </div>
-          <div className="bars" role="img" aria-label="05-counter. 177 tokens before, 45 tokens in v0.3.0.">
+          <div className="bars" role="img" aria-label="a counter screen. 177 tokens before, 45 tokens in v0.3.0. Separate from examples/05-counter.">
             <Bar label="before" width={100} delay={0} value="177" />
             <Bar label="v0.3.0" width={25.4} delay={1} value="45" accent />
           </div>
@@ -138,7 +138,7 @@ export const Why = () => (
             21 closed sentence frames, one canonical spelling, and a single-pass <code className="inline">jb check --json</code> leave little syntax to guess.
           </p>
           <p className="note" data-honest-note>
-            Across all six examples the corpus grew, 1313 → 1895.
+            The six logic examples grew 44%, 1313 → 1895. 06-words and the separate counter screen shrank.
           </p>
           <a className="link" href="https://github.com/dudenamedjune/junebug/blob/main/changes/JCP-0010.md" rel="noopener">
             See the counts in JCP-0010

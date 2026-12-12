@@ -127,12 +127,14 @@ describe("source bar", () => {
 
   it("cites only the verified Junebug token counts", () => {
     const text = readFileSync(join(import.meta.dirname, "components", "Why.tsx"), "utf8");
-    expect(text).toContain("05-counter");
-    expect(text).toContain("177 → 45");
+    expect(text).toContain("a counter screen, 177 → 45 BPE tokens and 25 → 5 lines.");
+    expect(text).toContain("Separate from");
+    expect(text).toContain("examples/05-counter");
     expect(text).toContain("01-hello");
     expect(text).toContain("06-words");
     expect(text).toContain("104");
-    expect(text).toContain("1313 → 1895");
+    expect(text).toContain("The six logic examples grew 44%, 1313 → 1895.");
+    expect(text).toContain("06-words and the separate counter screen shrank.");
     expect(text).not.toContain("TypeScript");
     expect(text).not.toContain("Swift");
     expect(PQ_BROWSER_CAVEAT).toBe(
