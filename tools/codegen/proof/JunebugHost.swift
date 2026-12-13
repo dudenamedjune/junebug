@@ -8,7 +8,7 @@
 import Foundation
 
 public let JB_HOST_ABI_MAJOR: Int32 = 1
-public let JB_HOST_ABI_MINOR: Int32 = 0
+public let JB_HOST_ABI_MINOR: Int32 = 1
 
 public struct JunebugAbiError: Error, CustomStringConvertible {
     public let major: Int32
@@ -43,7 +43,7 @@ public protocol JunebugHost: AnyObject {
     func jb_print(_ text: String)
     /// One JSON panic line, including the trailing newline.
     func jb_panic(_ text: String)
-    /// Present only when the module paints. Byte 0 is layout version 1. The rest is the node's description.
+    /// Present only when the module paints. Byte 0 is layout version 1. The rest is UTF-8 JSON, an array of nodes.
     func jb_paint(_ bytes: Data)
     /// Present only when the module uses crypto. Fill len bytes at ptr. Return 0, or nonzero if the host has no bytes.
     func jb_random(_ bytes: UnsafeMutableRawBufferPointer) -> Int32
@@ -98,6 +98,10 @@ private func c_jb_fail_len() -> Int32
 private func c_jb_halt_code_get() -> Int32
 @_silgen_name("jb_event")
 private func c_jb_event(_ bytes: UnsafePointer<UInt8>?, _ len: Int32)
+@_silgen_name("jb_event_buf_ptr")
+private func c_jb_event_buf_ptr() -> UnsafePointer<UInt8>?
+@_silgen_name("jb_event_buf_cap")
+private func c_jb_event_buf_cap() -> Int32
 
 public enum JunebugModule {
     public static func entry() -> Int32 { c_jb_entry() }

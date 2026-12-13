@@ -195,6 +195,7 @@ pub fn adapter_schema() -> Vec<TypeDef> {
                 ("label", &[]),
                 ("error", &[]),
                 ("smallPrint", &[]),
+                ("code", &[]),
             ],
         ),
         en("Axis", &[], &[("down", &[]), ("beside", &[])]),

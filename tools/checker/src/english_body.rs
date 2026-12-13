@@ -1798,7 +1798,33 @@ fn emit_screen(s: &Screen) -> String {
         out.push('\n');
     }
     out.push_str("  ])\n");
+    out.push_str(&screen_init(s));
+    out.push_str(&screen_on(&unique, &s.name));
     out
+}
+
+fn screen_init(s: &Screen) -> String {
+    let args = if s.fields.is_empty() {
+        "count: 0".to_string()
+    } else {
+        s.fields
+            .iter()
+            .map(|(n, e)| format!("{n}: {}", emit_expr(e, &HashMap::new(), None, false)))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    format!("\nto jbScreenInit gives {}\n  {}({args})\n", s.name, s.name)
+}
+
+fn screen_on(actions: &[String], name: &str) -> String {
+    let mut expr = "state".to_string();
+    for action in actions.iter().rev() {
+        expr = format!(
+            "if event is {} then update(state, Action.{action}) else {expr}",
+            quote(action)
+        );
+    }
+    format!("\nto jbScreenOn(state: {name}, event: Text) gives {name}\n  {expr}\n")
 }
 
 fn state_text(e: &Expr) -> String {

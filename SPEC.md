@@ -1038,6 +1038,7 @@ export type Role is one of
   label
   error
   smallPrint
+  code
 
 export type Axis is one of
   down
@@ -1069,6 +1070,7 @@ export type Node of A is one of
 - empty text is not drawn.
 - the only keys are list-row keys. a row's `key` is its identity when an adapter diffs the list. an index is not a key. other children are positional (§3.2 r13, r14).
 - `Node of A` is the result a screen function gives. a function whose declared result is `Node` or `Node of A` is a pure position (§9.7). an effect in it is JB2011. the adapter turns the tree into widgets and sends the action values back to `update`.
+- `code` is a role for source text (JCP-0011). it is not a thirteenth node kind. `Node.button` is unchanged.
 - names are the glossary of JCP-0002. the phrase spelling of a screen is not part of the grammar (§5).
 
 §14.7 `std.effect`. work the program wants done, as data. the runtime is the only thing that performs it. `Reply` is the type parameter. a screen's own reply enum is also called `Reply`. case distinguishes the value `reply` from the type `Reply` (§4.2).

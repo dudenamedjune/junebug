@@ -19,6 +19,7 @@ type Role
   label
   error
   smallPrint
+  code
 
 type Axis
   down
