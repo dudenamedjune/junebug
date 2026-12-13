@@ -1,8 +1,9 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { junebugSsg } from "./vite-plugin-junebug-ssg.ts";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), junebugSsg()],
   build: {
     reportCompressedSize: true,
   },

@@ -143,6 +143,12 @@ function guardedText(text: string): string {
   return text.replace(/micro-?front[\s-]?ends?/gi, "");
 }
 
+test("hydration reports no recoverable error", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-hydration-errors", "0");
+  await expect(page.locator("h1")).toContainText("for humans and agents");
+});
+
 test("workbench runs each precompiled wasm module", async ({ page }) => {
   await page.goto("/");
   await showWorkbench(page);

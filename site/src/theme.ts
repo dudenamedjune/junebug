@@ -27,8 +27,15 @@ const applyHostTheme = (root: HTMLElement, theme: JbTheme): void => {
   root.setAttribute("data-jb-theme", theme);
 };
 
+const documentTheme = (): string | null => {
+  if (typeof document === "undefined") {
+    return null;
+  }
+  return document.documentElement.getAttribute("data-jb-theme");
+};
+
 export const readTheme = (): JbTheme => {
-  const requested = searchValue("theme") ?? storedTheme() ?? document.documentElement.getAttribute("data-jb-theme");
+  const requested = searchValue("theme") ?? storedTheme() ?? documentTheme();
   if (requested === "dark") {
     return "dark";
   }
