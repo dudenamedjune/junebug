@@ -48,8 +48,16 @@ describe("private S3 bucket", () => {
     });
   });
 
-  it("keeps the stateful logical ID stable", () => {
+  it("keeps the stateful logical IDs stable", () => {
     expect(Object.keys(template.findResources("AWS::S3::Bucket"))).toEqual(["HostingSiteBucket3431FC18"]);
+    expect(Object.keys(template.findResources("AWS::CloudFront::Distribution"))).toEqual(["HostingDistributionC6A6E351"]);
+    expect(Object.keys(template.findResources("AWS::WAFv2::WebACL"))).toEqual(["HostingWebAcl3011A718"]);
+  });
+
+  it("does not create the docs API unless docs context is set", () => {
+    template.resourceCountIs("AWS::Lambda::Function", 0);
+    template.resourceCountIs("AWS::Lambda::Url", 0);
+    template.resourceCountIs("AWS::DynamoDB::GlobalTable", 0);
   });
 
   it("protects the stack from termination", () => {
@@ -185,5 +193,42 @@ describe("optional inputs", () => {
     const dev = synthSite({ retainBucket: "false" });
     dev.template.allResources("AWS::S3::Bucket", { DeletionPolicy: "Delete", UpdateReplacePolicy: "Delete" });
     expect(dev.stack.terminationProtection).toBe(false);
+  });
+});
+
+const DOCS = {
+  docsModelId: "us.amazon.nova-lite-v1:0",
+  docsInputUsdPerMTok: "0.06",
+  docsOutputUsdPerMTok: "0.24",
+  docsMonthlyCeilingUsd: "50",
+  docsDailyCeilingUsd: "5",
+};
+
+describe("docs API behavior on the same distribution", () => {
+  const docs = synthSite(DOCS);
+
+  it("adds /api/docs/* and keeps the existing logical IDs", () => {
+    const config = Object.values(docs.template.findResources("AWS::CloudFront::Distribution"))[0]?.Properties.DistributionConfig;
+    const behaviors = [config.DefaultCacheBehavior, ...config.CacheBehaviors];
+    expect(behaviors).toHaveLength(3);
+    expect(behaviors.length).toBeLessThanOrEqual(5);
+    expect(config.CacheBehaviors.map((behavior: { PathPattern: string }) => behavior.PathPattern)).toEqual(["/assets/*", "/api/docs/*"]);
+    behaviors.forEach((behavior: { FunctionAssociations: { EventType: string }[] }) =>
+      expect(behavior.FunctionAssociations).toEqual([expect.objectContaining({ EventType: "viewer-response" })]),
+    );
+    expect(Object.keys(docs.template.findResources("AWS::S3::Bucket"))).toEqual(["HostingSiteBucket3431FC18"]);
+    expect(Object.keys(docs.template.findResources("AWS::CloudFront::Distribution"))).toEqual(["HostingDistributionC6A6E351"]);
+    expect(Object.keys(docs.template.findResources("AWS::WAFv2::WebACL"))).toEqual(["HostingWebAcl3011A718"]);
+  });
+
+  it("keeps one WAF rule and the Free subscription", () => {
+    docs.template.resourceCountIs("AWS::WAFv2::WebACL", 1);
+    docs.template.hasResourceProperties("AWS::WAFv2::WebACL", {
+      Rules: [Match.objectLike({ Statement: { RateBasedStatement: Match.objectLike({ Limit: 2000 }) } })],
+    });
+    docs.template.resourceCountIs("AWS::PricingPlanManager::Subscription", 1);
+    docs.template.hasResourceProperties("AWS::PricingPlanManager::Subscription", { PlanFamily: "CloudFront", PlanTier: "FREE" });
+    const rules = Object.values(docs.template.findResources("AWS::WAFv2::WebACL"))[0]?.Properties.Rules;
+    expect(rules).toHaveLength(1);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseSiteConfig } from "../lib/config.js";
+import { parseDocsApiConfig, parseSiteConfig } from "../lib/config.js";
 
 const reader = (values: Record<string, unknown>) => (key: string) => values[key];
 const CERT = "arn:aws:acm:us-east-1:123456789012:certificate/0f0e0d0c-0b0a-0908-0706-050403020100";
@@ -33,5 +33,52 @@ describe("parseSiteConfig", () => {
 
   it("reads retainBucket=false from the CLI as a string", () => {
     expect(parseSiteConfig(reader({ retainBucket: "false" })).retainBucket).toBe(false);
+  });
+});
+
+const DOCS = {
+  docsModelId: "amazon.nova-lite-v1:0",
+  docsInputUsdPerMTok: "0.06",
+  docsOutputUsdPerMTok: "0.24",
+  docsMonthlyCeilingUsd: "50",
+  docsDailyCeilingUsd: "5",
+};
+
+describe("parseDocsApiConfig", () => {
+  it("returns undefined when no docs key is set", () => {
+    expect(parseDocsApiConfig(reader({}))).toBeUndefined();
+    expect(parseDocsApiConfig(reader({ domainName: "junebug.dev" }))).toBeUndefined();
+  });
+
+  it("rejects a partial set", () => {
+    expect(() => parseDocsApiConfig(reader({ docsModelId: "amazon.nova-lite-v1:0" }))).toThrow(/docsMonthlyCeilingUsd/);
+  });
+
+  it("rejects a non-number price", () => {
+    expect(() => parseDocsApiConfig(reader({ ...DOCS, docsInputUsdPerMTok: "abc" }))).toThrow(/docsInputUsdPerMTok/);
+  });
+
+  it("rejects a daily ceiling above the monthly ceiling", () => {
+    expect(() => parseDocsApiConfig(reader({ ...DOCS, docsDailyCeilingUsd: "60" }))).toThrow(/docsDailyCeilingUsd/);
+  });
+
+  it("defaults the per-IP windows, kill switch and widgets", () => {
+    expect(parseDocsApiConfig(reader(DOCS))).toEqual({
+      modelId: "amazon.nova-lite-v1:0",
+      inputUsdPerMTok: 0.06,
+      outputUsdPerMTok: 0.24,
+      monthlyCeilingUsd: 50,
+      dailyCeilingUsd: 5,
+      perIp: [
+        { limit: 10, windowSeconds: 3600 },
+        { limit: 40, windowSeconds: 86400 },
+      ],
+      killSwitchParameter: "/junebug/docs/enabled",
+      enabledWidgets: ["WasmDemo", "AdapterRecipeDiff", "DiagnosticExplainer", "Callout"],
+    });
+  });
+
+  it("rejects a kill switch name outside the parameter grammar", () => {
+    expect(() => parseDocsApiConfig(reader({ ...DOCS, docsKillSwitchParameter: "junebug/docs/enabled" }))).toThrow(/docsKillSwitchParameter/);
   });
 });
