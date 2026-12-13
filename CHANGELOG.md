@@ -4,7 +4,7 @@
 
 ## 2026-12-13: JCP-0014 proposed
 
-JCP-0014 is proposed, not folded. SPEC §5.6 in this change is that proposal. June has not accepted it. The host ABI stays 2.0.
+JCP-0014 is proposed, not folded. SPEC stays as it is until June accepts it. The host ABI stays 2.0.
 
 ## 2026-12-13: JCP-0012, host ABI 2.0
 
