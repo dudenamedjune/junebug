@@ -22,6 +22,34 @@
   display: block;
 }
 
+.paint-gap[data-size="4"] {
+  block-size: 4px;
+}
+
+.paint-gap[data-size="8"] {
+  block-size: 8px;
+}
+
+.paint-gap[data-size="12"] {
+  block-size: 12px;
+}
+
+.paint-gap[data-size="16"] {
+  block-size: 16px;
+}
+
+.paint-gap[data-size="24"] {
+  block-size: 24px;
+}
+
+.paint-gap[data-size="32"] {
+  block-size: 32px;
+}
+
+.paint-gap[data-size="48"] {
+  block-size: 48px;
+}
+
 .label {
   display: inline;
 }
