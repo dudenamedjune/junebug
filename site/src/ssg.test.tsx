@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { gzipSync } from "node:zlib";
+import { spawnSync } from "node:child_process";
 import { StrictMode, act } from "react";
 import { hydrateRoot } from "react-dom/client";
-import { build } from "vite";
 import { afterEach, describe, expect, it } from "vitest";
 import { App } from "./App";
 import { HOST_IDS } from "./data/adapters";
@@ -179,7 +180,12 @@ describe("static render", () => {
   });
 
   it("writes dist/index.html with the heading, tab labels, and the theme script hash", async () => {
-    await build({ logLevel: "silent", root: siteRoot });
+    const built = spawnSync(process.execPath, ["node_modules/vite/bin/vite.js", "build", "--logLevel", "silent"], {
+      cwd: siteRoot,
+      env: { ...process.env, NODE_ENV: "production" },
+      encoding: "utf8",
+    });
+    expect(built.status, built.stderr).toBe(0);
     const html = readFileSync(join(siteRoot, "dist/index.html"), "utf8");
     const source = readFileSync(join(siteRoot, "index.html"), "utf8");
     expect(html).toContain("<h1");
@@ -194,5 +200,22 @@ describe("static render", () => {
     expect(scriptHash(html)).toBe(THEME_HASH);
     expect(html.match(/\sstyle=/g) ?? []).toEqual([]);
     expect(html).not.toContain("/assets/stub.wasm");
+    expect(html).not.toContain("modulepreload");
+    const scriptSrcs = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+\.js)["']/gi)].map((match) => match[1] ?? "");
+    const entryText = scriptSrcs
+      .map((src) => readFileSync(join(siteRoot, "dist", src.replace(/^\//, "")), "utf8"))
+      .join("\n");
+    expect(entryText).not.toContain("iOS hardware is not a verified target");
+    expect(entryText).not.toContain("@openuidev/lang-core");
+    const assetJs = readdirSync(join(siteRoot, "dist", "assets")).filter((name) => name.endsWith(".js"));
+    const docsHeld = assetJs.some((name) =>
+      readFileSync(join(siteRoot, "dist", "assets", name), "utf8").includes("iOS hardware is not a verified target"),
+    );
+    expect(docsHeld).toBe(true);
+    const entryGzip = scriptSrcs.reduce(
+      (sum, src) => sum + gzipSync(readFileSync(join(siteRoot, "dist", src.replace(/^\//, "")))).length,
+      0,
+    );
+    expect(entryGzip).toBeLessThan(92_160);
   }, 180000);
 });

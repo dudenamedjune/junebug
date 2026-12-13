@@ -1,3 +1,5 @@
+import type { MouseEvent } from "react";
+import { followAppLink } from "../route";
 import type { JbTheme } from "../theme";
 import { Icon, LogoMark } from "./Icon";
 
@@ -7,6 +9,10 @@ const LINKS = [
   { href: "#why", label: "Why Junebug" },
   { href: "#adapters", label: "Adapters" },
 ] as const;
+
+const followDocs = (event: MouseEvent<HTMLAnchorElement>): void => {
+  followAppLink(event);
+};
 
 export const Header = ({
   theme,
@@ -43,6 +49,9 @@ export const Header = ({
             {link.label}
           </a>
         ))}
+        <a href="/docs" onClick={followDocs}>
+          Docs
+        </a>
         <a href="https://github.com/dudenamedjune/junebug" rel="noopener">
           GitHub
           <Icon name="external" small />
@@ -82,6 +91,15 @@ export const Drawer = ({ open, onClose }: { readonly open: boolean; readonly onC
           {link.label}
         </a>
       ))}
+      <a
+        href="/docs"
+        onClick={(event) => {
+          onClose();
+          followDocs(event);
+        }}
+      >
+        Docs
+      </a>
       <a href="https://github.com/dudenamedjune/junebug" rel="noopener" onClick={onClose}>
         GitHub
       </a>

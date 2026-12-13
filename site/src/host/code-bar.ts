@@ -136,6 +136,22 @@ export const sourceHits = (siteRoot: string): readonly string[] => {
   }
 };
 
+export const sourceNames = (siteRoot: string): readonly string[] => {
+  const api = new API();
+  try {
+    const configPath = join(siteRoot, "tsconfig.json");
+    const srcDir = `${join(siteRoot, "src")}${sep}`;
+    const snapshot = api.updateSnapshot({ openProjects: [configPath] });
+    const project = snapshot.getProject(configPath);
+    if (project === undefined) {
+      throw new Error("missing project");
+    }
+    return project.program.getSourceFileNames().filter((name) => name.startsWith(srcDir));
+  } finally {
+    api.close();
+  }
+};
+
 export const fileHits = (file: string): readonly string[] => {
   const api = new API();
   try {

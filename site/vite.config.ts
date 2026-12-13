@@ -6,6 +6,7 @@ export default defineConfig({
   plugins: [react(), junebugSsg()],
   build: {
     assetsInlineLimit: 0,
+    modulePreload: false,
     reportCompressedSize: true,
   },
 });

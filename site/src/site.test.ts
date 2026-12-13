@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { ADAPTERS } from "./data/adapters";
@@ -147,7 +147,9 @@ describe("source bar", () => {
 
   it("does not claim a hybrid kem, a compiler frontend, or an unmeasured cut", () => {
     const root = join(import.meta.dirname, ".");
+    // intents.ts is Lang's adversarial attempt corpus (rejected drafts). It is not rendered.
     const text = sourceFiles(root)
+      .filter((path) => !path.endsWith(`${sep}docs${sep}intents.ts`))
       .map((path) => readFileSync(path, "utf8"))
       .join("\n")
       .replaceAll("micro-frontend", "");
