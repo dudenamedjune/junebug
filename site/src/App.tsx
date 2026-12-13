@@ -32,6 +32,12 @@ const useDrawer = (open: boolean, close: () => void): void => {
   }, [close, open]);
 };
 
+const useHydratedMark = (): void => {
+  useEffect(() => {
+    document.documentElement.setAttribute("data-hydrated", "true");
+  }, []);
+};
+
 const useReveal = (): void => {
   useEffect(() => {
     const nodes = [...document.querySelectorAll(".reveal")];
@@ -63,6 +69,7 @@ const Page = () => {
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
   useDrawer(drawerOpen, closeDrawer);
   useReveal();
+  useHydratedMark();
   return (
     <>
       <a className="skip" href="#main">

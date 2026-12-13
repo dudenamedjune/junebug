@@ -27,8 +27,15 @@ const applyHostTheme = (root: HTMLElement, theme: JbTheme): void => {
   root.setAttribute("data-jb-theme", theme);
 };
 
+const documentTheme = (): string | null => {
+  if (typeof document === "undefined") {
+    return null;
+  }
+  return document.documentElement.getAttribute("data-jb-theme");
+};
+
 export const readTheme = (): JbTheme => {
-  const requested = searchValue("theme") ?? storedTheme() ?? document.documentElement.getAttribute("data-jb-theme");
+  const requested = searchValue("theme") ?? storedTheme() ?? documentTheme();
   if (requested === "dark") {
     return "dark";
   }
@@ -44,13 +51,16 @@ const rememberTheme = (theme: JbTheme): void => {
 };
 
 export const useTheme = (): { readonly theme: JbTheme; readonly toggleTheme: () => void } => {
-  const [theme, setTheme] = useState<JbTheme>(readTheme);
+  const [theme, setTheme] = useState<JbTheme>("light");
   useEffect(() => {
-    applyHostTheme(document.documentElement, theme);
-  }, [theme]);
+    const next = readTheme();
+    applyHostTheme(document.documentElement, next);
+    setTheme(next);
+  }, []);
   const toggleTheme = () => {
     const next = NEXT_THEME[theme];
     rememberTheme(next);
+    applyHostTheme(document.documentElement, next);
     setTheme(next);
   };
   return { theme, toggleTheme };

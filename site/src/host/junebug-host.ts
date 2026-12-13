@@ -1,13 +1,15 @@
 import type { JunebugExports, JunebugImports } from "../generated/junebug-host";
 import { readModuleAbi } from "./abi";
-import { cell } from "./cell";
+import { cell, type Cell } from "./cell";
+import { encodeEvent } from "./event";
+import { decodePaint, type ActionId, type PaintNode } from "./paint";
 import { openJournal, type Journal } from "./journal";
 
 type DeclaredMajor = typeof import("../generated/junebug-host").JB_HOST_ABI_MAJOR;
 type DeclaredMinor = typeof import("../generated/junebug-host").JB_HOST_ABI_MINOR;
 
 export const JB_HOST_ABI_MAJOR = 1 satisfies DeclaredMajor;
-export const JB_HOST_ABI_MINOR = 0 satisfies DeclaredMinor;
+export const JB_HOST_ABI_MINOR = 1 satisfies DeclaredMinor;
 
 export const JB_HOST_TOKENS = [
   "--jb-host-accent",
@@ -274,16 +276,20 @@ const withPanicNote = (bag: JbCapabilityBag, notes: Journal): JbCapabilityBag =>
   },
 });
 
-export const runModule = async (
-  bytes: Uint8Array,
-  bag: JbCapabilityBag,
-  loader: WasmLoader = browserLoader,
-): Promise<JbStatus> => {
+const acceptedAbi = (bytes: Uint8Array): JbAbi => {
   const abi = readModuleAbi(bytes);
   if (abi === null) {
     throw new JbAbiError(0, 0);
   }
   jb_host_abi_check(abi.major, abi.minor);
+  return abi;
+};
+
+const bootModule = async (
+  bytes: Uint8Array,
+  bag: JbCapabilityBag,
+  loader: WasmLoader,
+): Promise<{ readonly status: number; readonly guest: JunebugExports }> => {
   const panicNotes = openJournal();
   const wrapped = withPanicNote(bag, panicNotes);
   const guest = cell<WebAssembly.Instance | null>(null);
@@ -294,5 +300,87 @@ export const runModule = async (
   const exports = asGuest(instance);
   const status = readStatus(exports, wrapped, () => panicNotes.read().length > 0);
   noteFailure(exports, wrapped, status);
-  return { status };
+  return { status, guest: exports };
+};
+
+export const runModule = async (
+  bytes: Uint8Array,
+  bag: JbCapabilityBag,
+  loader: WasmLoader = browserLoader,
+): Promise<JbStatus> => {
+  acceptedAbi(bytes);
+  const booted = await bootModule(bytes, bag, loader);
+  return { status: booted.status };
+};
+
+const requireScreen = (abi: JbAbi): void => {
+  if (abi.minor === 1) {
+    return;
+  }
+  throw new Error(`startSession requires ABI 1.1, module presents ${abi.major}.${abi.minor}`);
+};
+
+const withPaintRecord = (bag: JbCapabilityBag, paints: Cell<readonly (readonly PaintNode[])[]>): JbCapabilityBag => ({
+  log: bag.log,
+  random: bag.random,
+  ui: {
+    paint: (bytes) => {
+      const tree = decodePaint(bytes);
+      bag.ui.paint(bytes);
+      paints.put([...paints.read(), tree]);
+    },
+  },
+});
+
+const writeEnvelope = (memory: WebAssembly.Memory, ptr: number, bytes: Uint8Array): void => {
+  new Uint8Array(memory.buffer).set(bytes, ptr);
+};
+
+const eventExports = (guest: JunebugExports): {
+  readonly ptr: () => number;
+  readonly cap: () => number;
+  readonly send: (ptr: number, len: number) => void;
+} => {
+  const ptr = guest.jb_event_buf_ptr;
+  const cap = guest.jb_event_buf_cap;
+  const send = guest.jb_event;
+  if (ptr === undefined || cap === undefined || send === undefined) {
+    throw new Error("module does not export an event buffer");
+  }
+  return { ptr, cap, send };
+};
+
+export type JbSession = {
+  readonly status: number;
+  readonly paints: () => readonly (readonly PaintNode[])[];
+  readonly send: (id: ActionId) => readonly PaintNode[];
+};
+
+export const startSession = async (
+  bytes: Uint8Array,
+  bag: JbCapabilityBag,
+  loader: WasmLoader = browserLoader,
+): Promise<JbSession> => {
+  const abi = acceptedAbi(bytes);
+  requireScreen(abi);
+  const paints = cell<readonly (readonly PaintNode[])[]>([]);
+  const booted = await bootModule(bytes, withPaintRecord(bag, paints), loader);
+  const events = eventExports(booted.guest);
+  const send = (id: ActionId): readonly PaintNode[] => {
+    const encoded = encodeEvent(id);
+    const cap = events.cap() | 0;
+    if (encoded.byteLength > cap) {
+      throw new Error(`event exceeds jb_event_buf_cap ${cap}`);
+    }
+    const ptr = events.ptr() >>> 0;
+    writeEnvelope(booted.guest.memory, ptr, encoded);
+    events.send(ptr, encoded.byteLength);
+    const trees = paints.read();
+    const latest = trees[trees.length - 1];
+    if (latest === undefined) {
+      return [];
+    }
+    return latest;
+  };
+  return { status: booted.status, paints: paints.read, send };
 };

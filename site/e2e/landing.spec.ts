@@ -80,6 +80,9 @@ async function settleMotion(page: Page): Promise<void> {
       animation.finish();
     });
   });
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll(".reveal.in")].every((node) => getComputedStyle(node).opacity === "1"),
+  );
 }
 
 async function showTheme(page: Page, theme: string): Promise<void> {
@@ -142,6 +145,45 @@ async function showWorkbench(page: Page): Promise<void> {
 function guardedText(text: string): string {
   return text.replace(/micro-?front[\s-]?ends?/gi, "");
 }
+
+const expectCleanHydration = async (page: Page): Promise<void> => {
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await expect(page.locator("html")).toHaveAttribute("data-hydration-errors", "0");
+};
+
+test("hydration reports no recoverable error", async ({ page }) => {
+  await page.goto("/");
+  await expectCleanHydration(page);
+  await expect(page.locator("h1")).toContainText("for humans and agents");
+});
+
+test("dark query hydrates cleanly and presses the theme toggle", async ({ page }) => {
+  await page.goto("/?theme=dark");
+  await expectCleanHydration(page);
+  await expect(page.locator("[data-theme-toggle]")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("stored dark theme hydrates cleanly and presses the theme toggle", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("jb-theme-b", "dark");
+  });
+  await page.goto("/");
+  await expectCleanHydration(page);
+  await expect(page.locator("[data-theme-toggle]")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("module query hydrates cleanly and selects 06-words", async ({ page }) => {
+  await page.goto("/?module=06-words");
+  await expectCleanHydration(page);
+  await expect(page.locator("#workbench")).toHaveAttribute("data-module", "06-words");
+  await expect(page.locator("[data-module-tab='06-words']")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("reduced motion hydrates cleanly", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expectCleanHydration(page);
+});
 
 test("workbench runs each precompiled wasm module", async ({ page }) => {
   await page.goto("/");

@@ -10,10 +10,11 @@ export const prefersReducedMotion = (): boolean => {
 };
 
 export const useReducedMotion = (): boolean => {
-  const [reduced, setReduced] = useState(prefersReducedMotion);
+  const [reduced, setReduced] = useState(false);
   useEffect(() => {
     const query = window.matchMedia(QUERY);
     const onChange = () => setReduced(query.matches);
+    setReduced(query.matches);
     query.addEventListener("change", onChange);
     return () => query.removeEventListener("change", onChange);
   }, []);
