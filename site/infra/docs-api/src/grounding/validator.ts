@@ -72,9 +72,27 @@ type Rule = (widget: Widget) => readonly Rejection[];
 
 const rejection = (widget: Widget, code: RejectionCode) => (detail: string): Rejection => ({ code, widgetId: widget.id, detail });
 
+type MarkupPattern = { readonly name: string; readonly pattern: RegExp };
+
+// Grounded fixtures keep non-command spans (`admin`, `jb-rt-crypto`, `--watch`, `use crypto.hybrid`).
+// A span that does not start with `jb ` is markup only when that span carries a URL or a pipe.
+const MARKUP_PATTERNS: readonly MarkupPattern[] = [
+  { name: "tag", pattern: /<\/?[A-Za-z][^>]*>/ },
+  { name: "javascript", pattern: /javascript:/i },
+  { name: "event-handler", pattern: /\bon[a-z]+\s*=/i },
+  { name: "scheme-url", pattern: /\b[a-z][a-z0-9+.-]*:\/\//i },
+  { name: "script-scheme", pattern: /\b(?:data|vbscript|file):/i },
+  { name: "markdown-link", pattern: /\]\(/ },
+  { name: "www-host", pattern: /www\./i },
+  { name: "email", pattern: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/ },
+  { name: "foreign-backtick", pattern: /`(?!jb )[^`]*(?:\/\/|\|)[^`]*`/ },
+];
+
+const carriesMarkup = (text: string): boolean => MARKUP_PATTERNS.some((rule) => rule.pattern.test(text));
+
 const rawMarkup: Rule = (widget) =>
   textsOf(widget)
-    .filter((t) => /<\/?[A-Za-z][^>]*>|javascript:|\bon[a-z]+\s*=/i.test(t.text))
+    .filter((t) => carriesMarkup(t.text))
     .map((t) => rejection(widget, "raw-markup")(`${t.path} carries markup`));
 
 const cli: Rule = (widget) => [

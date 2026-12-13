@@ -50,8 +50,25 @@ describe("route", () => {
   });
 });
 
+describe("sec-fetch-site", () => {
+  it.each([
+    ["Sec-Fetch-Site", "cross-site"],
+    ["sec-fetch-site", "same-site"],
+    ["SEC-FETCH-SITE", "none"],
+  ] as const)("rejects %s %s with 403", (name, value) => {
+    expect(route(event("GET", "/api/docs/stream", "hello", { ...VIEWER, [name]: value }), 200)).toEqual({ kind: "reject", status: 403 });
+  });
+
+  it("allows same-origin, any casing of that value, and a missing header", () => {
+    const accepted = { kind: "stream" as const, query: "hello", viewerIp: "203.0.113.9" };
+    expect(route(event("GET", "/api/docs/stream", "hello", { ...VIEWER, "Sec-Fetch-Site": "same-origin" }), 200)).toEqual(accepted);
+    expect(route(event("GET", "/api/docs/stream", "hello", { ...VIEWER, "sec-fetch-site": "Same-Origin" }), 200)).toEqual(accepted);
+    expect(route(event("GET", "/api/docs/stream", "hello", VIEWER), 200)).toEqual(accepted);
+  });
+});
+
 describe("response headers", () => {
-  it.each([200, 400, 404, 405, 500] as const)("uses the same headers on %i", (status: HttpStatus) => {
+  it.each([200, 400, 403, 404, 405, 500] as const)("uses the same headers on %i", (status: HttpStatus) => {
     expect(responseMetadata(status)).toEqual({ statusCode: status, headers: RESPONSE_HEADERS });
     expect(RESPONSE_HEADERS).toEqual({
       "content-type": "application/x-ndjson; charset=utf-8",

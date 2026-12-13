@@ -109,6 +109,7 @@ describe("docs API resources", () => {
           DAILY_CEILING_USD: "5",
           PER_IP: Match.anyValue(),
           ENABLED_WIDGETS: "WasmDemo,AdapterRecipeDiff,DiagnosticExplainer,Callout",
+          OPENUI_TELEMETRY_DISABLED: "1",
         }),
       },
     });

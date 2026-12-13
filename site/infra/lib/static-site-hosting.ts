@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { Duration, RemovalPolicy } from "aws-cdk-lib";
 import * as acm from "aws-cdk-lib/aws-certificatemanager";
 import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
@@ -85,10 +86,19 @@ export class StaticSiteHosting extends Construct {
       originAccessLevels: [cloudfront.AccessLevel.READ],
     });
 
-    const behavior = (cachePolicy: cloudfront.ICachePolicy): cloudfront.BehaviorOptions => ({
+    const docsRewrite = new cloudfront.Function(this, "DocsRewrite", {
+      comment: "Rewrite /docs and /docs/ to /index.html. Leave the query string untouched.",
+      code: cloudfront.FunctionCode.fromFile({ filePath: fileURLToPath(new URL("./functions/docs-rewrite.js", import.meta.url)) }),
+      runtime: cloudfront.FunctionRuntime.JS_2_0,
+    });
+
+    const headersAssociation = { function: this.securityHeadersFunction, eventType: cloudfront.FunctionEventType.VIEWER_RESPONSE };
+    const rewriteAssociation = { function: docsRewrite, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST };
+
+    const behavior = (cachePolicy: cloudfront.ICachePolicy, functions: readonly cloudfront.FunctionAssociation[]): cloudfront.BehaviorOptions => ({
       origin,
       cachePolicy,
-      functionAssociations: [{ function: this.securityHeadersFunction, eventType: cloudfront.FunctionEventType.VIEWER_RESPONSE }],
+      functionAssociations: [...functions],
       viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
       allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD,
       cachedMethods: cloudfront.CachedMethods.CACHE_GET_HEAD,
@@ -98,9 +108,9 @@ export class StaticSiteHosting extends Construct {
     this.distribution = new cloudfront.Distribution(this, "Distribution", {
       comment: "Junebug language site",
       defaultRootObject: "index.html",
-      defaultBehavior: behavior(cloudfront.CachePolicy.CACHING_DISABLED),
+      defaultBehavior: behavior(cloudfront.CachePolicy.CACHING_DISABLED, [rewriteAssociation, headersAssociation]),
       additionalBehaviors: {
-        "/assets/*": behavior(cloudfront.CachePolicy.CACHING_OPTIMIZED),
+        "/assets/*": behavior(cloudfront.CachePolicy.CACHING_OPTIMIZED, [headersAssociation]),
         ...docsBehavior(this, props.docsApi, this.securityHeadersFunction),
       },
       httpVersion: cloudfront.HttpVersion.HTTP2_AND_3,

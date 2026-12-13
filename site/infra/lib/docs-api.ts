@@ -102,6 +102,7 @@ export class DocsApi extends Construct {
         DAILY_CEILING_USD: String(config.dailyCeilingUsd),
         PER_IP: JSON.stringify(config.perIp),
         ENABLED_WIDGETS: config.enabledWidgets.join(","),
+        OPENUI_TELEMETRY_DISABLED: "1",
       },
     });
     this.url = this.fn.addFunctionUrl({
