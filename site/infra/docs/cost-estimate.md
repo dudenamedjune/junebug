@@ -15,7 +15,12 @@ Sources, read 2026-12-12:
 | S3 PUT/LIST (deploys) | $0.005/1k | ~900 | $0.0045 |
 | CloudFront standard logging v2 | removed | | $0.00 |
 | S3 to CloudFront transfer | free | | $0.00 |
-| **Total** | | | **about $0.04** |
+| Docs API Lambda | 512 MB, reserved concurrency 10, duration pricing | not invoked until docs context is deployed and the kill switch is `true` | $0.00 until enabled |
+| Docs API DynamoDB | on-demand writes of expiring counters | none until enabled | $0.00 until enabled |
+| Docs API logs | CloudWatch ingestion, 14-day retention | none until enabled | $0.00 until enabled |
+| Secrets Manager | no secret, no parameter of secret type | | $0.00 |
+| Bedrock | priced by `docsInputUsdPerMTok` and `docsOutputUsdPerMTok` | capped by `docsMonthlyCeilingUsd` | $0.00 until enabled, then at most the ceiling |
+| **Total** | | | **about $0.04** until the docs API is enabled |
 
 Last revision, pay-as-you-go with logging v2: about $0.06 with CloudFront's Always Free tier, about $1.01 without it.
 

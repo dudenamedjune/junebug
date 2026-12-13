@@ -73,7 +73,7 @@ default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-n4iIYoi/nHkJgQ/
 ```bash
 cd site/infra
 npm ci
-npm test                      # 37 assertions on the synthesized template, headers function, CSP and deploy.sh
+npm test                      # template, headers function, CSP, deploy.sh, and the docs API
 npx cdk synth --quiet         # writes cdk.out/JunebugSite.template.json
 npx cdk diff                  # review before every deploy
 npx cdk deploy                # creates or updates the stack and subscribes the Free plan
@@ -124,6 +124,53 @@ Infrastructure rollback: revert the commit and `npx cdk deploy`. The bucket is `
 | `S3_BUCKET_DEFAULT_LOCK_ENABLED` | Object Lock would block noncurrent-version cleanup and rollbacks by overwrite. Git is the source of truth. |
 | `S3_BUCKET_REPLICATION_ENABLED` | The bucket holds a rebuildable build artifact. A rebuild from git replaces cross-region replication. |
 
+## Docs API
+
+The docs grounding API is off unless docs context is set. A synth or deploy without those keys is the same stack as before: no Lambda, no table, no extra cache behavior. With the keys set, `JunebugSite` adds one behavior and one `DocsApi` construct.
+
+| Resource | Settings |
+| --- | --- |
+| Lambda | Node.js 24, arm64, 512 MB, 25 s timeout, reserved concurrency 10, JSON logs, 14-day retention |
+| Function URL | `AWS_IAM`, `RESPONSE_STREAM`. CloudFront is the only caller, through an origin access control (SigV4, always) |
+| `/api/docs/*` | Managed `CachingDisabled`, managed `AllViewerExceptHostHeader`, GET and HEAD, compress off, read timeout 30 s, same viewer-response security-headers function |
+| DynamoDB | On-demand, partition key `pk`, TTL `expiresAt`, AWS-managed encryption. Point-in-time recovery is off: every item is a counter that expires within 40 days |
+| Kill switch | SSM parameter, deployed as `false` |
+
+Context keys. Prices and ceilings are strings on the CLI and numbers after parsing. No docs key means the API is omitted. Any docs key means the model, both prices, and both ceilings are required.
+
+```bash
+npx cdk synth \
+  -c docsModelId=us.amazon.nova-lite-v1:0 \
+  -c docsInputUsdPerMTok=0.06 \
+  -c docsOutputUsdPerMTok=0.24 \
+  -c docsMonthlyCeilingUsd=50 \
+  -c docsDailyCeilingUsd=5
+```
+
+Optional: `docsPerIp` (JSON, default `[{"limit":10,"windowSeconds":3600},{"limit":40,"windowSeconds":86400}]`), `docsKillSwitchParameter` (default `/junebug/docs/enabled`), `docsEnabledWidgets` (CSV). The model id and the prices above are placeholders. June picks the real model and the ceilings. There is no API key and no Secrets Manager secret. The Lambda role is the only credential.
+
+### Kill switch
+
+The parameter is created as `false`. Only the exact string `true` serves the model. Anything else, a missing parameter, or an SSM error serves the static fallback. The function caches the value for 30 seconds.
+
+```bash
+aws ssm put-parameter --name /junebug/docs/enabled --value true --type String --overwrite
+aws ssm put-parameter --name /junebug/docs/enabled --value false --type String --overwrite
+```
+
+### Pre-deploy checklist
+
+Do not run these in CI. Confirm them in the account before the first deploy that includes docs context.
+
+1. The account is not on the AWS Free Tier. Flat-rate CloudFront plans exclude it.
+2. The Lambda concurrency quota still has 100 unreserved after this function reserves 10 (quota at least 110).
+3. Bedrock model access is enabled in us-east-1 for the chosen model, and in the destination regions when the model id is a cross-region profile.
+4. A preview request shows `CloudFront-Viewer-Address` on the Lambda event. A missing or invalid address falls back as rate-limited.
+5. A preview stream is chunked NDJSON: the first statement arrives before `done`.
+6. A direct call to the Function URL without a SigV4 signature returns 403.
+7. Flipping the kill switch to `false` stops model calls, and the 11th request from one address in an hour falls back.
+8. The Free plan accepts the Lambda Function URL origin. That check is documented by AWS; this repository does not deploy it.
+
 ## Cost
 
-See [docs/cost-estimate.md](docs/cost-estimate.md). CloudFront is $0 on the Free plan. The baseline works out to about $0.04 a month, all S3 requests.
+See [docs/cost-estimate.md](docs/cost-estimate.md). CloudFront is $0 on the Free plan. The baseline works out to about $0.04 a month, all S3 requests. The docs API adds nothing until its context is set and the kill switch is `true`. Bedrock spend then stops at `docsMonthlyCeilingUsd`.
