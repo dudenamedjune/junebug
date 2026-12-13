@@ -297,7 +297,7 @@ pre.stdout { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 [data-i="4"] { --i: 4; }
 [data-i="5"] { --i: 5; }
 .counter { display: grid; gap: 12px; justify-items: start; padding: 4px 0 8px; }
-.counter-count { margin: 0; font: 700 44px/1 var(--jb-ref-typeface-plain); letter-spacing: -0.04em; }
+.counter-count { margin: 0; font: 700 44px/1 var(--md-ref-typeface-plain); letter-spacing: -0.04em; }
 .counter-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .err-title { font-weight: 650; }
 .forced-shift { display: block; height: 80px; }

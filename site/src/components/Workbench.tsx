@@ -227,6 +227,9 @@ const CounterPanel = ({
   <div className="counter" data-counter>
     <p
       className="counter-count"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
       data-counter-count={view.count}
       data-counter-step={view.step}
       data-counter-label={view.label}
@@ -461,6 +464,7 @@ export const Workbench = () => {
                       className={sourceClass(module.prose, active)}
                       data-mod={module.id}
                       aria-label={module.label}
+                      tabIndex={0}
                       inert={active ? undefined : true}
                     >
                       <code>

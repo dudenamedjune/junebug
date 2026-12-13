@@ -280,6 +280,25 @@ test("ABI 2.0 runs and ABI 1.0, 1.1, and 3.0 are rejected before the module runs
   }
 });
 
+test("counter panel has no axe violations in light and dark", async ({ page }) => {
+  await page.goto("/");
+  await showWorkbench(page);
+  await page.locator("[data-module-tab='05-counter']").click();
+  await expect(page.locator("[data-counter-count]")).toHaveAttribute("data-counter-count", "0");
+  await expect(page.locator("pre[data-mod='05-counter']")).toHaveAttribute("tabindex", "0");
+  for (const theme of themes) {
+    await showTheme(page, theme);
+    await expect(page.locator("html")).toHaveAttribute("data-jb-theme", theme);
+    await page.locator("#wb-h").evaluate((element) => {
+      const head = element.parentElement ?? element;
+      head.scrollIntoView({ block: "start" });
+    });
+    await settleMotion(page);
+    const scan = await new AxeBuilder({ page }).analyze();
+    expect(scan.violations).toEqual([]);
+  }
+});
+
 test("accessibility has no axe violations in light and dark", async ({ page }) => {
   await page.goto("/");
   await showWorkbench(page);
@@ -391,9 +410,19 @@ test("counter clicks update the wasm count and a 2000-click soak stays one snaps
   await page.goto("/");
   await showWorkbench(page);
   await page.locator("[data-module-tab='05-counter']").click();
-  await expect(page.locator("[data-counter-count]")).toHaveAttribute("data-counter-count", "0");
+  const count = page.locator("[data-counter-count]");
+  await expect(count).toHaveAttribute("data-counter-count", "0");
+  await expect(count).toHaveAttribute("aria-live", "polite");
+  await expect(count).toHaveAttribute("aria-atomic", "true");
+  await expect(count).toHaveAttribute("role", "status");
+  expect(await count.evaluate((element) => getComputedStyle(element).fontSize)).toBe("44px");
+  const sourceTabs = await page.locator("pre[data-mod]").evaluateAll((nodes) =>
+    nodes.map((node) => node.getAttribute("tabindex")),
+  );
+  expect(sourceTabs).toEqual(["0", "0", "0", "0"]);
   await page.locator("[data-counter-inc]").click();
-  await expect(page.locator("[data-counter-count]")).toHaveAttribute("data-counter-count", "1");
+  await expect(count).toHaveAttribute("data-counter-count", "1");
+  await expect(count).toHaveText("1");
   await expect(page.locator("[data-counter-label]")).toHaveAttribute("data-counter-label", "ok");
   await page.locator("[data-counter-dec]").click();
   await expect(page.locator("[data-counter-count]")).toHaveAttribute("data-counter-count", "0");
