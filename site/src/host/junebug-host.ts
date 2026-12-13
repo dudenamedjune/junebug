@@ -2,14 +2,14 @@ import type { JunebugExports, JunebugImports } from "../generated/junebug-host";
 import { readModuleAbi } from "./abi";
 import { cell, type Cell } from "./cell";
 import { encodeEvent } from "./event";
-import { decodePaint, type ActionId, type PaintNode } from "./paint";
 import { openJournal, type Journal } from "./journal";
+import { copyStateBytes, decodeStateJson } from "./state";
 
 type DeclaredMajor = typeof import("../generated/junebug-host").JB_HOST_ABI_MAJOR;
 type DeclaredMinor = typeof import("../generated/junebug-host").JB_HOST_ABI_MINOR;
 
-export const JB_HOST_ABI_MAJOR = 1 satisfies DeclaredMajor;
-export const JB_HOST_ABI_MINOR = 1 satisfies DeclaredMinor;
+export const JB_HOST_ABI_MAJOR = 2 satisfies DeclaredMajor;
+export const JB_HOST_ABI_MINOR = 0 satisfies DeclaredMinor;
 
 export const JB_HOST_TOKENS = [
   "--jb-host-accent",
@@ -43,9 +43,14 @@ export type JbAbi = {
   readonly minor: number;
 };
 
+export type JbSnapshot = {
+  readonly bytes: Uint8Array;
+  readonly value: unknown;
+};
+
 export type JbCapabilityBag = {
-  readonly ui: {
-    readonly paint: (bytes: Uint8Array) => void;
+  readonly state: {
+    readonly publish: (bytes: Uint8Array) => void;
   };
   readonly log: {
     readonly print: (text: string) => void;
@@ -59,7 +64,7 @@ export type JbCapabilityBag = {
 export type JbTranscript = {
   readonly stdout: string;
   readonly stderr: string;
-  readonly paints: number;
+  readonly states: number;
   readonly randomFills: number;
 };
 
@@ -99,12 +104,12 @@ export const fillRandom = (bytes: Uint8Array): number => {
 export const openRecording = (): JbRecording => {
   const stdout = openJournal();
   const stderr = openJournal();
-  const paints = openJournal();
-  const randomFills = openJournal();
+  const stateCount = cell(0);
+  const randomCount = cell(0);
   return {
-    ui: {
-      paint: (bytes) => {
-        paints.note(String(bytes.byteLength));
+    state: {
+      publish: () => {
+        stateCount.put(stateCount.read() + 1);
       },
     },
     log: {
@@ -117,15 +122,15 @@ export const openRecording = (): JbRecording => {
     },
     random: {
       fill: (bytes) => {
-        randomFills.note(String(bytes.byteLength));
+        randomCount.put(randomCount.read() + 1);
         return fillRandom(bytes);
       },
     },
     transcript: () => ({
       stdout: stdout.read().join(""),
       stderr: stderr.read().join(""),
-      paints: paints.read().length,
-      randomFills: randomFills.read().length,
+      states: stateCount.read(),
+      randomFills: randomCount.read(),
     }),
   };
 };
@@ -141,7 +146,7 @@ const wasmImports = (imports: JunebugImports): WebAssembly.Imports => ({
   jb: {
     jb_print: imports.jb.jb_print,
     jb_panic: imports.jb.jb_panic,
-    jb_paint: requiredImport(imports.jb.jb_paint, "jb_paint"),
+    jb_state: requiredImport(imports.jb.jb_state, "jb_state"),
     jb_random: requiredImport(imports.jb.jb_random, "jb_random"),
   },
 });
@@ -153,8 +158,7 @@ export const browserLoader: WasmLoader = {
 };
 
 export const jb_host_abi_check = (major: number, minor: number): void => {
-  const rejected = major !== JB_HOST_ABI_MAJOR || minor > JB_HOST_ABI_MINOR;
-  if (!rejected) {
+  if (major === JB_HOST_ABI_MAJOR && minor === JB_HOST_ABI_MINOR) {
     return;
   }
   throw new JbAbiError(major, minor);
@@ -187,11 +191,8 @@ const importsFor = (bag: JbCapabilityBag, bytes: () => Uint8Array): JunebugImpor
     jb_panic: (ptr, len) => {
       bag.log.panic(decodeGuest(bytes(), ptr, len));
     },
-    jb_paint: (ptr, len) => {
-      const view = bytes();
-      const start = ptr >>> 0;
-      const size = len <= 0 ? 0 : len >>> 0;
-      bag.ui.paint(view.slice(start, start + size));
+    jb_state: (ptr, len) => {
+      bag.state.publish(copyStateBytes(bytes(), ptr, len));
     },
     jb_random: (ptr, len) => {
       const size = len <= 0 ? 0 : len >>> 0;
@@ -265,7 +266,7 @@ const noteFailure = (guest: JunebugExports, bag: JbCapabilityBag, status: number
 };
 
 const withPanicNote = (bag: JbCapabilityBag, notes: Journal): JbCapabilityBag => ({
-  ui: bag.ui,
+  state: bag.state,
   random: bag.random,
   log: {
     print: bag.log.print,
@@ -313,30 +314,28 @@ export const runModule = async (
   return { status: booted.status };
 };
 
-const requireScreen = (abi: JbAbi): void => {
-  if (abi.minor === 1) {
-    return;
-  }
-  throw new Error(`startSession requires ABI 1.1, module presents ${abi.major}.${abi.minor}`);
-};
-
-const withPaintRecord = (bag: JbCapabilityBag, paints: Cell<readonly (readonly PaintNode[])[]>): JbCapabilityBag => ({
+const withSnapshot = (bag: JbCapabilityBag, snapshot: Cell<JbSnapshot | null>): JbCapabilityBag => ({
   log: bag.log,
   random: bag.random,
-  ui: {
-    paint: (bytes) => {
-      const tree = decodePaint(bytes);
-      bag.ui.paint(bytes);
-      paints.put([...paints.read(), tree]);
+  state: {
+    publish: (copied) => {
+      snapshot.put({ bytes: copied, value: decodeStateJson(copied) });
+      bag.state.publish(copied);
     },
   },
 });
 
 const writeEnvelope = (memory: WebAssembly.Memory, ptr: number, bytes: Uint8Array): void => {
-  new Uint8Array(memory.buffer).set(bytes, ptr);
+  const view = new Uint8Array(memory.buffer);
+  if (ptr > view.length || bytes.byteLength > view.length - ptr) {
+    throw new Error("event buffer is outside guest memory");
+  }
+  view.set(bytes, ptr);
 };
 
-const eventExports = (guest: JunebugExports): {
+const eventExports = (
+  guest: JunebugExports,
+): {
   readonly ptr: () => number;
   readonly cap: () => number;
   readonly send: (ptr: number, len: number) => void;
@@ -352,8 +351,16 @@ const eventExports = (guest: JunebugExports): {
 
 export type JbSession = {
   readonly status: number;
-  readonly paints: () => readonly (readonly PaintNode[])[];
-  readonly send: (id: ActionId) => readonly PaintNode[];
+  readonly snapshot: () => JbSnapshot | null;
+  readonly retained: () => number;
+  readonly send: (action: string) => JbSnapshot;
+};
+
+const retainedCount = (snapshot: Cell<JbSnapshot | null>): number => {
+  if (snapshot.read() === null) {
+    return 0;
+  }
+  return 1;
 };
 
 export const startSession = async (
@@ -361,13 +368,12 @@ export const startSession = async (
   bag: JbCapabilityBag,
   loader: WasmLoader = browserLoader,
 ): Promise<JbSession> => {
-  const abi = acceptedAbi(bytes);
-  requireScreen(abi);
-  const paints = cell<readonly (readonly PaintNode[])[]>([]);
-  const booted = await bootModule(bytes, withPaintRecord(bag, paints), loader);
+  acceptedAbi(bytes);
+  const snapshot = cell<JbSnapshot | null>(null);
+  const booted = await bootModule(bytes, withSnapshot(bag, snapshot), loader);
   const events = eventExports(booted.guest);
-  const send = (id: ActionId): readonly PaintNode[] => {
-    const encoded = encodeEvent(id);
+  const send = (action: string): JbSnapshot => {
+    const encoded = encodeEvent(action);
     const cap = events.cap() | 0;
     if (encoded.byteLength > cap) {
       throw new Error(`event exceeds jb_event_buf_cap ${cap}`);
@@ -375,12 +381,11 @@ export const startSession = async (
     const ptr = events.ptr() >>> 0;
     writeEnvelope(booted.guest.memory, ptr, encoded);
     events.send(ptr, encoded.byteLength);
-    const trees = paints.read();
-    const latest = trees[trees.length - 1];
-    if (latest === undefined) {
-      return [];
+    const latest = snapshot.read();
+    if (latest === null) {
+      throw new Error("event did not publish state");
     }
     return latest;
   };
-  return { status: booted.status, paints: paints.read, send };
+  return { status: booted.status, snapshot: snapshot.read, retained: () => retainedCount(snapshot), send };
 };

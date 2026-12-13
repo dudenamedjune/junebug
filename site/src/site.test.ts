@@ -32,7 +32,7 @@ const FORBIDDEN = [
 const repoFile = (relative: string): string => readFileSync(join(import.meta.dirname, "..", "..", relative), "utf8");
 
 describe("host contract", () => {
-  it("names the nine host tokens and accepts ABI 1.0 and 1.1", () => {
+  it("names the nine host tokens and accepts only ABI 2.0", () => {
     expect(JB_HOST_TOKENS).toEqual([
       "--jb-host-accent",
       "--jb-host-corner",
@@ -44,20 +44,22 @@ describe("host contract", () => {
       "--jb-host-role-title",
       "--jb-host-surface",
     ]);
-    expect(JB_HOST_ABI_MAJOR).toBe(1);
-    expect(JB_HOST_ABI_MINOR).toBe(1);
-    expect(() => jb_host_abi_check(1, 0)).not.toThrow();
-    expect(() => jb_host_abi_check(1, 1)).not.toThrow();
+    expect(JB_HOST_ABI_MAJOR).toBe(2);
+    expect(JB_HOST_ABI_MINOR).toBe(0);
+    expect(() => jb_host_abi_check(2, 0)).not.toThrow();
+    expect(() => jb_host_abi_check(1, 0)).toThrow(/not supported/);
+    expect(() => jb_host_abi_check(1, 1)).toThrow(/not supported/);
+    expect(() => jb_host_abi_check(2, 1)).toThrow(/not supported/);
+    expect(() => jb_host_abi_check(3, 0)).toThrow(/not supported/);
   });
 
-  it("rejects a newer major or minor before any module runs", () => {
-    expect(() => jb_host_abi_check(2, 0)).toThrow(/not supported/);
+  it("rejects a module ABI other than 2.0 before any module runs", () => {
     expect(() => jb_host_abi_check(1, 2)).toThrow(/not supported/);
   });
 
   it("matches wasm-metrics.json to the four compiled modules", () => {
     const site = join(import.meta.dirname, "..");
-    expect(metrics.abi).toEqual({ major: 1, minor: 0 });
+    expect(metrics.abi).toEqual({ major: 2, minor: 0 });
     expect(metrics.demos.map((demo) => demo.id)).toEqual([...DEMO_ORDER]);
     metrics.demos.forEach((demo) => {
       const bytes = readFileSync(join(site, demo.wasmPath));
@@ -74,7 +76,7 @@ describe("workbench sources", () => {
   });
 
   it("shows the real counter and pq-browser programs", () => {
-    expect(sourceText(demoModule("05-counter"))).toBe(repoFile("examples/05-counter/main.jb"));
+    expect(sourceText(demoModule("05-counter"))).toBe(repoFile("site/demos/counter-store.jb"));
     expect(sourceText(demoModule("pq-browser"))).toBe(repoFile("site/demos/pq-browser.jb"));
   });
 });

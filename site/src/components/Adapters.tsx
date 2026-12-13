@@ -5,13 +5,12 @@ import { BoundaryDiagram } from "./BoundaryDiagram";
 import { CodeBlock } from "./CodeBlock";
 import { CopyButton } from "./CopyButton";
 import { Icon } from "./Icon";
-import { at } from "./style";
-import { moveTab, useTabMotion } from "./tabs";
+import { moveTab } from "./tabs";
 
 const bagLines: readonly CodeLine[] = [
   [stem("const"), plain(" "), name("recording"), plain(" = openRecording();")],
   [plain("await runModule("), name("bytes"), plain(", "), name("recording"), plain(");")],
-  [comment("// throws JbAbiError unless the module ABI is 1.0 or 1.1")],
+  [comment("// throws JbAbiError unless the module ABI is 2.0")],
 ];
 
 const tokenLines: readonly CodeLine[] = [
@@ -45,7 +44,6 @@ export const Adapters = ({
   readonly onSelectHost: (id: HostId) => void;
 }) => {
   const listRef = useRef<HTMLDivElement>(null);
-  const motion = useTabMotion(listRef, selectedHost, "data-host");
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const next = moveTab(HOST_IDS, selectedHost, event.key);
     if (next === null) {
@@ -69,7 +67,7 @@ export const Adapters = ({
           <BoundaryDiagram id="bd-adapters" variant="adapters" selectedHost={selectedHost} />
         </div>
         <div className="ad-grid">
-          <div className="card reveal" data-adapters style={{ padding: 0, overflow: "hidden" }}>
+          <div className="card reveal ad-shell" data-adapters>
             <div
               className="tabs ad-tabs"
               role="tablist"
@@ -95,7 +93,6 @@ export const Adapters = ({
                   </button>
                 );
               })}
-              <span className="tab-ind" aria-hidden="true" style={motion} />
             </div>
             <div className="stack">
               {ADAPTERS.map((adapter) => {
@@ -130,14 +127,14 @@ export const Adapters = ({
                 );
               })}
             </div>
-            <div style={{ padding: "0 20px 8px" }}>
+            <div className="ad-foot">
               <a className="link" href="https://github.com/dudenamedjune/junebug/tree/main/hosts" rel="noopener">
                 Browse the host adapters on GitHub
                 <Icon name="arrow" small />
               </a>
             </div>
           </div>
-          <div className="side-stack reveal" style={at(1)}>
+          <div className="side-stack reveal" data-i="1">
             <div className="win" data-jb-theme="dark">
               <div className="win-bar sm">
                 <span className="dots" aria-hidden="true"><i /><i /><i /></span>

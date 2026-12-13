@@ -1,7 +1,5 @@
 import type { IconName } from "./Icon";
 import { Icon } from "./Icon";
-import { at } from "./style";
-
 const CARDS: readonly {
   readonly icon: IconName;
   readonly title: string;
@@ -82,7 +80,7 @@ export const Purity = () => (
       </div>
       <ul className="grid-4">
         {CARDS.map((card, index) => (
-          <li className="card cell reveal" style={at(index)} key={card.title}>
+          <li className="card cell reveal" data-i={index} key={card.title}>
             <span className="glyph">
               <Icon name={card.icon} />
             </span>

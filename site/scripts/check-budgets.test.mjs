@@ -19,7 +19,7 @@ const scriptPath = fileURLToPath(new URL("./check-budgets.mjs", import.meta.url)
 const wasmBytes = Buffer.from([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00]);
 const wasmGzip = gzipSync(wasmBytes).length;
 
-function metrics(demos, abi = { major: 1, minor: 0 }) {
+function metrics(demos, abi = { major: 2, minor: 0 }) {
   return JSON.stringify({ abi, demos });
 }
 
@@ -86,12 +86,12 @@ test("the gzip ceiling is 160 KB and includes the exact byte", () => {
 test("a matching build passes and prints a markdown table plus json", () => {
   const report = reportFor(passingFiles());
   assert.equal(report.ok, true);
-  assert.equal(report.modules[0].abiMajor, 1);
+  assert.equal(report.modules[0].abiMajor, 2);
   assert.equal(report.modules[0].abiMinor, 0);
   const text = renderReport(report);
   assert.match(text, /\| Asset \| Raw bytes \| Gzip bytes \| Gzip limit \| Status \|/);
   assert.match(text, /\| Module \| Declared bytes \| source wasm \| hashed wasm \| Gzip \| ABI \| Status \|/);
-  assert.match(text, /1\.0 \| pass/);
+  assert.match(text, /2\.0 \| pass/);
   const parsed = lastJson(text);
   assert.equal(parsed.ok, true);
   assert.equal(parsed.jsGzipTotal, report.jsGzipTotal);
@@ -165,15 +165,15 @@ test("a declared byte size that does not match the file fails", () => {
   assert.equal(report.ok, false);
 });
 
-test("abi major other than 1 fails", () => {
-  const files = { ...passingFiles(), "src/generated/wasm-metrics.json": metrics(passingModules(), { major: 2, minor: 0 }) };
+test("abi major other than 2 fails", () => {
+  const files = { ...passingFiles(), "src/generated/wasm-metrics.json": metrics(passingModules(), { major: 1, minor: 0 }) };
   const report = reportFor(files);
   assert.deepEqual(report.modules[0].failed, ["abi"]);
   assert.equal(report.ok, false);
 });
 
 test("abi minor other than 0 fails", () => {
-  const files = { ...passingFiles(), "src/generated/wasm-metrics.json": metrics(passingModules(), { major: 1, minor: 1 }) };
+  const files = { ...passingFiles(), "src/generated/wasm-metrics.json": metrics(passingModules(), { major: 2, minor: 1 }) };
   const report = reportFor(files);
   assert.deepEqual(report.modules[0].failed, ["abi"]);
   assert.equal(report.ok, false);

@@ -55,7 +55,7 @@ export const ADAPTERS: readonly Adapter[] = [
     command: "jb build main.jb --target native --emit-host swift",
     bindingFile: "JunebugHost.swift",
     status: "emitted",
-    badge: "Emitted, ABI 1.0",
+    badge: "Emitted, ABI 2.0",
     detail: [text("Not yet run on macOS, Windows, iOS, or Android.")],
   },
   {
@@ -63,7 +63,7 @@ export const ADAPTERS: readonly Adapter[] = [
     command: "jb build main.jb --target native --emit-host kt",
     bindingFile: "JunebugHost.kt",
     status: "emitted",
-    badge: "Emitted, ABI 1.0",
+    badge: "Emitted, ABI 2.0",
     detail: [
       text("Not yet run on macOS, Windows, iOS, or Android. Also supports "),
       code("--target wasi"),

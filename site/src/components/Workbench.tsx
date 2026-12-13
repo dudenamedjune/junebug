@@ -2,12 +2,14 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { DEMO_MODULES, DEMO_ORDER, demoModule, type DemoModuleId } from "../data/modules";
 import { PQ_BROWSER_CAVEAT } from "../data/pq-caveat";
 import metrics from "../generated/wasm-metrics.json";
-import { openRecording, runModule } from "../host/junebug-host";
+import { type CounterAction, counterAction } from "../host/event";
+import { openRecording, runModule, startSession } from "../host/junebug-host";
+import { readCounterState } from "../host/state";
 import { useLive } from "../live";
 import { prefersReducedMotion } from "../motion";
 import { DEMO_WASM_URL } from "../wasm/urls";
 import { Icon, WindowDots } from "./Icon";
-import { moveTab, useTabMotion } from "./tabs";
+import { moveTab } from "./tabs";
 
 type Phase = "idle" | "loading" | "error" | "success";
 
@@ -17,20 +19,40 @@ type DemoProblem = {
   readonly hint: string;
 };
 
+type CounterView = {
+  readonly count: number;
+  readonly step: number;
+  readonly label: string;
+  readonly retained: number;
+  readonly bytes: number;
+};
+
 type TabPhase =
   | { readonly kind: "idle" }
   | { readonly kind: "loading"; readonly attempt: number }
-  | { readonly kind: "success"; readonly attempt: number; readonly stdout: string }
+  | {
+      readonly kind: "success";
+      readonly attempt: number;
+      readonly stdout: string;
+      readonly counter: CounterView | null;
+      readonly apply: ((action: CounterAction) => CounterView) | null;
+    }
   | { readonly kind: "error"; readonly attempt: number; readonly problem: DemoProblem };
 
 type Loaded =
   | { readonly kind: "idle" }
-  | { readonly kind: "success"; readonly attempt: number; readonly stdout: string }
+  | {
+      readonly kind: "success";
+      readonly attempt: number;
+      readonly stdout: string;
+      readonly counter: CounterView | null;
+      readonly apply: ((action: CounterAction) => CounterView) | null;
+    }
   | { readonly kind: "error"; readonly attempt: number; readonly problem: DemoProblem };
 
 const START_TITLE = "The module did not start.";
 const EXIT_TITLE = "The module exited with a failure.";
-const HINT = "This site runs host ABI 1.0. Reload to fetch the current build.";
+const HINT = "This site runs host ABI 2.0. Reload to fetch the current build.";
 
 const blankTabs = (): Readonly<Record<DemoModuleId, TabPhase>> => ({
   "01-hello": { kind: "idle" },
@@ -66,6 +88,18 @@ const exitProblem = (status: number, stderr: string): DemoProblem => ({
   hint: HINT,
 });
 
+const labelFor = (count: number): string => {
+  if (count < 0) {
+    return "below zero";
+  }
+  return "ok";
+};
+
+const counterView = (value: unknown, retained: number, bytes: number): CounterView => {
+  const state = readCounterState(value);
+  return { count: state.count, step: state.step, label: labelFor(state.count), retained, bytes };
+};
+
 const readModule = (): DemoModuleId => {
   if (typeof window === "undefined") {
     return "01-hello";
@@ -83,15 +117,17 @@ const metricFor = (id: DemoModuleId) => {
   return found;
 };
 
-const loadOne = async (id: DemoModuleId, attempt: number, signal: AbortSignal): Promise<Loaded> => {
+const missed = (id: DemoModuleId, status: number, attempt: number): Loaded => ({
+  kind: "error",
+  attempt,
+  problem: { title: START_TITLE, detail: `missing ${id}.wasm (${status})`, hint: HINT },
+});
+
+const loadPrint = async (id: DemoModuleId, attempt: number, signal: AbortSignal): Promise<Loaded> => {
   try {
     const response = await fetch(DEMO_WASM_URL[id], { signal });
     if (!response.ok) {
-      return {
-        kind: "error",
-        attempt,
-        problem: { title: START_TITLE, detail: `missing ${id}.wasm (${response.status})`, hint: HINT },
-      };
+      return missed(id, response.status, attempt);
     }
     const bytes = new Uint8Array(await response.arrayBuffer());
     if (signal.aborted) {
@@ -103,13 +139,59 @@ const loadOne = async (id: DemoModuleId, attempt: number, signal: AbortSignal): 
     if (outcome.status !== 0) {
       return { kind: "error", attempt, problem: exitProblem(outcome.status, transcript.stderr) };
     }
-    return { kind: "success", attempt, stdout: transcript.stdout };
+    return { kind: "success", attempt, stdout: transcript.stdout, counter: null, apply: null };
   } catch (error) {
     if (signal.aborted || isAbort(error)) {
       return { kind: "idle" };
     }
     return { kind: "error", attempt, problem: problemFrom(error) };
   }
+};
+
+const loadCounter = async (attempt: number, signal: AbortSignal): Promise<Loaded> => {
+  try {
+    const response = await fetch(DEMO_WASM_URL["05-counter"], { signal });
+    if (!response.ok) {
+      return missed("05-counter", response.status, attempt);
+    }
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (signal.aborted) {
+      return { kind: "idle" };
+    }
+    const recording = openRecording();
+    const session = await startSession(bytes, recording);
+    const transcript = recording.transcript();
+    if (session.status !== 0) {
+      return { kind: "error", attempt, problem: exitProblem(session.status, transcript.stderr) };
+    }
+    const initial = session.snapshot();
+    if (initial === null) {
+      return { kind: "error", attempt, problem: problemFrom(new Error("counter did not publish state")) };
+    }
+    const apply = (action: CounterAction): CounterView => {
+      const next = session.send(action);
+      return counterView(next.value, session.retained(), next.bytes.byteLength);
+    };
+    return {
+      kind: "success",
+      attempt,
+      stdout: "",
+      counter: counterView(initial.value, session.retained(), initial.bytes.byteLength),
+      apply,
+    };
+  } catch (error) {
+    if (signal.aborted || isAbort(error)) {
+      return { kind: "idle" };
+    }
+    return { kind: "error", attempt, problem: problemFrom(error) };
+  }
+};
+
+const loadOne = (id: DemoModuleId, attempt: number, signal: AbortSignal): Promise<Loaded> => {
+  if (id === "05-counter") {
+    return loadCounter(attempt, signal);
+  }
+  return loadPrint(id, attempt, signal);
 };
 
 const pulseRail = (comet: HTMLElement | null): void => {
@@ -135,6 +217,44 @@ const Stdout = ({ text }: { readonly text: string }) => (
   </pre>
 );
 
+const CounterPanel = ({
+  view,
+  onAction,
+}: {
+  readonly view: CounterView;
+  readonly onAction: (action: CounterAction) => void;
+}) => (
+  <div className="counter" data-counter>
+    <p
+      className="counter-count"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      data-counter-count={view.count}
+      data-counter-step={view.step}
+      data-counter-label={view.label}
+      data-retained-snapshots={view.retained}
+      data-retained-bytes={view.bytes}
+    >
+      {view.count}
+    </p>
+    <p className="muted">
+      step {view.step}, {view.label}
+    </p>
+    <div className="counter-actions" role="group" aria-label="Counter actions">
+      <button className="btn btn-tonal" type="button" data-counter-dec aria-label="Decrement" onClick={() => onAction("decrement")}>
+        −
+      </button>
+      <button className="btn btn-tonal" type="button" data-counter-inc aria-label="Increment" onClick={() => onAction("increment")}>
+        +
+      </button>
+      <button className="btn btn-text" type="button" data-counter-reset aria-label="Reset counter" onClick={() => onAction("reset")}>
+        Reset
+      </button>
+    </div>
+  </div>
+);
+
 const Foot = ({
   phase,
   rawBytes,
@@ -147,7 +267,7 @@ const Foot = ({
   if (phase === "loading" || phase === "idle") {
     return (
       <div className="out-foot">
-        <span>Checking ABI 1.0</span>
+        <span>Checking ABI 2.0</span>
       </div>
     );
   }
@@ -180,13 +300,13 @@ export const Workbench = () => {
   const [moduleId, setModuleId] = useState<DemoModuleId>("01-hello");
   const [tabs, setTabs] = useState(blankTabs);
   const [attempts, setAttempts] = useState(blankAttempts);
-  const motion = useTabMotion(listRef, moduleId, "data-module-tab");
   const current = demoModule(moduleId);
   const size = metricFor(moduleId);
   const tab = tabs[moduleId];
   const phase: Phase = tab.kind;
   const problem = tab.kind === "error" ? tab.problem : null;
   const stdout = tab.kind === "success" ? tab.stdout : "";
+  const counter = tab.kind === "success" ? tab.counter : null;
 
   useEffect(() => {
     setModuleId(readModule());
@@ -247,6 +367,22 @@ export const Workbench = () => {
     rerun(id);
   };
 
+  const onAction = (action: CounterAction) => {
+    const currentTab = tabs[moduleId];
+    if (currentTab.kind !== "success" || currentTab.apply === null) {
+      return;
+    }
+    const next = currentTab.apply(counterAction(action));
+    const attempt = currentTab.attempt;
+    setTabs((map) => {
+      const latest = map[moduleId];
+      if (latest.kind !== "success" || latest.attempt !== attempt) {
+        return map;
+      }
+      return { ...map, [moduleId]: { ...latest, counter: next } };
+    });
+  };
+
   const onTabsKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const next = moveTab(DEMO_ORDER, moduleId, event.key);
     if (next === null) {
@@ -302,7 +438,6 @@ export const Workbench = () => {
                   {module.id}
                 </button>
               ))}
-              <span className="tab-ind" aria-hidden="true" style={motion} />
             </div>
             <div className="wb-actions">
               <button className="btn btn-text" type="button" data-reset onClick={() => rerun(moduleId)}>
@@ -329,6 +464,7 @@ export const Workbench = () => {
                       className={sourceClass(module.prose, active)}
                       data-mod={module.id}
                       aria-label={module.label}
+                      tabIndex={0}
                       inert={active ? undefined : true}
                     >
                       <code>
@@ -359,23 +495,24 @@ export const Workbench = () => {
             <div className="rail" aria-hidden="true">
               <span className="rail-line" />
               <span className="comet" ref={railRef} />
-              <span className="rail-lab">ABI 1.0</span>
+              <span className="rail-lab">ABI 2.0</span>
             </div>
             <div className="wb-out">
               <div className="pane-h">Web host adapter</div>
-              <div className="out-body" role="status" aria-live="polite">
+              <div className="out-body">
                 <div className="stack">
                   <div className={phase === "success" ? "on" : undefined}>
-                    {phase === "success" ? <Stdout text={stdout} /> : null}
+                    {counter !== null ? <CounterPanel view={counter} onAction={onAction} /> : null}
+                    {stdout.length > 0 ? <Stdout text={stdout} /> : null}
                   </div>
                 </div>
                 <div className="state-layer st-loading" aria-hidden="true" inert={phase === "loading" ? undefined : true}>
                   <div className="skel" />
-                  <div className="skel" style={{ width: "45%" }} />
-                  <p className="muted">Loading the module and checking ABI 1.0.</p>
+                  <div className="skel short" />
+                  <p className="muted">Loading the module and checking ABI 2.0.</p>
                 </div>
-                <div className="state-layer st-error" inert={phase === "error" ? undefined : true}>
-                  <p style={{ fontWeight: 650 }}>{problem?.title ?? START_TITLE}</p>
+                <div className="state-layer st-error" role="status" aria-live="polite" inert={phase === "error" ? undefined : true}>
+                  <p className="err-title">{problem?.title ?? START_TITLE}</p>
                   <code>{problem?.detail ?? ""}</code>
                   <p className="muted">{problem?.hint ?? HINT}</p>
                   {phase === "error" ? (

@@ -1,8 +1,8 @@
 import type { JbAbi } from "./junebug-host";
 
 const ABI_NAME = "junebug-abi";
-const V1_IMPORTS = ["jb_print", "jb_panic", "jb_paint", "jb_random"] as const;
-const V1_EXPORTS = ["memory", "jb_entry", "jb_fail_ptr", "jb_fail_len", "jb_halt_code_get"] as const;
+const ABI_IMPORTS = ["jb_print", "jb_panic", "jb_state", "jb_random"] as const;
+const ABI_EXPORTS = ["memory", "jb_entry", "jb_fail_ptr", "jb_fail_len", "jb_halt_code_get"] as const;
 
 type Cursor = {
   readonly value: number;
@@ -158,13 +158,17 @@ const namedPayload = (body: Uint8Array, wanted: string): Uint8Array | null => {
   return body.subarray(name.next);
 };
 
-const abiPayload = (list: readonly Section[]): Uint8Array | null => {
-  const found = list.find((section) => section.id === 0 && namedPayload(section.body, ABI_NAME) !== null);
-  if (found === undefined) {
-    return null;
-  }
-  return namedPayload(found.body, ABI_NAME);
-};
+const abiPayloads = (list: readonly Section[]): readonly Uint8Array[] =>
+  list.flatMap((section) => {
+    if (section.id !== 0) {
+      return [];
+    }
+    const payload = namedPayload(section.body, ABI_NAME);
+    if (payload === null) {
+      return [];
+    }
+    return [payload];
+  });
 
 const u32 = (bytes: Uint8Array, at: number): number => {
   const b0 = bytes[at] ?? 0;
@@ -172,27 +176,6 @@ const u32 = (bytes: Uint8Array, at: number): number => {
   const b2 = bytes[at + 2] ?? 0;
   const b3 = bytes[at + 3] ?? 0;
   return (b0 | (b1 << 8) | (b2 << 16) | (b3 << 24)) >>> 0;
-};
-
-const EVENT_BUFFER_EXPORTS = ["jb_event_buf_ptr", "jb_event_buf_cap"] as const;
-
-const minorFromExports = (names: readonly string[]): number => {
-  const sawBuffer = EVENT_BUFFER_EXPORTS.some((name) => names.includes(name));
-  if (sawBuffer) {
-    return 1;
-  }
-  return 0;
-};
-
-const minorFromTag = (payload: Uint8Array, fromExports: number): number => {
-  if (payload.length < 8) {
-    return fromExports;
-  }
-  const tagged = u32(payload, 4);
-  if (tagged > fromExports) {
-    return tagged;
-  }
-  return fromExports;
 };
 
 const importNames = (list: readonly Section[]): readonly ImportName[] => {
@@ -214,15 +197,15 @@ const exportNames = (list: readonly Section[]): readonly string[] => {
 };
 
 const allowedImport = (item: ImportName): boolean =>
-  item.module === "jb" && item.kind === 0 && V1_IMPORTS.some((name) => name === item.name);
+  item.module === "jb" && item.kind === 0 && ABI_IMPORTS.some((name) => name === item.name);
 
-const hasV1Shape = (list: readonly Section[]): boolean => {
+const hasAbi2Shape = (list: readonly Section[]): boolean => {
   const imports = importNames(list);
   const foreign = imports.some((item) => !allowedImport(item));
   const sawPrint = imports.some((item) => item.module === "jb" && item.name === "jb_print");
   const sawPanic = imports.some((item) => item.module === "jb" && item.name === "jb_panic");
   const names = exportNames(list);
-  const exportsOk = V1_EXPORTS.every((name) => names.includes(name));
+  const exportsOk = ABI_EXPORTS.every((name) => names.includes(name));
   return !foreign && sawPrint && sawPanic && exportsOk;
 };
 
@@ -231,13 +214,13 @@ export const readModuleAbi = (bytes: Uint8Array): JbAbi | null => {
     return null;
   }
   const list = sectionsFrom(bytes, 8);
-  const fromExports = minorFromExports(exportNames(list));
-  const tagged = abiPayload(list);
-  if (tagged !== null && tagged.length >= 4) {
-    return { major: u32(tagged, 0), minor: minorFromTag(tagged, fromExports) };
+  const tagged = abiPayloads(list).filter((payload) => payload.length >= 8);
+  const payload = tagged[tagged.length - 1];
+  if (payload !== undefined) {
+    return { major: u32(payload, 0), minor: u32(payload, 4) };
   }
-  if (hasV1Shape(list)) {
-    return { major: 1, minor: fromExports };
+  if (hasAbi2Shape(list)) {
+    return { major: 2, minor: 0 };
   }
   return null;
 };
