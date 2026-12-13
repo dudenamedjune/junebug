@@ -12,10 +12,12 @@ const viewports = [
   { name: "mobile-390", width: 390, height: 844 },
 ] as const;
 
+const browsers = ["chromium", "webkit"] as const;
+
 const launchedPreview = process.env.SITE_URL
   ? undefined
   : {
-      command: "npm run build && npm run preview",
+      command: "npm run build && node scripts/serve-dist.mjs",
       cwd: siteDir,
       url: previewUrl,
       reuseExistingServer: !process.env.CI,
@@ -29,22 +31,21 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
   reporter: [["line"]],
-  timeout: 90_000,
+  timeout: 120_000,
   use: {
     baseURL: previewUrl,
-    browserName: "chromium",
-    channel: "chrome",
     headless: true,
     reducedMotion: "no-preference",
     trace: "off",
   },
   webServer: launchedPreview,
-  projects: viewports.map((viewport) => ({
-    name: viewport.name,
-    use: {
-      browserName: "chromium" as const,
-      channel: "chrome" as const,
-      viewport: { width: viewport.width, height: viewport.height },
-    },
-  })),
+  projects: browsers.flatMap((browserName) =>
+    viewports.map((viewport) => ({
+      name: `${browserName}-${viewport.name}`,
+      use: {
+        browserName,
+        viewport: { width: viewport.width, height: viewport.height },
+      },
+    })),
+  ),
 });

@@ -4,30 +4,23 @@ import { expect, test, type Page } from "@playwright/test";
 import { withAbiSection } from "../src/host/abi";
 import { PQ_BROWSER_CAVEAT } from "../src/data/pq-caveat";
 
+const metrics = JSON.parse(readFileSync(new URL("../src/generated/wasm-metrics.json", import.meta.url), "utf8")) as {
+  demos: readonly { id: string; rawBytes: number; gzipBytes: number }[];
+};
+
+const sizeOf = (id: string): { readonly rawBytes: number; readonly gzipBytes: number } => {
+  const found = metrics.demos.find((demo) => demo.id === id);
+  if (found === undefined) {
+    throw new Error(`missing ${id}`);
+  }
+  return found;
+};
+
 const demos = [
-  { id: "01-hello", stdout: "hello, world\n", rawBytes: 30972, gzipBytes: 16971 },
-  {
-    id: "06-words",
-    stdout: "5 distinct words\nthe x3, and x2\n",
-    rawBytes: 63788,
-    gzipBytes: 31982,
-  },
-  {
-    id: "05-counter",
-    stdout: [
-      "count 0 (step 1, ok)",
-      "count 1 (step 1, ok)",
-      "count 1 (step 5, ok)",
-      "count 6 (step 5, ok)",
-      "count 1 (step 5, ok)",
-      "count -4 (step 5, below zero)",
-      "count -9 (step 5, below zero)",
-      "count 0 (step 1, ok)",
-    ].join("\n") + "\n",
-    rawBytes: 48398,
-    gzipBytes: 24693,
-  },
-  { id: "pq-browser", stdout: "pq ok\n", rawBytes: 1987370, gzipBytes: 420236 },
+  { id: "01-hello", stdout: "hello, world\n" },
+  { id: "06-words", stdout: "5 distinct words\nthe x3, and x2\n" },
+  { id: "05-counter", stdout: "" },
+  { id: "pq-browser", stdout: "pq ok\n" },
 ] as const;
 
 const hostCommands = [
@@ -41,9 +34,18 @@ const hostCommands = [
 const themes = ["light", "dark"] as const;
 const sentinelHello = readFileSync(new URL("./fixtures/sentinel-hello.wasm", import.meta.url));
 const helloWasm = readFileSync(new URL("../src/wasm/01-hello.wasm", import.meta.url));
-const mismatchedHello = Buffer.from(withAbiSection(new Uint8Array(helloWasm), 2, 0));
+const abi10 = Buffer.from(withAbiSection(new Uint8Array(helloWasm), 1, 0));
+const abi11 = Buffer.from(withAbiSection(new Uint8Array(helloWasm), 1, 1));
+const abi30 = Buffer.from(withAbiSection(new Uint8Array(helloWasm), 3, 0));
 
 test.beforeEach(async ({ page }, testInfo) => {
+  await page.addInitScript(() => {
+    const notes: string[] = [];
+    document.addEventListener("securitypolicyviolation", (event) => {
+      notes.push(`${event.violatedDirective} ${event.blockedURI}`);
+    });
+    (window as Window & { __jbCsp?: readonly string[] }).__jbCsp = notes;
+  });
   page.on("pageerror", (error) => {
     throw new Error(`page error: ${error.message}`);
   });
@@ -71,18 +73,20 @@ async function runVisibleModule(page: Page): Promise<void> {
 }
 
 async function settleMotion(page: Page): Promise<void> {
-  await page.evaluate(() => {
-    document.getAnimations().forEach((animation) => {
+  await page.waitForFunction(() => {
+    const finite = document.getAnimations().filter((animation) => {
       const iterations = animation.effect?.getComputedTiming().iterations ?? 1;
-      if (iterations === Infinity) {
-        return;
-      }
+      return iterations !== Infinity;
+    });
+    finite.forEach((animation) => {
       animation.finish();
     });
+    const visible = [...document.querySelectorAll(".reveal")].filter((node) => {
+      const box = node.getBoundingClientRect();
+      return box.bottom > 0 && box.top < window.innerHeight;
+    });
+    return visible.every((node) => node.classList.contains("in") && getComputedStyle(node).opacity === "1");
   });
-  await page.waitForFunction(() =>
-    [...document.querySelectorAll(".reveal.in")].every((node) => getComputedStyle(node).opacity === "1"),
-  );
 }
 
 async function showTheme(page: Page, theme: string): Promise<void> {
@@ -131,6 +135,14 @@ async function readLayoutShift(page: Page): Promise<number> {
     }
     return slot[0] ?? 0;
   });
+}
+
+async function layoutShiftApi(page: Page): Promise<boolean> {
+  return page.evaluate(() => PerformanceObserver.supportedEntryTypes.includes("layout-shift"));
+}
+
+async function landmarkTop(page: Page): Promise<number> {
+  return page.locator("h1").evaluate((element) => Math.round(element.getBoundingClientRect().top + window.scrollY));
 }
 
 async function passesZeroCls(page: Page): Promise<boolean> {
@@ -197,12 +209,19 @@ test("workbench runs each precompiled wasm module", async ({ page }) => {
     const response = await pending;
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"] ?? "").toContain("application/wasm");
-    expect((await response.body()).byteLength).toBe(demo.rawBytes);
+    const size = sizeOf(demo.id);
+    expect((await response.body()).byteLength).toBe(size.rawBytes);
     await expect(page.locator("#workbench")).toHaveAttribute("data-module", demo.id);
     await expect(page.locator("[data-wasm-status]")).toHaveText("jb_entry returned 0");
-    expect(await outputText(page)).toBe(demo.stdout);
-    await expect(page.locator("[data-raw-bytes]")).toHaveAttribute("data-raw-bytes", String(demo.rawBytes));
-    await expect(page.locator("[data-gzip-bytes]")).toHaveAttribute("data-gzip-bytes", String(demo.gzipBytes));
+    if (demo.id === "05-counter") {
+      await expect(page.locator("[data-counter-count]")).toHaveAttribute("data-counter-count", "0");
+      await expect(page.locator("[data-counter-step]")).toHaveAttribute("data-counter-step", "1");
+      await expect(page.locator("[data-counter-label]")).toHaveAttribute("data-counter-label", "ok");
+    } else {
+      expect(await outputText(page)).toBe(demo.stdout);
+    }
+    await expect(page.locator("[data-raw-bytes]")).toHaveAttribute("data-raw-bytes", String(size.rawBytes));
+    await expect(page.locator("[data-gzip-bytes]")).toHaveAttribute("data-gzip-bytes", String(size.gzipBytes));
   }
 });
 
@@ -239,31 +258,42 @@ test("a missing wasm shows an error and retry loads it", async ({ page }) => {
   expect(await outputText(page)).toBe("hello, world\n");
 });
 
-test("an ABI mismatch is rejected before the module runs", async ({ page }) => {
-  await page.route("**/*01-hello*.wasm", async (route) => {
-    await route.fulfill({ status: 200, contentType: "application/wasm", body: mismatchedHello });
-  });
+test("ABI 2.0 runs and ABI 1.0, 1.1, and 3.0 are rejected before the module runs", async ({ page }) => {
   await page.goto("/");
   await showWorkbench(page);
-  await expect(page.locator(".st-error")).toContainText("not supported");
-  await expect(page.locator("[data-wasm-output]")).toHaveCount(0);
-  await page.locator("[data-module-tab='06-words']").click();
-  await expect(page.locator("[data-wasm-output]")).toHaveText("5 distinct words\nthe x3, and x2\n");
+  await expect(page.locator("[data-wasm-status]")).toHaveText("jb_entry returned 0");
+  expect(await outputText(page)).toBe("hello, world\n");
+  const rejected = [
+    { body: abi10, label: "1.0" },
+    { body: abi11, label: "1.1" },
+    { body: abi30, label: "3.0" },
+  ] as const;
+  for (const version of rejected) {
+    await page.route("**/*01-hello*.wasm", async (route) => {
+      await route.fulfill({ status: 200, contentType: "application/wasm", body: version.body });
+    });
+    await page.goto("/");
+    await showWorkbench(page);
+    await expect(page.locator(".st-error")).toContainText("not supported");
+    await expect(page.locator("[data-wasm-output]")).toHaveCount(0);
+    await page.unroute("**/*01-hello*.wasm");
+  }
 });
 
-test("accessibility has no critical or serious violations in light and dark", async ({ page }) => {
+test("accessibility has no axe violations in light and dark", async ({ page }) => {
   await page.goto("/");
   await showWorkbench(page);
   await expect(page.locator("[data-wasm-status]")).toHaveText("jb_entry returned 0");
   for (const theme of themes) {
     await showTheme(page, theme);
     await expect(page.locator("html")).toHaveAttribute("data-jb-theme", theme);
+    await page.locator("#wb-h").evaluate((element) => {
+      const head = element.parentElement ?? element;
+      head.scrollIntoView({ block: "start" });
+    });
     await settleMotion(page);
     const scan = await new AxeBuilder({ page }).analyze();
-    const blocking = scan.violations.filter(
-      (violation) => violation.impact === "critical" || violation.impact === "serious",
-    );
-    expect(blocking).toEqual([]);
+    expect(scan.violations).toEqual([]);
   }
 });
 
@@ -277,9 +307,20 @@ test("page does not scroll horizontally", async ({ page }) => {
   expect(await horizontalOverflow(page)).toBe(0);
 });
 
+const insertForcedShift = async (page: Page): Promise<void> => {
+  await page.evaluate(() => {
+    const node = document.createElement("div");
+    node.setAttribute("data-forced-shift", "1");
+    node.className = "forced-shift";
+    document.body.prepend(node);
+  });
+};
+
 test("cumulative layout shift stays at 0.00", async ({ page }) => {
   await armLayoutShift(page);
   await page.goto("/", { waitUntil: "networkidle" });
+  const api = await layoutShiftApi(page);
+  const start = api ? 0 : await landmarkTop(page);
   await showTheme(page, "dark");
   await showTheme(page, "light");
   for (const host of hostCommands) {
@@ -289,19 +330,24 @@ test("cumulative layout shift stays at 0.00", async ({ page }) => {
     await page.locator(`[data-module-tab="${demo.id}"]`).click();
     await runVisibleModule(page);
   }
-  expect(await passesZeroCls(page)).toBe(true);
+  if (api) {
+    expect(await passesZeroCls(page)).toBe(true);
+    return;
+  }
+  expect(await landmarkTop(page)).toBe(start);
 });
 
 test("a forced layout shift fails the CLS check", async ({ page }) => {
   await armLayoutShift(page);
   await page.goto("/");
-  await page.evaluate(() => {
-    const node = document.createElement("div");
-    node.setAttribute("data-forced-shift", "1");
-    node.style.height = "80px";
-    document.body.prepend(node);
-  });
-  expect(await passesZeroCls(page)).toBe(false);
+  const api = await layoutShiftApi(page);
+  const before = api ? 0 : await landmarkTop(page);
+  await insertForcedShift(page);
+  if (api) {
+    expect(await passesZeroCls(page)).toBe(false);
+    return;
+  }
+  expect(await landmarkTop(page)).toBeGreaterThan(before);
 });
 
 test("reduced motion stops animation and the page still runs", async ({ page }) => {
@@ -339,6 +385,65 @@ test("adapter tabs show verified jb build commands", async ({ page }) => {
       await expect(page.locator(`#p-${other.id}`)).toBeHidden();
     }
   }
+});
+
+test("counter clicks update the wasm count and a 2000-click soak stays one snapshot", async ({ page }) => {
+  await page.goto("/");
+  await showWorkbench(page);
+  await page.locator("[data-module-tab='05-counter']").click();
+  await expect(page.locator("[data-counter-count]")).toHaveAttribute("data-counter-count", "0");
+  await page.locator("[data-counter-inc]").click();
+  await expect(page.locator("[data-counter-count]")).toHaveAttribute("data-counter-count", "1");
+  await expect(page.locator("[data-counter-label]")).toHaveAttribute("data-counter-label", "ok");
+  await page.locator("[data-counter-dec]").click();
+  await expect(page.locator("[data-counter-count]")).toHaveAttribute("data-counter-count", "0");
+  await page.locator("[data-counter-dec]").click();
+  await expect(page.locator("[data-counter-count]")).toHaveAttribute("data-counter-count", "-1");
+  await expect(page.locator("[data-counter-label]")).toHaveAttribute("data-counter-label", "below zero");
+  await page.locator("[data-counter-reset]").click();
+  await expect(page.locator("[data-counter-count]")).toHaveAttribute("data-counter-count", "0");
+  await expect(page.locator("[data-counter-step]")).toHaveAttribute("data-counter-step", "1");
+  const soaked = await page.locator("[data-counter]").evaluate(async () => {
+    const button = document.querySelector("[data-counter-inc]");
+    const count = document.querySelector("[data-counter-count]");
+    if (!(button instanceof HTMLButtonElement) || count === null) {
+      throw new Error("missing counter");
+    }
+    Array.from({ length: 2000 }, () => 0).forEach(() => {
+      button.click();
+    });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
+    return {
+      count: count.getAttribute("data-counter-count"),
+      retained: count.getAttribute("data-retained-snapshots"),
+      bytes: Number(count.getAttribute("data-retained-bytes")),
+      step: count.getAttribute("data-counter-step"),
+    };
+  });
+  expect(soaked.count).toBe("2000");
+  expect(soaked.step).toBe("1");
+  expect(soaked.retained).toBe("1");
+  expect(soaked.bytes).toBeGreaterThan(0);
+  expect(soaked.bytes).toBeLessThan(64);
+});
+
+test("live DOM has no inline styles and no CSP violations", async ({ page }) => {
+  const response = await page.goto("/");
+  const policy = response?.headers()["content-security-policy"] ?? "";
+  expect(policy).toContain("style-src 'self'");
+  expect(policy).toContain("sha256-n4iIYoi/nHkJgQ/VhldJyTtwkuYZY6856o8yYO9pgKo=");
+  expect(policy).not.toContain("unsafe-inline");
+  await showWorkbench(page);
+  await expect(page.locator("[data-wasm-status]")).toHaveText("jb_entry returned 0");
+  await page.locator("[data-module-tab='05-counter']").click();
+  await expect(page.locator("[data-counter-count]")).toHaveAttribute("data-counter-count", "0");
+  await showTheme(page, "dark");
+  const inline = await page.evaluate(() => document.querySelectorAll("[style]").length);
+  expect(inline).toBe(0);
+  const violations = await page.evaluate(() => (window as Window & { __jbCsp?: readonly string[] }).__jbCsp ?? []);
+  expect(violations).toEqual([]);
 });
 
 test("copy guardrails reject frontend, hybrid crypto, and unmeasured claims", async ({ page }) => {
