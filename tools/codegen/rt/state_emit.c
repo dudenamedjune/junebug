@@ -317,7 +317,9 @@ static void emit_seq(JbBuf *b, jb_val v, int32_t elem, int depth, int want_tag) 
 
 static void emit_json(JbBuf *b, jb_val v, int32_t id, int depth) {
   JbSchema *s;
-  char num[64];
+  /* Same room as show_text's 1400-byte buffer. 64 cuts 1e300, 5e-324, and a
+   * 62-digit decimal, and the cut can end on '.' so the snapshot is not JSON. */
+  char num[1400];
   if (depth > 64 || id < 0 || id >= JB_SCHEMA_MAX) {
     bad("state type");
   }

@@ -29,6 +29,8 @@ A state module has no `main`. It defines `init`, which takes no arguments and gi
 
 `jb_entry` calls `init`, retains that value, and emits it. Each `jb_event` calls `update`, retains the new value, emits it, and resets scratch. `jb_rt_shutdown` does not wipe the retained value. The guard is `jb_store_live`. An event before `jb_entry` traps with `event before entry`.
 
+The retained value is copied into one of two arenas, one per side. Each side holds 64 KiB (65536 bytes). A copy that exceeds that side traps with halt code 71 and message `store state`.
+
 A module that has `main` is not a state module, even when it also defines a function named `update`.
 
 ## `jb_state`
@@ -50,7 +52,7 @@ Byte 0 is format version `0x01`. Bytes `1 .. len-1` are compact UTF-8 JSON with 
 | `T or nothing` | `null`, or `{"ok":value}` |
 | `T or E` | `{"ok":value}` or `{"failed":value}` |
 
-A function value, a key the table does not list, a depth past 64, or a snapshot longer than an `int32` can express traps with halt code 71. The messages are `state type`, `state key`, and `state too long`.
+A function value, a key the table does not list, a depth past 64, a snapshot longer than an `int32` can express, or a retained value that exceeds the 64 KiB side arena traps with halt code 71. The messages are `state type`, `state key`, `state too long`, and `store state`.
 
 A record state looks like this. The leading `0x01` is not part of the JSON.
 
