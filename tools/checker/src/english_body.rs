@@ -2666,6 +2666,8 @@ mod tests {
         assert!(err.msg.contains("nonsense"), "{err:?}");
         let err = lower_source("Counter screen.\nStart with count at 0.\nShow yes plus 1 as the title.\n").unwrap_err();
         assert_eq!(err.code, "JB2003");
+        let err = lower_source("Counter screen.\nShow the words of \"hi\" as the title.\n").unwrap_err();
+        assert_eq!(err.code, "JB2004", "{err:?}");
         let ok = "Counter screen.\nStart with count at 0.\nShow the count as the title.\n";
         lower_source(ok).unwrap_or_else(|e| panic!("{e:?}"));
     }

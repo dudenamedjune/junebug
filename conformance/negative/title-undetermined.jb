@@ -1,0 +1,3 @@
+-- expect: JB2004
+Counter screen.
+Show the words of "hi" as the title.
