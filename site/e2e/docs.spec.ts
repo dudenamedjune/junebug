@@ -198,8 +198,15 @@ const OFFLINE_INTENTS = [
 ];
 
 test("renders all ten offline intents with no axe or CSP violations", async ({ page }) => {
+  const streams: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/api/docs/stream")) {
+      streams.push(request.url());
+    }
+  });
   for (const id of OFFLINE_INTENTS) {
     await page.goto(`/docs?intent=${id}`);
+    expect(streams).toEqual([]);
     await expect(page.locator("[data-widget]").first()).toBeVisible();
     const text = await page.locator(".docs-widgets").innerText();
     expect(text.trim().length).toBeGreaterThan(0);

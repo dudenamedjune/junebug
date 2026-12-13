@@ -2,14 +2,13 @@ export type RetryCause =
   | "unknown-widget"
   | "bad-shape"
   | "raw-markup"
-  | "bad-cli"
-  | "bad-demo-command"
-  | "bad-abi"
-  | "bad-diagnostic"
-  | "unshipped"
-  | "bad-platform"
-  | "bad-citation"
-  | "bad-demo-output"
+  | "unknown-cli"
+  | "abi-mismatch"
+  | "unknown-diagnostic"
+  | "unshipped-feature"
+  | "unverified-platform"
+  | "ungrounded-citation"
+  | "wrong-demo-output"
   | "root-invalid"
   | "protocol"
   | "incomplete"
@@ -50,14 +49,13 @@ const RETRY_CAUSES: readonly RetryCause[] = [
   "unknown-widget",
   "bad-shape",
   "raw-markup",
-  "bad-cli",
-  "bad-demo-command",
-  "bad-abi",
-  "bad-diagnostic",
-  "unshipped",
-  "bad-platform",
-  "bad-citation",
-  "bad-demo-output",
+  "unknown-cli",
+  "abi-mismatch",
+  "unknown-diagnostic",
+  "unshipped-feature",
+  "unverified-platform",
+  "ungrounded-citation",
+  "wrong-demo-output",
   "root-invalid",
   "protocol",
   "incomplete",

@@ -46,7 +46,7 @@ export const RETRY_LINES = [
   eventLine({ type: "attempt", attempt: 1, because: null }),
   eventLine({ type: "statement", text: "root = Doc([w1])" }),
   eventLine({ type: "statement", text: callout("w1", "info", "Attempt one", "First try.", []) }),
-  eventLine({ type: "attempt", attempt: 2, because: "bad-shape" }),
+  eventLine({ type: "attempt", attempt: 2, because: "unknown-cli" }),
   eventLine({ type: "statement", text: "root = Doc([w1])" }),
   eventLine({ type: "statement", text: callout("w1", "info", "Attempt two", "Second try.", []) }),
   eventLine({ type: "done", attempts: 2, widgets: 1 }),

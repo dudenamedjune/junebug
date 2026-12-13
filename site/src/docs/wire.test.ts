@@ -1,7 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { parseEvent, splitNdjson, WireError } from "./wire";
+import { parseEvent, splitNdjson, WireError, type RetryCause } from "./wire";
 
 const line = (value: unknown): string => JSON.stringify(value);
+
+const RETRY_CAUSES: readonly RetryCause[] = [
+  "unknown-widget",
+  "bad-shape",
+  "raw-markup",
+  "unknown-cli",
+  "abi-mismatch",
+  "unknown-diagnostic",
+  "unshipped-feature",
+  "unverified-platform",
+  "ungrounded-citation",
+  "wrong-demo-output",
+  "root-invalid",
+  "protocol",
+  "incomplete",
+  "model-error",
+  "over-budget",
+];
 
 describe("docs wire", () => {
   it("reads a valid NDJSON event", () => {
@@ -49,8 +67,17 @@ describe("docs wire", () => {
     expect(() => parseEvent("{")).toThrow(WireError);
     expect(() => parseEvent(line({ type: "mystery" }))).toThrow(/unknown event/);
     expect(() => parseEvent(line({ type: "attempt", attempt: 3, because: null }))).toThrow(/bad attempt/);
+    expect(() => parseEvent(line({ type: "attempt", attempt: 2, because: "bad-cli" }))).toThrow(/bad attempt/);
     expect(() => parseEvent(line({ type: "fallback", reason: "offline" }))).toThrow(/bad fallback/);
     expect(() => parseEvent(line({ type: "done", attempts: 1.5, widgets: 1 }))).toThrow(/bad done/);
     expect(() => parseEvent(line({ type: "statement", text: 1 }))).toThrow(/bad statement/);
+  });
+
+  it.each(RETRY_CAUSES)("accepts retry cause %s", (because) => {
+    expect(parseEvent(line({ type: "attempt", attempt: 2, because }))).toEqual({
+      type: "attempt",
+      attempt: 2,
+      because,
+    });
   });
 });
