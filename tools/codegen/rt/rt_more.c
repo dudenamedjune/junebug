@@ -373,7 +373,8 @@ void jb_rt_action_name_set(int32_t tag, const char *name) {
   }
 }
 
-static const char *JB_ROLE_NAME[] = {"title", "body", "label", "error", "smallPrint"};
+static const char *JB_ROLE_NAME[] = {
+    "title", "body", "label", "error", "smallPrint", "code"};
 static const char *JB_AXIS_NAME[] = {"down", "beside"};
 static const char *JB_NODE_KIND[] = {
     "text", "stack", "list",     "button", "field", "picture",
@@ -530,7 +531,7 @@ static void emit_node(JbBuf *b, jb_val v) {
     json_text_field(b, "text", value);
     json_text_field(b, "value", value);
     json_key(b, "role");
-    json_named(b, role, JB_ROLE_NAME, 5, 0);
+    json_named(b, role, JB_ROLE_NAME, 6, 0);
     break;
   }
   case 1: {
@@ -677,6 +678,9 @@ static uint32_t jb_u32le(const unsigned char *p) {
 
 void jb_event(const uint8_t *bytes, int32_t len) {
   uint32_t n;
+  if (!jb_screen_live) {
+    bad("event before entry");
+  }
   if (len < 0 || (uint32_t)len > JB_EVENT_MAX) {
     bad("event too long");
   }
@@ -687,7 +691,7 @@ void jb_event(const uint8_t *bytes, int32_t len) {
     bad("event layout");
   }
   if (bytes != (const uint8_t *)jb_ev_buf) {
-    memcpy(jb_ev_buf, bytes, (size_t)len);
+    memmove(jb_ev_buf, bytes, (size_t)len);
   }
   if (len < 5 || jb_ev_buf[0] != 1) {
     bad("event layout");

@@ -495,13 +495,16 @@ export function mount(bytes, parent, opts) {
   const module = new WebAssembly.Module(bytes);
   instance = new WebAssembly.Instance(module, imports);
   let status = 0;
-  try {
-    status = instance.exports.jb_entry() | 0;
-  } catch (err) {
-    const code = instance.exports.jb_halt_code_get ? instance.exports.jb_halt_code_get() | 0 : 0;
-    status = panicked || code === 70 ? 70 : 71;
-    if (!panicked && bag.state.stderr.length === 0) {
-      bag.log.panic(String(err) + "\n");
+  const skipEntry = opts && opts.entry === false;
+  if (!skipEntry) {
+    try {
+      status = instance.exports.jb_entry() | 0;
+    } catch (err) {
+      const code = instance.exports.jb_halt_code_get ? instance.exports.jb_halt_code_get() | 0 : 0;
+      status = panicked || code === 70 ? 70 : 71;
+      if (!panicked && bag.state.stderr.length === 0) {
+        bag.log.panic(String(err) + "\n");
+      }
     }
   }
   api.sendEvent = function (action) {
@@ -575,6 +578,7 @@ function renderNode(node, send) {
     const tag = node.role === "title" ? "h1"
       : node.role === "label" ? "label"
       : node.role === "smallPrint" ? "small"
+      : node.role === "code" ? "code"
       : "p";
     const el = document.createElement(tag);
     if (node.role === "error") {

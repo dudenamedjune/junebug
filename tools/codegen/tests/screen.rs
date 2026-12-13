@@ -63,3 +63,48 @@ fn screen_exports_event_buffer_and_hello_does_not() {
     let _ = fs::remove_file(screen);
     let _ = fs::remove_file(hello);
 }
+
+#[test]
+fn code_role_paints_role_code() {
+    let wasm = build(&repo().join("hosts/web/code-role.jb"));
+    let host = repo().join("hosts/web/host.mjs");
+    let script = std::env::temp_dir().join(format!("jb-code-role-{}.mjs", std::process::id()));
+    fs::write(
+        &script,
+        format!(
+            "import {{ readFileSync }} from 'node:fs';\n\
+             import {{ mount }} from '{}';\n\
+             const session = mount(readFileSync('{}'));\n\
+             if (session.status !== 0) {{\n\
+               console.error(session.stderr);\n\
+               process.exit(2);\n\
+             }}\n\
+             const paint = session.paints[0];\n\
+             if (paint[0] !== 1) process.exit(3);\n\
+             const json = new TextDecoder().decode(paint.subarray(1));\n\
+             const tree = JSON.parse(json);\n\
+             if (tree[0].kind !== 'text' || tree[0].role !== 'code' || tree[0].value !== 'let x = 1') {{\n\
+               console.error(json);\n\
+               process.exit(1);\n\
+             }}\n\
+             console.log(json);\n",
+            host.display(),
+            wasm.display()
+        ),
+    )
+    .unwrap();
+    let out = Command::new("node")
+        .arg(&script)
+        .output()
+        .expect("node");
+    assert!(
+        out.status.success(),
+        "stdout {}\nstderr {}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.contains("\"role\":\"code\""), "{text}");
+    let _ = fs::remove_file(&script);
+    let _ = fs::remove_file(wasm);
+}

@@ -1,7 +1,7 @@
 /**
  * Click the counter screen in Chromium and WebKit.
  * Usage: node screen-proof.mjs screen.wasm
- * Playwright is loaded from JB_PLAYWRIGHT (default /tmp/jb-playwright/node_modules/playwright/index.js).
+ * Playwright is loaded from JB_PLAYWRIGHT (default /tmp/jb-playwright/node_modules/playwright/index.mjs).
  */
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";

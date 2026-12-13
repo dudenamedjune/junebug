@@ -436,8 +436,11 @@ function assertScreen(bytes) {
   if (titleOf(soak.paints[soak.paints.length - 1]) !== "10100") {
     fail("flat-region title " + titleOf(soak.paints[soak.paints.length - 1]));
   }
-  if (mem10000 - mem0 > 131072) {
-    fail("memory grew " + (mem10000 - mem0) + " across 10000 events");
+  if (mem0 !== 327680 || mem10000 !== 327680 || memFlat !== 327680) {
+    fail(
+      "memory was not 327680 with zero growth " +
+      mem0 + " -> " + mem10000 + " -> " + memFlat,
+    );
   }
   process.stdout.write(
     "web node screen: 0 -> 1 -> 2 -> 1, soak title 10000, memory " +
@@ -473,6 +476,73 @@ function assertScreen(bytes) {
     fail("truncated event did not trap: " + JSON.stringify(layout.bag.state.stderr));
   }
   process.stdout.write("web node screen: oversize and truncated events trap\n");
+
+  const early = mount(bytes, null, { entry: false });
+  let earlyThrew = false;
+  try {
+    early.instance.exports.jb_event(0, 0);
+  } catch (err) {
+    earlyThrew = true;
+  }
+  if (!earlyThrew || !early.bag.state.stderr.includes("event before entry")) {
+    fail("event before entry did not trap: " + JSON.stringify(early.bag.state.stderr));
+  }
+  process.stdout.write("web node screen: event before entry traps\n");
+}
+
+function assertCodeRole(bytes) {
+  const session = mount(bytes, null);
+  if (session.status !== 0) {
+    fail("code-role entry status " + session.status + " stderr " + session.stderr);
+  }
+  const tree = decodePaint(session.paints[0]);
+  const node = tree[0];
+  if (!node || node.kind !== "text" || node.role !== "code" || node.value !== "let x = 1") {
+    fail("Node.text Role.code paint " + JSON.stringify(tree));
+  }
+  const raw = new TextDecoder("utf-8").decode(session.paints[0].subarray(1));
+  if (!raw.includes('"role":"code"')) {
+    fail("jb_paint did not serialize role code: " + raw);
+  }
+  process.stdout.write("web node code-role: " + raw + "\n");
+}
+
+function assertTextSoak(bytes) {
+  const soak = mount(bytes, null);
+  if (soak.status !== 0) {
+    fail("note entry status " + soak.status + " stderr " + soak.stderr);
+  }
+  const textOf = function (paint) {
+    return decodePaint(paint)[0].text;
+  };
+  if (textOf(soak.paints[0]) !== "a") {
+    fail("note start " + textOf(soak.paints[0]));
+  }
+  const mem0 = soak.instance.exports.memory.buffer.byteLength;
+  for (let i = 0; i < 10000; i++) {
+    soak.sendEvent("append");
+  }
+  const mem10000 = soak.instance.exports.memory.buffer.byteLength;
+  const grown = "a" + "b".repeat(10000);
+  if (textOf(soak.paints[soak.paints.length - 1]) !== grown) {
+    fail("note text did not persist across 10000 events");
+  }
+  for (let i = 0; i < 100; i++) {
+    soak.sendEvent("append");
+  }
+  const memFlat = soak.instance.exports.memory.buffer.byteLength;
+  if (textOf(soak.paints[soak.paints.length - 1]) !== grown + "b".repeat(100)) {
+    fail("note text did not persist across the flat region");
+  }
+  if (mem0 !== 327680 || mem10000 !== 393216 || memFlat !== 393216) {
+    fail(
+      "note memory was not bounded " + mem0 + " -> " + mem10000 + " -> " + memFlat,
+    );
+  }
+  process.stdout.write(
+    "web node note: text record survived 10100 events, memory " +
+    mem0 + " -> " + mem10000 + " -> " + memFlat + "\n",
+  );
 }
 
 const dir = mkdtempSync(join(tmpdir(), "jb-host-web-"));
@@ -494,6 +564,18 @@ const screenBytes = compileWasm(
   dir,
 );
 assertScreen(screenBytes);
+process.stderr.write("compile code-role\n");
+const codeBytes = compileWasm(
+  { name: "code-role", src: join(root, "hosts/web/code-role.jb") },
+  dir,
+);
+assertCodeRole(codeBytes);
+process.stderr.write("compile note\n");
+const noteBytes = compileWasm(
+  { name: "note", src: join(root, "hosts/web/note.jb") },
+  dir,
+);
+assertTextSoak(noteBytes);
 writeFileSync(join(dir, "screen.wasm"), screenBytes);
 const chrome = findChrome();
 if (!chrome) {
@@ -503,14 +585,19 @@ if (!chrome) {
     runChrome(chrome, item.program, item.bytes);
   }
 }
-const proof = spawnSync(
-  process.execPath,
-  [join(root, "hosts/web/screen-proof.mjs"), join(dir, "screen.wasm")],
-  { env: process.env, encoding: "utf8" },
-);
-process.stdout.write(proof.stdout || "");
-process.stderr.write(proof.stderr || "");
-if (proof.status !== 0) {
-  fail("screen proof failed");
+// screen-proof.mjs loads playwright/index.mjs from /tmp/jb-playwright.
+if (!existsSync("/tmp/jb-playwright")) {
+  process.stdout.write("web screen-proof: skipped (/tmp/jb-playwright was not found)\n");
+} else {
+  const proof = spawnSync(
+    process.execPath,
+    [join(root, "hosts/web/screen-proof.mjs"), join(dir, "screen.wasm")],
+    { env: process.env, encoding: "utf8" },
+  );
+  process.stdout.write(proof.stdout || "");
+  process.stderr.write(proof.stderr || "");
+  if (proof.status !== 0) {
+    fail("screen proof failed");
+  }
 }
 process.stdout.write("web: ok\n");

@@ -4,6 +4,8 @@
 
 ## 0.3.0, 2026-12-12: JCP-0005 through JCP-0010 folded in
 
+- `Role.code` (JCP-0011). a text node may say the text is source. `Node.button` is unchanged.
+
 june's locked word calls and category 3 defaults, recorded in `changes/JCP-0010.md` and `changes/JCP-0009.md`.
 
 - controlled English is the source language for a new file. the first word picks one of 21 sentence patterns. a period ends a leaf sentence. a colon opens a block. `a whole number` is `Int`. `Say` prints. `followed by` joins text.

@@ -34,7 +34,9 @@ Call the handshake before the first import or export. A rejected handshake stops
 | Swift | `jb_host_abi_check` | Throws `JunebugAbiError`. `JunebugHostBox.init` checks before it stores the host. |
 | Kotlin | `jb_host_abi_check` | Throws `JunebugAbiException`. `JunebugJni.attach` checks before it stores the host. |
 
-Major 2 is rejected. A 1.1 host accepts minor 0 and minor 1, and rejects minor 2. A 1.0 host still rejects minor 1. Minor 0 with major 1 is accepted by both. The web loader infers minor 1 when the module exports `jb_event_buf_ptr` or `jb_event_buf_cap`, and minor 0 otherwise. It does not invent a new custom-section format.
+Major 2 is rejected. A 1.1 host accepts minor 0 and minor 1, and rejects minor 2. A 1.0 host still rejects minor 1. Minor 0 with major 1 is accepted by both.
+
+ABI minor 1 is inferred from the exports. A module that exports `jb_event_buf_ptr` or `jb_event_buf_cap` presents minor 1. A module that exports neither presents minor 0. The loader does not read a new custom section to make that choice.
 
 ## Symbols
 
@@ -80,7 +82,7 @@ The emitted Swift and Kotlin files declare the optional symbols even when a give
 A pointer and length are borrowed for the duration of the call.
 
 - `jb_print` and `jb_panic`. The bytes are UTF-8. The trailing newline is part of the length. A null pointer or a length less than or equal to zero is empty. The host copies the bytes if it keeps them after the call returns.
-- `jb_paint`. Byte 0 is layout version 1. The rest is the JSON array below. The host copies the buffer if it keeps the paint. A paint longer than `int32` can express traps with halt code 71 and the message `paint too long`. The module does not pass a shortened length.
+- `jb_paint`. Byte 0 is layout version 1. The rest is the JSON array below. The bytes are valid only for the duration of the call. A host must copy them before it makes a re-entrant `jb_event` call, and before it keeps the paint after `jb_paint` returns. The next paint reuses the guest buffer. A paint longer than `int32` can express traps with halt code 71 and the message `paint too long`. The module does not pass a shortened length.
 - `jb_random`. The module owns the buffer. The host writes exactly `len` bytes into it and returns 0. A nonzero return means the host wrote nothing.
 - `jb_event`. The host owns the buffer it passes, unless it writes into the guest buffer from `jb_event_buf_ptr` and passes that pointer. The module copies every byte before it dispatches, or traps. It never copies a prefix and never drops the tail. `len == 0` is a no-op: no state change and no paint. `len < 0` or `len > 65536` traps before any copy, halt code 71, message `event too long`. `len > 0` with a null pointer, `len < 5`, byte 0 other than `0x01`, or an embedded length that is not `len - 5` traps with message `event layout`. The handler sees the action id only, not the envelope.
 - `jb_fail_ptr` and `jb_fail_len`. When `jb_entry` returns 1, they describe the failure text. The module owns that memory. The host copies it before the next call into the module.
@@ -133,7 +135,7 @@ These bytes are revision 1.1. A 1.0 host never calls `jb_paint` on a screen modu
 
 | `kind` | Keys after `kind` |
 |---|---|
-| `text` | `text`, `value`, `role` (`title`, `body`, `label`, `error`, `smallPrint`) |
+| `text` | `text`, `value`, `role` (`title`, `body`, `label`, `error`, `smallPrint`, `code`) |
 | `stack` | `axis` (`down`, `beside`), `children` |
 | `list` | `rows` (each row is `kind`, `key`, `title`, `text`, `subtitle`, `action`) |
 | `button` | `text`, `label`, `enabled`, `action` |
