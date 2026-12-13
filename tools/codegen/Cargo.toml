@@ -11,3 +11,6 @@ path = "src/main.rs"
 
 [dependencies]
 jb-ir = { path = "../ir" }
+
+[dev-dependencies]
+serde_json = "1"

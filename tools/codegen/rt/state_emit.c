@@ -315,9 +315,20 @@ static void emit_seq(JbBuf *b, jb_val v, int32_t elem, int depth, int want_tag) 
   jb_add_str(b, "]");
 }
 
+/* noinline: emit_json recurses to depth 64. A 1400-byte buffer on that frame
+ * is 89600 bytes and overflows the 64 KiB wasm32 stack. */
+static __attribute__((noinline)) void emit_float(JbBuf *b, uint64_t bits) {
+  char num[1400];
+  jb_format_float(num, sizeof num, bits);
+  if (jb_json_nonfinite(num)) {
+    jb_add_str(b, "null");
+  } else {
+    jb_add_str(b, num);
+  }
+}
+
 static void emit_json(JbBuf *b, jb_val v, int32_t id, int depth) {
   JbSchema *s;
-  char num[64];
   if (depth > 64 || id < 0 || id >= JB_SCHEMA_MAX) {
     bad("state type");
   }
@@ -332,23 +343,20 @@ static void emit_json(JbBuf *b, jb_val v, int32_t id, int depth) {
     }
     jb_add_str(b, v.payload ? "true" : "false");
     return;
-  case JB_SJ_INT:
+  case JB_SJ_INT: {
+    char num[32];
     if (v.tag != JB_INT) {
       bad("state type");
     }
     jb_fmt_i64(num, sizeof num, v.payload);
     jb_add_str(b, num);
     return;
+  }
   case JB_SJ_FLOAT:
     if (v.tag != JB_FLOAT) {
       bad("state type");
     }
-    jb_format_float(num, sizeof num, (uint64_t)v.payload);
-    if (jb_json_nonfinite(num)) {
-      jb_add_str(b, "null");
-    } else {
-      jb_add_str(b, num);
-    }
+    emit_float(b, (uint64_t)v.payload);
     return;
   case JB_SJ_TEXT: {
     jb_text *t;
