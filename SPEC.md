@@ -404,31 +404,33 @@ to main
 
 note `amount if amount > 0 => …`: a lowercase name with no parens on a non-enum subject is a binder, not a case name (§9.5).
 
-§5.6 sentence patterns. the first word picks the pattern. `Say` prints. `Remember` binds. `Answer` is the block's value. `Stop, because` is `fail`. `a whole number` is `Int`. `followed by` joins text in order. `or else` binds tighter than `followed by`.
+§5.6 sentence patterns. JCP-0014 (Proposed) replaces the list that was here. That list numbered a different 21 patterns from `changes/JCP-0010.md`. This table is that proposal. It is not folded until June accepts JCP-0014. The first word picks the pattern, as the parser and type checker selects a sentence. `Say` prints, and a non-text value is printed by its description. `Remember` binds. `Answer` is the block's value. A `To` with no `answer with` takes the type of its `Answer`. `Stop, because` is `fail`. `a whole number` is `Int`. `followed by` joins text in order. `or else` binds tighter than `followed by`.
 
 | # | sentence | lowers to |
 |---|---|---|
-| 1 | `Name screen.` | `State`, `Action`, `update`, and `init` |
-| 2 | `Start with name at value.` | a field of `State`, and the `init` value |
-| 3 | `Show value as the title.` | the field stays on `State`. the host reads it. no node is built |
-| 4 | `Show a "label" button.` | one `Action` case |
-| 5 | `When clicked, action.` | the body of that `Action` case in `update` |
-| 6 | `Add amount to name.` | `with` adding to the field |
-| 7 | `Subtract amount from name.` | `with` subtracting from the field |
-| 8 | `Change name to value.` | `with` replacing the field |
-| 9 | `Say value.` | `print` |
-| 10 | `Remember name as value.` | `let` |
-| 11 | `Answer value.` | the expression result |
-| 12 | `If condition, sentence.` | `if` |
-| 13 | `For each name in list:` | `for each` |
-| 14 | `Look at value.` | `match`, with `When it` arms |
-| 15 | `A name has fields.` | `type` or `protocol` |
-| 16 | `To name, given parameters, answer with type:` | `to` |
-| 17 | `From source:` | a pipeline `let` |
-| 18 | `Stop, because value.` | `fail` |
-| 19 | `Load the signing key named "name" from the vault.` | `vault.load` |
-| 20 | `It can be a case.` | an enum case |
-| 21 | `Its field is value.` | a requirement or a derived `let` |
+| 1 | `<Name> screen.` | `State`, `Action`, `init`, and `update` |
+| 2 | `Start with <name> at <expr>.` | a field of `State`, and the `init` value |
+| 3 | `Show <expr> as the title.` | no node. the expression is checked. the host reads the field |
+| 4 | `Show a "<label>" button.` | one `Action` case |
+| 5 | `When clicked, <action>.` or `When clicked:` and a block | the comma form is that `Action` case in `update`. the colon block is accepted text and is not lowered |
+| 6 | `Add <expr> to <name>.` | that field plus the expr, on the click it follows |
+| 7 | `Subtract <expr> from <name>.` | that field minus the expr, on the click it follows |
+| 8 | `Change <name> to <expr>.` | that field replaced, on the click it follows |
+| 9 | `Say <expr>.` | `print`. a non-text value is printed by its description |
+| 10 | `Remember <name> as <expr>.` | `let` |
+| 11 | `For each <name> in <expr>, <sentence>.` or `For each <name> in <expr>:` | `for each` |
+| 12 | `If <condition>, <sentence>.` or `If <condition>:` and an optional `Otherwise` | `if` / `else` |
+| 13 | `To <verb>:` or `To <verb>, given <name> as <type>, answer with <type>:` | `to`. with no `answer with`, the function takes the type of its `Answer` |
+| 14 | `A <name> has <name> as <type>.` | a struct. `Its <name> is <expr>.` after it is a derived field |
+| 15 | `A <name> is one of these.` then `It can be <case>.` | an enum |
+| 16 | `A <name> can do these.` then `Its <name> is <type>.` and pattern 13 | a protocol |
+| 17 | `A <name> is a <name>.` then `It has <fields>.` | a struct that keeps a protocol |
+| 18 | `Look at <expr>.` then `When it is <case>, <sentence>.` | `match` |
+| 19 | `Answer <expr>.` | the value of this function or this arm |
+| 20 | `Stop, because <expr>.` | `fail` |
+| 21 | `From <expr>:` | one pipeline |
+
+`Load the signing key named "name" from the vault.` is the sentence in §14.9. That sentence parses. It is not one of these 21. `It can be` and `Its` continue patterns 14, 15, 16, and 17. They are not their own numbers.
 
 a pipeline step is `Number`, `Keep`, `Count`, `Order`, `Write`, `Try`, or `Call the result`. `Count each` is the word-count `reduce`. `Order by` highest first is `sortedBy` of a negation. `yes` and `no` are `true` and `false` in the tree.
 

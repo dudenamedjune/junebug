@@ -2,6 +2,10 @@
 
 0.1.2 was approved on 2026-12-09 (SPEC §16.1). 0.3.0 folds JCP-0005 through JCP-0010. JCP-0012 retires `std.ui` inside that document and moves the host ABI to 2.0. further changes go through numbered JCP proposals only.
 
+## 2026-12-13: JCP-0014 proposed
+
+JCP-0014 is proposed, not folded. SPEC §5.6 in this change is that proposal. June has not accepted it. The host ABI stays 2.0.
+
 ## 2026-12-13: JCP-0012, host ABI 2.0
 
 - `std.ui` is retired. `Role`, `Axis`, `Row`, and `Node` are not built in. `jb_paint` is gone.
