@@ -7,9 +7,9 @@
  * jb_val matches `%jb.val = type { i32, i64 }` in the emitted LLVM IR.
  *
  * -DJB_FREESTANDING is wasm32-unknown-unknown: no WASI, no libc.
- * Imports are jb.jb_print and jb.jb_panic. jb.jb_paint is imported only
- * with -DJB_LINK_PAINT. jb_event, jb_event_buf_ptr, and jb_event_buf_cap
- * are exported only with -DJB_LINK_EVENT. -DJB_HAS_SCREEN keeps screen
+ * Imports are jb.jb_print and jb.jb_panic. jb.jb_state is imported only
+ * with -DJB_LINK_STATE. jb_event, jb_event_buf_ptr, and jb_event_buf_cap
+ * are exported only with -DJB_LINK_EVENT. -DJB_HAS_STORE keeps store
  * state outside the scratch bump.
  */
 
@@ -241,9 +241,9 @@ static void *xrealloc(void *p, size_t n) {
   return q;
 }
 
-/* Set by jb_rt_screen_retain. Event-driven screens keep their state in
+/* Set by jb_rt_store_retain. A state module keeps its State in
  * side arenas, not in this bump. */
-static int jb_screen_live;
+static int jb_store_live;
 
 static void jb_scratch_reset(void) {
 #ifndef JB_FREESTANDING
@@ -273,8 +273,8 @@ void jb_rt_shutdown(void) {
     jb_host_panic("", 0);
   }
 #endif
-  if (jb_screen_live) {
-    /* Drop per-paint and per-event scratch only. jb_screen_state stays. */
+  if (jb_store_live) {
+    /* Drop per-event scratch only. The retained State stays. */
     jb_scratch_reset();
     return;
   }

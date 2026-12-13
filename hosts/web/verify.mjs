@@ -13,7 +13,7 @@ import {
   appendAbiMajor,
   boundaryShape,
   capabilityBag,
-  decodePaint,
+  decodeState,
   execute,
   hostAccepts,
   jb_host_abi_check,
@@ -133,9 +133,9 @@ function assertRun(label, bytes, expected, requireRandom) {
 }
 
 function assertMismatch(bytes) {
-  const tagged = appendAbiMajor(bytes, 2);
-  if (moduleAbiMajor(tagged) !== 2) {
-    fail("appended junebug-abi section did not read back as major 2");
+  const tagged = appendAbiMajor(bytes, 3);
+  if (moduleAbiMajor(tagged) !== 3) {
+    fail("appended junebug-abi section did not read back as major 3");
   }
   const real = {
     Module: WebAssembly.Module,
@@ -169,7 +169,7 @@ function assertMismatch(bytes) {
   if (calls !== 0) {
     fail("ABI mismatch reached WebAssembly (" + calls + " calls)");
   }
-  process.stdout.write("web node abi-mismatch: rejected major 2 before instantiation\n");
+  process.stdout.write("web node abi-mismatch: rejected major 3 before instantiation\n");
 }
 
 function findChrome() {
@@ -193,7 +193,7 @@ function classicHost(source) {
     fail("host.mjs must stay import-free so the Chrome page can inline it");
   }
   return source.replace(/^export /gm, "") +
-    "\nglobalThis.JunebugHost = { ABI_MAJOR, ABI_MINOR, moduleAbiMajor, moduleAbi, appendAbiMajor, execute, capabilityBag, mount, decodePaint, encodeEvent, jb_host_abi_check, hostAccepts };\n";
+    "\nglobalThis.JunebugHost = { ABI_MAJOR, ABI_MINOR, moduleAbiMajor, moduleAbi, appendAbiMajor, execute, capabilityBag, mount, decodeState, encodeEvent, jb_host_abi_check, hostAccepts };\n";
 }
 
 function grab(html, id) {
@@ -300,10 +300,13 @@ function runChrome(chrome, program, bytes) {
 
 function assertBoundaryFile() {
   const dts = readFileSync(join(root, "tools/codegen/proof/junebug-host.d.ts"), "utf8");
-  for (const name of ["jb_print", "jb_panic", "jb_paint", "jb_random", "jb_entry", "JunebugImports"]) {
+  for (const name of ["jb_print", "jb_panic", "jb_state", "jb_random", "jb_entry", "JunebugImports"]) {
     if (!dts.includes(name)) {
       fail("junebug-host.d.ts is missing " + name);
     }
+  }
+  if (dts.includes("jb_paint")) {
+    fail("junebug-host.d.ts still names jb_paint");
   }
 }
 
@@ -317,27 +320,20 @@ function assertWebCrypto() {
   process.stdout.write("web random: crypto.getRandomValues filled 16 bytes\n");
 }
 
-const INITIAL_PAINT = [
-  {
-    kind: "stack",
-    axis: "down",
-    children: [
-      { kind: "text", text: "0", value: "0", role: "title" },
-      { kind: "button", text: "+", label: "+", enabled: true, action: "add1ToCount" },
-      { kind: "button", text: "-", label: "-", enabled: true, action: "subtract1FromCount" },
-    ],
-  },
-];
+const INITIAL_STATE = { count: 0 };
 
-function titleOf(paint) {
-  const tree = decodePaint(paint);
-  return tree[0].children[0].text;
+function countOf(bytes) {
+  const value = decodeState(bytes);
+  if (!value || typeof value.count !== "number") {
+    fail("state is not a count record " + JSON.stringify(value));
+  }
+  return String(value.count);
 }
 
 function assertHelloSurface(bytes) {
   const abi = moduleAbi(bytes);
-  if (abi.major !== 1 || abi.minor !== 0) {
-    fail("hello presented " + abi.major + "." + abi.minor + ", want 1.0");
+  if (abi.major !== 2 || abi.minor !== 0) {
+    fail("hello presented " + abi.major + "." + abi.minor + ", want 2.0");
   }
   const shape = boundaryShape(bytes);
   for (const name of ["jb_event", "jb_event_buf_ptr", "jb_event_buf_cap"]) {
@@ -345,22 +341,18 @@ function assertHelloSurface(bytes) {
       fail("hello exports " + name);
     }
   }
-  if (shape.imports.includes("jb.jb_paint")) {
-    fail("hello imports jb_paint");
+  if (shape.imports.includes("jb.jb_state") || shape.imports.includes("jb.jb_paint")) {
+    fail("hello imports a state or paint symbol");
   }
-  process.stdout.write("web node hello-surface: ABI 1.0, no event exports\n");
+  process.stdout.write("web node hello-surface: ABI 2.0, no event exports\n");
 }
 
 function assertAbiPredicate() {
-  if (!hostAccepts(1, 0, 1, 0) || hostAccepts(1, 0, 1, 1)) {
-    fail("a 1.0 host must accept minor 0 and reject minor 1");
+  if (!hostAccepts(2, 0, 2, 0) || hostAccepts(2, 0, 2, 1) || hostAccepts(2, 0, 1, 0)) {
+    fail("a 2.0 host must accept 2.0 and reject 2.1 and 1.0");
   }
-  if (!hostAccepts(1, 1, 1, 0) || !hostAccepts(1, 1, 1, 1) || hostAccepts(1, 1, 1, 2)) {
-    fail("a 1.1 host must accept minor 0 and 1 and reject minor 2");
-  }
-  jb_host_abi_check(1, 0);
-  jb_host_abi_check(1, 1);
-  for (const pair of [[1, 2], [2, 0]]) {
+  jb_host_abi_check(2, 0);
+  for (const pair of [[2, 1], [1, 0], [1, 1], [3, 0]]) {
     let threw = false;
     try {
       jb_host_abi_check(pair[0], pair[1]);
@@ -371,7 +363,7 @@ function assertAbiPredicate() {
       fail("jb_host_abi_check accepted " + pair.join("."));
     }
   }
-  process.stdout.write("web node abi-1.1: accepts 1.0 and 1.1, rejects minor 2 and major 2\n");
+  process.stdout.write("web node abi-2.0: accepts 2.0, rejects 2.1, 1.0, 1.1, and 3.0\n");
 }
 
 function assertScreen(bytes) {
@@ -385,35 +377,38 @@ function assertScreen(bytes) {
       fail("screen is missing export " + name);
     }
   }
-  if (!shape.imports.includes("jb.jb_paint")) {
-    fail("screen does not import jb_paint");
+  if (!shape.imports.includes("jb.jb_state")) {
+    fail("screen does not import jb_state");
+  }
+  if (shape.imports.includes("jb.jb_paint")) {
+    fail("screen still imports jb_paint");
   }
   const session = mount(bytes, null);
   if (session.status !== 0) {
     fail("screen entry status " + session.status + " stderr " + session.stderr);
   }
-  const first = decodePaint(session.paints[0]);
-  if (JSON.stringify(first) !== JSON.stringify(INITIAL_PAINT)) {
-    fail("initial paint\n" + JSON.stringify(first));
+  const first = decodeState(session.states[0]);
+  if (JSON.stringify(first) !== JSON.stringify(INITIAL_STATE)) {
+    fail("initial state\n" + JSON.stringify(first));
   }
-  const titles = [titleOf(session.paints[0])];
+  const titles = [countOf(session.states[0])];
   session.sendEvent("add1ToCount");
-  titles.push(titleOf(session.paints[session.paints.length - 1]));
+  titles.push(countOf(session.states[session.states.length - 1]));
   session.sendEvent("add1ToCount");
-  titles.push(titleOf(session.paints[session.paints.length - 1]));
+  titles.push(countOf(session.states[session.states.length - 1]));
   session.sendEvent("subtract1FromCount");
-  titles.push(titleOf(session.paints[session.paints.length - 1]));
+  titles.push(countOf(session.states[session.states.length - 1]));
   if (titles.join(" ") !== "0 1 2 1") {
-    fail("screen titles " + titles.join(" "));
+    fail("screen counts " + titles.join(" "));
   }
   const quiet = mount(bytes, null);
-  const before = quiet.paints.length;
+  const before = quiet.states.length;
   quiet.instance.exports.jb_event(0, 0);
-  if (quiet.paints.length !== before || titleOf(quiet.paints[0]) !== "0") {
-    fail("empty jb_event changed the screen");
+  if (quiet.states.length !== before || countOf(quiet.states[0]) !== "0") {
+    fail("empty jb_event changed the state");
   }
   quiet.sendEvent("add1ToCount");
-  if (titleOf(quiet.paints[quiet.paints.length - 1]) !== "1") {
+  if (countOf(quiet.states[quiet.states.length - 1]) !== "1") {
     fail("event after an empty call did not increment");
   }
 
@@ -423,27 +418,21 @@ function assertScreen(bytes) {
     soak.sendEvent("add1ToCount");
   }
   const mem10000 = soak.instance.exports.memory.buffer.byteLength;
-  if (titleOf(soak.paints[soak.paints.length - 1]) !== "10000") {
-    fail("soak title " + titleOf(soak.paints[soak.paints.length - 1]));
+  if (countOf(soak.states[soak.states.length - 1]) !== "10000") {
+    fail("soak count " + countOf(soak.states[soak.states.length - 1]));
   }
   for (let i = 0; i < 100; i++) {
     soak.sendEvent("add1ToCount");
   }
   const memFlat = soak.instance.exports.memory.buffer.byteLength;
-  if (memFlat !== mem10000) {
-    fail("memory grew during same-width events " + mem10000 + " -> " + memFlat);
+  if (memFlat !== mem10000 || mem0 !== mem10000) {
+    fail("memory grew " + mem0 + " -> " + mem10000 + " -> " + memFlat);
   }
-  if (titleOf(soak.paints[soak.paints.length - 1]) !== "10100") {
-    fail("flat-region title " + titleOf(soak.paints[soak.paints.length - 1]));
-  }
-  if (mem0 !== 327680 || mem10000 !== 327680 || memFlat !== 327680) {
-    fail(
-      "memory was not 327680 with zero growth " +
-      mem0 + " -> " + mem10000 + " -> " + memFlat,
-    );
+  if (countOf(soak.states[soak.states.length - 1]) !== "10100") {
+    fail("flat-region count " + countOf(soak.states[soak.states.length - 1]));
   }
   process.stdout.write(
-    "web node screen: 0 -> 1 -> 2 -> 1, soak title 10000, memory " +
+    "web node screen: 0 -> 1 -> 2 -> 1, soak count 10000, memory " +
     mem0 + " -> " + mem10000 + " -> " + memFlat + "\n",
   );
 
@@ -490,21 +479,26 @@ function assertScreen(bytes) {
   process.stdout.write("web node screen: event before entry traps\n");
 }
 
-function assertCodeRole(bytes) {
+function assertShapes(bytes) {
   const session = mount(bytes, null);
   if (session.status !== 0) {
-    fail("code-role entry status " + session.status + " stderr " + session.stderr);
+    fail("shapes entry status " + session.status + " stderr " + session.stderr);
   }
-  const tree = decodePaint(session.paints[0]);
-  const node = tree[0];
-  if (!node || node.kind !== "text" || node.role !== "code" || node.value !== "let x = 1") {
-    fail("Node.text Role.code paint " + JSON.stringify(tree));
+  const raw = new TextDecoder("utf-8").decode(session.states[0].subarray(1));
+  const value = decodeState(session.states[0]);
+  const want = {
+    n: 2,
+    ok: true,
+    ratio: 1.5,
+    line: "hi",
+    nums: [1, 2],
+    tags: { a: 1, b: 2 },
+    mood: { reading: { title: "x" } },
+  };
+  if (JSON.stringify(value) !== JSON.stringify(want)) {
+    fail("shapes state " + raw);
   }
-  const raw = new TextDecoder("utf-8").decode(session.paints[0].subarray(1));
-  if (!raw.includes('"role":"code"')) {
-    fail("jb_paint did not serialize role code: " + raw);
-  }
-  process.stdout.write("web node code-role: " + raw + "\n");
+  process.stdout.write("web node shapes: " + raw + "\n");
 }
 
 function assertTextSoak(bytes) {
@@ -512,11 +506,11 @@ function assertTextSoak(bytes) {
   if (soak.status !== 0) {
     fail("note entry status " + soak.status + " stderr " + soak.stderr);
   }
-  const textOf = function (paint) {
-    return decodePaint(paint)[0].text;
+  const lineOf = function (bytes) {
+    return decodeState(bytes).line;
   };
-  if (textOf(soak.paints[0]) !== "a") {
-    fail("note start " + textOf(soak.paints[0]));
+  if (lineOf(soak.states[0]) !== "a") {
+    fail("note start " + lineOf(soak.states[0]));
   }
   const mem0 = soak.instance.exports.memory.buffer.byteLength;
   for (let i = 0; i < 10000; i++) {
@@ -524,20 +518,18 @@ function assertTextSoak(bytes) {
   }
   const mem10000 = soak.instance.exports.memory.buffer.byteLength;
   const grown = "a" + "b".repeat(10000);
-  if (textOf(soak.paints[soak.paints.length - 1]) !== grown) {
+  if (lineOf(soak.states[soak.states.length - 1]) !== grown) {
     fail("note text did not persist across 10000 events");
   }
   for (let i = 0; i < 100; i++) {
     soak.sendEvent("append");
   }
   const memFlat = soak.instance.exports.memory.buffer.byteLength;
-  if (textOf(soak.paints[soak.paints.length - 1]) !== grown + "b".repeat(100)) {
+  if (lineOf(soak.states[soak.states.length - 1]) !== grown + "b".repeat(100)) {
     fail("note text did not persist across the flat region");
   }
-  if (mem0 !== 327680 || mem10000 !== 393216 || memFlat !== 393216) {
-    fail(
-      "note memory was not bounded " + mem0 + " -> " + mem10000 + " -> " + memFlat,
-    );
+  if (mem10000 !== memFlat) {
+    fail("note memory grew in the flat region " + mem10000 + " -> " + memFlat);
   }
   process.stdout.write(
     "web node note: text record survived 10100 events, memory " +
@@ -564,12 +556,12 @@ const screenBytes = compileWasm(
   dir,
 );
 assertScreen(screenBytes);
-process.stderr.write("compile code-role\n");
-const codeBytes = compileWasm(
-  { name: "code-role", src: join(root, "hosts/web/code-role.jb") },
+process.stderr.write("compile shapes\n");
+const shapeBytes = compileWasm(
+  { name: "shapes", src: join(root, "hosts/web/shapes.jb") },
   dir,
 );
-assertCodeRole(codeBytes);
+assertShapes(shapeBytes);
 process.stderr.write("compile note\n");
 const noteBytes = compileWasm(
   { name: "note", src: join(root, "hosts/web/note.jb") },

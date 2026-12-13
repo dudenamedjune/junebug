@@ -1736,7 +1736,7 @@ fn emit_screen(s: &Screen) -> String {
             unique.push(format!("{a}{}", *n));
         }
     }
-    let mut out = format!("type {} has\n", s.name);
+    let mut out = "type State has\n".to_string();
     if s.fields.is_empty() {
         out.push_str("  count: Int\n");
     }
@@ -1750,7 +1750,7 @@ fn emit_screen(s: &Screen) -> String {
     for a in &unique {
         out.push_str(&format!("  {a}\n"));
     }
-    out.push_str(&format!("\nto update(state: {}, action: Action) gives {}\n", s.name, s.name));
+    out.push_str("\nto update(state: State, action: Action) gives State\n");
     out.push_str("  match action\n");
     let mut ai = 0;
     for show in &s.shows {
@@ -1768,38 +1768,7 @@ fn emit_screen(s: &Screen) -> String {
     if unique.is_empty() {
         out.push_str("    stay => state\n");
     }
-    out.push_str(&format!("\nto view(state: {}) gives Node of Action\n", s.name));
-    out.push_str("  Node.stack(axis: Axis.down, children: [\n");
-    ai = 0;
-    let mut children = Vec::new();
-    for show in &s.shows {
-        match show {
-            Show::Title(e) => {
-                let text = state_text(e);
-                children.push(format!("    Node.text(value: \"{text}\", role: Role.title)"));
-            }
-            Show::Button { label, click } => {
-                let action = if click.is_some() {
-                    let name = &unique[ai];
-                    ai += 1;
-                    format!("Action.{name}")
-                } else {
-                    "Action.stay".into()
-                };
-                children.push(format!(
-                    "    Node.button(label: {}, enabled: true, action: {action})",
-                    quote(label)
-                ));
-            }
-        }
-    }
-    out.push_str(&children.join(",\n"));
-    if !children.is_empty() {
-        out.push('\n');
-    }
-    out.push_str("  ])\n");
     out.push_str(&screen_init(s));
-    out.push_str(&screen_on(&unique, &s.name));
     out
 }
 
@@ -1813,25 +1782,7 @@ fn screen_init(s: &Screen) -> String {
             .collect::<Vec<_>>()
             .join(", ")
     };
-    format!("\nto jbScreenInit gives {}\n  {}({args})\n", s.name, s.name)
-}
-
-fn screen_on(actions: &[String], name: &str) -> String {
-    let mut expr = "state".to_string();
-    for action in actions.iter().rev() {
-        expr = format!(
-            "if event is {} then update(state, Action.{action}) else {expr}",
-            quote(action)
-        );
-    }
-    format!("\nto jbScreenOn(state: {name}, event: Text) gives {name}\n  {expr}\n")
-}
-
-fn state_text(e: &Expr) -> String {
-    match e {
-        Expr::Name(w) if w.len() == 1 => format!("{{state.{}}}", w[0]),
-        _ => "{state}".into(),
-    }
+    format!("\nto init gives State\n  State({args})\n")
 }
 
 fn click_name(c: &Click) -> String {

@@ -34,7 +34,11 @@ fn exports(path: &std::path::Path) -> String {
         .arg(path)
         .output()
         .expect("wasm-objdump");
-    assert!(dump.status.success(), "{}", String::from_utf8_lossy(&dump.stderr));
+    assert!(
+        dump.status.success(),
+        "{}",
+        String::from_utf8_lossy(&dump.stderr)
+    );
     String::from_utf8(dump.stdout).unwrap()
 }
 
@@ -47,14 +51,21 @@ fn screen_exports_event_buffer_and_hello_does_not() {
         "jb_event",
         "jb_event_buf_ptr",
         "jb_event_buf_cap",
-        "jb_paint",
+        "jb_state",
     ] {
         assert!(text.contains(name), "{name} missing\n{text}");
     }
+    assert!(!text.contains("jb_paint"), "{text}");
     assert!(!text.contains("wasi"), "{text}");
     let hello = build(&repo().join("examples/01-hello/main.jb"));
     let hello_text = exports(&hello);
-    for name in ["jb_event", "jb_event_buf_ptr", "jb_event_buf_cap", "jb_paint"] {
+    for name in [
+        "jb_event",
+        "jb_event_buf_ptr",
+        "jb_event_buf_cap",
+        "jb_state",
+        "jb_paint",
+    ] {
         assert!(
             !hello_text.contains(name),
             "hello exports {name}\n{hello_text}"
@@ -65,10 +76,10 @@ fn screen_exports_event_buffer_and_hello_does_not() {
 }
 
 #[test]
-fn code_role_paints_role_code() {
-    let wasm = build(&repo().join("hosts/web/code-role.jb"));
+fn shapes_emit_a_typed_record() {
+    let wasm = build(&repo().join("hosts/web/shapes.jb"));
     let host = repo().join("hosts/web/host.mjs");
-    let script = std::env::temp_dir().join(format!("jb-code-role-{}.mjs", std::process::id()));
+    let script = std::env::temp_dir().join(format!("jb-shapes-{}.mjs", std::process::id()));
     fs::write(
         &script,
         format!(
@@ -79,11 +90,11 @@ fn code_role_paints_role_code() {
                console.error(session.stderr);\n\
                process.exit(2);\n\
              }}\n\
-             const paint = session.paints[0];\n\
-             if (paint[0] !== 1) process.exit(3);\n\
-             const json = new TextDecoder().decode(paint.subarray(1));\n\
-             const tree = JSON.parse(json);\n\
-             if (tree[0].kind !== 'text' || tree[0].role !== 'code' || tree[0].value !== 'let x = 1') {{\n\
+             const snap = session.states[0];\n\
+             if (snap[0] !== 1) process.exit(3);\n\
+             const json = new TextDecoder().decode(snap.subarray(1));\n\
+             const value = JSON.parse(json);\n\
+             if (value.n !== 2 || value.ok !== true || value.line !== 'hi' || value.mood.reading.title !== 'x') {{\n\
                console.error(json);\n\
                process.exit(1);\n\
              }}\n\
@@ -93,10 +104,7 @@ fn code_role_paints_role_code() {
         ),
     )
     .unwrap();
-    let out = Command::new("node")
-        .arg(&script)
-        .output()
-        .expect("node");
+    let out = Command::new("node").arg(&script).output().expect("node");
     assert!(
         out.status.success(),
         "stdout {}\nstderr {}",
@@ -104,7 +112,7 @@ fn code_role_paints_role_code() {
         String::from_utf8_lossy(&out.stderr)
     );
     let text = String::from_utf8_lossy(&out.stdout);
-    assert!(text.contains("\"role\":\"code\""), "{text}");
+    assert!(text.contains("\"reading\":{\"title\":\"x\"}"), "{text}");
     let _ = fs::remove_file(&script);
     let _ = fs::remove_file(wasm);
 }

@@ -185,11 +185,6 @@ pub enum Op {
     Print,
     /// `text.words`.
     TextWords,
-    /// `jb_paint`. Present so a backend can name the adapter call.
-    /// User programs do not emit it; the runtime does, from a `Node` list.
-    Paint,
-    /// `jb_event`. The adapter sends an action back as `Text`.
-    Event,
     ListReduce,
     ListFilter,
     ListMap,
@@ -219,19 +214,7 @@ pub enum Term {
 }
 
 pub fn builtin_adapters() -> Vec<Adapter> {
-    let node = Ty::list(Ty::named("Node", vec![Ty::param("A")]));
-    vec![
-        Adapter {
-            name: "jb_paint".into(),
-            params: vec![("nodes".into(), node)],
-            ret: Ty::Nothing,
-        },
-        Adapter {
-            name: "jb_event".into(),
-            params: vec![("event".into(), Ty::Text)],
-            ret: Ty::Nothing,
-        },
-    ]
+    Vec::new()
 }
 
 /// Canonical quiet NaN payload. Native and Wasm builds store this and no other NaN.
@@ -276,8 +259,8 @@ impl Module {
         out.push_str("; Float is IEEE 754 binary64 with no fast-math flags\n");
         out.push_str("; float mod truncates toward zero and stores one quiet NaN\n");
         out.push_str("; Map and Set walk in insertion order. `is` ignores that order\n");
-        out.push_str("; jb_paint and jb_event are the adapter boundary, not language ffi\n");
-        out.push_str("; the painted value is List of (Node of A). a backend encodes the list\n");
+        out.push_str("; jb_state and jb_event are the host boundary, not language ffi\n");
+        out.push_str("; a state module sends typed State as compact JSON\n");
         out.push('\n');
         for a in &self.adapters {
             let ps = a
@@ -292,7 +275,9 @@ impl Module {
                 fmt_ty(&a.ret)
             ));
         }
-        out.push('\n');
+        if !self.adapters.is_empty() {
+            out.push('\n');
+        }
         for def in &self.types {
             out.push_str(&ty::fmt_typedef(def));
             out.push('\n');
@@ -425,8 +410,6 @@ fn fmt_inst(func: &Func, inst: &Inst) -> String {
         Op::Call { func } => format!("call {func}({args})"),
         Op::Print => format!("call.rt jb_print({args})"),
         Op::TextWords => format!("call.rt jb_text_words({args})"),
-        Op::Paint => format!("call.rt jb_paint({args})"),
-        Op::Event => format!("call.rt jb_event({args})"),
         Op::ListReduce => format!("list.reduce {args}"),
         Op::ListFilter => format!("list.filter {args}"),
         Op::ListMap => format!("list.map {args}"),

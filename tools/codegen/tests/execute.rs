@@ -209,7 +209,11 @@ fn browser_hello_and_words() {
 #[test]
 fn enum_match_on_every_target() {
     let file = repo().join("tools/ir/tests/fixtures/enums.jb");
-    for target in [Target::X86_64PcLinuxGnu, Target::Wasm32Wasip1, Target::Wasm32Unknown] {
+    for target in [
+        Target::X86_64PcLinuxGnu,
+        Target::Wasm32Wasip1,
+        Target::Wasm32Unknown,
+    ] {
         assert_stdout(target, 2, &file, b"2\n");
     }
 }
@@ -220,7 +224,11 @@ fn main_failure_exits_1() {
         "fail.jb",
         "to main gives Nothing or Text\n  fail \"nope\"\n",
     );
-    for target in [Target::X86_64PcLinuxGnu, Target::Wasm32Wasip1, Target::Wasm32Unknown] {
+    for target in [
+        Target::X86_64PcLinuxGnu,
+        Target::Wasm32Wasip1,
+        Target::Wasm32Unknown,
+    ] {
         let bin = build(&file, target, 2);
         let run = run_program(&bin, target).unwrap();
         assert_eq!(run.status, 1, "{}", String::from_utf8_lossy(&run.stderr));
@@ -232,7 +240,11 @@ fn main_failure_exits_1() {
 #[test]
 fn div_panic_column_is_the_operator() {
     let file = write_jb("col.jb", "to main\n  print(\"{1 / 0}\")\n");
-    for target in [Target::X86_64PcLinuxGnu, Target::Wasm32Wasip1, Target::Wasm32Unknown] {
+    for target in [
+        Target::X86_64PcLinuxGnu,
+        Target::Wasm32Wasip1,
+        Target::Wasm32Unknown,
+    ] {
         let bin = build(&file, target, 2);
         let run = run_program(&bin, target).unwrap();
         assert_eq!(run.status, 70, "{}", String::from_utf8_lossy(&run.stderr));
@@ -269,7 +281,11 @@ fn prelude_methods_run() {
 "#;
     let file = write_jb("prelude.jb", src);
     let expected = b"2\nfalse\n12\n1.5\n1\n3\ntrue\ntrue\ntrue\na+b+a\n[a, b]\n20\ntrue\n4\n1\n2\n2\n2.0\n[2, 4]\n";
-    for target in [Target::X86_64PcLinuxGnu, Target::Wasm32Wasip1, Target::Wasm32Unknown] {
+    for target in [
+        Target::X86_64PcLinuxGnu,
+        Target::Wasm32Wasip1,
+        Target::Wasm32Unknown,
+    ] {
         assert_stdout(target, 2, &file, expected);
     }
 }
@@ -281,12 +297,27 @@ fn examples_02_through_05_run() {
     // embeds the English, so the junebug program keeps the source's sentence.
     let config = b"width -> 80, height -> 24\nerror: line 2: not a number: deep.\n";
     let cases = [
-        ("examples/03-shapes/main.jb", "examples/03-shapes/expected.txt"),
+        (
+            "examples/03-shapes/main.jb",
+            "examples/03-shapes/expected.txt",
+        ),
         ("examples/04-eval/main.jb", "examples/04-eval/expected.txt"),
-        ("examples/05-counter/main.jb", "examples/05-counter/expected.txt"),
+        (
+            "examples/05-counter/main.jb",
+            "examples/05-counter/expected.txt",
+        ),
     ];
-    for target in [Target::X86_64PcLinuxGnu, Target::Wasm32Wasip1, Target::Wasm32Unknown] {
-        assert_stdout(target, 2, &repo().join("examples/02-config/main.jb"), config);
+    for target in [
+        Target::X86_64PcLinuxGnu,
+        Target::Wasm32Wasip1,
+        Target::Wasm32Unknown,
+    ] {
+        assert_stdout(
+            target,
+            2,
+            &repo().join("examples/02-config/main.jb"),
+            config,
+        );
         for (src, expected) in cases {
             let want = fs::read(repo().join(expected)).unwrap();
             assert_stdout(target, 2, &repo().join(src), &want);
@@ -297,7 +328,11 @@ fn examples_02_through_05_run() {
 #[test]
 fn pq_roundtrip_on_every_target() {
     let file = repo().join("tools/codegen/proof/pq.jb");
-    for target in [Target::X86_64PcLinuxGnu, Target::Wasm32Wasip1, Target::Wasm32Unknown] {
+    for target in [
+        Target::X86_64PcLinuxGnu,
+        Target::Wasm32Wasip1,
+        Target::Wasm32Unknown,
+    ] {
         let bin = build(&file, target, 2);
         if target == Target::Wasm32Unknown {
             let dump = wasm_imports(&bin);
@@ -317,18 +352,25 @@ fn hello_and_words_do_not_grow_when_crypto_is_linked() {
         ("01-hello", "examples/01-hello/main.jb"),
         ("06-words", "examples/06-words/main.jb"),
     ] {
-        for target in [Target::X86_64PcLinuxGnu, Target::Wasm32Wasip1, Target::Wasm32Unknown] {
+        for target in [
+            Target::X86_64PcLinuxGnu,
+            Target::Wasm32Wasip1,
+            Target::Wasm32Unknown,
+        ] {
             let plain = build(&repo().join(src), target, 2);
             let with = build_unused(&repo().join(src), target, 2);
             let plain_len = fs::metadata(&plain).unwrap().len();
             let with_len = fs::metadata(&with).unwrap().len();
-            assert_eq!(
-                plain_len, with_len,
+            // A rust staticlib can satisfy compiler-rt builtins (`__multi3`)
+            // and let wasm-ld drop the larger libc copies. That shrinks the
+            // module. Growth means the crypto code itself was linked.
+            assert!(
+                with_len <= plain_len,
                 "{name} {target:?} grew from {plain_len} to {with_len}"
             );
             match target {
                 Target::X86_64PcLinuxGnu => {
-                    let symbols = nm(&plain);
+                    let symbols = nm(&with);
                     assert!(!symbols.contains("jb_crypto"), "{name}\n{symbols}");
                     assert!(!symbols.contains("jb_random"), "{name}\n{symbols}");
                     assert!(!symbols.contains("ml_dsa"), "{name}\n{symbols}");
@@ -337,6 +379,10 @@ fn hello_and_words_do_not_grow_when_crypto_is_linked() {
                     let dump = wasm_imports(&plain);
                     assert!(!dump.contains("jb_random"), "{name}\n{dump}");
                     assert!(!dump.contains("jb_crypto"), "{name}\n{dump}");
+                    let names = wasm_names(&with);
+                    for needle in ["jb_crypto", "jb_random", "ml_dsa", "ml_kem"] {
+                        assert!(!names.contains(needle), "{name} linked {needle}\n{names}");
+                    }
                 }
             }
         }
@@ -364,6 +410,21 @@ fn build_unused(file: &Path, target: Target, opt: u8) -> PathBuf {
     )
     .unwrap_or_else(|e| panic!("unused crypto link {}: {e}", file.display()));
     out
+}
+
+fn wasm_names(wasm: &Path) -> String {
+    let dump = Command::new("wasm-objdump")
+        .args(["-j", "name", "-x"])
+        .arg(wasm)
+        .output()
+        .expect("wasm-objdump");
+    let text = String::from_utf8_lossy(&dump.stdout).into_owned();
+    assert!(
+        dump.status.success(),
+        "{text}{}",
+        String::from_utf8_lossy(&dump.stderr)
+    );
+    text
 }
 
 fn wasm_imports(wasm: &Path) -> String {
@@ -399,10 +460,15 @@ fn assert_no_paint(wasm: &Path) {
         .output()
         .expect("wasm-objdump");
     let text = String::from_utf8_lossy(&dump.stdout);
-    assert!(dump.status.success(), "{text}{}", String::from_utf8_lossy(&dump.stderr));
+    assert!(
+        dump.status.success(),
+        "{text}{}",
+        String::from_utf8_lossy(&dump.stderr)
+    );
     assert!(text.contains("jb_print"), "{text}");
     assert!(text.contains("jb_panic"), "{text}");
     assert!(!text.contains("jb_paint"), "{text}");
+    assert!(!text.contains("jb_state"), "{text}");
     assert!(!text.contains("wasi"), "{text}");
 }
 

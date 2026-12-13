@@ -4,8 +4,8 @@
 
 #include <stdint.h>
 
-#define JB_HOST_ABI_MAJOR 1
-#define JB_HOST_ABI_MINOR 1
+#define JB_HOST_ABI_MAJOR 2
+#define JB_HOST_ABI_MINOR 0
 
 /*
  * Pointers are host pointers on native targets and indexes into the
@@ -31,8 +31,8 @@ void jb_print(const uint8_t *bytes, int32_t len);
 /* One JSON panic line, including the trailing newline. */
 void jb_panic(const uint8_t *bytes, int32_t len);
 
-/* Present only when the module paints. Byte 0 is layout version 1. The rest is UTF-8 JSON, an array of nodes. */
-void jb_paint(const uint8_t *bytes, int32_t len);
+/* Present only for a state module. Byte 0 is format version 1. The rest is compact UTF-8 JSON of the typed State. Copy the bytes before this call returns. */
+void jb_state(const uint8_t *bytes, int32_t len);
 
 /* Present only when the module uses crypto. Fill len bytes at ptr. Return 0, or nonzero if the host has no bytes. */
 int32_t jb_random(uint8_t *bytes, int32_t len);

@@ -1,4 +1,4 @@
 -- expect: JB2011
-to view(name: Text) gives Node of Text
-  print(name)
-  Node.text(value: name)
+to update(state: Int, action: Int) gives Int
+  print("x")
+  state

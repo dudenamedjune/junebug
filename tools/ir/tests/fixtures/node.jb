@@ -1,3 +1,7 @@
+type Click is one of
+  go
+  stop
+
 to main
-  let n be Node.button(label: "go", enabled: true, action: 1)
+  let n be Click.go
   print(n.description)

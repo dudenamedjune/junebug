@@ -43,7 +43,10 @@ fn err(errs: &mut Vec<String>, msg: impl Into<String>) {
 fn check_adapters(module: &Module, errs: &mut Vec<String>) {
     let want = builtin_adapters();
     if module.adapters != want {
-        err(errs, "adapter boundary must be jb_paint(nodes: List of (Node of A)) and jb_event(event: Text)");
+        err(
+            errs,
+            "adapter boundary is empty; a module declares no jb_paint adapter",
+        );
     }
 }
 
@@ -579,8 +582,6 @@ fn check_op(
         Op::Call { .. } => matches!(got, Ty::Never) || !matches!(got, Ty::Var(_)),
         Op::Print => args.len() == 1 && args[0] == Ty::Text && got == &Ty::Nothing,
         Op::TextWords => args.len() == 1 && args[0] == Ty::Text && got == &Ty::list(Ty::Text),
-        Op::Paint => args.len() == 1 && matches!(args[0], Ty::List(_)) && got == &Ty::Nothing,
-        Op::Event => args.len() == 1 && args[0] == Ty::Text && got == &Ty::Nothing,
         Op::ListReduce => list_hof_ok(&args, got, Hof::Reduce),
         Op::ListFilter => list_hof_ok(&args, got, Hof::Filter),
         Op::ListMap => list_hof_ok(&args, got, Hof::Map),
@@ -850,7 +851,7 @@ fn op_name(op: &Op) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ir::{Block, Inst, Span};
+    use crate::ir::{Adapter, Block, Inst, Span};
 
     fn func(ret: Ty, value_tys: Vec<Ty>, insts: Vec<Inst>, term: Term) -> Func {
         Func {
@@ -998,9 +999,13 @@ mod tests {
     }
 
     #[test]
-    fn rejects_missing_adapters() {
+    fn rejects_an_adapter_declaration() {
         let mut m = nothing_main();
-        m.adapters.clear();
+        m.adapters.push(Adapter {
+            name: "jb_paint".into(),
+            params: vec![],
+            ret: Ty::Nothing,
+        });
         assert_err(&m, "adapter boundary");
     }
 }

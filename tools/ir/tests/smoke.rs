@@ -35,18 +35,21 @@ fn examples_02_through_05_lower() {
     let screen = must(
         "Counter screen.\nStart with count at 0.\nShow the count as the title.\nShow a \"+\" button. When clicked, add 1 to count.\nShow a \"-\" button. When clicked, subtract 1 from count.\n",
     );
-    assert!(screen.contains("Node"), "{screen}");
-    assert!(screen.contains("stack"), "{screen}");
-    assert!(screen.contains("update") && screen.contains("view"), "{screen}");
-    assert!(screen.contains("fn jbScreenInit"), "{screen}");
-    assert!(screen.contains("fn jbScreenOn"), "{screen}");
+    assert!(screen.contains("type State"), "{screen}");
+    assert!(screen.contains("fn init"), "{screen}");
+    assert!(screen.contains("fn update"), "{screen}");
+    assert!(!screen.contains("Node"), "{screen}");
+    assert!(!screen.contains("fn view"), "{screen}");
+    assert!(!screen.contains("jbScreen"), "{screen}");
 }
 
 #[test]
 fn hello_and_words() {
     let hello = must(include_str!("../../../examples/01-hello/main.jb"));
     assert!(hello.contains("call.rt jb_print"));
-    assert!(hello.contains("adapter jb_paint"));
+    assert!(!hello.contains("call.rt jb_paint"));
+    assert!(!hello.contains("call.rt jb_state"));
+    assert!(!hello.contains("adapter "));
     assert!(!hello.contains("nothing"));
     let words = must(include_str!("../../../examples/06-words/main.jb"));
     assert!(words.contains("int.add"));
@@ -192,15 +195,14 @@ to main
     );
     assert!(ir.contains("branch"));
 
-    let ir = must(
+    must_err(
         r#"
 to main
   let n be Node.button(label: "go", enabled: true, action: 1)
   print(n.description)
 "#,
+        "JB2005",
     );
-    assert!(ir.contains("Node"));
-    assert!(ir.contains("button"));
 
     let ir = must(
         r#"

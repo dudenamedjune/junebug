@@ -1,7 +1,7 @@
 // Linux/JVM host for a native junebug artifact.
 //
 // Compiles against the Kotlin file from `jb build --emit-host kt`.
-// ABI v1 is checked before JunebugJni.jb_entry. Major 2 is rejected first.
+// ABI 2.0 is checked before JunebugJni.jb_entry. Major 1 and major 3 are rejected first.
 // Diagnostics go to stderr. Program text stays on stdout.
 
 class RecordingHost : JunebugHost {
@@ -19,25 +19,34 @@ private fun die(message: String): Nothing {
 
 fun main(args: Array<String>) {
     val rejectOnly = args.contains("--reject-only")
-    if (JB_HOST_ABI_MAJOR != 1 || JB_HOST_ABI_MINOR != 1) {
-        die("JB_HOST_ABI_MAJOR.MINOR is $JB_HOST_ABI_MAJOR.$JB_HOST_ABI_MINOR, want 1.1")
+    if (JB_HOST_ABI_MAJOR != 2 || JB_HOST_ABI_MINOR != 0) {
+        die("JB_HOST_ABI_MAJOR.MINOR is $JB_HOST_ABI_MAJOR.$JB_HOST_ABI_MINOR, want 2.0")
     }
-    jb_host_abi_check(1, 0)
-    jb_host_abi_check(JB_HOST_ABI_MAJOR, JB_HOST_ABI_MINOR)
+    jb_host_abi_check(2, 0)
+
+    var rejectedOld = false
+    try {
+        jb_host_abi_check(1, 0)
+    } catch (e: JunebugAbiException) {
+        rejectedOld = e.message?.contains("1.0") == true
+    }
+    if (!rejectedOld) {
+        die("ABI major 1 was accepted")
+    }
 
     var rejectedMajor = false
     try {
-        jb_host_abi_check(2, 0)
+        jb_host_abi_check(3, 0)
     } catch (e: JunebugAbiException) {
-        rejectedMajor = e.message?.contains("2.0") == true
+        rejectedMajor = e.message?.contains("3.0") == true
     }
     if (!rejectedMajor) {
-        die("ABI major 2 was accepted")
+        die("ABI major 3 was accepted")
     }
 
     var rejectedMinor = false
     try {
-        jb_host_abi_check(1, JB_HOST_ABI_MINOR + 1)
+        jb_host_abi_check(2, 1)
     } catch (e: JunebugAbiException) {
         rejectedMinor = true
     }
@@ -46,8 +55,8 @@ fun main(args: Array<String>) {
     }
 
     try {
-        JunebugJni.attach(RecordingHost(), 2, 0)
-        die("JunebugJni.attach accepted ABI major 2")
+        JunebugJni.attach(RecordingHost(), 1, 0)
+        die("JunebugJni.attach accepted ABI major 1")
     } catch (e: JunebugAbiException) {
     }
     try {
