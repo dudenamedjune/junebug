@@ -1,0 +1,27 @@
+{
+  "name": "junebug-site-infra",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "synth": "cdk synth --quiet",
+    "diff": "cdk diff",
+    "csp:check": "node scripts/inline-script-hashes.mjs check ../dist/index.html",
+    "csp:print": "node scripts/inline-script-hashes.mjs print ../dist/index.html"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "2.279.0",
+    "constructs": "10.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "aws-cdk": "2.1150.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}
