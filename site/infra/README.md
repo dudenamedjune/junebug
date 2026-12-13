@@ -1,0 +1,129 @@
+# Junebug site hosting (site/infra)
+
+AWS CDK v2 (TypeScript) stack that serves `site/dist/` from a private S3 bucket through CloudFront with Origin Access Control, on the CloudFront flat-rate **Free** plan ($0).
+Drop this folder in as `site/infra/`. `deploy.sh` reads the build from `../dist`.
+
+## What it creates
+
+| Resource | Settings |
+| --- | --- |
+| Site bucket | Block all public access, SSE-S3, ACLs disabled (`BucketOwnerEnforced`), TLS only and TLS 1.2+, versioned (noncurrent versions expire after 30 days), `RETAIN` |
+| Origin Access Control | SigV4 on every origin request. The bucket policy allows `s3:GetObject` only for this distribution (`AWS:SourceArn`). |
+| Distribution | `index.html` root, HTTPS redirect, HTTP/2 and HTTP/3, IPv6, `PriceClass_100` |
+| Default behavior (`index.html`, `favicon.ico`) | Managed `CachingDisabled` |
+| `/assets/*` | Managed `CachingOptimized` (max TTL 1 year), so `Cache-Control: public, max-age=31536000, immutable` from S3 holds |
+| Security headers | One CloudFront Function on viewer-response sets the CSP below, HSTS (`max-age=63072000; includeSubDomains; preload`), `nosniff`, `X-Frame-Options: DENY`, `strict-origin-when-cross-origin`, Permissions-Policy, COOP and CORP `same-origin` |
+| Web ACL | One `CLOUDFRONT`-scope WAFv2 web ACL with one rule: block an IP above 2,000 requests per 5 minutes. The Free plan allows 5 rules. Skipped when `webAclArn` is supplied. |
+| Flat-rate plan | `AWS::PricingPlanManager::Subscription`, family `CloudFront`, tier `FREE`, covering the distribution and the web ACL |
+
+The stack is pinned to `us-east-1`. CloudFront only accepts ACM certificates from there, and `CLOUDFRONT`-scope web ACLs live there.
+
+## CloudFront flat-rate Free plan
+
+The plan is declared in the stack, so `cdk deploy` subscribes the distribution. There is no console step.
+
+| Allowance per month | Free plan |
+| --- | --- |
+| Requests | 1 M |
+| Data transfer | 100 GB |
+| WAF rules | 5 (this stack uses 1) |
+| S3 Standard storage credit | 5 GB |
+| Overage charges | none |
+
+Free-plan limits that shaped the design:
+
+- **No custom response headers policy** (Business tier and up). Security headers come from a CloudFront Function instead. Functions are included in the Free plan.
+- **No custom cache policy** (Business tier and up). The stack uses the two managed policies.
+- **No standard access logs** (Pro tier and up). The log bucket, S3 server access logs and CloudFront logging v2 are gone. CloudWatch metrics from the web ACL and the CloudFront console usage view remain.
+- **A web ACL is required** and cannot be shared with another distribution. A supplied `webAclArn` must be unused elsewhere.
+- **One apex domain per plan.**
+- **Accounts on the AWS Free Tier are not eligible**, and an account may hold 3 Free plans. Check this before the first live deploy.
+- The plan cannot be changed through a stack update. To change tier, follow the PricingPlanManager guide, then update the template to match. Cancelling a Free plan takes effect at once, and a subscribed distribution cannot be deleted until the plan is cancelled (CloudFormation deletes the subscription first).
+
+Inputs to have before the first live deploy: the AWS account and CLI profile, and, if the site gets a domain, the domain name and its ACM certificate ARN in `us-east-1`. Without a domain the site uses the `*.cloudfront.net` name and certificate.
+
+Sources: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/flat-rate-pricing-plan.html and the `AWS::PricingPlanManager::Subscription` CloudFormation reference.
+
+## Content Security Policy
+
+```
+default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-n4iIYoi/nHkJgQ/VhldJyTtwkuYZY6856o8yYO9pgKo='; style-src 'self'; font-src 'self' data:; img-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
+```
+
+- The hash is the inline theme script in `site/index.html` at `77696f5a`. It lives in `config/inline-script-hashes.json`.
+- `'wasm-unsafe-eval'` allows `WebAssembly.compile`. Nothing allows inline or eval script.
+- Fonts are self-hosted by `@fontsource-variable`. `data:` in `font-src` covers subsets under Vite's 4 KiB inline limit (JetBrains Mono cyrillic-ext is 2,028 B).
+- The `site/` SSG emits zero inline `style=` attributes in `dist/index.html`, and the live DOM has zero `[style]` attributes, so strict `style-src 'self'` holds end-to-end without `'unsafe-inline'`.
+- `clipboard-write=(self)` keeps the copy buttons working.
+
+### When `site/index.html` changes its inline script
+
+1. `cd site && npm run build`
+2. `cd infra && npm run csp:print` and paste the output into `config/inline-script-hashes.json`.
+3. Update `test/fixtures/` with the new `index.html` and run `npm test`. The fixture test pins the hash.
+4. `npx cdk deploy` before `./deploy.sh`. `deploy.sh` refuses to upload an `index.html` whose hash is not in the config.
+
+## Prerequisites
+
+- Node 20 or later, AWS CLI v2, credentials for the target account (`aws sts get-caller-identity` works).
+- One-time: `npx cdk bootstrap aws://<ACCOUNT_ID>/us-east-1`
+
+## Runbook
+
+```bash
+cd site/infra
+npm ci
+npm test                      # 37 assertions on the synthesized template, headers function, CSP and deploy.sh
+npx cdk synth --quiet         # writes cdk.out/JunebugSite.template.json
+npx cdk diff                  # review before every deploy
+npx cdk deploy                # creates or updates the stack and subscribes the Free plan
+
+cd .. && npm ci && npm run build && cd infra
+./deploy.sh                   # assets first, index.html last, then invalidates "/index.html" and "/"
+DRY_RUN=1 BUCKET=x DISTRIBUTION_ID=y ./deploy.sh   # print the aws commands only
+```
+
+Optional inputs, passed as CDK context:
+
+```bash
+npx cdk deploy -c domainName=junebug.example -c certificateArn=arn:aws:acm:us-east-1:<ACCOUNT_ID>:certificate/<ID>
+npx cdk deploy -c webAclArn=arn:aws:wafv2:us-east-1:<ACCOUNT_ID>:global/webacl/<NAME>/<ID>
+npx cdk deploy -c retainBucket=false   # dev only: bucket is deleted with the stack, no termination protection
+```
+
+With a custom domain, point an ALIAS record (Route 53) at the `DistributionDomainName` output. ALIAS queries to CloudFront do not count against the plan's DNS allowance, and a CNAME does.
+
+## Rollback
+
+Old hashed assets stay in the bucket (`deploy.sh` never deletes them unless `PRUNE_ASSETS=1`), so a rollback only swaps `index.html`.
+
+Fast path, restore the previous `index.html` version:
+
+```bash
+BUCKET=$(aws cloudformation describe-stacks --stack-name JunebugSite --query "Stacks[0].Outputs[?OutputKey=='BucketName'].OutputValue" --output text)
+DIST=$(aws cloudformation describe-stacks --stack-name JunebugSite --query "Stacks[0].Outputs[?OutputKey=='DistributionId'].OutputValue" --output text)
+aws s3api list-object-versions --bucket "$BUCKET" --prefix index.html --query "Versions[].[VersionId,LastModified]" --output table
+aws s3api copy-object --bucket "$BUCKET" --key index.html --copy-source "$BUCKET/index.html?versionId=<PREVIOUS_ID>" \
+  --metadata-directive COPY
+aws cloudfront create-invalidation --distribution-id "$DIST" --paths "/index.html" "/"
+```
+
+Full path: check out the previous good commit, rebuild `site/`, run `./deploy.sh`.
+
+Infrastructure rollback: revert the commit and `npx cdk deploy`. The bucket is `RETAIN`, so a bad stack change never deletes site data.
+
+## Compliance waivers (cfn-guard `aws-security` rule set)
+
+`validate_cloudformation_template` (cfn-lint, us-east-1) is clean: 0 errors, 0 warnings. The compliance check reports 5 violations, all on the one S3 bucket, all waived:
+
+| Rule | Why it is waived |
+| --- | --- |
+| `S3_BUCKET_SSL_REQUESTS_ONLY` | False positive. `enforceSSL` emits `"aws:SecureTransport": "false"` (string). The rule only accepts a boolean. Same IAM meaning. |
+| `S3_BUCKET_NO_PUBLIC_RW_ACL` | False positive. ACLs are disabled by `BucketOwnerEnforced`. Setting `AccessControl: Private` clears it but cfn-lint then warns W3045 (legacy property). |
+| `S3_BUCKET_LOGGING_ENABLED` | Server access logs were dropped with the log bucket. The Free plan has no access logs, the bucket holds a public build, and S3 data events are available in CloudTrail if ever needed. |
+| `S3_BUCKET_DEFAULT_LOCK_ENABLED` | Object Lock would block noncurrent-version cleanup and rollbacks by overwrite. Git is the source of truth. |
+| `S3_BUCKET_REPLICATION_ENABLED` | The bucket holds a rebuildable build artifact. A rebuild from git replaces cross-region replication. |
+
+## Cost
+
+See [docs/cost-estimate.md](docs/cost-estimate.md). CloudFront is $0 on the Free plan. The baseline works out to about $0.04 a month, all S3 requests.
