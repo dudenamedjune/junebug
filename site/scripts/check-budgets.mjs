@@ -140,13 +140,18 @@ export function evaluateBudgets(paths) {
   const modulesOk = modules.every((module) => module.ok);
   const withinBudget = withinJsBudget(jsGzipTotal);
   const indexHtml = html === null ? "missing" : "ok";
-  const ok = indexHtml === "ok" && metrics.ok && chunksOk && modulesOk && withinBudget;
+  const docsLeak = chunks.some((chunk) => {
+    const text = readText(distFile(paths.distDir, chunk.file));
+    return text !== null && text.includes("iOS hardware is not a verified target");
+  });
+  const ok = indexHtml === "ok" && metrics.ok && chunksOk && modulesOk && withinBudget && !docsLeak;
   return {
     ok,
     jsGzipLimit: JS_GZIP_LIMIT,
     jsGzipTotal,
     withinBudget,
     indexHtml,
+    docsLeak,
     metrics: metrics.detail,
     chunks,
     modules,
@@ -182,6 +187,7 @@ export function renderReport(report) {
     "# Site budgets",
     "",
     `Initial JS gzip: ${report.jsGzipTotal} / ${report.jsGzipLimit} ${budgetLabel}`,
+    `Docs marker on landing entry: ${report.docsLeak ? "fail" : "pass"}`,
     "",
     markdownTable(["Asset", "Raw bytes", "Gzip bytes", "Gzip limit", "Status"], jsRows),
     "",

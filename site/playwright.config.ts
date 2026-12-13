@@ -26,7 +26,7 @@ const launchedPreview = process.env.SITE_URL
 
 export default defineConfig({
   testDir: join(siteDir, "e2e"),
-  testMatch: "**/landing.spec.ts",
+  testMatch: "**/*.spec.ts",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,

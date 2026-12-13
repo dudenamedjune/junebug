@@ -172,6 +172,16 @@ test("abi major other than 2 fails", () => {
   assert.equal(report.ok, false);
 });
 
+test("a docs marker in the landing entry fails", () => {
+  const files = {
+    ...passingFiles(),
+    "dist/assets/index.js": "console.log('iOS hardware is not a verified target');\nconst url = './01-hello-abc123.wasm';\n",
+  };
+  const report = reportFor(files);
+  assert.equal(report.docsLeak, true);
+  assert.equal(report.ok, false);
+});
+
 test("abi minor other than 0 fails", () => {
   const files = { ...passingFiles(), "src/generated/wasm-metrics.json": metrics(passingModules(), { major: 2, minor: 1 }) };
   const report = reportFor(files);

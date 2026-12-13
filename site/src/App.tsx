@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Adapters } from "./components/Adapters";
 import { Footer } from "./components/Footer";
 import { Drawer, Header } from "./components/Header";
@@ -9,6 +9,7 @@ import { Workbench } from "./components/Workbench";
 import type { HostId } from "./data/adapters";
 import { LiveProvider } from "./live";
 import { prefersReducedMotion } from "./motion";
+import { isDocsPath, usePathname } from "./route";
 import { useTheme } from "./theme";
 
 const useDrawer = (open: boolean, close: () => void): void => {
@@ -89,8 +90,29 @@ const Page = () => {
   );
 };
 
-export const App = () => (
-  <LiveProvider>
-    <Page />
-  </LiveProvider>
+const DocsRoute = lazy(() => import("./docs/DocsPage").then((mod) => ({ default: mod.DocsPage })));
+
+const DocsFallback = () => (
+  <main id="main" className="wrap">
+    <h1>Docs</h1>
+    <p role="status">Loading the docs.</p>
+  </main>
 );
+
+const DocsShell = () => (
+  <Suspense fallback={<DocsFallback />}>
+    <DocsRoute />
+  </Suspense>
+);
+
+export const App = () => {
+  const path = usePathname();
+  if (isDocsPath(path)) {
+    return <DocsShell />;
+  }
+  return (
+    <LiveProvider>
+      <Page />
+    </LiveProvider>
+  );
+};

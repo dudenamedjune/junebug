@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { replyFor } from "../src/docs/replay.mjs";
 
 const site = fileURLToPath(new URL("..", import.meta.url));
 const dist = join(site, "dist");
@@ -27,6 +28,9 @@ const types = {
 
 const fileFor = (urlPath) => {
   const decoded = decodeURIComponent((urlPath ?? "/").split("?")[0] ?? "/");
+  if (decoded === "/docs" || decoded === "/docs/") {
+    return join(dist, "index.html");
+  }
   const relative = decoded === "/" ? "index.html" : decoded.replace(/^\/+/, "");
   const full = normalize(join(dist, relative));
   const inside = full === dist || full.startsWith(`${dist}${sep}`);
@@ -43,12 +47,23 @@ const port = Number(process.env.PORT ?? 4173);
 const host = "127.0.0.1";
 
 createServer((request, response) => {
-  const file = fileFor(request.url);
   const headers = {
     "Content-Security-Policy": policy,
     "X-Content-Type-Options": "nosniff",
     "Cache-Control": "no-cache",
   };
+  const url = new URL(request.url ?? "/", `http://${host}`);
+  if (request.method === "GET" && url.pathname === "/api/docs/stream") {
+    const reply = replyFor(url.searchParams.get("q") ?? "");
+    response.writeHead(reply.status, {
+      ...headers,
+      "Content-Type": "application/x-ndjson; charset=utf-8",
+      "Cache-Control": "no-store",
+    });
+    response.end(reply.body);
+    return;
+  }
+  const file = fileFor(request.url);
   if (file === null) {
     response.writeHead(404, { ...headers, "Content-Type": "text/plain; charset=utf-8" });
     response.end("missing");

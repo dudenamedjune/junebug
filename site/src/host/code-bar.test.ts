@@ -1,8 +1,8 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { describe, expect, it } from "vitest";
-import { fileHits, sourceHits } from "./code-bar";
+import { fileHits, sourceHits, sourceNames } from "./code-bar";
 
 const siteRoot = join(import.meta.dirname, "..", "..");
 
@@ -25,6 +25,12 @@ const sample = [
 
 describe("compiler code bar", () => {
   it("keeps site source free of nested if, rebinding, push, and in-place sort", () => {
+    expect(sourceHits(siteRoot)).toEqual([]);
+  });
+
+  it("scans site/src/docs with the same code bar", () => {
+    const names = sourceNames(siteRoot);
+    expect(names.some((name) => name.includes(`${sep}docs${sep}`))).toBe(true);
     expect(sourceHits(siteRoot)).toEqual([]);
   });
 
