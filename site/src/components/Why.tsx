@@ -1,7 +1,6 @@
 import { comment, literal, name, plain, stem, type CodeLine } from "../data/marks";
 import { CodeBlock } from "./CodeBlock";
 import { Icon } from "./Icon";
-import { at, barSize } from "./style";
 
 const profileLines: readonly CodeLine[] = [
   [stem("[capabilities]")],
@@ -15,11 +14,11 @@ const checkLines: readonly CodeLine[] = [
   [literal("JB4003"), plain(": install and build scripts are not allowed.")],
 ];
 
-const Bar = ({ label, width, delay, value, accent = false }: { readonly label: string; readonly width: number; readonly delay: number; readonly value: string; readonly accent?: boolean }) => (
+const Bar = ({ label, bar, value, accent = false }: { readonly label: string; readonly bar: string; readonly value: string; readonly accent?: boolean }) => (
   <div className="bar-row">
     <span className="k">{label}</span>
     <span className="bar-track">
-      <span className={accent ? "bar-fill jb" : "bar-fill"} style={barSize(width, delay)} />
+      <span className={accent ? "bar-fill jb" : "bar-fill"} data-bar={bar} />
     </span>
     <span className="v">{value}</span>
   </div>
@@ -36,10 +35,10 @@ export const Why = () => (
         <p>Each one points at the file that proves it.</p>
       </div>
       <div className="pillars">
-        <article className="card pillar reveal" style={at(0)} id="pillar-factory">
+        <article className="card pillar reveal" data-i="0" id="pillar-factory">
           <h3>Single responsibility across the team</h3>
           <p>
-            Junebug core owns pure domain logic, types, and state transitions. Thin ABI 1.0 host adapters own platform I/O and UI painting. Team profile <code className="inline">must</code>-rules enforce the boundary at build time, so it stops being a review comment.
+            Junebug core owns pure domain logic, types, and state transitions. Thin ABI 2.0 host adapters own platform I/O and UI painting. Team profile <code className="inline">must</code>-rules enforce the boundary at build time, so it stops being a review comment.
           </p>
           <ul className="owns" aria-label="Who owns what">
             <li>
@@ -69,7 +68,7 @@ export const Why = () => (
             <Icon name="arrow" small />
           </a>
         </article>
-        <article className="card pillar reveal" style={at(1)} id="pillar-pq">
+        <article className="card pillar reveal" data-i="1" id="pillar-pq">
           <h3>Quantum-safe, and zero bytes when unused</h3>
           <p>
             NIST post-quantum crypto is built in. <code className="inline">ML-KEM-768/1024</code>, <code className="inline">ML-DSA-65/87</code>, <code className="inline">SLH-DSA-SHAKE-256s</code>, <code className="inline">XChaCha20-Poly1305</code>, <code className="inline">BLAKE3</code>, and <code className="inline">SHA-3-256</code>, with no RSA, ECDSA, or Ed25519.
@@ -109,30 +108,30 @@ export const Why = () => (
             <Icon name="arrow" small />
           </a>
         </article>
-        <article className="card pillar reveal" style={at(2)} id="pillar-tokens">
+        <article className="card pillar reveal" data-i="2" id="pillar-tokens">
           <h3>Token efficient</h3>
           <p>Real v0.3.0 counts from JCP-0010, in cl100k BPE tokens, compared with the previous Junebug syntax.</p>
           <div>
             <p className="big-n">-75%</p>
-            <p className="ad-meta" style={{ marginTop: 6 }}>
+            <p className="ad-meta tight">
               a counter screen, 177 → 45 BPE tokens and 25 → 5 lines. Separate from <code className="inline">examples/05-counter</code>.
             </p>
           </div>
           <div className="bars" role="img" aria-label="a counter screen. 177 tokens before, 45 tokens in v0.3.0. Separate from examples/05-counter.">
-            <Bar label="before" width={100} delay={0} value="177" />
-            <Bar label="v0.3.0" width={25.4} delay={1} value="45" accent />
+            <Bar label="before" bar="before" value="177" />
+            <Bar label="v0.3.0" bar="v030" value="45" accent />
           </div>
           <div>
             <p className="big-n">
               6<small>01-hello</small>
             </p>
-            <p className="ad-meta" style={{ marginTop: 6 }}>
+            <p className="ad-meta tight">
               <code className="inline">01-hello</code> is 6 tokens. <code className="inline">06-words</code> is 104 tokens.
             </p>
           </div>
           <div className="bars" role="img" aria-label="01-hello is 6 tokens. 06-words is 104 tokens.">
-            <Bar label="01-hello" width={5.8} delay={2} value="6" accent />
-            <Bar label="06-words" width={100} delay={3} value="104" />
+            <Bar label="01-hello" bar="hello" value="6" accent />
+            <Bar label="06-words" bar="words" value="104" />
           </div>
           <p>
             21 closed sentence frames, one canonical spelling, and a single-pass <code className="inline">jb check --json</code> leave little syntax to guess.

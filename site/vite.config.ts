@@ -5,6 +5,7 @@ import { junebugSsg } from "./vite-plugin-junebug-ssg.ts";
 export default defineConfig({
   plugins: [react(), junebugSsg()],
   build: {
+    assetsInlineLimit: 0,
     reportCompressedSize: true,
   },
 });

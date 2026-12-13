@@ -1,7 +1,8 @@
 const WASM_HEADER = [0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00] as const;
-const PAINT_PONG = 160;
-const EVENT_BUFFER = 320;
-export const SCREEN_EVENT_CAP = 32;
+const STATE_ONE = 64;
+const EVENT_AT = 128;
+export const STATE_EVENT_AT = EVENT_AT;
+export const STATE_EVENT_CAP = 32;
 
 const I32 = 0x7f;
 const END = 0x0b;
@@ -14,7 +15,6 @@ const EMPTY_BLOCK = 0x40;
 const I32_CONST = 0x41;
 const I32_EQ = 0x46;
 const I32_ADD = 0x6a;
-const I32_AND = 0x71;
 
 const join = (...parts: readonly (readonly number[])[]): readonly number[] =>
   parts.reduce<readonly number[]>((all, part) => [...all, ...part], []);
@@ -50,14 +50,11 @@ const vector = (items: readonly (readonly number[])[]): readonly number[] => joi
 
 const i32const = (value: number): readonly number[] => join([I32_CONST], sleb(value));
 
-const paintBytes = (text: string): readonly number[] => [
-  0x01,
-  ...utf8(JSON.stringify([{ kind: "text", text, value: text, role: "title" }])),
-];
+const stateBytes = (json: string): readonly number[] => [0x01, ...utf8(json)];
 
 const fits = (bytes: readonly number[], at: number, limit: number): readonly number[] => {
   if (at + bytes.length > limit) {
-    throw new Error("screen fixture paints overlap");
+    throw new Error("state fixture snapshots overlap");
   }
   return bytes;
 };
@@ -74,23 +71,6 @@ const overlay = (base: readonly number[], at: number, bytes: readonly number[]):
 const codeEntry = (instructions: readonly number[]): readonly number[] =>
   join(uleb(instructions.length + 1), [0x00], instructions);
 
-const byteEquals = (offset: number, charCode: number): readonly number[] =>
-  join([LOCAL_GET, 0x00], i32const(offset), [I32_ADD, I32_LOAD8_U, 0x00, 0x00], i32const(charCode), [I32_EQ]);
-
-const pingCheck = (): readonly number[] =>
-  [
-    join([LOCAL_GET, 0x01], i32const(9), [I32_EQ]),
-    byteEquals(5, 112),
-    byteEquals(6, 105),
-    byteEquals(7, 110),
-    byteEquals(8, 103),
-  ].reduce<readonly number[]>((acc, check, index) => {
-    if (index === 0) {
-      return check;
-    }
-    return join(acc, check, [I32_AND]);
-  }, []);
-
 const importFunc = (field: string): readonly number[] => join(nameBytes("jb"), nameBytes(field), [0x00, 0x00]);
 
 const exportFunc = (field: string, index: number): readonly number[] => join(nameBytes(field), [0x00], uleb(index));
@@ -101,27 +81,20 @@ export const abiShapeModule = (extraExports: readonly string[]): Uint8Array => {
   const imports = section(2, vector([importFunc("jb_print"), importFunc("jb_panic")]));
   const required = ["jb_entry", "jb_fail_ptr", "jb_fail_len", "jb_halt_code_get"];
   const names = [...required, ...extraExports];
-  const exports = section(
-    7,
-    vector([exportMemory(), ...names.map((field, index) => exportFunc(field, index))]),
-  );
+  const exports = section(7, vector([exportMemory(), ...names.map((field, index) => exportFunc(field, index))]));
   return Uint8Array.from(join(WASM_HEADER, imports, exports));
 };
 
-export const screenModule = (): Uint8Array => {
-  const ready = fits(paintBytes("ready"), 0, PAINT_PONG);
-  const pong = fits(paintBytes("pong"), PAINT_PONG, EVENT_BUFFER);
+const stateCall = (at: number, length: number): readonly number[] => join(i32const(at), i32const(length), [CALL, 0x02]);
+
+export const stateModule = (): Uint8Array => {
+  const zero = fits(stateBytes(JSON.stringify({ count: 0, step: 1 })), 0, STATE_ONE);
+  const one = fits(stateBytes(JSON.stringify({ count: 1, step: 1 })), STATE_ONE, EVENT_AT);
   const types = section(
     1,
-    vector([
-      join([0x60], uleb(2), [I32, I32], uleb(0)),
-      join([0x60], uleb(0), uleb(1), [I32]),
-    ]),
+    vector([join([0x60], uleb(2), [I32, I32], uleb(0)), join([0x60], uleb(0), uleb(1), [I32])]),
   );
-  const imports = section(
-    2,
-    vector([importFunc("jb_print"), importFunc("jb_panic"), importFunc("jb_paint")]),
-  );
+  const imports = section(2, vector([importFunc("jb_print"), importFunc("jb_panic"), importFunc("jb_state")]));
   const functions = section(3, join(uleb(7), [1, 1, 1, 1, 1, 1, 0]));
   const memory = section(5, join(uleb(1), [0x00, 0x01]));
   const exports = section(
@@ -137,19 +110,11 @@ export const screenModule = (): Uint8Array => {
       exportFunc("jb_event", 9),
     ]),
   );
-  const paintCall = (at: number, length: number): readonly number[] =>
-    join(i32const(at), i32const(length), [CALL, 0x02]);
   const returnsZero = codeEntry(join(i32const(0), [END]));
-  const entry = codeEntry(join(paintCall(0, ready.length), i32const(0), [END]));
+  const entry = codeEntry(join(stateCall(0, zero.length), i32const(0), [END]));
+  const isIncrement = join([LOCAL_GET, 0x00], i32const(5), [I32_ADD, I32_LOAD8_U, 0x00, 0x00], i32const(105), [I32_EQ]);
   const event = codeEntry(
-    join(
-      pingCheck(),
-      [IF, EMPTY_BLOCK],
-      paintCall(PAINT_PONG, pong.length),
-      [ELSE],
-      paintCall(0, ready.length),
-      [END, END],
-    ),
+    join(isIncrement, [IF, EMPTY_BLOCK], stateCall(STATE_ONE, one.length), [ELSE], stateCall(0, zero.length), [END, END]),
   );
   const code = section(
     10,
@@ -159,12 +124,13 @@ export const screenModule = (): Uint8Array => {
       returnsZero,
       returnsZero,
       returnsZero,
-      codeEntry(join(i32const(EVENT_BUFFER), [END])),
-      codeEntry(join(i32const(SCREEN_EVENT_CAP), [END])),
+      codeEntry(join(i32const(EVENT_AT), [END])),
+      codeEntry(join(i32const(STATE_EVENT_CAP), [END])),
       event,
     ),
   );
-  const dataBytes = overlay(overlay(Array.from({ length: EVENT_BUFFER + SCREEN_EVENT_CAP }, () => 0), 0, ready), PAINT_PONG, pong);
+  const blank = Array.from({ length: EVENT_AT + STATE_EVENT_CAP }, () => 0);
+  const dataBytes = overlay(overlay(blank, 0, zero), STATE_ONE, one);
   const data = section(11, join(uleb(1), [0x00], i32const(0), [END], uleb(dataBytes.length), dataBytes));
   return Uint8Array.from(join(WASM_HEADER, types, imports, functions, memory, exports, code, data));
 };

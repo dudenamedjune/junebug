@@ -21,16 +21,6 @@ const styleDir = join(dirname(fileURLToPath(import.meta.url)), "../styles");
 
 const helloStdout = "hello, world\n";
 const wordsStdout = "5 distinct words\nthe x3, and x2\n";
-const counterStdout = [
-  "count 0 (step 1, ok)",
-  "count 1 (step 1, ok)",
-  "count 1 (step 5, ok)",
-  "count 6 (step 5, ok)",
-  "count 1 (step 5, ok)",
-  "count -4 (step 5, below zero)",
-  "count -9 (step 5, below zero)",
-  "count 0 (step 1, ok)",
-].join("\n").concat("\n");
 
 const readWasm = (id: string): Uint8Array => Uint8Array.from(readFileSync(join(wasmDir, `${id}.wasm`)));
 
@@ -81,21 +71,23 @@ describe("junebug host adapter", () => {
     expect(helloRun.status).toBe(0);
     expect(hello.transcript().stdout).toBe(helloStdout);
     expect(hello.transcript().stderr).toBe("");
-    expect(hello.transcript().paints).toBe(0);
+    expect(hello.transcript().states).toBe(0);
     expect(hello.transcript().randomFills).toBe(0);
     expect(wordsRun.status).toBe(0);
     expect(words.transcript().stdout).toBe(wordsStdout);
     expect(counterRun.status).toBe(0);
-    expect(counter.transcript().stdout).toBe(counterStdout);
-    expect(counter.transcript().paints).toBe(0);
+    expect(counter.transcript().stdout).toBe("");
+    expect(counter.transcript().states).toBe(1);
   });
 
-  it("keeps jb_paint off the counter module", () => {
+  it("imports jb_state on the counter store and not on hello", () => {
     const counterImports = guestImportNames(readWasm("05-counter"));
     const helloImports = guestImportNames(readWasm("01-hello"));
     expect(counterImports).toContain("jb.jb_print");
     expect(counterImports).toContain("jb.jb_panic");
+    expect(counterImports).toContain("jb.jb_state");
     expect(counterImports).not.toContain("jb.jb_paint");
+    expect(helloImports).not.toContain("jb.jb_state");
     expect(helloImports).not.toContain("jb.jb_paint");
     expect(helloImports).not.toContain("jb.jb_random");
   });
@@ -109,45 +101,37 @@ describe("junebug host adapter", () => {
     expect(pq.transcript().randomFills).toBeGreaterThan(0);
     expect(names).toContain("jb.jb_random");
     expect(names).not.toContain("jb.jb_paint");
+    expect(names).not.toContain("jb.jb_state");
   });
 
-  it("reads ABI 1.0 from the module and compiles asynchronously", async () => {
-    expect(readModuleAbi(readWasm("01-hello"))).toEqual({ major: 1, minor: 0 });
-    expect(readModuleAbi(withAbiSection(readWasm("01-hello"), 1, 0))).toEqual({ major: 1, minor: 0 });
+  it("reads ABI 2.0 from the module and compiles asynchronously", async () => {
+    expect(readModuleAbi(readWasm("01-hello"))).toEqual({ major: 2, minor: 0 });
+    expect(readModuleAbi(withAbiSection(readWasm("01-hello"), 2, 0))).toEqual({ major: 2, minor: 0 });
     const compiled = browserLoader.compile(readWasm("01-hello"));
     expect(compiled).toBeInstanceOf(Promise);
     expect(await compiled).toBeInstanceOf(WebAssembly.Module);
   });
 
-  it("rejects an ABI major other than 1 before instantiation", async () => {
+  it("rejects ABI 1.0, 1.1, 2.1, and 3.0 before instantiation", async () => {
     const gate = loaderThatMustNotRun();
-    const error = asAbiError(await catchRun(2, 0, gate.loader));
-    expect(error.major).toBe(2);
-    expect(error.minor).toBe(0);
-    expect(error.code).toBe("ABI_MISMATCH");
+    const versions = [
+      [1, 0],
+      [1, 1],
+      [2, 1],
+      [3, 0],
+    ] as const;
+    const rejected = await Promise.all(versions.map(async ([major, minor]) => asAbiError(await catchRun(major, minor, gate.loader))));
+    expect(rejected.map((error) => [error.major, error.minor])).toEqual([
+      [1, 0],
+      [1, 1],
+      [2, 1],
+      [3, 0],
+    ]);
+    expect(rejected.every((error) => error.code === "ABI_MISMATCH")).toBe(true);
     expect(gate.notes.read()).toEqual([]);
-    const zero = asAbiError(await catchRun(0, 0, gate.loader));
-    expect(zero.major).toBe(0);
-    expect(gate.notes.read()).toEqual([]);
-  });
-
-  it("accepts ABI 1.1 and still runs a 1.0 demo", async () => {
-    const tagged = withAbiSection(readWasm("01-hello"), 1, 1);
-    const recording = openRecording();
-    const result = await runModule(tagged, recording);
-    expect(readModuleAbi(tagged)).toEqual({ major: 1, minor: 1 });
-    expect(result.status).toBe(0);
-    expect(recording.transcript().stdout).toBe(helloStdout);
-    expect(() => jb_host_abi_check(1, 0)).not.toThrow();
-    expect(() => jb_host_abi_check(1, 1)).not.toThrow();
-  });
-
-  it("rejects an ABI minor newer than 1 before instantiation", async () => {
-    const gate = loaderThatMustNotRun();
-    const error = asAbiError(await catchRun(1, 2, gate.loader));
-    expect(error.major).toBe(1);
-    expect(error.minor).toBe(2);
-    expect(gate.notes.read()).toEqual([]);
+    expect(() => jb_host_abi_check(2, 0)).not.toThrow();
+    expect(JB_HOST_ABI_MAJOR).toBe(2);
+    expect(JB_HOST_ABI_MINOR).toBe(0);
   });
 
   it("does not leak logs or capabilities across bags", async () => {
@@ -160,11 +144,11 @@ describe("junebug host adapter", () => {
     expect(left.transcript().stdout).toBe(helloStdout);
     expect(right.transcript().stdout).toBe(wordsStdout);
     left.log.print("only left\n");
-    right.ui.paint(new Uint8Array([9]));
+    right.state.publish(new Uint8Array([9]));
     expect(left.transcript().stdout).toBe(`${helloStdout}only left\n`);
-    expect(left.transcript().paints).toBe(0);
+    expect(left.transcript().states).toBe(0);
     expect(right.transcript().stdout).toBe(wordsStdout);
-    expect(right.transcript().paints).toBe(1);
+    expect(right.transcript().states).toBe(1);
     const sample = new Uint8Array(16);
     expect(left.random.fill(sample)).toBe(0);
     expect(left.transcript().randomFills).toBe(1);
@@ -174,8 +158,8 @@ describe("junebug host adapter", () => {
 
   it("lists the host tokens from the shipped theme CSS", () => {
     const css = shippedCss();
-    expect(JB_HOST_ABI_MAJOR).toBe(1);
-    expect(JB_HOST_ABI_MINOR).toBe(1);
+    expect(JB_HOST_ABI_MAJOR).toBe(2);
+    expect(JB_HOST_ABI_MINOR).toBe(0);
     expect([...JB_HOST_TOKENS]).toEqual([
       "--jb-host-accent",
       "--jb-host-corner",

@@ -1,26 +1,24 @@
 import type { HostId } from "../data/adapters";
 import { BoundaryDiagram } from "./BoundaryDiagram";
 import { Icon } from "./Icon";
-import { at } from "./style";
-
 export const Hero = ({ selectedHost }: { readonly selectedHost: HostId }) => (
   <section className="hero" aria-labelledby="h1">
     <div className="wrap hero-in">
-      <p className="eyebrow rise" style={at(0)}>
+      <p className="eyebrow rise" data-i="0">
         <span className="dot" aria-hidden="true" />
         The Junebug programming language
       </p>
-      <h1 className="h-hero rise" style={at(1)} id="h1">
+      <h1 className="h-hero rise" data-i="1" id="h1">
         <span className="l1">for humans and agents</span>{" "}
         <s className="strike">
           <span className="sr-only">struck through: </span>
           <span className="sw">software</span> <span className="sw">engineers</span>
         </s>
       </h1>
-      <p className="lede rise" style={at(2)}>
+      <p className="lede rise" data-i="2">
         Plain sentences that check like a strict compiler and build to native binaries and .wasm modules for any host.
       </p>
-      <div className="cta-row rise" style={at(3)}>
+      <div className="cta-row rise" data-i="3">
         <a className="btn btn-filled" data-primary href="#workbench">
           Try the workbench
           <Icon name="arrow" />
@@ -29,7 +27,7 @@ export const Hero = ({ selectedHost }: { readonly selectedHost: HostId }) => (
           Read the spec
         </a>
       </div>
-      <div className="hero-art rise" style={at(3)}>
+      <div className="hero-art rise" data-i="3">
         <div className="art-card">
           <div className="art-head">
             <span className="dots" aria-hidden="true">
@@ -44,7 +42,7 @@ export const Hero = ({ selectedHost }: { readonly selectedHost: HostId }) => (
       </div>
     </div>
     <div className="wrap">
-      <div className="hero-grid rise" style={at(5)}>
+      <div className="hero-grid rise" data-i="5">
         <ul className="principles" aria-label="Language principles">
           <li>immutable values</li>
           <li>compiler-enforced purity</li>
@@ -67,7 +65,7 @@ export const Hero = ({ selectedHost }: { readonly selectedHost: HostId }) => (
               Headless Chrome
             </span>
           </div>
-          <span className="lab">Emitted, ABI 1.0</span>
+          <span className="lab">Emitted, ABI 2.0</span>
           <div className="pl-row">
             <span className="pl em">
               <Icon name="clock" small />

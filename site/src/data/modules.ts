@@ -1,4 +1,4 @@
-import counterSource from "../../../examples/05-counter/main.jb?raw";
+import counterSource from "../../demos/counter-store.jb?raw";
 import pqSource from "../../demos/pq-browser.jb?raw";
 import { comment, literal, name, plain, stem, type CodeLine } from "./marks";
 
@@ -102,9 +102,9 @@ export const DEMO_MODULES: readonly DemoModule[] = [
   },
   {
     id: "05-counter",
-    file: "05-counter/main.jb",
-    label: "05-counter source",
-    prose: true,
+    file: "counter-store.jb",
+    label: "05-counter state store",
+    prose: false,
     lines: sourceLines(counterSource),
   },
   {

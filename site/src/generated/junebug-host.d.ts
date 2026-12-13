@@ -1,9 +1,9 @@
 /**
  * Generated from the junebug host boundary.
  *
- * The module imports from the `jb` namespace. `jb_paint` is absent unless
- * the program lowers a paint. `jb_random` is absent unless the program
- * uses crypto. `jb_event` is exported only when the program lowers an event.
+ * The module imports from the `jb` namespace. `jb_state` is absent unless
+ * the program is a state module. `jb_random` is absent unless the program
+ * uses crypto. `jb_event` is exported only by a state module.
  * That module also exports `jb_event_buf_ptr` and `jb_event_buf_cap`.
  * There are no WASI imports.
  *
@@ -14,8 +14,8 @@
  * or export.
  */
 
-export const JB_HOST_ABI_MAJOR: 1;
-export const JB_HOST_ABI_MINOR: 1;
+export const JB_HOST_ABI_MAJOR: 2;
+export const JB_HOST_ABI_MINOR: 0;
 
 /**
  * Fail fast. Throw when `major` is not JB_HOST_ABI_MAJOR or `minor` is
@@ -29,8 +29,8 @@ export interface JunebugImports {
     jb_print(ptr: number, len: number): void;
     /** One JSON panic line, including the trailing newline. */
     jb_panic(ptr: number, len: number): void;
-    /** Present only when the module paints. Byte 0 is layout version 1. The rest is UTF-8 JSON, an array of nodes. */
-    jb_paint?(ptr: number, len: number): void;
+    /** Present only for a state module. Byte 0 is format version 1. The rest is compact UTF-8 JSON of the typed State. Copy the bytes before this call returns. */
+    jb_state?(ptr: number, len: number): void;
     /** Present only when the module uses crypto. Fill len bytes at ptr. Return 0, or nonzero if the host has no bytes. */
     jb_random?(ptr: number, len: number): number;
   };

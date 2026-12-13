@@ -82,21 +82,21 @@ export const BoundaryDiagram = ({
         <span>types, state, rules</span>
       </div>
       <div className="bd-abi" aria-hidden="true">
-        <span>ABI 1.0</span>
+        <span>ABI 2.0</span>
       </div>
       {DIAGRAM_HOSTS.map((host) => (
         <div
           className={hostClass(host.tone, selectedHost === host.id)}
           data-bd-host={host.id}
+          data-row={host.row}
           key={host.id}
-          style={{ gridRow: host.row }}
           aria-hidden="true"
         >
           <b>{host.id}</b>
           <small>{host.detail}</small>
         </div>
       ))}
-      <span className="bd-trk" data-trk="core" style={{ left: "34%", width: "8%", top: "50%" }} aria-hidden="true">
+      <span className="bd-trk" data-trk="core" aria-hidden="true">
         <span className="comet" />
       </span>
       {DIAGRAM_HOSTS.map((host) => (
@@ -104,7 +104,6 @@ export const BoundaryDiagram = ({
           className="bd-trk"
           data-trk={host.id}
           key={`${host.id}-track`}
-          style={{ left: "46%", width: "8%", top: host.top }}
           aria-hidden="true"
         >
           <span className="comet" />

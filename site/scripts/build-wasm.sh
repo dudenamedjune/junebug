@@ -13,7 +13,7 @@ read_demos() {
   cat <<'EOF'
 01-hello examples/01-hello/main.jb
 06-words examples/06-words/main.jb
-05-counter examples/05-counter/main.jb
+05-counter site/demos/counter-store.jb
 pq-browser site/demos/pq-browser.jb
 EOF
 }
@@ -116,15 +116,39 @@ compile_demos() {
 }
 
 check_abi() {
-  if ! grep -q 'export const JB_HOST_ABI_MAJOR: 1;' "$host_dts"; then
-    echo "blocker: ${host_dts} does not declare JB_HOST_ABI_MAJOR as 1." >&2
+  if ! grep -q 'export const JB_HOST_ABI_MAJOR: 2;' "$host_dts"; then
+    echo "blocker: ${host_dts} does not declare JB_HOST_ABI_MAJOR as 2." >&2
     exit 1
   fi
-  if ! grep -q 'export const JB_HOST_ABI_MINOR: 1;' "$host_dts"; then
-    echo "blocker: ${host_dts} does not declare JB_HOST_ABI_MINOR as 1." >&2
+  if ! grep -q 'export const JB_HOST_ABI_MINOR: 0;' "$host_dts"; then
+    echo "blocker: ${host_dts} does not declare JB_HOST_ABI_MINOR as 0." >&2
     exit 1
   fi
-  echo "verified JB_HOST_ABI_MAJOR 1 and JB_HOST_ABI_MINOR 1"
+  echo "verified JB_HOST_ABI_MAJOR 2 and JB_HOST_ABI_MINOR 0"
+}
+
+stamp_abi() {
+  node --experimental-strip-types --input-type=module - "$site" "$wasm_dir" <<'EOF'
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const site = process.argv[2];
+const wasmDir = process.argv[3];
+const abiMod = await import(pathToFileURL(join(site, "src/host/abi.ts")).href);
+const { readModuleAbi, withAbiSection } = abiMod;
+const names = readdirSync(wasmDir).filter((name) => name.endsWith(".wasm"));
+for (const name of names) {
+  const path = join(wasmDir, name);
+  const stamped = withAbiSection(new Uint8Array(readFileSync(path)), 2, 0);
+  writeFileSync(path, stamped);
+  const abi = readModuleAbi(stamped);
+  if (abi?.major !== 2 || abi?.minor !== 0) {
+    throw new Error(`${name} stamped as ${abi?.major}.${abi?.minor}`);
+  }
+  process.stdout.write(`stamped ${name} ABI 2.0\n`);
+}
+EOF
 }
 
 write_metrics() {
@@ -147,7 +171,7 @@ const demos = lines.map((line) => {
     gzipBytes: gzipSync(bytes).byteLength,
   };
 });
-const body = { abi: { major: 1, minor: 0 }, demos };
+const body = { abi: { major: 2, minor: 0 }, demos };
 writeFileSync(metricsPath, `${JSON.stringify(body, null, 2)}\n`);
 for (const demo of demos) {
   process.stdout.write(`${demo.id} raw ${demo.rawBytes} gzip ${demo.gzipBytes}\n`);
@@ -165,5 +189,6 @@ echo "jb ${jb}"
 mkdir -p "$generated" "$wasm_dir"
 compile_demos "$jb"
 check_abi
+stamp_abi
 write_metrics
 echo "wrote ${metrics}"

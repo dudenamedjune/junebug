@@ -192,6 +192,7 @@ describe("static render", () => {
     });
     expect(scriptBody(html)).toBe(scriptBody(source));
     expect(scriptHash(html)).toBe(THEME_HASH);
+    expect(html.match(/\sstyle=/g) ?? []).toEqual([]);
     expect(html).not.toContain("/assets/stub.wasm");
   }, 180000);
 });

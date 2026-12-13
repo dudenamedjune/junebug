@@ -105,7 +105,7 @@ function moduleReport(demo, root, distDir, abi) {
   const abiMajor = abi?.major;
   const abiMinor = abi?.minor;
   const checks = [
-    { name: "abi", pass: abiMajor === 1 && abiMinor === 0 },
+    { name: "abi", pass: abiMajor === 2 && abiMinor === 0 },
     { name: "source", pass: sourceSize === demo.rawBytes },
     { name: "hashed", pass: hashedSize === demo.rawBytes && hashed.referenced },
     { name: "gzip", pass: gzipSize === demo.gzipBytes },
