@@ -12,7 +12,8 @@ Drop this folder in as `site/infra/`. `deploy.sh` reads the build from `../dist`
 | Distribution | `index.html` root, HTTPS redirect, HTTP/2 and HTTP/3, IPv6, `PriceClass_100` |
 | Default behavior (`index.html`, `favicon.ico`) | Managed `CachingDisabled` |
 | `/assets/*` | Managed `CachingOptimized` (max TTL 1 year), so `Cache-Control: public, max-age=31536000, immutable` from S3 holds |
-| Security headers | One CloudFront Function on viewer-response sets the CSP below, HSTS (`max-age=63072000; includeSubDomains; preload`), `nosniff`, `X-Frame-Options: DENY`, `strict-origin-when-cross-origin`, Permissions-Policy, COOP and CORP `same-origin` |
+| Security headers | A viewer-response CloudFront Function on every behavior sets the CSP below, HSTS (`max-age=63072000; includeSubDomains; preload`), `nosniff`, `X-Frame-Options: DENY`, `strict-origin-when-cross-origin`, Permissions-Policy, COOP and CORP `same-origin` |
+| `/docs` and `/docs/` | A viewer-request CloudFront Function on the default behavior only rewrites those two URIs to `/index.html`. The query string stays on the request. `/assets/*` and `/api/docs/*` have no viewer-request function. |
 | Web ACL | One `CLOUDFRONT`-scope WAFv2 web ACL with one rule: block an IP above 2,000 requests per 5 minutes. The Free plan allows 5 rules. Skipped when `webAclArn` is supplied. |
 | Flat-rate plan | `AWS::PricingPlanManager::Subscription`, family `CloudFront`, tier `FREE`, covering the distribution and the web ACL |
 
@@ -72,13 +73,13 @@ default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-n4iIYoi/nHkJgQ/
 
 ```bash
 cd site/infra
-npm ci
+npm ci --ignore-scripts
 npm test                      # template, headers function, CSP, deploy.sh, and the docs API
 npx cdk synth --quiet         # writes cdk.out/JunebugSite.template.json
 npx cdk diff                  # review before every deploy
 npx cdk deploy                # creates or updates the stack and subscribes the Free plan
 
-cd .. && npm ci && npm run build && cd infra
+cd .. && npm ci --ignore-scripts && npm run build && cd infra
 ./deploy.sh                   # assets first, index.html last, then invalidates "/index.html" and "/"
 DRY_RUN=1 BUCKET=x DISTRIBUTION_ID=y ./deploy.sh   # print the aws commands only
 ```
@@ -130,9 +131,9 @@ The docs grounding API is off unless docs context is set. A synth or deploy with
 
 | Resource | Settings |
 | --- | --- |
-| Lambda | Node.js 24, arm64, 512 MB, 25 s timeout, reserved concurrency 10, JSON logs, 14-day retention |
+| Lambda | Node.js 24, arm64, 512 MB, 25 s timeout, reserved concurrency 10, JSON logs, 14-day retention, `OPENUI_TELEMETRY_DISABLED=1` |
 | Function URL | `AWS_IAM`, `RESPONSE_STREAM`. CloudFront is the only caller, through an origin access control (SigV4, always) |
-| `/api/docs/*` | Managed `CachingDisabled`, managed `AllViewerExceptHostHeader`, GET and HEAD, compress off, read timeout 30 s, same viewer-response security-headers function |
+| `/api/docs/*` | Managed `CachingDisabled`, managed `AllViewerExceptHostHeader`, GET and HEAD, compress off, read timeout 30 s, same viewer-response security-headers function. A present `Sec-Fetch-Site` other than `same-origin` is 403. A missing header is allowed and stays per-IP limited. |
 | DynamoDB | On-demand, partition key `pk`, TTL `expiresAt`, AWS-managed encryption. Point-in-time recovery is off: every item is a counter that expires within 40 days |
 | Kill switch | SSM parameter, deployed as `false` |
 

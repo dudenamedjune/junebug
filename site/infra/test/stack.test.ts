@@ -12,6 +12,14 @@ const { stack, template } = synthSite();
 const distributionConfig = () =>
   Object.values(template.findResources("AWS::CloudFront::Distribution"))[0]?.Properties.DistributionConfig;
 
+type AssociatedBehavior = {
+  readonly PathPattern?: string;
+  readonly FunctionAssociations?: readonly { readonly EventType: string; readonly FunctionARN?: unknown }[];
+};
+
+const eventCount = (behavior: AssociatedBehavior, eventType: string): number =>
+  (behavior.FunctionAssociations ?? []).filter((item) => item.EventType === eventType).length;
+
 describe("private S3 bucket", () => {
   it("blocks all public access, encrypts with SSE-S3, disables ACLs and retains data", () => {
     template.resourceCountIs("AWS::S3::Bucket", 1);
@@ -132,17 +140,18 @@ describe("Free-plan compatible headers", () => {
     );
   });
 
-  it("runs one viewer-response CloudFront Function on both behaviors", () => {
-    template.resourceCountIs("AWS::CloudFront::Function", 1);
+  it("runs one viewer-response CloudFront Function on every behavior", () => {
+    template.resourceCountIs("AWS::CloudFront::Function", 2);
     template.hasResourceProperties("AWS::CloudFront::Function", {
       FunctionConfig: { Runtime: "cloudfront-js-2.0" },
       AutoPublish: true,
       FunctionCode: Match.stringLikeRegexp(EXPECTED_CSP.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
     });
     const config = distributionConfig();
-    [config.DefaultCacheBehavior, ...config.CacheBehaviors].forEach((behavior) =>
-      expect(behavior.FunctionAssociations).toEqual([expect.objectContaining({ EventType: "viewer-response" })]),
-    );
+    const behaviors = [config.DefaultCacheBehavior, ...config.CacheBehaviors] as readonly AssociatedBehavior[];
+    behaviors.forEach((behavior) => expect(eventCount(behavior, "viewer-response")).toBe(1));
+    expect(eventCount(config.DefaultCacheBehavior, "viewer-request")).toBe(1);
+    config.CacheBehaviors.forEach((behavior: AssociatedBehavior) => expect(eventCount(behavior, "viewer-request")).toBe(0));
   });
 });
 
@@ -213,12 +222,32 @@ describe("docs API behavior on the same distribution", () => {
     expect(behaviors).toHaveLength(3);
     expect(behaviors.length).toBeLessThanOrEqual(5);
     expect(config.CacheBehaviors.map((behavior: { PathPattern: string }) => behavior.PathPattern)).toEqual(["/assets/*", "/api/docs/*"]);
-    behaviors.forEach((behavior: { FunctionAssociations: { EventType: string }[] }) =>
-      expect(behavior.FunctionAssociations).toEqual([expect.objectContaining({ EventType: "viewer-response" })]),
-    );
+    behaviors.forEach((behavior: AssociatedBehavior) => expect(eventCount(behavior, "viewer-response")).toBe(1));
+    expect(eventCount(config.DefaultCacheBehavior, "viewer-request")).toBe(1);
+    config.CacheBehaviors.forEach((behavior: AssociatedBehavior) => expect(eventCount(behavior, "viewer-request")).toBe(0));
     expect(Object.keys(docs.template.findResources("AWS::S3::Bucket"))).toEqual(["HostingSiteBucket3431FC18"]);
     expect(Object.keys(docs.template.findResources("AWS::CloudFront::Distribution"))).toEqual(["HostingDistributionC6A6E351"]);
     expect(Object.keys(docs.template.findResources("AWS::WAFv2::WebACL"))).toEqual(["HostingWebAcl3011A718"]);
+  });
+
+  it("associates exactly one viewer-request function with the default behavior", () => {
+    const config = Object.values(docs.template.findResources("AWS::CloudFront::Distribution"))[0]?.Properties.DistributionConfig;
+    const [assets, api] = config.CacheBehaviors as readonly AssociatedBehavior[];
+    expect(assets?.PathPattern).toBe("/assets/*");
+    expect(api?.PathPattern).toBe("/api/docs/*");
+    expect(eventCount(config.DefaultCacheBehavior, "viewer-request")).toBe(1);
+    expect(eventCount(assets ?? {}, "viewer-request")).toBe(0);
+    expect(eventCount(api ?? {}, "viewer-request")).toBe(0);
+    const rewriteId = Object.entries(docs.template.findResources("AWS::CloudFront::Function")).find(([, resource]) => {
+      const code = (resource as { readonly Properties?: { readonly FunctionCode?: unknown } }).Properties?.FunctionCode;
+      return String(code).includes('"/docs/"');
+    })?.[0];
+    const requestAssociation = (config.DefaultCacheBehavior.FunctionAssociations as readonly { readonly EventType: string; readonly FunctionARN: unknown }[]).find(
+      (item) => item.EventType === "viewer-request",
+    );
+    expect(JSON.stringify(requestAssociation?.FunctionARN)).toContain(rewriteId);
+    const otherArns = [assets, api].flatMap((behavior) => behavior?.FunctionAssociations ?? []).map((item) => JSON.stringify(item.FunctionARN));
+    expect(otherArns.some((arn) => arn.includes(String(rewriteId)))).toBe(false);
   });
 
   it("keeps one WAF rule and the Free subscription", () => {
