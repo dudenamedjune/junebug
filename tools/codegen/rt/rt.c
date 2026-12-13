@@ -8,7 +8,9 @@
  *
  * -DJB_FREESTANDING is wasm32-unknown-unknown: no WASI, no libc.
  * Imports are jb.jb_print and jb.jb_panic. jb.jb_paint is imported only
- * with -DJB_LINK_PAINT. jb_event is exported only with -DJB_LINK_EVENT.
+ * with -DJB_LINK_PAINT. jb_event, jb_event_buf_ptr, and jb_event_buf_cap
+ * are exported only with -DJB_LINK_EVENT. -DJB_HAS_SCREEN keeps screen
+ * state outside the scratch bump.
  */
 
 #include <stddef.h>
@@ -220,16 +222,11 @@ static void *xrealloc(void *p, size_t n) {
   return q;
 }
 
-void jb_rt_shutdown(void) {
-#ifdef JB_FREESTANDING
-  /* The host always provides both imports. A module that never panics
-     still names jb_panic so the trap line has somewhere to go. */
-  static volatile int jb_keep;
-  if (jb_keep) {
-    jb_host_print("", 0);
-    jb_host_panic("", 0);
-  }
-#endif
+/* Set by jb_rt_screen_retain. Event-driven screens keep their state in
+ * side arenas, not in this bump. */
+static int jb_screen_live;
+
+static void jb_scratch_reset(void) {
 #ifndef JB_FREESTANDING
   jb_hdr *c = jb_chunks;
   while (c) {
@@ -243,6 +240,26 @@ void jb_rt_shutdown(void) {
 #ifdef JB_FREESTANDING
   jb_bump = 0;
 #endif
+}
+
+void jb_rt_scratch_reset(void) { jb_scratch_reset(); }
+
+void jb_rt_shutdown(void) {
+#ifdef JB_FREESTANDING
+  /* The host always provides both imports. A module that never panics
+     still names jb_panic so the trap line has somewhere to go. */
+  static volatile int jb_keep;
+  if (jb_keep) {
+    jb_host_print("", 0);
+    jb_host_panic("", 0);
+  }
+#endif
+  if (jb_screen_live) {
+    /* Drop per-paint and per-event scratch only. jb_screen_state stays. */
+    jb_scratch_reset();
+    return;
+  }
+  jb_scratch_reset();
 }
 
 static jb_text *text_ptr(jb_val v) {

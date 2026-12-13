@@ -158,23 +158,13 @@ fn compile_ll(ll: &str, opts: &BuildOpts, out: &Path) -> Result<(), String> {
             .arg("-Wl,--export=jb_fail_len")
             .arg("-Wl,--export=jb_halt_code_get")
             .arg("-Wl,-z,stack-size=65536");
-        if ll.contains("@jb_rt_paint") {
-            cmd.arg("-DJB_LINK_PAINT");
-        }
-        if ll.contains("@jb_rt_event") {
-            cmd.arg("-DJB_LINK_EVENT").arg("-Wl,--export=jb_event");
-        }
+        apply_paint_event_flags(&mut cmd, ll, true);
     } else {
         cmd.arg(rt_dir.join("entry.c"));
         if opts.target == Target::Wasm32Wasip1 {
             cmd.arg(rt_dir.join("wasi_tls.c"));
         }
-        if ll.contains("@jb_rt_paint") {
-            cmd.arg("-DJB_LINK_PAINT");
-        }
-        if ll.contains("@jb_rt_event") {
-            cmd.arg("-DJB_LINK_EVENT");
-        }
+        apply_paint_event_flags(&mut cmd, ll, false);
     }
     let crypto = references_crypto(ll);
     if crypto {
@@ -206,6 +196,25 @@ fn compile_ll(ll: &str, opts: &BuildOpts, out: &Path) -> Result<(), String> {
     }
     let _ = fs::remove_dir_all(&dir);
     Ok(())
+}
+
+fn apply_paint_event_flags(cmd: &mut Command, ll: &str, browser: bool) {
+    let paint = ll.contains("@jb_rt_paint") || ll.contains("@jb_rt_paint_node");
+    let event = ll.contains("@jb_rt_event") || ll.contains("@jb_screen_dispatch");
+    if paint {
+        cmd.arg("-DJB_LINK_PAINT");
+    }
+    if event {
+        cmd.arg("-DJB_LINK_EVENT");
+        if browser {
+            cmd.arg("-Wl,--export=jb_event");
+            cmd.arg("-Wl,--export=jb_event_buf_ptr");
+            cmd.arg("-Wl,--export=jb_event_buf_cap");
+        }
+    }
+    if ll.contains("@jb_screen_dispatch") {
+        cmd.arg("-DJB_HAS_SCREEN");
+    }
 }
 
 fn clang_for(target: Target) -> Result<PathBuf, String> {
@@ -263,14 +272,23 @@ fn dumpmachine(clang: &Path) -> Result<String, String> {
 
 fn wasm_ld() -> Result<PathBuf, String> {
     if let Ok(path) = std::env::var("JB_WASM_LD") {
-        return Ok(PathBuf::from(path));
+        if Path::new(&path).is_file() {
+            return Ok(PathBuf::from(path));
+        }
     }
-    let bundled = PathBuf::from("/opt/wasi-sdk/bin/wasm-ld");
-    if bundled.is_file() {
-        return Ok(bundled);
+    for path in [
+        "/opt/wasi-sdk/bin/wasm-ld",
+        "/usr/lib/llvm-18/bin/wasm-ld",
+        "/usr/bin/wasm-ld",
+        "/usr/bin/wasm-ld-18",
+    ] {
+        if Path::new(path).is_file() {
+            return Ok(PathBuf::from(path));
+        }
     }
-    which("wasm-ld")
-        .ok_or_else(|| "wasm-ld was not found (JB_WASM_LD, /opt/wasi-sdk, or PATH)".into())
+    which("wasm-ld").ok_or_else(|| {
+        "wasm-ld was not found (JB_WASM_LD, /opt/wasi-sdk, llvm-18, or PATH)".into()
+    })
 }
 
 fn node() -> Result<PathBuf, String> {
@@ -413,6 +431,8 @@ entry:
         assert!(text.contains("jb_print"), "{text}");
         assert!(text.contains("jb_panic"), "{text}");
         assert!(text.contains("jb_event"), "{text}");
+        assert!(text.contains("jb_event_buf_ptr"), "{text}");
+        assert!(text.contains("jb_event_buf_cap"), "{text}");
         assert!(!text.contains("wasi"), "{text}");
         let _ = fs::remove_file(&out);
     }

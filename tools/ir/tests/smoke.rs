@@ -38,6 +38,8 @@ fn examples_02_through_05_lower() {
     assert!(screen.contains("Node"), "{screen}");
     assert!(screen.contains("stack"), "{screen}");
     assert!(screen.contains("update") && screen.contains("view"), "{screen}");
+    assert!(screen.contains("fn jbScreenInit"), "{screen}");
+    assert!(screen.contains("fn jbScreenOn"), "{screen}");
 }
 
 #[test]

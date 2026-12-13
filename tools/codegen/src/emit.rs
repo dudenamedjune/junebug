@@ -78,8 +78,14 @@ pub fn emit_llvm(module: &Module, target: Target) -> Result<String, CodegenError
     )
 }
 
+fn is_screen(module: &Module) -> bool {
+    let has = |name: &str| module.funcs.iter().any(|f| f.name == name);
+    has("jbScreenInit") && has("jbScreenOn") && has("view") && !has("main")
+}
+
 pub fn emit_llvm_with(module: &Module, opts: EmitOpts) -> Result<String, CodegenError> {
-    if !module.funcs.iter().any(|f| f.name == "main") {
+    let screen = is_screen(module);
+    if !screen && !module.funcs.iter().any(|f| f.name == "main") {
         return Err(err("module has no main"));
     }
     let mut cg = Cg::new(module, opts.target, opts.debug, opts.optimized);
@@ -88,7 +94,11 @@ pub fn emit_llvm_with(module: &Module, opts: EmitOpts) -> Result<String, Codegen
         funcs.push_str(&cg.emit_func(func)?);
         funcs.push('\n');
     }
-    funcs.push_str(&cg.emit_entry());
+    if screen {
+        funcs.push_str(&cg.emit_screen_driver()?);
+    } else {
+        funcs.push_str(&cg.emit_entry());
+    }
     Ok(cg.finish(funcs))
 }
 
@@ -318,7 +328,22 @@ const DECLARES: &[(&str, &str)] = &[
         "declare void @jb_rt_crypto_prove(ptr)",
     ),
     ("jb_rt_paint", "declare void @jb_rt_paint(ptr)"),
+    ("jb_rt_paint_node", "declare void @jb_rt_paint_node(ptr)"),
     ("jb_rt_event", "declare void @jb_rt_event(ptr)"),
+    ("jb_rt_scratch_reset", "declare void @jb_rt_scratch_reset()"),
+    (
+        "jb_rt_screen_retain",
+        "declare void @jb_rt_screen_retain(ptr)",
+    ),
+    ("jb_rt_screen_load", "declare void @jb_rt_screen_load(ptr)"),
+    (
+        "jb_rt_text_from_ptr",
+        "declare void @jb_rt_text_from_ptr(ptr, ptr, i32)",
+    ),
+    (
+        "jb_rt_action_name_set",
+        "declare void @jb_rt_action_name_set(i32, ptr)",
+    ),
     (
         "jb_rt_or_is_success",
         "declare void @jb_rt_or_is_success(ptr, ptr)",
@@ -1558,6 +1583,78 @@ impl<'a> Cg<'a> {
             "define i32 @jb_entry() {\nentry:\n  %out = alloca %jb.val, align 8\n  call void @\"jb.user.main\"(ptr %out, ptr null, i32 0)\n  %ret = load %jb.val, ptr %out, align 8\n  %tag = extractvalue %jb.val %ret, 0\n  %is_or = icmp eq i32 %tag, 9\n  br i1 %is_or, label %chk, label %done\nchk:\n  %bits = extractvalue %jb.val %ret, 1\n  %op = inttoptr i64 %bits to ptr\n  %kind = load i32, ptr %op, align 4\n  %bad = icmp eq i32 %kind, 2\n  br i1 %bad, label %fail, label %done\nfail:\n  %pl = getelementptr inbounds i8, ptr %op, i64 8\n  call void @jb_rt_eprint(ptr %pl)\n  call void @jb_rt_shutdown()\n  ret i32 1\ndone:\n  call void @jb_rt_shutdown()\n  ret i32 0\n}\n".to_string()
         };
         self.tag_entry(raw)
+    }
+
+    fn emit_screen_driver(&mut self) -> Result<String, CodegenError> {
+        self.need("jb_rt_shutdown");
+        self.need("jb_rt_scratch_reset");
+        self.need("jb_rt_screen_retain");
+        self.need("jb_rt_screen_load");
+        self.need("jb_rt_text_from_ptr");
+        self.need("jb_rt_paint_node");
+        self.need("jb_rt_action_name_set");
+        let init = llvm_fn("jbScreenInit")?;
+        let on = llvm_fn("jbScreenOn")?;
+        let view = llvm_fn("view")?;
+        let mut names = String::new();
+        if let Some(def) = self.module.types.iter().find(|t| t.name == "Action") {
+            if let TypeBody::Enum { cases } = &def.body {
+                for (i, case) in cases.iter().enumerate() {
+                    let g = self.cstr(&case.name);
+                    names.push_str(&format!(
+                        "  call void @jb_rt_action_name_set(i32 {i}, ptr {g})\n"
+                    ));
+                }
+            }
+        }
+        Ok(format!(
+            "define i32 @jb_entry() {{\n\
+entry:\n\
+  %init = alloca %jb.val, align 8\n\
+  call void {init}(ptr %init, ptr null, i32 0)\n\
+  call void @jb_rt_screen_retain(ptr %init)\n\
+{names}\
+  call void @jb_screen_paint()\n\
+  call void @jb_rt_shutdown()\n\
+  ret i32 0\n\
+}}\n\
+\n\
+define void @jb_screen_dispatch(ptr %bytes, i32 %len) {{\n\
+entry:\n\
+  call void @jb_rt_scratch_reset()\n\
+  %event = alloca %jb.val, align 8\n\
+  call void @jb_rt_text_from_ptr(ptr %event, ptr %bytes, i32 %len)\n\
+  %state = alloca %jb.val, align 8\n\
+  call void @jb_rt_screen_load(ptr %state)\n\
+  %args = alloca [2 x %jb.val], align 8\n\
+  %a0 = getelementptr inbounds %jb.val, ptr %args, i64 0\n\
+  %s0 = load %jb.val, ptr %state, align 8\n\
+  store %jb.val %s0, ptr %a0, align 8\n\
+  %a1 = getelementptr inbounds %jb.val, ptr %args, i64 1\n\
+  %e0 = load %jb.val, ptr %event, align 8\n\
+  store %jb.val %e0, ptr %a1, align 8\n\
+  %out = alloca %jb.val, align 8\n\
+  call void {on}(ptr %out, ptr %args, i32 2)\n\
+  call void @jb_rt_screen_retain(ptr %out)\n\
+  call void @jb_screen_paint()\n\
+  call void @jb_rt_scratch_reset()\n\
+  ret void\n\
+}}\n\
+\n\
+define void @jb_screen_paint() {{\n\
+entry:\n\
+  %state = alloca %jb.val, align 8\n\
+  call void @jb_rt_screen_load(ptr %state)\n\
+  %args = alloca [1 x %jb.val], align 8\n\
+  %a0 = getelementptr inbounds %jb.val, ptr %args, i64 0\n\
+  %s0 = load %jb.val, ptr %state, align 8\n\
+  store %jb.val %s0, ptr %a0, align 8\n\
+  %view = alloca %jb.val, align 8\n\
+  call void {view}(ptr %view, ptr %args, i32 1)\n\
+  call void @jb_rt_paint_node(ptr %view)\n\
+  ret void\n\
+}}\n"
+        ))
     }
 
     fn tag_entry(&mut self, raw: String) -> String {

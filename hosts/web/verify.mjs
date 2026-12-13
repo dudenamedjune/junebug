@@ -9,11 +9,17 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   ABI_MAJOR,
+  ABI_MINOR,
   appendAbiMajor,
   boundaryShape,
   capabilityBag,
+  decodePaint,
   execute,
+  hostAccepts,
+  jb_host_abi_check,
+  moduleAbi,
   moduleAbiMajor,
+  mount,
 } from "./host.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -56,7 +62,7 @@ function codegenBin() {
   const built = spawnSync(
     "cargo",
     ["build", "--release", "-p", "jb-codegen", "--manifest-path", join(root, "tools/Cargo.toml")],
-    { stdio: "inherit" },
+    { stdio: "inherit", cwd: join(root, "tools") },
   );
   if (built.status !== 0) {
     fail("cargo build -p jb-codegen failed");
@@ -66,13 +72,17 @@ function codegenBin() {
 
 function codegenEnv() {
   const env = { ...process.env };
-  if (!env.JB_WASM_LD) {
-    const candidates = ["/usr/bin/wasm-ld", "/usr/bin/wasm-ld-18", "/usr/lib/llvm-18/bin/wasm-ld"];
-    for (const path of candidates) {
-      if (existsSync(path)) {
-        env.JB_WASM_LD = path;
-        break;
-      }
+  const candidates = [
+    env.JB_WASM_LD,
+    "/usr/bin/wasm-ld",
+    "/usr/bin/wasm-ld-18",
+    "/usr/lib/llvm-18/bin/wasm-ld",
+  ].filter(Boolean);
+  delete env.JB_WASM_LD;
+  for (const path of candidates) {
+    if (existsSync(path)) {
+      env.JB_WASM_LD = path;
+      break;
     }
   }
   return env;
@@ -183,7 +193,7 @@ function classicHost(source) {
     fail("host.mjs must stay import-free so the Chrome page can inline it");
   }
   return source.replace(/^export /gm, "") +
-    "\nglobalThis.JunebugHost = { ABI_MAJOR, moduleAbiMajor, appendAbiMajor, execute, capabilityBag };\n";
+    "\nglobalThis.JunebugHost = { ABI_MAJOR, ABI_MINOR, moduleAbiMajor, moduleAbi, appendAbiMajor, execute, capabilityBag, mount, decodePaint, encodeEvent, jb_host_abi_check, hostAccepts };\n";
 }
 
 function grab(html, id) {
@@ -307,9 +317,168 @@ function assertWebCrypto() {
   process.stdout.write("web random: crypto.getRandomValues filled 16 bytes\n");
 }
 
+const INITIAL_PAINT = [
+  {
+    kind: "stack",
+    axis: "down",
+    children: [
+      { kind: "text", text: "0", value: "0", role: "title" },
+      { kind: "button", text: "+", label: "+", enabled: true, action: "add1ToCount" },
+      { kind: "button", text: "-", label: "-", enabled: true, action: "subtract1FromCount" },
+    ],
+  },
+];
+
+function titleOf(paint) {
+  const tree = decodePaint(paint);
+  return tree[0].children[0].text;
+}
+
+function assertHelloSurface(bytes) {
+  const abi = moduleAbi(bytes);
+  if (abi.major !== 1 || abi.minor !== 0) {
+    fail("hello presented " + abi.major + "." + abi.minor + ", want 1.0");
+  }
+  const shape = boundaryShape(bytes);
+  for (const name of ["jb_event", "jb_event_buf_ptr", "jb_event_buf_cap"]) {
+    if (shape.exports.includes(name)) {
+      fail("hello exports " + name);
+    }
+  }
+  if (shape.imports.includes("jb.jb_paint")) {
+    fail("hello imports jb_paint");
+  }
+  process.stdout.write("web node hello-surface: ABI 1.0, no event exports\n");
+}
+
+function assertAbiPredicate() {
+  if (!hostAccepts(1, 0, 1, 0) || hostAccepts(1, 0, 1, 1)) {
+    fail("a 1.0 host must accept minor 0 and reject minor 1");
+  }
+  if (!hostAccepts(1, 1, 1, 0) || !hostAccepts(1, 1, 1, 1) || hostAccepts(1, 1, 1, 2)) {
+    fail("a 1.1 host must accept minor 0 and 1 and reject minor 2");
+  }
+  jb_host_abi_check(1, 0);
+  jb_host_abi_check(1, 1);
+  for (const pair of [[1, 2], [2, 0]]) {
+    let threw = false;
+    try {
+      jb_host_abi_check(pair[0], pair[1]);
+    } catch (err) {
+      threw = err.code === "ABI_MISMATCH";
+    }
+    if (!threw) {
+      fail("jb_host_abi_check accepted " + pair.join("."));
+    }
+  }
+  process.stdout.write("web node abi-1.1: accepts 1.0 and 1.1, rejects minor 2 and major 2\n");
+}
+
+function assertScreen(bytes) {
+  const abi = moduleAbi(bytes);
+  if (abi.major !== ABI_MAJOR || abi.minor !== ABI_MINOR) {
+    fail("screen presented " + abi.major + "." + abi.minor);
+  }
+  const shape = boundaryShape(bytes);
+  for (const name of ["jb_event", "jb_event_buf_ptr", "jb_event_buf_cap", "memory", "jb_entry"]) {
+    if (!shape.exports.includes(name)) {
+      fail("screen is missing export " + name);
+    }
+  }
+  if (!shape.imports.includes("jb.jb_paint")) {
+    fail("screen does not import jb_paint");
+  }
+  const session = mount(bytes, null);
+  if (session.status !== 0) {
+    fail("screen entry status " + session.status + " stderr " + session.stderr);
+  }
+  const first = decodePaint(session.paints[0]);
+  if (JSON.stringify(first) !== JSON.stringify(INITIAL_PAINT)) {
+    fail("initial paint\n" + JSON.stringify(first));
+  }
+  const titles = [titleOf(session.paints[0])];
+  session.sendEvent("add1ToCount");
+  titles.push(titleOf(session.paints[session.paints.length - 1]));
+  session.sendEvent("add1ToCount");
+  titles.push(titleOf(session.paints[session.paints.length - 1]));
+  session.sendEvent("subtract1FromCount");
+  titles.push(titleOf(session.paints[session.paints.length - 1]));
+  if (titles.join(" ") !== "0 1 2 1") {
+    fail("screen titles " + titles.join(" "));
+  }
+  const quiet = mount(bytes, null);
+  const before = quiet.paints.length;
+  quiet.instance.exports.jb_event(0, 0);
+  if (quiet.paints.length !== before || titleOf(quiet.paints[0]) !== "0") {
+    fail("empty jb_event changed the screen");
+  }
+  quiet.sendEvent("add1ToCount");
+  if (titleOf(quiet.paints[quiet.paints.length - 1]) !== "1") {
+    fail("event after an empty call did not increment");
+  }
+
+  const soak = mount(bytes, null);
+  const mem0 = soak.instance.exports.memory.buffer.byteLength;
+  for (let i = 0; i < 10000; i++) {
+    soak.sendEvent("add1ToCount");
+  }
+  const mem10000 = soak.instance.exports.memory.buffer.byteLength;
+  if (titleOf(soak.paints[soak.paints.length - 1]) !== "10000") {
+    fail("soak title " + titleOf(soak.paints[soak.paints.length - 1]));
+  }
+  for (let i = 0; i < 100; i++) {
+    soak.sendEvent("add1ToCount");
+  }
+  const memFlat = soak.instance.exports.memory.buffer.byteLength;
+  if (memFlat !== mem10000) {
+    fail("memory grew during same-width events " + mem10000 + " -> " + memFlat);
+  }
+  if (titleOf(soak.paints[soak.paints.length - 1]) !== "10100") {
+    fail("flat-region title " + titleOf(soak.paints[soak.paints.length - 1]));
+  }
+  if (mem10000 - mem0 > 131072) {
+    fail("memory grew " + (mem10000 - mem0) + " across 10000 events");
+  }
+  process.stdout.write(
+    "web node screen: 0 -> 1 -> 2 -> 1, soak title 10000, memory " +
+    mem0 + " -> " + mem10000 + " -> " + memFlat + "\n",
+  );
+
+  const over = mount(bytes, null);
+  const cap = over.instance.exports.jb_event_buf_cap() | 0;
+  if (cap !== 65536) {
+    fail("jb_event_buf_cap " + cap);
+  }
+  let overThrew = false;
+  try {
+    over.instance.exports.jb_event(over.instance.exports.jb_event_buf_ptr(), cap + 1);
+  } catch (err) {
+    overThrew = true;
+  }
+  if (!overThrew || !over.bag.state.stderr.includes("event too long")) {
+    fail("oversize event did not trap: " + JSON.stringify(over.bag.state.stderr));
+  }
+  const layout = mount(bytes, null);
+  const ptr = layout.instance.exports.jb_event_buf_ptr() >>> 0;
+  const mem = new Uint8Array(layout.instance.exports.memory.buffer);
+  mem[ptr] = 1;
+  mem[ptr + 1] = 100;
+  let layoutThrew = false;
+  try {
+    layout.instance.exports.jb_event(ptr, 5);
+  } catch (err) {
+    layoutThrew = true;
+  }
+  if (!layoutThrew || !layout.bag.state.stderr.includes("event layout")) {
+    fail("truncated event did not trap: " + JSON.stringify(layout.bag.state.stderr));
+  }
+  process.stdout.write("web node screen: oversize and truncated events trap\n");
+}
+
 const dir = mkdtempSync(join(tmpdir(), "jb-host-web-"));
 assertBoundaryFile();
 assertWebCrypto();
+assertAbiPredicate();
 const built = programs.map(function (program) {
   process.stderr.write("compile " + program.name + "\n");
   return { program: program, bytes: compileWasm(program, dir) };
@@ -317,7 +486,15 @@ const built = programs.map(function (program) {
 for (const item of built) {
   assertRun(item.program.name, item.bytes, item.program.expected, item.program.random);
 }
+assertHelloSurface(built[0].bytes);
 assertMismatch(built[0].bytes);
+process.stderr.write("compile screen\n");
+const screenBytes = compileWasm(
+  { name: "screen", src: join(root, "hosts/web/counter.jb") },
+  dir,
+);
+assertScreen(screenBytes);
+writeFileSync(join(dir, "screen.wasm"), screenBytes);
 const chrome = findChrome();
 if (!chrome) {
   process.stdout.write("web chrome: skipped (headless Chrome was not found)\n");
@@ -325,5 +502,15 @@ if (!chrome) {
   for (const item of built) {
     runChrome(chrome, item.program, item.bytes);
   }
+}
+const proof = spawnSync(
+  process.execPath,
+  [join(root, "hosts/web/screen-proof.mjs"), join(dir, "screen.wasm")],
+  { env: process.env, encoding: "utf8" },
+);
+process.stdout.write(proof.stdout || "");
+process.stderr.write(proof.stderr || "");
+if (proof.status !== 0) {
+  fail("screen proof failed");
 }
 process.stdout.write("web: ok\n");

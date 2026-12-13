@@ -26,14 +26,20 @@ func die(_ message: String) -> Never {
 
 let rejectOnly = CommandLine.arguments.contains("--reject-only")
 
-guard JB_HOST_ABI_MAJOR == 1, JB_HOST_ABI_MINOR == 0 else {
-    die("JB_HOST_ABI_MAJOR.MINOR is \(JB_HOST_ABI_MAJOR).\(JB_HOST_ABI_MINOR), want 1.0")
+guard JB_HOST_ABI_MAJOR == 1, JB_HOST_ABI_MINOR == 1 else {
+    die("JB_HOST_ABI_MAJOR.MINOR is \(JB_HOST_ABI_MAJOR).\(JB_HOST_ABI_MINOR), want 1.1")
+}
+
+do {
+    try jb_host_abi_check(major: 1, minor: 0)
+} catch {
+    die("ABI 1.0 module was rejected by a 1.1 host: \(error)")
 }
 
 do {
     try jb_host_abi_check(major: JB_HOST_ABI_MAJOR, minor: JB_HOST_ABI_MINOR)
 } catch {
-    die("ABI 1.0 check threw \(error)")
+    die("ABI 1.1 check threw \(error)")
 }
 
 var rejectedMajor = false
@@ -78,7 +84,7 @@ if rejectOnly {
 do {
     _ = try JunebugHostBox(RecordingHost(), major: JB_HOST_ABI_MAJOR, minor: JB_HOST_ABI_MINOR)
 } catch {
-    die("ABI 1.0 attach threw \(error)")
+    die("ABI 1.1 attach threw \(error)")
 }
 
 let status = JunebugModule.entry()

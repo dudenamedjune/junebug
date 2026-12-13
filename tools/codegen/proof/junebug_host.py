@@ -16,7 +16,7 @@ import ctypes
 from typing import Protocol
 
 JB_HOST_ABI_MAJOR = 1
-JB_HOST_ABI_MINOR = 0
+JB_HOST_ABI_MINOR = 1
 
 class JunebugAbiError(RuntimeError):
     """The module ABI is not supported by this contract."""
@@ -55,7 +55,7 @@ class JunebugImports(Protocol):
         ...
 
     def jb_paint(self, ptr: int, length: int) -> None:
-        """Present only when the module paints. Byte 0 is layout version 1. The rest is the node's description."""
+        """Present only when the module paints. Byte 0 is layout version 1. The rest is UTF-8 JSON, an array of nodes."""
         ...
 
     def jb_random(self, ptr: int, length: int) -> int:
@@ -82,7 +82,15 @@ class JunebugExports(Protocol):
         ...
 
     def jb_event(self, ptr: int, length: int) -> None:
-        """Present only when the module lowers an event. The adapter calls this."""
+        """Present only when the module lowers an event. The bytes are one self-describing action. The module copies every byte or traps. It does not truncate."""
+        ...
+
+    def jb_event_buf_ptr(self) -> int:
+        """Present only beside jb_event. Guest pointer where the host writes the event envelope."""
+        ...
+
+    def jb_event_buf_cap(self) -> int:
+        """Present only beside jb_event. Exact capacity in bytes. A longer jb_event traps. The module does not truncate."""
         ...
 
 _c_i32 = ctypes.c_int32
@@ -97,6 +105,8 @@ jb_fail_ptr_fn = ctypes.CFUNCTYPE(_c_bytes)
 jb_fail_len_fn = ctypes.CFUNCTYPE(_c_i32)
 jb_halt_code_get_fn = ctypes.CFUNCTYPE(_c_i32)
 jb_event_fn = ctypes.CFUNCTYPE(None, _c_bytes, _c_i32)
+jb_event_buf_ptr_fn = ctypes.CFUNCTYPE(_c_bytes)
+jb_event_buf_cap_fn = ctypes.CFUNCTYPE(_c_i32)
 
 def read_bytes(ptr: int, length: int) -> bytes:
     """Read length bytes at a native address."""
@@ -130,6 +140,12 @@ def bind_native(
     if hasattr(lib, "jb_event"):
         lib.jb_event.argtypes = [_c_bytes, _c_i32]
         lib.jb_event.restype = None
+    if hasattr(lib, "jb_event_buf_ptr"):
+        lib.jb_event_buf_ptr.argtypes = []
+        lib.jb_event_buf_ptr.restype = _c_bytes
+    if hasattr(lib, "jb_event_buf_cap"):
+        lib.jb_event_buf_cap.argtypes = []
+        lib.jb_event_buf_cap.restype = _c_i32
     return lib
 
 
@@ -166,13 +182,31 @@ class WasmModule:
         return int(result)
 
     def jb_event(self, ptr: int, length: int) -> None:
-        """Present only when the module lowers an event. The adapter calls this."""
+        """Present only when the module lowers an event. The bytes are one self-describing action. The module copies every byte or traps. It does not truncate."""
         try:
             fn = self._exports["jb_event"]
         except (KeyError, AttributeError, TypeError):
             raise JunebugAbiError("jb_event is not exported") from None
         result = fn(self._store, int(ptr), int(length))
         del result
+
+    def jb_event_buf_ptr(self) -> int:
+        """Present only beside jb_event. Guest pointer where the host writes the event envelope."""
+        try:
+            fn = self._exports["jb_event_buf_ptr"]
+        except (KeyError, AttributeError, TypeError):
+            raise JunebugAbiError("jb_event_buf_ptr is not exported") from None
+        result = fn(self._store)
+        return int(result)
+
+    def jb_event_buf_cap(self) -> int:
+        """Present only beside jb_event. Exact capacity in bytes. A longer jb_event traps. The module does not truncate."""
+        try:
+            fn = self._exports["jb_event_buf_cap"]
+        except (KeyError, AttributeError, TypeError):
+            raise JunebugAbiError("jb_event_buf_cap is not exported") from None
+        result = fn(self._store)
+        return int(result)
 
     def read_bytes(self, ptr: int, length: int) -> bytes:
         if length <= 0:

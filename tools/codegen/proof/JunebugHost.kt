@@ -6,7 +6,7 @@
 // Optional functions are present only when the program references them.
 
 const val JB_HOST_ABI_MAJOR: Int = 1
-const val JB_HOST_ABI_MINOR: Int = 0
+const val JB_HOST_ABI_MINOR: Int = 1
 
 class JunebugAbiException(message: String) : IllegalStateException(message)
 
@@ -27,7 +27,7 @@ interface JunebugHost {
     fun jb_print(text: String)
     /** One JSON panic line, including the trailing newline. */
     fun jb_panic(text: String)
-    /** Present only when the module paints. Byte 0 is layout version 1. The rest is the node's description. */
+    /** Present only when the module paints. Byte 0 is layout version 1. The rest is UTF-8 JSON, an array of nodes. */
     fun jb_paint(bytes: ByteArray) {}
     /** Present only when the module uses crypto. Fill len bytes at ptr. Return 0, or nonzero if the host has no bytes. */
     fun jb_random(bytes: ByteArray): Int = 1
@@ -100,4 +100,10 @@ object JunebugJni {
     /** JNI: Java_JunebugJni_jb_1event */
     @JvmStatic
     external fun jb_event(bytes: ByteArray, len: Int)
+    /** JNI: Java_JunebugJni_jb_1event_1buf_1ptr */
+    @JvmStatic
+    external fun jb_event_buf_ptr(): Long
+    /** JNI: Java_JunebugJni_jb_1event_1buf_1cap */
+    @JvmStatic
+    external fun jb_event_buf_cap(): Int
 }

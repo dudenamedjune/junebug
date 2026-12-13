@@ -19,9 +19,10 @@ private fun die(message: String): Nothing {
 
 fun main(args: Array<String>) {
     val rejectOnly = args.contains("--reject-only")
-    if (JB_HOST_ABI_MAJOR != 1 || JB_HOST_ABI_MINOR != 0) {
-        die("JB_HOST_ABI_MAJOR.MINOR is $JB_HOST_ABI_MAJOR.$JB_HOST_ABI_MINOR, want 1.0")
+    if (JB_HOST_ABI_MAJOR != 1 || JB_HOST_ABI_MINOR != 1) {
+        die("JB_HOST_ABI_MAJOR.MINOR is $JB_HOST_ABI_MAJOR.$JB_HOST_ABI_MINOR, want 1.1")
     }
+    jb_host_abi_check(1, 0)
     jb_host_abi_check(JB_HOST_ABI_MAJOR, JB_HOST_ABI_MINOR)
 
     var rejectedMajor = false

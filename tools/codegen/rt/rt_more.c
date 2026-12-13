@@ -364,41 +364,549 @@ __attribute__((weak)) void jb_paint(const uint8_t *bytes, int32_t len) {
 }
 #endif
 
-/* Provisional paint buffer, one layout on every triple:
- * byte 0 is version 1, the rest is the value's description. */
-void jb_rt_paint(jb_val *nodes) {
-  jb_text *t = show_text(*nodes);
-  size_t n = (size_t)t->len + 1;
-  unsigned char *buf = xalloc(n);
-  buf[0] = 1;
-  if (t->len > 0 && t->bytes) {
-    memcpy(buf + 1, t->bytes, (size_t)t->len);
+/* Case names for the screen Action enum. Tag is the declaration index. */
+static const char *jb_action_names[256];
+
+void jb_rt_action_name_set(int32_t tag, const char *name) {
+  if (tag >= 0 && tag < 256) {
+    jb_action_names[tag] = name;
   }
-  int32_t len = n > 0x7fffffff ? 0x7fffffff : (int32_t)n;
-  jb_paint(buf, len);
 }
+
+static const char *JB_ROLE_NAME[] = {"title", "body", "label", "error", "smallPrint"};
+static const char *JB_AXIS_NAME[] = {"down", "beside"};
+static const char *JB_NODE_KIND[] = {
+    "text", "stack", "list",     "button", "field", "picture",
+    "gap",  "scrolling", "waiting", "switch", "link", "rule"};
+
+static void json_key(JbBuf *b, const char *key) {
+  jb_add_str(b, ",\"");
+  jb_add_str(b, key);
+  jb_add_str(b, "\":");
+}
+
+static void json_text_val(JbBuf *b, jb_val v) {
+  const char *s = "";
+  size_t n = 0;
+  if (v.tag == JB_TEXT && v.payload) {
+    jb_text *t = (jb_text *)(uintptr_t)v.payload;
+    if (t->bytes && t->len > 0) {
+      s = t->bytes;
+      n = (size_t)t->len;
+    }
+  }
+  jb_add_str(b, "\"");
+  jb_add_esc(b, s, n);
+  jb_add_str(b, "\"");
+}
+
+static void json_text_field(JbBuf *b, const char *key, jb_val v) {
+  json_key(b, key);
+  json_text_val(b, v);
+}
+
+static void json_bool(JbBuf *b, jb_val v) {
+  jb_add_str(b, (v.tag == JB_BOOL && v.payload) ? "true" : "false");
+}
+
+static void json_i64(JbBuf *b, int64_t v) {
+  char num[32];
+  jb_fmt_i64(num, sizeof num, v);
+  jb_add_str(b, num);
+}
+
+static void json_named(JbBuf *b, jb_val v, const char **table, int ntable, int action) {
+  jb_add_str(b, "\"");
+  if (v.tag == JB_ENUM && v.payload) {
+    jb_enum *e = (jb_enum *)(uintptr_t)v.payload;
+    const char *name = 0;
+    if (action) {
+      if (e->tag >= 0 && e->tag < 256) {
+        name = jb_action_names[e->tag];
+      }
+    } else if (e->tag >= 0 && e->tag < ntable) {
+      name = table[e->tag];
+    }
+    if (name) {
+      jb_add_esc(b, name, strlen(name));
+    } else {
+      json_i64(b, e->tag);
+    }
+  } else if (v.tag == JB_TEXT && v.payload) {
+    jb_text *t = (jb_text *)(uintptr_t)v.payload;
+    if (t->bytes && t->len > 0) {
+      jb_add_esc(b, t->bytes, (size_t)t->len);
+    }
+  } else if (v.tag == JB_INT) {
+    json_i64(b, v.payload);
+  }
+  jb_add_str(b, "\"");
+}
+
+static jb_val field_at(jb_val *fields, int32_t n, int32_t i) {
+  if (!fields || i < 0 || i >= n) {
+    return tagged(JB_NOTHING, 0);
+  }
+  return fields[i];
+}
+
+static void emit_node(JbBuf *b, jb_val v);
+
+static void emit_node_list(JbBuf *b, jb_val list) {
+  jb_add_str(b, "[");
+  if (list.tag == JB_LIST && list.payload) {
+    jb_seq *xs = (jb_seq *)(uintptr_t)list.payload;
+    if (xs->data) {
+      for (int64_t i = 0; i < xs->len; i++) {
+        if (i) {
+          jb_add_str(b, ",");
+        }
+        emit_node(b, xs->data[i]);
+      }
+    }
+  }
+  jb_add_str(b, "]");
+}
+
+static void emit_row(JbBuf *b, jb_val v) {
+  jb_val key = tagged(JB_NOTHING, 0);
+  jb_val title = tagged(JB_NOTHING, 0);
+  jb_val sub = tagged(JB_NOTHING, 0);
+  jb_val action = tagged(JB_NOTHING, 0);
+  if (v.tag == JB_RECORD && v.payload) {
+    jb_rec *r = (jb_rec *)(uintptr_t)v.payload;
+    key = field_at(r->fields, r->n, 0);
+    title = field_at(r->fields, r->n, 1);
+    sub = field_at(r->fields, r->n, 2);
+    action = field_at(r->fields, r->n, 3);
+  }
+  jb_add_str(b, "{\"kind\":\"row\"");
+  json_text_field(b, "key", key);
+  json_text_field(b, "title", title);
+  json_text_field(b, "text", title);
+  json_text_field(b, "subtitle", sub);
+  json_key(b, "action");
+  json_named(b, action, 0, 0, 1);
+  jb_add_str(b, "}");
+}
+
+static void emit_rows(JbBuf *b, jb_val list) {
+  jb_add_str(b, "[");
+  if (list.tag == JB_LIST && list.payload) {
+    jb_seq *xs = (jb_seq *)(uintptr_t)list.payload;
+    if (xs->data) {
+      for (int64_t i = 0; i < xs->len; i++) {
+        if (i) {
+          jb_add_str(b, ",");
+        }
+        emit_row(b, xs->data[i]);
+      }
+    }
+  }
+  jb_add_str(b, "]");
+}
+
+static void emit_node(JbBuf *b, jb_val v) {
+  int32_t tag = -1;
+  int32_t n = 0;
+  jb_val *fields = 0;
+  if (v.tag == JB_ENUM && v.payload) {
+    jb_enum *e = (jb_enum *)(uintptr_t)v.payload;
+    tag = e->tag;
+    n = e->n;
+    fields = e->fields;
+  }
+  if (tag < 0 || tag > 11) {
+    jb_add_str(b, "{\"kind\":\"unknown\"}");
+    return;
+  }
+  jb_add_str(b, "{\"kind\":\"");
+  jb_add_str(b, JB_NODE_KIND[tag]);
+  jb_add_str(b, "\"");
+  switch (tag) {
+  case 0: {
+    jb_val value = field_at(fields, n, 0);
+    jb_val role = field_at(fields, n, 1);
+    json_text_field(b, "text", value);
+    json_text_field(b, "value", value);
+    json_key(b, "role");
+    json_named(b, role, JB_ROLE_NAME, 5, 0);
+    break;
+  }
+  case 1: {
+    jb_val axis = field_at(fields, n, 0);
+    jb_val kids = field_at(fields, n, 1);
+    json_key(b, "axis");
+    json_named(b, axis, JB_AXIS_NAME, 2, 0);
+    json_key(b, "children");
+    emit_node_list(b, kids);
+    break;
+  }
+  case 2: {
+    json_key(b, "rows");
+    emit_rows(b, field_at(fields, n, 0));
+    break;
+  }
+  case 3: {
+    jb_val label = field_at(fields, n, 0);
+    json_text_field(b, "text", label);
+    json_text_field(b, "label", label);
+    json_key(b, "enabled");
+    json_bool(b, field_at(fields, n, 1));
+    json_key(b, "action");
+    json_named(b, field_at(fields, n, 2), 0, 0, 1);
+    break;
+  }
+  case 4: {
+    jb_val value = field_at(fields, n, 1);
+    json_text_field(b, "field", field_at(fields, n, 0));
+    json_text_field(b, "value", value);
+    json_text_field(b, "hint", field_at(fields, n, 2));
+    json_text_field(b, "text", value);
+    break;
+  }
+  case 5: {
+    jb_val desc = field_at(fields, n, 1);
+    json_text_field(b, "source", field_at(fields, n, 0));
+    json_text_field(b, "description", desc);
+    json_text_field(b, "text", desc);
+    break;
+  }
+  case 6: {
+    jb_val size = field_at(fields, n, 0);
+    json_key(b, "size");
+    json_i64(b, size.tag == JB_INT ? size.payload : 0);
+    break;
+  }
+  case 7: {
+    json_key(b, "child");
+    emit_node(b, field_at(fields, n, 0));
+    break;
+  }
+  case 8: {
+    json_text_field(b, "text", field_at(fields, n, 0));
+    break;
+  }
+  case 9: {
+    jb_val label = field_at(fields, n, 2);
+    json_text_field(b, "field", field_at(fields, n, 0));
+    json_key(b, "value");
+    json_bool(b, field_at(fields, n, 1));
+    json_text_field(b, "label", label);
+    json_text_field(b, "text", label);
+    break;
+  }
+  case 10: {
+    jb_val label = field_at(fields, n, 0);
+    json_text_field(b, "text", label);
+    json_text_field(b, "label", label);
+    json_key(b, "action");
+    json_named(b, field_at(fields, n, 1), 0, 0, 1);
+    break;
+  }
+  default:
+    break;
+  }
+  jb_add_str(b, "}");
+}
+
+static void jb_paint_json(const char *json, size_t n) {
+  if (n > 0x7ffffffe) {
+    bad("paint too long");
+  }
+  size_t total = n + 1;
+  unsigned char *buf = xalloc(total);
+  buf[0] = 1;
+  if (n && json) {
+    memcpy(buf + 1, json, n);
+  }
+  jb_paint(buf, (int32_t)total);
+}
+
+static void paint_list(jb_val *nodes, int one) {
+  JbBuf b;
+  b.p = 0;
+  b.n = 0;
+  b.cap = 0;
+  jb_add_str(&b, "[");
+  if (one) {
+    if (nodes) {
+      emit_node(&b, *nodes);
+    }
+  } else if (nodes && nodes->tag == JB_LIST && nodes->payload) {
+    jb_seq *xs = (jb_seq *)(uintptr_t)nodes->payload;
+    if (xs->data) {
+      for (int64_t i = 0; i < xs->len; i++) {
+        if (i) {
+          jb_add_str(&b, ",");
+        }
+        emit_node(&b, xs->data[i]);
+      }
+    }
+  } else if (nodes && nodes->tag == JB_ENUM) {
+    emit_node(&b, *nodes);
+  }
+  jb_add_str(&b, "]");
+  jb_paint_json(b.p ? b.p : "[]", b.n);
+}
+
+/* Byte 0 is layout version 1. The rest is a compact UTF-8 JSON array. */
+void jb_rt_paint(jb_val *nodes) { paint_list(nodes, 0); }
+
+void jb_rt_paint_node(jb_val *node) { paint_list(node, 1); }
 #endif
 
 #ifdef JB_LINK_EVENT
-static unsigned char jb_ev_buf[4096];
-static int32_t jb_ev_len;
+/* Exact capacity. A longer event traps. The module never copies a prefix. */
+#define JB_EVENT_MAX 65536
+static unsigned char jb_ev_buf[JB_EVENT_MAX];
+
+#ifndef JB_HAS_SCREEN
+static void jb_screen_dispatch(const uint8_t *bytes, int32_t len) {
+  (void)bytes;
+  (void)len;
+}
+#else
+void jb_screen_dispatch(const uint8_t *bytes, int32_t len);
+#endif
+
+static uint32_t jb_u32le(const unsigned char *p) {
+  return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) |
+         ((uint32_t)p[3] << 24);
+}
 
 void jb_event(const uint8_t *bytes, int32_t len) {
-  if (!bytes || len <= 0) {
-    jb_ev_len = 0;
+  uint32_t n;
+  if (len < 0 || (uint32_t)len > JB_EVENT_MAX) {
+    bad("event too long");
+  }
+  if (len == 0) {
     return;
   }
-  if (len > (int32_t)sizeof jb_ev_buf) {
-    len = (int32_t)sizeof jb_ev_buf;
+  if (!bytes) {
+    bad("event layout");
   }
-  memcpy(jb_ev_buf, bytes, (size_t)len);
-  jb_ev_len = len;
+  if (bytes != (const uint8_t *)jb_ev_buf) {
+    memcpy(jb_ev_buf, bytes, (size_t)len);
+  }
+  if (len < 5 || jb_ev_buf[0] != 1) {
+    bad("event layout");
+  }
+  n = jb_u32le(jb_ev_buf + 1);
+  if (n != (uint32_t)(len - 5)) {
+    bad("event layout");
+  }
+  jb_screen_dispatch(jb_ev_buf + 5, (int32_t)n);
 }
+
+const uint8_t *jb_event_buf_ptr(void) { return jb_ev_buf; }
+
+int32_t jb_event_buf_cap(void) { return JB_EVENT_MAX; }
 
 void jb_rt_event(jb_val *text) {
   jb_text *t = text_ptr(*text);
-  int32_t n = t->len > 0x7fffffff ? 0x7fffffff : (int32_t)t->len;
-  jb_event((const uint8_t *)(t->bytes ? t->bytes : ""), n);
+  int64_t raw = t->len > 0 ? t->len : 0;
+  if (raw > (int64_t)JB_EVENT_MAX - 5) {
+    bad("event too long");
+  }
+  {
+    int32_t n = (int32_t)raw;
+    jb_ev_buf[0] = 1;
+    jb_ev_buf[1] = (unsigned char)(n & 0xff);
+    jb_ev_buf[2] = (unsigned char)((n >> 8) & 0xff);
+    jb_ev_buf[3] = (unsigned char)((n >> 16) & 0xff);
+    jb_ev_buf[4] = (unsigned char)((n >> 24) & 0xff);
+    if (n > 0 && t->bytes) {
+      memcpy(jb_ev_buf + 5, t->bytes, (size_t)n);
+    }
+    jb_event(jb_ev_buf, n + 5);
+  }
+}
+#endif
+
+#ifdef JB_HAS_SCREEN
+/* Two static arenas. Each retain writes the inactive side, then flips.
+ * Scratch reset does not touch them. */
+#define JB_STATE_CAP 65536
+static unsigned char jb_state_a[JB_STATE_CAP] __attribute__((aligned(16)));
+static unsigned char jb_state_b[JB_STATE_CAP] __attribute__((aligned(16)));
+static unsigned char *jb_state_dst;
+static size_t jb_state_at;
+static int jb_state_side;
+static jb_val jb_screen_state;
+
+static void *state_alloc(size_t n) {
+  size_t at;
+  if (n == 0) {
+    n = 1;
+  }
+  at = (jb_state_at + 7u) & ~(size_t)7;
+  if (at > JB_STATE_CAP || n > JB_STATE_CAP - at) {
+    bad("screen state");
+  }
+  memset(jb_state_dst + at, 0, n);
+  jb_state_at = at + n;
+  return jb_state_dst + at;
+}
+
+static jb_val state_copy(jb_val v) {
+  switch (v.tag) {
+  case JB_NOTHING:
+  case JB_INT:
+  case JB_FLOAT:
+  case JB_BOOL:
+  case JB_FUNC:
+    return v;
+  case JB_TEXT: {
+    jb_text *src;
+    jb_text *t;
+    char *b;
+    size_t n;
+    if (!v.payload) {
+      return v;
+    }
+    src = (jb_text *)(uintptr_t)v.payload;
+    if (src->len < 0) {
+      bad("screen state");
+    }
+    n = (size_t)src->len;
+    t = state_alloc(sizeof(jb_text));
+    b = state_alloc(n + 1);
+    if (n && src->bytes) {
+      memcpy(b, src->bytes, n);
+    }
+    b[n] = 0;
+    t->len = src->len;
+    t->bytes = b;
+    return ptr_val(JB_TEXT, t);
+  }
+  case JB_LIST:
+  case JB_SET: {
+    jb_seq *src;
+    jb_seq *d;
+    if (!v.payload) {
+      return v;
+    }
+    src = (jb_seq *)(uintptr_t)v.payload;
+    d = state_alloc(sizeof(jb_seq));
+    d->len = src->len;
+    d->cap = src->len > 0 ? src->len : 0;
+    d->data = 0;
+    if (src->len > 0 && src->data) {
+      int64_t i;
+      if ((uint64_t)src->len > JB_STATE_CAP / sizeof(jb_val)) {
+        bad("screen state");
+      }
+      d->data = state_alloc((size_t)src->len * sizeof(jb_val));
+      for (i = 0; i < src->len; i++) {
+        d->data[i] = state_copy(src->data[i]);
+      }
+    }
+    return ptr_val(v.tag, d);
+  }
+  case JB_MAP: {
+    jb_seq *src;
+    jb_seq *d;
+    if (!v.payload) {
+      return v;
+    }
+    src = (jb_seq *)(uintptr_t)v.payload;
+    d = state_alloc(sizeof(jb_seq));
+    d->len = src->len;
+    d->cap = src->len;
+    d->data = 0;
+    if (src->len > 0 && src->data) {
+      int64_t i;
+      if ((uint64_t)src->len > JB_STATE_CAP / (2 * sizeof(jb_val))) {
+        bad("screen state");
+      }
+      d->data = state_alloc((size_t)src->len * 2 * sizeof(jb_val));
+      for (i = 0; i < src->len; i++) {
+        d->data[2 * i] = state_copy(src->data[2 * i]);
+        d->data[2 * i + 1] = state_copy(src->data[2 * i + 1]);
+      }
+    }
+    return ptr_val(JB_MAP, d);
+  }
+  case JB_RECORD: {
+    jb_rec *src;
+    jb_rec *d;
+    if (!v.payload) {
+      return v;
+    }
+    src = (jb_rec *)(uintptr_t)v.payload;
+    d = state_alloc(sizeof(jb_rec));
+    d->n = src->n;
+    d->fields = 0;
+    if (src->n > 0 && src->fields) {
+      int32_t i;
+      if ((uint64_t)src->n > JB_STATE_CAP / sizeof(jb_val)) {
+        bad("screen state");
+      }
+      d->fields = state_alloc((size_t)src->n * sizeof(jb_val));
+      for (i = 0; i < src->n; i++) {
+        d->fields[i] = state_copy(src->fields[i]);
+      }
+    }
+    return ptr_val(JB_RECORD, d);
+  }
+  case JB_OR: {
+    jb_or *src;
+    jb_or *d;
+    if (!v.payload) {
+      return v;
+    }
+    src = (jb_or *)(uintptr_t)v.payload;
+    d = state_alloc(sizeof(jb_or));
+    d->kind = src->kind;
+    d->payload = state_copy(src->payload);
+    return ptr_val(JB_OR, d);
+  }
+  case JB_ENUM: {
+    jb_enum *src;
+    jb_enum *d;
+    if (!v.payload) {
+      return v;
+    }
+    src = (jb_enum *)(uintptr_t)v.payload;
+    d = state_alloc(sizeof(jb_enum));
+    d->tag = src->tag;
+    d->n = src->n;
+    d->fields = 0;
+    if (src->n > 0 && src->fields) {
+      int32_t i;
+      if ((uint64_t)src->n > JB_STATE_CAP / sizeof(jb_val)) {
+        bad("screen state");
+      }
+      d->fields = state_alloc((size_t)src->n * sizeof(jb_val));
+      for (i = 0; i < src->n; i++) {
+        d->fields[i] = state_copy(src->fields[i]);
+      }
+    }
+    return ptr_val(JB_ENUM, d);
+  }
+  default:
+    return v;
+  }
+}
+
+void jb_rt_screen_retain(jb_val *v) {
+  int dest = jb_state_side ^ 1;
+  jb_state_dst = dest ? jb_state_b : jb_state_a;
+  jb_state_at = 0;
+  jb_screen_state = state_copy(*v);
+  jb_state_side = dest;
+  jb_screen_live = 1;
+}
+
+void jb_rt_screen_load(jb_val *out) { *out = jb_screen_state; }
+
+void jb_rt_text_from_ptr(jb_val *out, const uint8_t *bytes, int32_t len) {
+  if (!bytes || len < 0) {
+    len = 0;
+    bytes = (const uint8_t *)"";
+  }
+  *out = text_val(text_new((const char *)bytes, len));
 }
 #endif
 
