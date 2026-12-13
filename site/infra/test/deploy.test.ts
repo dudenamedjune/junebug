@@ -34,21 +34,34 @@ describe("deploy.sh (dry run)", () => {
   const output = dryRun(builtDist);
 
   it("uploads hashed assets immutable, wasm as application/wasm, then index.html no-cache, then invalidates", () => {
-    expect(awsLines(output)).toEqual([
+    const lines = awsLines(output);
+    expect(lines).toEqual([
       expect.stringMatching(/s3 sync .*\/assets s3:\/\/site-bucket\/assets .*--exclude \*\.wasm --cache-control public, max-age=31536000, immutable$/),
       expect.stringMatching(/--include \*\.wasm --content-type application\/wasm --cache-control public, max-age=31536000, immutable$/),
-      expect.stringMatching(/s3 sync .* s3:\/\/site-bucket .*--exclude assets\/\* --exclude index\.html --cache-control no-cache, no-store, must-revalidate$/),
+      "+ aws s3api head-object --region us-east-1 --bucket site-bucket --key assets/01-hello-ghi789.wasm --query ContentType --output text",
+      "+ aws s3api head-object --region us-east-1 --bucket site-bucket --key assets/pq-browser-def456.wasm --query ContentType --output text",
+      expect.stringMatching(/s3 sync .* s3:\/\/site-bucket .*--exclude assets\/\* --exclude index\.html --exclude \*\.map --exclude \.\* --cache-control no-cache, no-store, must-revalidate$/),
       expect.stringMatching(/s3 cp .*index\.html s3:\/\/site-bucket\/index\.html .*--content-type text\/html; charset=utf-8 --cache-control no-cache, no-store, must-revalidate$/),
       "+ aws cloudfront create-invalidation --distribution-id E123 --paths /index.html /",
     ]);
+    const root = lines.find((line) => line.includes("--exclude assets/*") && line.includes("--exclude index.html"));
+    expect(root).toContain("--exclude *.map");
+    expect(root).toContain("--exclude .*");
   });
 
-  it("verifies application/wasm on every uploaded wasm module", () => {
-    const verifyLines = output.split("\n").filter((line) => line.startsWith("+ verify "));
-    expect(verifyLines).toEqual([
-      "+ verify assets/01-hello-ghi789.wasm is application/wasm",
-      "+ verify assets/pq-browser-def456.wasm is application/wasm",
+  it("verifies application/wasm with head-object before index.html upload and invalidation", () => {
+    const lines = output.split("\n").filter((line) => line.startsWith("+ "));
+    const headLines = lines.filter((line) => line.includes("s3api head-object"));
+    expect(headLines).toEqual([
+      "+ aws s3api head-object --region us-east-1 --bucket site-bucket --key assets/01-hello-ghi789.wasm --query ContentType --output text",
+      "+ aws s3api head-object --region us-east-1 --bucket site-bucket --key assets/pq-browser-def456.wasm --query ContentType --output text",
     ]);
+    const lastHead = lines.lastIndexOf(headLines[headLines.length - 1] ?? "");
+    const indexUpload = lines.findIndex((line) => line.includes("s3 cp") && line.includes("index.html"));
+    const invalidation = lines.findIndex((line) => line.includes("cloudfront create-invalidation"));
+    expect(lastHead).toBeGreaterThanOrEqual(0);
+    expect(indexUpload).toBeGreaterThan(lastHead);
+    expect(invalidation).toBeGreaterThan(lastHead);
   });
 
   it("keeps old hashed assets unless PRUNE_ASSETS=1", () => {

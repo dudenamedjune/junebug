@@ -41,9 +41,21 @@ run aws s3 sync "$DIST_DIR/assets" "s3://$BUCKET/assets" --region "$REGION" \
 run aws s3 sync "$DIST_DIR/assets" "s3://$BUCKET/assets" --region "$REGION" \
   --exclude "*" --include "*.wasm" --content-type "application/wasm" --cache-control "$IMMUTABLE"
 
-# 2. Root files other than index.html (favicon.ico and friends).
+# Prove the wasm MIME type before index.html is published, so a wrong Content-Type aborts first.
+mapfile -t WASM_FILES < <(cd "$DIST_DIR" && find assets -name '*.wasm' -print | LC_ALL=C sort)
+for WASM_KEY in "${WASM_FILES[@]}"; do
+  if is_dry_run; then
+    printf '+ aws s3api head-object --region %s --bucket %s --key %s --query ContentType --output text\n' \
+      "$REGION" "$BUCKET" "$WASM_KEY"
+    continue
+  fi
+  WASM_TYPE="$(aws s3api head-object --region "$REGION" --bucket "$BUCKET" --key "$WASM_KEY" --query ContentType --output text)"
+  [[ "$WASM_TYPE" == "application/wasm" ]] || die "$WASM_KEY has Content-Type $WASM_TYPE"
+done
+
+# 2. Root files other than index.html (favicon.ico and friends). Source maps and dotfiles stay local.
 run aws s3 sync "$DIST_DIR" "s3://$BUCKET" --region "$REGION" \
-  --exclude "assets/*" --exclude "index.html" --cache-control "$NO_CACHE"
+  --exclude "assets/*" --exclude "index.html" --exclude "*.map" --exclude ".*" --cache-control "$NO_CACHE"
 
 # 3. index.html last, so it never points at assets that are not uploaded yet.
 run aws s3 cp "$DIST_DIR/index.html" "s3://$BUCKET/index.html" --region "$REGION" \
@@ -52,15 +64,5 @@ run aws s3 cp "$DIST_DIR/index.html" "s3://$BUCKET/index.html" --region "$REGION
 # 4. Invalidate the entry points.
 run aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/index.html" "/"
 
-# 5. Prove the wasm MIME type on every uploaded module.
-mapfile -t WASM_FILES < <(cd "$DIST_DIR" && find assets -name '*.wasm' -print | LC_ALL=C sort)
 [[ "${#WASM_FILES[@]}" -eq 0 ]] && { echo "deploy: no .wasm in this build"; exit 0; }
-for WASM_KEY in "${WASM_FILES[@]}"; do
-  if is_dry_run; then
-    printf '+ verify %s is application/wasm\n' "$WASM_KEY"
-    continue
-  fi
-  WASM_TYPE="$(aws s3api head-object --region "$REGION" --bucket "$BUCKET" --key "$WASM_KEY" --query ContentType --output text)"
-  [[ "$WASM_TYPE" == "application/wasm" ]] || die "$WASM_KEY has Content-Type $WASM_TYPE"
-done
 echo "deploy: done. ${#WASM_FILES[@]} wasm module(s) verified as application/wasm."

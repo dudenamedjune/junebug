@@ -53,7 +53,7 @@ default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-n4iIYoi/nHkJgQ/
 - The hash is the inline theme script in `site/index.html` at `77696f5a`. It lives in `config/inline-script-hashes.json`.
 - `'wasm-unsafe-eval'` allows `WebAssembly.compile`. Nothing allows inline or eval script.
 - Fonts are self-hosted by `@fontsource-variable`. `data:` in `font-src` covers subsets under Vite's 4 KiB inline limit (JetBrains Mono cyrillic-ext is 2,028 B).
-- React `style={...}` props write through the CSSOM, which `style-src 'self'` does not block.
+- The `site/` SSG emits zero inline `style=` attributes in `dist/index.html`, and the live DOM has zero `[style]` attributes, so strict `style-src 'self'` holds end-to-end without `'unsafe-inline'`.
 - `clipboard-write=(self)` keeps the copy buttons working.
 
 ### When `site/index.html` changes its inline script
