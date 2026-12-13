@@ -356,7 +356,7 @@ fn pascal_word(w: &str) -> String {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 enum Type {
     Named(String),
     List(Box<Type>),
@@ -519,6 +519,7 @@ struct Known {
     parent: String,
     kind: NKind,
     fields: Vec<String>,
+    field_tys: HashMap<String, Type>,
 }
 
 #[derive(Clone, Debug)]
@@ -764,13 +765,13 @@ impl P {
             return Ok(Some(self.parse_stop()?));
         }
         if self.at_stem("Add") {
-            return Ok(Some(self.parse_add(Paint::Stem)?));
+            return Ok(Some(self.parse_add(Paint::Stem, Ctx::Top)?));
         }
         if self.at_stem("Subtract") {
-            return Ok(Some(self.parse_sub(Paint::Stem)?));
+            return Ok(Some(self.parse_sub(Paint::Stem, Ctx::Top)?));
         }
         if self.at_stem("Change") {
-            return Ok(Some(self.parse_change(Paint::Stem)?));
+            return Ok(Some(self.parse_change(Paint::Stem, Ctx::Top)?));
         }
         if self.at_stem("If") {
             return Ok(Some(self.parse_if()?));

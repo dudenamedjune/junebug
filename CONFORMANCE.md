@@ -41,7 +41,9 @@ every normative statement in SPEC.md maps to at least one test here. a conformin
 | 5.6 | a `To` with no `answer with` takes the type of its `Answer`. a body that does not determine a type is JB2004 | tools/ir/tests/fixtures/prose-state.jb, tools/checker unit tests | built |
 | 5.6 | `Say` of a non-text value prints its description | tools/ir/tests/fixtures/say-description.jb, tools/codegen/tests/execute.rs `say_non_text_prints_description` | built |
 | 5.6 | a type or a function beside a screen is JB1001 | conformance/negative/screen-beside.jb | built |
-| 5.6 | a title names a real field. an unknown name is JB2005. a mismatched type is JB2003. an expression that does not determine a type is JB2004 | conformance/negative/title-unknown.jb, title-mismatch.jb, title-undetermined.jb | built |
+| 5.6 | a title names a real field. an unknown name is JB2005. a mismatched type is JB2003. an empty table does not determine a type and is JB2004 | conformance/negative/title-unknown.jb, title-mismatch.jb, title-undetermined.jb | built |
+| 5.6 | a prose `To` with no `Answer` is JB2004 | conformance/negative/to-no-answer.jb | built |
+| 5.6 | a second screen is JB1001 | conformance/negative/two-screens.jb | built |
 | 5.6 | `Add`, `Subtract`, and `Change` outside a click are JB1001 | conformance/negative/click-add.jb, click-subtract.jb, click-change.jb | built |
 | 6.2 | node kinds named by profile queries exist | profile checker: every query in june's profile resolves | built |
 | 7.2 | formatter is canonical, idempotent, comment-preserving and tree-preserving | tools/fmt_check.py: 19 files, plus messy variants | built |

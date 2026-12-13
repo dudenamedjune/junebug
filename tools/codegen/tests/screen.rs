@@ -259,61 +259,13 @@ fn prose_state_replays_events() {
     ] {
         assert!(text.contains(name), "{name} missing\n{text}");
     }
-    let host = repo().join("hosts/web/host.mjs");
-    let script = std::env::temp_dir().join(format!("jb-prose-state-{}.mjs", std::process::id()));
-    fs::write(
-        &script,
-        format!(
-            "import {{ readFileSync }} from 'node:fs';\n\
-             import {{ mount }} from '{}';\n\
-             const session = mount(readFileSync('{}'));\n\
-             if (session.status !== 0) {{\n\
-               console.error(session.stderr);\n\
-               process.exit(2);\n\
-             }}\n\
-             function jsonAt(i) {{\n\
-               const snap = session.states[i];\n\
-               if (!snap || snap[0] !== 1) {{\n\
-                 console.error('missing state', i, session.states.length);\n\
-                 process.exit(3);\n\
-               }}\n\
-               return new TextDecoder().decode(snap.subarray(1));\n\
-             }}\n\
-             const start = JSON.parse(jsonAt(0));\n\
-             if (start.count !== 0) {{\n\
-               console.error(jsonAt(0));\n\
-               process.exit(1);\n\
-             }}\n\
-             session.sendEvent('addOne');\n\
-             const added = JSON.parse(jsonAt(1));\n\
-             if (added.count !== 1) {{\n\
-               console.error(jsonAt(1));\n\
-               process.exit(1);\n\
-             }}\n\
-             session.sendEvent('stay');\n\
-             const stayed = JSON.parse(jsonAt(2));\n\
-             if (stayed.count !== 1) {{\n\
-               console.error(jsonAt(2));\n\
-               process.exit(1);\n\
-             }}\n\
-             console.log(jsonAt(0));\n\
-             console.log(jsonAt(1));\n\
-             console.log(jsonAt(2));\n",
-            host.display(),
-            wasm.display()
-        ),
-    )
-    .unwrap();
-    let out = Command::new("node").arg(&script).output().expect("node");
+    let script = repo().join("tools/codegen/tests/prose-state.mjs");
+    let out = Command::new("node").arg(&script).arg(&wasm).output().expect("node");
     assert!(
         out.status.success(),
         "stdout {}\nstderr {}",
         String::from_utf8_lossy(&out.stdout),
         String::from_utf8_lossy(&out.stderr)
     );
-    let printed = String::from_utf8(out.stdout).unwrap();
-    assert!(printed.contains("{\"count\":0}"), "{printed}");
-    assert!(printed.contains("{\"count\":1}"), "{printed}");
-    let _ = fs::remove_file(&script);
     let _ = fs::remove_file(wasm);
 }

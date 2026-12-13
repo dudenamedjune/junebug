@@ -2,9 +2,9 @@
 
 0.1.2 was approved on 2026-12-09 (SPEC §16.1). 0.3.0 folds JCP-0005 through JCP-0010. JCP-0012 retires `std.ui` inside that document and moves the host ABI to 2.0. further changes go through numbered JCP proposals only.
 
-## 2026-12-13: English lowering, JCP-0014 proposed
+## 2026-12-13: English lowering
 
-JCP-0014 is proposed, not folded. SPEC §5.6 in this change is that proposal. June accepts or rejects it at merge. The host ABI stays 2.0.
+The host ABI stays 2.0.
 
 - A `To` with no `answer with` takes the type of its `Answer` and lowers with `gives`. A body that does not determine a type is JB2004.
 - `To <verb>, answer with <type>:` with no `given` stays a parse error. JCP-0010 does not list that form.
