@@ -158,103 +158,17 @@ fn rec(name: &str, params: &[&str], fields: &[(&str, Ty)]) -> TypeDef {
     }
 }
 
-fn en(name: &str, params: &[&str], cases: &[(&str, &[(&str, Ty)])]) -> TypeDef {
-    TypeDef {
-        name: name.into(),
-        params: params.iter().map(|s| (*s).to_string()).collect(),
-        body: TypeBody::Enum {
-            cases: cases
-                .iter()
-                .map(|(n, fields)| EnumCase {
-                    name: (*n).to_string(),
-                    fields: fields
-                        .iter()
-                        .map(|(fnm, t)| ((*fnm).to_string(), t.clone()))
-                        .collect(),
-                })
-                .collect(),
-        },
-    }
-}
-
-/// Adapter schema from SPEC §14.6, in declaration order.
-/// `Entry` is not here: it is emitted only when a program uses map entries.
+/// No built-in UI schema. A program's own records and enums are the state.
 pub fn adapter_schema() -> Vec<TypeDef> {
-    let a = Ty::param("A");
-    let node = Ty::named("Node", vec![a.clone()]);
-    let role = Ty::named("Role", vec![]);
-    let axis = Ty::named("Axis", vec![]);
-    let row = Ty::named("Row", vec![a.clone()]);
-    vec![
-        en(
-            "Role",
-            &[],
-            &[
-                ("title", &[]),
-                ("body", &[]),
-                ("label", &[]),
-                ("error", &[]),
-                ("smallPrint", &[]),
-                ("code", &[]),
-            ],
-        ),
-        en("Axis", &[], &[("down", &[]), ("beside", &[])]),
-        rec(
-            "Row",
-            &["A"],
-            &[
-                ("key", Ty::Text),
-                ("title", Ty::Text),
-                ("subtitle", Ty::Text),
-                ("action", a.clone()),
-            ],
-        ),
-        en(
-            "Node",
-            &["A"],
-            &[
-                ("text", &[("value", Ty::Text), ("role", role)]),
-                (
-                    "stack",
-                    &[("axis", axis), ("children", Ty::list(node.clone()))],
-                ),
-                ("list", &[("rows", Ty::list(row))]),
-                (
-                    "button",
-                    &[
-                        ("label", Ty::Text),
-                        ("enabled", Ty::Bool),
-                        ("action", a.clone()),
-                    ],
-                ),
-                (
-                    "field",
-                    &[("field", Ty::Text), ("value", Ty::Text), ("hint", Ty::Text)],
-                ),
-                (
-                    "picture",
-                    &[("source", Ty::Text), ("description", Ty::Text)],
-                ),
-                ("gap", &[("size", Ty::Int)]),
-                ("scrolling", &[("child", node)]),
-                ("waiting", &[("text", Ty::Text)]),
-                (
-                    "switch",
-                    &[
-                        ("field", Ty::Text),
-                        ("value", Ty::Bool),
-                        ("label", Ty::Text),
-                    ],
-                ),
-                ("link", &[("label", Ty::Text), ("action", a)]),
-                ("rule", &[]),
-            ],
-        ),
-    ]
+    Vec::new()
 }
 
 pub fn indexed_schema() -> TypeDef {
-    rec("Indexed", &["T"], &[("index", Ty::Int), ("value", Ty::param("T"))])
+    rec(
+        "Indexed",
+        &["T"],
+        &[("index", Ty::Int), ("value", Ty::param("T"))],
+    )
 }
 
 pub fn entry_schema() -> TypeDef {

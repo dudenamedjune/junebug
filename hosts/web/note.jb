@@ -4,15 +4,9 @@ type Note has
 type Action is one of
   append
 
+to init gives Note
+  Note(line: "a")
+
 to update(state: Note, action: Action) gives Note
   match action
     append => state with (line: state.line + "b")
-
-to view(state: Note) gives Node of Action
-  Node.text(value: state.line, role: Role.title)
-
-to jbScreenInit gives Note
-  Note(line: "a")
-
-to jbScreenOn(state: Note, event: Text) gives Note
-  if event is "append" then update(state, Action.append) else state

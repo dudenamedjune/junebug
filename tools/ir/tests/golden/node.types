@@ -1,2 +1,5 @@
+type Click
+  go
+  stop
 fn main() gives Nothing
-  n: Node of Int
+  n: Click

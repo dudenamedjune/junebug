@@ -5,8 +5,8 @@
 // The host implements imports. The module implements exports.
 // Optional functions are present only when the program references them.
 
-const val JB_HOST_ABI_MAJOR: Int = 1
-const val JB_HOST_ABI_MINOR: Int = 1
+const val JB_HOST_ABI_MAJOR: Int = 2
+const val JB_HOST_ABI_MINOR: Int = 0
 
 class JunebugAbiException(message: String) : IllegalStateException(message)
 
@@ -27,8 +27,8 @@ interface JunebugHost {
     fun jb_print(text: String)
     /** One JSON panic line, including the trailing newline. */
     fun jb_panic(text: String)
-    /** Present only when the module paints. Byte 0 is layout version 1. The rest is UTF-8 JSON, an array of nodes. */
-    fun jb_paint(bytes: ByteArray) {}
+    /** Present only for a state module. Byte 0 is format version 1. The rest is compact UTF-8 JSON of the typed State. Copy the bytes before this call returns. */
+    fun jb_state(bytes: ByteArray) {}
     /** Present only when the module uses crypto. Fill len bytes at ptr. Return 0, or nonzero if the host has no bytes. */
     fun jb_random(bytes: ByteArray): Int = 1
 }
@@ -73,10 +73,10 @@ object JunebugJni {
         bound().jb_panic(copy(bytes, len).asJunebugText())
     }
 
-    /** JNI: Java_JunebugJni_jb_1paint */
+    /** JNI: Java_JunebugJni_jb_1state */
     @JvmStatic
-    fun jb_paint(bytes: ByteArray, len: Int) {
-        bound().jb_paint(copy(bytes, len))
+    fun jb_state(bytes: ByteArray, len: Int) {
+        bound().jb_state(copy(bytes, len))
     }
 
     /** JNI: Java_JunebugJni_jb_1random */

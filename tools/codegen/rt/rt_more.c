@@ -353,308 +353,8 @@ void jb_rt_is_nothing(jb_val *out, jb_val *v) {
   *out = tagged(JB_BOOL, yes ? 1 : 0);
 }
 
-#ifdef JB_LINK_PAINT
-#ifdef JB_FREESTANDING
-__attribute__((import_module("jb"), import_name("jb_paint"))) void
-jb_paint(const uint8_t *bytes, int32_t len);
-#else
-__attribute__((weak)) void jb_paint(const uint8_t *bytes, int32_t len) {
-  (void)bytes;
-  (void)len;
-}
-#endif
-
-/* Case names for the screen Action enum. Tag is the declaration index. */
-static const char *jb_action_names[256];
-
-void jb_rt_action_name_set(int32_t tag, const char *name) {
-  if (tag >= 0 && tag < 256) {
-    jb_action_names[tag] = name;
-  }
-}
-
-static const char *JB_ROLE_NAME[] = {
-    "title", "body", "label", "error", "smallPrint", "code"};
-static const char *JB_AXIS_NAME[] = {"down", "beside"};
-static const char *JB_NODE_KIND[] = {
-    "text", "stack", "list",     "button", "field", "picture",
-    "gap",  "scrolling", "waiting", "switch", "link", "rule"};
-
-static void json_key(JbBuf *b, const char *key) {
-  jb_add_str(b, ",\"");
-  jb_add_str(b, key);
-  jb_add_str(b, "\":");
-}
-
-static void json_text_val(JbBuf *b, jb_val v) {
-  const char *s = "";
-  size_t n = 0;
-  if (v.tag == JB_TEXT && v.payload) {
-    jb_text *t = (jb_text *)(uintptr_t)v.payload;
-    if (t->bytes && t->len > 0) {
-      s = t->bytes;
-      n = (size_t)t->len;
-    }
-  }
-  jb_add_str(b, "\"");
-  jb_add_esc(b, s, n);
-  jb_add_str(b, "\"");
-}
-
-static void json_text_field(JbBuf *b, const char *key, jb_val v) {
-  json_key(b, key);
-  json_text_val(b, v);
-}
-
-static void json_bool(JbBuf *b, jb_val v) {
-  jb_add_str(b, (v.tag == JB_BOOL && v.payload) ? "true" : "false");
-}
-
-static void json_i64(JbBuf *b, int64_t v) {
-  char num[32];
-  jb_fmt_i64(num, sizeof num, v);
-  jb_add_str(b, num);
-}
-
-static void json_named(JbBuf *b, jb_val v, const char **table, int ntable, int action) {
-  jb_add_str(b, "\"");
-  if (v.tag == JB_ENUM && v.payload) {
-    jb_enum *e = (jb_enum *)(uintptr_t)v.payload;
-    const char *name = 0;
-    if (action) {
-      if (e->tag >= 0 && e->tag < 256) {
-        name = jb_action_names[e->tag];
-      }
-    } else if (e->tag >= 0 && e->tag < ntable) {
-      name = table[e->tag];
-    }
-    if (name) {
-      jb_add_esc(b, name, strlen(name));
-    } else {
-      json_i64(b, e->tag);
-    }
-  } else if (v.tag == JB_TEXT && v.payload) {
-    jb_text *t = (jb_text *)(uintptr_t)v.payload;
-    if (t->bytes && t->len > 0) {
-      jb_add_esc(b, t->bytes, (size_t)t->len);
-    }
-  } else if (v.tag == JB_INT) {
-    json_i64(b, v.payload);
-  }
-  jb_add_str(b, "\"");
-}
-
-static jb_val field_at(jb_val *fields, int32_t n, int32_t i) {
-  if (!fields || i < 0 || i >= n) {
-    return tagged(JB_NOTHING, 0);
-  }
-  return fields[i];
-}
-
-static void emit_node(JbBuf *b, jb_val v);
-
-static void emit_node_list(JbBuf *b, jb_val list) {
-  jb_add_str(b, "[");
-  if (list.tag == JB_LIST && list.payload) {
-    jb_seq *xs = (jb_seq *)(uintptr_t)list.payload;
-    if (xs->data) {
-      for (int64_t i = 0; i < xs->len; i++) {
-        if (i) {
-          jb_add_str(b, ",");
-        }
-        emit_node(b, xs->data[i]);
-      }
-    }
-  }
-  jb_add_str(b, "]");
-}
-
-static void emit_row(JbBuf *b, jb_val v) {
-  jb_val key = tagged(JB_NOTHING, 0);
-  jb_val title = tagged(JB_NOTHING, 0);
-  jb_val sub = tagged(JB_NOTHING, 0);
-  jb_val action = tagged(JB_NOTHING, 0);
-  if (v.tag == JB_RECORD && v.payload) {
-    jb_rec *r = (jb_rec *)(uintptr_t)v.payload;
-    key = field_at(r->fields, r->n, 0);
-    title = field_at(r->fields, r->n, 1);
-    sub = field_at(r->fields, r->n, 2);
-    action = field_at(r->fields, r->n, 3);
-  }
-  jb_add_str(b, "{\"kind\":\"row\"");
-  json_text_field(b, "key", key);
-  json_text_field(b, "title", title);
-  json_text_field(b, "text", title);
-  json_text_field(b, "subtitle", sub);
-  json_key(b, "action");
-  json_named(b, action, 0, 0, 1);
-  jb_add_str(b, "}");
-}
-
-static void emit_rows(JbBuf *b, jb_val list) {
-  jb_add_str(b, "[");
-  if (list.tag == JB_LIST && list.payload) {
-    jb_seq *xs = (jb_seq *)(uintptr_t)list.payload;
-    if (xs->data) {
-      for (int64_t i = 0; i < xs->len; i++) {
-        if (i) {
-          jb_add_str(b, ",");
-        }
-        emit_row(b, xs->data[i]);
-      }
-    }
-  }
-  jb_add_str(b, "]");
-}
-
-static void emit_node(JbBuf *b, jb_val v) {
-  int32_t tag = -1;
-  int32_t n = 0;
-  jb_val *fields = 0;
-  if (v.tag == JB_ENUM && v.payload) {
-    jb_enum *e = (jb_enum *)(uintptr_t)v.payload;
-    tag = e->tag;
-    n = e->n;
-    fields = e->fields;
-  }
-  if (tag < 0 || tag > 11) {
-    jb_add_str(b, "{\"kind\":\"unknown\"}");
-    return;
-  }
-  jb_add_str(b, "{\"kind\":\"");
-  jb_add_str(b, JB_NODE_KIND[tag]);
-  jb_add_str(b, "\"");
-  switch (tag) {
-  case 0: {
-    jb_val value = field_at(fields, n, 0);
-    jb_val role = field_at(fields, n, 1);
-    json_text_field(b, "text", value);
-    json_text_field(b, "value", value);
-    json_key(b, "role");
-    json_named(b, role, JB_ROLE_NAME, 6, 0);
-    break;
-  }
-  case 1: {
-    jb_val axis = field_at(fields, n, 0);
-    jb_val kids = field_at(fields, n, 1);
-    json_key(b, "axis");
-    json_named(b, axis, JB_AXIS_NAME, 2, 0);
-    json_key(b, "children");
-    emit_node_list(b, kids);
-    break;
-  }
-  case 2: {
-    json_key(b, "rows");
-    emit_rows(b, field_at(fields, n, 0));
-    break;
-  }
-  case 3: {
-    jb_val label = field_at(fields, n, 0);
-    json_text_field(b, "text", label);
-    json_text_field(b, "label", label);
-    json_key(b, "enabled");
-    json_bool(b, field_at(fields, n, 1));
-    json_key(b, "action");
-    json_named(b, field_at(fields, n, 2), 0, 0, 1);
-    break;
-  }
-  case 4: {
-    jb_val value = field_at(fields, n, 1);
-    json_text_field(b, "field", field_at(fields, n, 0));
-    json_text_field(b, "value", value);
-    json_text_field(b, "hint", field_at(fields, n, 2));
-    json_text_field(b, "text", value);
-    break;
-  }
-  case 5: {
-    jb_val desc = field_at(fields, n, 1);
-    json_text_field(b, "source", field_at(fields, n, 0));
-    json_text_field(b, "description", desc);
-    json_text_field(b, "text", desc);
-    break;
-  }
-  case 6: {
-    jb_val size = field_at(fields, n, 0);
-    json_key(b, "size");
-    json_i64(b, size.tag == JB_INT ? size.payload : 0);
-    break;
-  }
-  case 7: {
-    json_key(b, "child");
-    emit_node(b, field_at(fields, n, 0));
-    break;
-  }
-  case 8: {
-    json_text_field(b, "text", field_at(fields, n, 0));
-    break;
-  }
-  case 9: {
-    jb_val label = field_at(fields, n, 2);
-    json_text_field(b, "field", field_at(fields, n, 0));
-    json_key(b, "value");
-    json_bool(b, field_at(fields, n, 1));
-    json_text_field(b, "label", label);
-    json_text_field(b, "text", label);
-    break;
-  }
-  case 10: {
-    jb_val label = field_at(fields, n, 0);
-    json_text_field(b, "text", label);
-    json_text_field(b, "label", label);
-    json_key(b, "action");
-    json_named(b, field_at(fields, n, 1), 0, 0, 1);
-    break;
-  }
-  default:
-    break;
-  }
-  jb_add_str(b, "}");
-}
-
-static void jb_paint_json(const char *json, size_t n) {
-  if (n > 0x7ffffffe) {
-    bad("paint too long");
-  }
-  size_t total = n + 1;
-  unsigned char *buf = xalloc(total);
-  buf[0] = 1;
-  if (n && json) {
-    memcpy(buf + 1, json, n);
-  }
-  jb_paint(buf, (int32_t)total);
-}
-
-static void paint_list(jb_val *nodes, int one) {
-  JbBuf b;
-  b.p = 0;
-  b.n = 0;
-  b.cap = 0;
-  jb_add_str(&b, "[");
-  if (one) {
-    if (nodes) {
-      emit_node(&b, *nodes);
-    }
-  } else if (nodes && nodes->tag == JB_LIST && nodes->payload) {
-    jb_seq *xs = (jb_seq *)(uintptr_t)nodes->payload;
-    if (xs->data) {
-      for (int64_t i = 0; i < xs->len; i++) {
-        if (i) {
-          jb_add_str(&b, ",");
-        }
-        emit_node(&b, xs->data[i]);
-      }
-    }
-  } else if (nodes && nodes->tag == JB_ENUM) {
-    emit_node(&b, *nodes);
-  }
-  jb_add_str(&b, "]");
-  jb_paint_json(b.p ? b.p : "[]", b.n);
-}
-
-/* Byte 0 is layout version 1. The rest is a compact UTF-8 JSON array. */
-void jb_rt_paint(jb_val *nodes) { paint_list(nodes, 0); }
-
-void jb_rt_paint_node(jb_val *node) { paint_list(node, 1); }
+#ifdef JB_LINK_STATE
+#include "state_emit.c"
 #endif
 
 #ifdef JB_LINK_EVENT
@@ -662,13 +362,13 @@ void jb_rt_paint_node(jb_val *node) { paint_list(node, 1); }
 #define JB_EVENT_MAX 65536
 static unsigned char jb_ev_buf[JB_EVENT_MAX];
 
-#ifndef JB_HAS_SCREEN
-static void jb_screen_dispatch(const uint8_t *bytes, int32_t len) {
+#ifndef JB_HAS_STORE
+static void jb_store_dispatch(const uint8_t *bytes, int32_t len) {
   (void)bytes;
   (void)len;
 }
 #else
-void jb_screen_dispatch(const uint8_t *bytes, int32_t len);
+void jb_store_dispatch(const uint8_t *bytes, int32_t len);
 #endif
 
 static uint32_t jb_u32le(const unsigned char *p) {
@@ -678,7 +378,7 @@ static uint32_t jb_u32le(const unsigned char *p) {
 
 void jb_event(const uint8_t *bytes, int32_t len) {
   uint32_t n;
-  if (!jb_screen_live) {
+  if (!jb_store_live) {
     bad("event before entry");
   }
   if (len < 0 || (uint32_t)len > JB_EVENT_MAX) {
@@ -700,7 +400,7 @@ void jb_event(const uint8_t *bytes, int32_t len) {
   if (n != (uint32_t)(len - 5)) {
     bad("event layout");
   }
-  jb_screen_dispatch(jb_ev_buf + 5, (int32_t)n);
+  jb_store_dispatch(jb_ev_buf + 5, (int32_t)n);
 }
 
 const uint8_t *jb_event_buf_ptr(void) { return jb_ev_buf; }
@@ -728,7 +428,7 @@ void jb_rt_event(jb_val *text) {
 }
 #endif
 
-#ifdef JB_HAS_SCREEN
+#ifdef JB_HAS_STORE
 /* Two static arenas. Each retain writes the inactive side, then flips.
  * Scratch reset does not touch them. */
 #define JB_STATE_CAP 65536
@@ -737,7 +437,7 @@ static unsigned char jb_state_b[JB_STATE_CAP] __attribute__((aligned(16)));
 static unsigned char *jb_state_dst;
 static size_t jb_state_at;
 static int jb_state_side;
-static jb_val jb_screen_state;
+static jb_val jb_store_state;
 
 static void *state_alloc(size_t n) {
   size_t at;
@@ -746,7 +446,7 @@ static void *state_alloc(size_t n) {
   }
   at = (jb_state_at + 7u) & ~(size_t)7;
   if (at > JB_STATE_CAP || n > JB_STATE_CAP - at) {
-    bad("screen state");
+    bad("store state");
   }
   memset(jb_state_dst + at, 0, n);
   jb_state_at = at + n;
@@ -771,7 +471,7 @@ static jb_val state_copy(jb_val v) {
     }
     src = (jb_text *)(uintptr_t)v.payload;
     if (src->len < 0) {
-      bad("screen state");
+      bad("store state");
     }
     n = (size_t)src->len;
     t = state_alloc(sizeof(jb_text));
@@ -799,7 +499,7 @@ static jb_val state_copy(jb_val v) {
     if (src->len > 0 && src->data) {
       int64_t i;
       if ((uint64_t)src->len > JB_STATE_CAP / sizeof(jb_val)) {
-        bad("screen state");
+        bad("store state");
       }
       d->data = state_alloc((size_t)src->len * sizeof(jb_val));
       for (i = 0; i < src->len; i++) {
@@ -822,7 +522,7 @@ static jb_val state_copy(jb_val v) {
     if (src->len > 0 && src->data) {
       int64_t i;
       if ((uint64_t)src->len > JB_STATE_CAP / (2 * sizeof(jb_val))) {
-        bad("screen state");
+        bad("store state");
       }
       d->data = state_alloc((size_t)src->len * 2 * sizeof(jb_val));
       for (i = 0; i < src->len; i++) {
@@ -845,7 +545,7 @@ static jb_val state_copy(jb_val v) {
     if (src->n > 0 && src->fields) {
       int32_t i;
       if ((uint64_t)src->n > JB_STATE_CAP / sizeof(jb_val)) {
-        bad("screen state");
+        bad("store state");
       }
       d->fields = state_alloc((size_t)src->n * sizeof(jb_val));
       for (i = 0; i < src->n; i++) {
@@ -880,7 +580,7 @@ static jb_val state_copy(jb_val v) {
     if (src->n > 0 && src->fields) {
       int32_t i;
       if ((uint64_t)src->n > JB_STATE_CAP / sizeof(jb_val)) {
-        bad("screen state");
+        bad("store state");
       }
       d->fields = state_alloc((size_t)src->n * sizeof(jb_val));
       for (i = 0; i < src->n; i++) {
@@ -894,16 +594,16 @@ static jb_val state_copy(jb_val v) {
   }
 }
 
-void jb_rt_screen_retain(jb_val *v) {
+void jb_rt_store_retain(jb_val *v) {
   int dest = jb_state_side ^ 1;
   jb_state_dst = dest ? jb_state_b : jb_state_a;
   jb_state_at = 0;
-  jb_screen_state = state_copy(*v);
+  jb_store_state = state_copy(*v);
   jb_state_side = dest;
-  jb_screen_live = 1;
+  jb_store_live = 1;
 }
 
-void jb_rt_screen_load(jb_val *out) { *out = jb_screen_state; }
+void jb_rt_store_load(jb_val *out) { *out = jb_store_state; }
 
 void jb_rt_text_from_ptr(jb_val *out, const uint8_t *bytes, int32_t len) {
   if (!bytes || len < 0) {

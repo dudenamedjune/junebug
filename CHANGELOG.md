@@ -1,6 +1,15 @@
 # changelog
 
-0.1.2 was approved on 2026-12-09 (SPEC §16.1). 0.3.0 folds JCP-0005 through JCP-0010. further changes go through numbered JCP proposals only.
+0.1.2 was approved on 2026-12-09 (SPEC §16.1). 0.3.0 folds JCP-0005 through JCP-0010. JCP-0012 retires `std.ui` inside that document and moves the host ABI to 2.0. further changes go through numbered JCP proposals only.
+
+## 2026-12-13: JCP-0012, host ABI 2.0
+
+- `std.ui` is retired. `Role`, `Axis`, `Row`, and `Node` are not built in. `jb_paint` is gone.
+- a state module has no `main`. it defines `init` and `update(state, action) gives` the same state. an English screen lowers to `State`, `Action`, `init`, and `update`.
+- `jb_state` sends that value. byte 0 is `0x01`. the rest is compact UTF-8 JSON. the host copies it before the call returns.
+- `jb_event` keeps the 1.1 envelope, the 65536-byte buffer, the pre-entry trap, `memmove`, and the no-truncation traps.
+- hello, words, and `pq` do not import `jb_state` and do not export `jb_event`.
+- linking an unused crypto archive must not grow hello or words. a rust staticlib may satisfy compiler-rt builtins and shrink a wasm module. the crypto names stay out of the binary.
 
 ## 0.3.0, 2026-12-12: JCP-0005 through JCP-0010 folded in
 

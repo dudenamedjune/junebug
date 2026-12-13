@@ -6,7 +6,8 @@
  *   5     flags
  *   6     capability count
  *   7     reserved
- *   8..   capability ids: 1 print, 2 panic, 3 paint, 4 random
+ *   8..   capability ids: 1 print, 2 panic, 3 state, 4 random
+ * The bag major is the JBCB envelope, not JB_HOST_ABI. The wasm import is jb_state.
  *
  * A printing module is called only when the bag grants print and panic.
  * Mismatched majors and truncated bags never reach the call.
@@ -21,7 +22,7 @@ enum { JB_ABI_MAJOR = 1 };
 enum {
   CAP_PRINT = 1,
   CAP_PANIC = 2,
-  CAP_PAINT = 3,
+  CAP_STATE = 3,
   CAP_RANDOM = 4
 };
 

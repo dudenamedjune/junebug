@@ -2,18 +2,18 @@
  * Federated host adapter for a junebug wasm32-unknown-unknown module.
  *
  * The guest imports the `jb` namespace from tools/codegen/proof/junebug-host.d.ts.
- * This adapter mounts that namespace from a capability bag: `ui`, `log`, and
- * `random` (WebCrypto `getRandomValues`). ABI_MAJOR 1 is that boundary.
+ * This adapter mounts that namespace from a capability bag: `store`, `log`, and
+ * `random` (WebCrypto `getRandomValues`). ABI 2.0 is that boundary.
  * A different major is rejected before WebAssembly.Module / instantiate.
  *
  * No imports: verify.mjs inlines this file into a classic script for Chrome.
  *
- * Contract 1.1. A module that exports jb_event_buf_ptr presents minor 1.
- * Minor 0 modules (no event buffer) still run. Minor 2 does not.
+ * Contract 2.0. Event-buffer exports do not raise the minor. A 2.0 host
+ * accepts only 2.0.
  */
 
-export const ABI_MAJOR = 1;
-export const ABI_MINOR = 1;
+export const ABI_MAJOR = 2;
+export const ABI_MINOR = 0;
 
 export function jb_host_abi_check(major, minor) {
   const gotMajor = major | 0;
@@ -32,7 +32,7 @@ export function hostAccepts(hostMajor, hostMinor, moduleMajor, moduleMinor) {
   return (moduleMajor | 0) === (hostMajor | 0) && (moduleMinor | 0) <= (hostMinor | 0);
 }
 
-const V1_IMPORTS = ["jb_print", "jb_panic", "jb_paint", "jb_random"];
+const V1_IMPORTS = ["jb_print", "jb_panic", "jb_state", "jb_random"];
 const V1_EXPORTS = ["memory", "jb_entry", "jb_fail_ptr", "jb_fail_len", "jb_halt_code_get"];
 
 function scanModule(bytes) {
@@ -59,16 +59,7 @@ function scanModule(bytes) {
   return { ok: ok, tagged: tagged, imports: imports, exports: exports };
 }
 
-function exportMinor(exports) {
-  if (!exports) {
-    return 0;
-  }
-  for (let i = 0; i < exports.length; i++) {
-    const name = exports[i].name;
-    if (name === "jb_event_buf_ptr" || name === "jb_event_buf_cap") {
-      return 1;
-    }
-  }
+function exportMinor(_exports) {
   return 0;
 }
 
@@ -144,12 +135,12 @@ export function appendAbiMajor(bytes, major) {
  * `random.fill` writes WebCrypto bytes into the guest view and returns 0.
  */
 export function capabilityBag() {
-  const state = { stdout: "", stderr: "", paints: 0, randomFills: 0 };
+  const state = { stdout: "", stderr: "", snapshots: 0, randomFills: 0 };
   return {
     state: state,
-    ui: {
-      paint: function (bytes) {
-        state.paints += 1;
+    store: {
+      snapshot: function (bytes) {
+        state.snapshots += 1;
         void bytes;
       },
     },
@@ -195,11 +186,11 @@ export function execute(bytes, bag, opts) {
         panicked = true;
         bag.log.panic(decode(memory(), ptr, len));
       },
-      jb_paint: function (ptr, len) {
+      jb_state: function (ptr, len) {
         const mem = memory();
         const start = ptr >>> 0;
         const n = len < 0 ? 0 : len >>> 0;
-        bag.ui.paint(mem.slice(start, start + n));
+        bag.store.snapshot(mem.slice(start, start + n));
       },
       jb_random: function (ptr, len) {
         const n = len < 0 ? 0 : len >>> 0;
@@ -237,7 +228,7 @@ export function execute(bytes, bag, opts) {
     stdout: bag.state.stdout,
     stderr: bag.state.stderr,
     randomFills: bag.state.randomFills,
-    paints: bag.state.paints,
+    snapshots: bag.state.snapshots,
   };
 }
 
@@ -293,6 +284,20 @@ function toBytes(bytes) {
     return bytes;
   }
   return new Uint8Array(bytes);
+}
+
+function uleb(n) {
+  const out = [];
+  let value = n >>> 0;
+  do {
+    let byte = value & 0x7f;
+    value = Math.floor(value / 128);
+    if (value !== 0) {
+      byte |= 0x80;
+    }
+    out.push(byte);
+  } while (value !== 0);
+  return Uint8Array.from(out);
 }
 
 function walk(bytes, onSection) {
@@ -423,10 +428,10 @@ export function encodeEvent(action) {
   return out;
 }
 
-export function decodePaint(bytes) {
+export function decodeState(bytes) {
   const raw = toBytes(bytes);
   if (raw.length < 1 || raw[0] !== 1) {
-    throw new Error("jb_paint byte 0 is not layout 1");
+    throw new Error("jb_state byte 0 is not format 1");
   }
   const json = new TextDecoder("utf-8").decode(raw.subarray(1));
   return JSON.parse(json);
@@ -442,20 +447,20 @@ export function mount(bytes, parent, opts) {
     : presented.minor;
   jb_host_abi_check(major, minor);
   const bag = opts && opts.bag ? opts.bag : capabilityBag();
-  const paints = [];
+  const states = [];
   const api = {
     sendEvent: function () {
-      throw new Error("screen is not ready");
+      throw new Error("store is not ready");
     },
   };
-  const userPaint = bag.ui.paint;
-  bag.ui.paint = function (payload) {
-    if (userPaint) {
-      userPaint(payload);
+  const userSnapshot = bag.store.snapshot;
+  bag.store.snapshot = function (payload) {
+    if (userSnapshot) {
+      userSnapshot(payload);
     }
-    paints.push(payload);
+    states.push(payload);
     if (parent) {
-      renderTree(parent, decodePaint(payload), function (action) {
+      renderState(parent, decodeState(payload), function (action) {
         api.sendEvent(action);
       });
     }
@@ -475,11 +480,11 @@ export function mount(bytes, parent, opts) {
         panicked = true;
         bag.log.panic(decode(memory(), ptr, len));
       },
-      jb_paint: function (ptr, len) {
+      jb_state: function (ptr, len) {
         const mem = memory();
         const start = ptr >>> 0;
         const n = len < 0 ? 0 : len >>> 0;
-        bag.ui.paint(mem.slice(start, start + n));
+        bag.store.snapshot(mem.slice(start, start + n));
       },
       jb_random: function (ptr, len) {
         const n = len < 0 ? 0 : len >>> 0;
@@ -534,7 +539,7 @@ export function mount(bytes, parent, opts) {
     status: status,
     stdout: bag.state.stdout,
     stderr: bag.state.stderr,
-    paints: paints,
+    states: states,
     bag: bag,
     instance: instance,
     sendEvent: function (action) {
@@ -543,191 +548,27 @@ export function mount(bytes, parent, opts) {
   };
 }
 
-function textOf(node) {
-  if (!node || typeof node !== "object") {
-    return "";
-  }
-  if (node.text != null) {
-    return String(node.text);
-  }
-  if (node.label != null) {
-    return String(node.label);
-  }
-  if (node.value != null && typeof node.value !== "boolean") {
-    return String(node.value);
-  }
-  return "";
-}
-
-function renderTree(parent, nodes, send) {
+function renderState(parent, value, send) {
   while (parent.firstChild) {
     parent.removeChild(parent.firstChild);
   }
-  const list = Array.isArray(nodes) ? nodes : [nodes];
-  for (let i = 0; i < list.length; i++) {
-    parent.appendChild(renderNode(list[i], send));
+  if (!value || typeof value !== "object" || typeof value.count !== "number") {
+    const pre = document.createElement("pre");
+    pre.textContent = JSON.stringify(value);
+    parent.appendChild(pre);
+    return;
   }
-}
-
-function renderNode(node, send) {
-  if (!node || typeof node !== "object") {
-    return document.createElement("span");
-  }
-  const kind = node.kind;
-  if (kind === "text") {
-    const tag = node.role === "title" ? "h1"
-      : node.role === "label" ? "label"
-      : node.role === "smallPrint" ? "small"
-      : node.role === "code" ? "code"
-      : "p";
-    const el = document.createElement(tag);
-    if (node.role === "error") {
-      el.setAttribute("role", "alert");
-    }
-    if (node.role) {
-      el.setAttribute("data-role", node.role);
-    }
-    el.textContent = textOf(node);
-    return el;
-  }
-  if (kind === "button") {
-    const el = document.createElement("button");
-    el.type = "button";
-    el.textContent = textOf(node);
-    if (node.action != null) {
-      el.setAttribute("data-action", String(node.action));
-    }
-    if (node.enabled === false) {
-      el.disabled = true;
-    }
-    el.addEventListener("click", function () {
-      if (node.action != null && !el.disabled) {
-        send(String(node.action));
-      }
-    });
-    return el;
-  }
-  if (kind === "link") {
-    const el = document.createElement("a");
-    el.href = "#";
-    el.textContent = textOf(node);
-    if (node.action != null) {
-      el.setAttribute("data-action", String(node.action));
-    }
-    el.addEventListener("click", function (ev) {
-      ev.preventDefault();
-      if (node.action != null) {
-        send(String(node.action));
-      }
-    });
-    return el;
-  }
-  if (kind === "stack") {
-    const el = document.createElement("div");
-    el.setAttribute("role", "group");
-    el.style.display = "flex";
-    el.style.flexDirection = node.axis === "beside" ? "row" : "column";
-    el.style.gap = "8px";
-    const kids = node.children || [];
-    for (let i = 0; i < kids.length; i++) {
-      el.appendChild(renderNode(kids[i], send));
-    }
-    return el;
-  }
-  if (kind === "list") {
-    const ul = document.createElement("ul");
-    const rows = node.rows || [];
-    for (let i = 0; i < rows.length; i++) {
-      const row = rows[i];
-      const li = document.createElement("li");
-      if (row.action != null && row.action !== "") {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = textOf(row);
-        button.setAttribute("data-action", String(row.action));
-        button.addEventListener("click", function () {
-          send(String(row.action));
-        });
-        li.appendChild(button);
-      } else {
-        li.textContent = textOf(row);
-      }
-      ul.appendChild(li);
-    }
-    return ul;
-  }
-  if (kind === "field") {
-    const wrap = document.createElement("label");
-    if (node.field) {
-      wrap.appendChild(document.createTextNode(String(node.field)));
-    }
-    const input = document.createElement("input");
-    input.type = "text";
-    input.value = node.value != null ? String(node.value) : "";
-    input.setAttribute("aria-label", String(node.field || node.hint || "field"));
-    if (node.hint) {
-      input.placeholder = String(node.hint);
-    }
-    wrap.appendChild(input);
-    return wrap;
-  }
-  if (kind === "picture") {
-    const el = document.createElement("img");
-    el.src = node.source ? String(node.source) : "";
-    el.alt = node.description != null ? String(node.description) : textOf(node);
-    return el;
-  }
-  if (kind === "gap") {
-    const el = document.createElement("div");
-    el.setAttribute("aria-hidden", "true");
-    const size = typeof node.size === "number" ? node.size : 0;
-    el.style.height = size + "px";
-    return el;
-  }
-  if (kind === "scrolling") {
-    const el = document.createElement("div");
-    el.setAttribute("role", "region");
-    el.style.overflow = "auto";
-    if (node.child) {
-      el.appendChild(renderNode(node.child, send));
-    }
-    return el;
-  }
-  if (kind === "waiting") {
-    const el = document.createElement("div");
-    el.setAttribute("role", "status");
-    el.textContent = textOf(node);
-    return el;
-  }
-  if (kind === "switch") {
-    const wrap = document.createElement("label");
-    const input = document.createElement("input");
-    input.type = "checkbox";
-    input.setAttribute("role", "switch");
-    input.checked = !!node.value;
-    input.setAttribute("aria-label", String(node.field || node.label || "switch"));
-    wrap.appendChild(input);
-    wrap.appendChild(document.createTextNode(textOf(node)));
-    return wrap;
-  }
-  if (kind === "rule") {
-    return document.createElement("hr");
-  }
-  const fallback = document.createElement("div");
-  fallback.textContent = textOf(node);
-  return fallback;
-}
-
-function uleb(n) {
-  const out = [];
-  let value = n >>> 0;
-  do {
-    let byte = value & 0x7f;
-    value = Math.floor(value / 128);
-    if (value !== 0) {
-      byte |= 0x80;
-    }
-    out.push(byte);
-  } while (value !== 0);
-  return Uint8Array.from(out);
+  const heading = document.createElement("h1");
+  heading.textContent = String(value.count);
+  parent.appendChild(heading);
+  const plus = document.createElement("button");
+  plus.type = "button";
+  plus.textContent = "+";
+  plus.addEventListener("click", function () { send("add1ToCount"); });
+  const minus = document.createElement("button");
+  minus.type = "button";
+  minus.textContent = "-";
+  minus.addEventListener("click", function () { send("subtract1FromCount"); });
+  parent.appendChild(plus);
+  parent.appendChild(minus);
 }

@@ -207,7 +207,7 @@ fn build_targets_and_host_contracts() {
             );
             let imported = Command::new("python3")
                 .arg("-c")
-                .arg("import junebug_host; junebug_host.jb_host_abi_check(1, 0)")
+                .arg("import junebug_host; junebug_host.jb_host_abi_check(2, 0)")
                 .current_dir(&dir)
                 .status()
                 .expect("python3");

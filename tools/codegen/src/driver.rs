@@ -158,13 +158,13 @@ fn compile_ll(ll: &str, opts: &BuildOpts, out: &Path) -> Result<(), String> {
             .arg("-Wl,--export=jb_fail_len")
             .arg("-Wl,--export=jb_halt_code_get")
             .arg("-Wl,-z,stack-size=65536");
-        apply_paint_event_flags(&mut cmd, ll, true);
+        apply_store_event_flags(&mut cmd, ll, true);
     } else {
         cmd.arg(rt_dir.join("entry.c"));
         if opts.target == Target::Wasm32Wasip1 {
             cmd.arg(rt_dir.join("wasi_tls.c"));
         }
-        apply_paint_event_flags(&mut cmd, ll, false);
+        apply_store_event_flags(&mut cmd, ll, false);
     }
     let crypto = references_crypto(ll);
     if crypto {
@@ -198,12 +198,11 @@ fn compile_ll(ll: &str, opts: &BuildOpts, out: &Path) -> Result<(), String> {
     Ok(())
 }
 
-fn apply_paint_event_flags(cmd: &mut Command, ll: &str, browser: bool) {
-    let paint = ll.contains("@jb_rt_paint") || ll.contains("@jb_rt_paint_node");
-    let event = ll.contains("@jb_rt_event") || ll.contains("@jb_screen_dispatch");
-    if paint {
-        cmd.arg("-DJB_LINK_PAINT");
+fn apply_store_event_flags(cmd: &mut Command, ll: &str, browser: bool) {
+    if ll.contains("@jb_rt_emit_state") {
+        cmd.arg("-DJB_LINK_STATE");
     }
+    let event = ll.contains("@jb_rt_event") || ll.contains("@jb_store_dispatch");
     if event {
         cmd.arg("-DJB_LINK_EVENT");
         if browser {
@@ -212,8 +211,8 @@ fn apply_paint_event_flags(cmd: &mut Command, ll: &str, browser: bool) {
             cmd.arg("-Wl,--export=jb_event_buf_cap");
         }
     }
-    if ll.contains("@jb_screen_dispatch") {
-        cmd.arg("-DJB_HAS_SCREEN");
+    if ll.contains("@jb_store_dispatch") {
+        cmd.arg("-DJB_HAS_STORE");
     }
 }
 
@@ -286,9 +285,8 @@ fn wasm_ld() -> Result<PathBuf, String> {
             return Ok(PathBuf::from(path));
         }
     }
-    which("wasm-ld").ok_or_else(|| {
-        "wasm-ld was not found (JB_WASM_LD, /opt/wasi-sdk, llvm-18, or PATH)".into()
-    })
+    which("wasm-ld")
+        .ok_or_else(|| "wasm-ld was not found (JB_WASM_LD, /opt/wasi-sdk, llvm-18, or PATH)".into())
 }
 
 fn node() -> Result<PathBuf, String> {
@@ -382,29 +380,31 @@ fn crypto_archive(target: Target) -> Result<PathBuf, String> {
 }
 
 #[cfg(test)]
-mod paint_link {
+mod state_link {
     use super::*;
 
     #[test]
-    fn browser_paint_is_an_import_and_event_is_an_export() {
+    fn browser_state_is_an_import_and_event_is_an_export() {
         let ll = r#"
 target datalayout = "e-m:e-p:32:32-p10:8:8-p20:8:8-i64:64-n32:64-S128-ni:1:10:20"
 target triple = "wasm32-unknown-unknown"
 %jb.val = type { i32, i64 }
-declare void @jb_rt_paint(ptr)
-declare void @jb_rt_event(ptr)
+declare void @jb_rt_emit_state(ptr, i32)
 declare void @jb_rt_shutdown()
+define void @jb_store_dispatch(ptr %bytes, i32 %len) {
+entry:
+  ret void
+}
 define i32 @jb_entry() {
 entry:
   %v = alloca %jb.val, align 8
-  call void @jb_rt_paint(ptr %v)
-  call void @jb_rt_event(ptr %v)
+  call void @jb_rt_emit_state(ptr %v, i32 0)
   call void @jb_rt_shutdown()
   ret i32 0
 }
 "#;
         let out = std::env::temp_dir().join(format!(
-            "jb-paint-{}-{}.wasm",
+            "jb-state-{}-{}.wasm",
             std::process::id(),
             SEQ.fetch_add(1, Ordering::Relaxed)
         ));
@@ -427,7 +427,8 @@ entry:
             .expect("wasm-objdump");
         let text = String::from_utf8_lossy(&dump.stdout);
         assert!(dump.status.success(), "{text}");
-        assert!(text.contains("jb_paint"), "{text}");
+        assert!(text.contains("jb_state"), "{text}");
+        assert!(!text.contains("jb_paint"), "{text}");
         assert!(text.contains("jb_print"), "{text}");
         assert!(text.contains("jb_panic"), "{text}");
         assert!(text.contains("jb_event"), "{text}");

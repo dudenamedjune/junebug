@@ -15,8 +15,8 @@ from __future__ import annotations
 import ctypes
 from typing import Protocol
 
-JB_HOST_ABI_MAJOR = 1
-JB_HOST_ABI_MINOR = 1
+JB_HOST_ABI_MAJOR = 2
+JB_HOST_ABI_MINOR = 0
 
 class JunebugAbiError(RuntimeError):
     """The module ABI is not supported by this contract."""
@@ -54,8 +54,8 @@ class JunebugImports(Protocol):
         """One JSON panic line, including the trailing newline."""
         ...
 
-    def jb_paint(self, ptr: int, length: int) -> None:
-        """Present only when the module paints. Byte 0 is layout version 1. The rest is UTF-8 JSON, an array of nodes."""
+    def jb_state(self, ptr: int, length: int) -> None:
+        """Present only for a state module. Byte 0 is format version 1. The rest is compact UTF-8 JSON of the typed State. Copy the bytes before this call returns."""
         ...
 
     def jb_random(self, ptr: int, length: int) -> int:
@@ -98,7 +98,7 @@ _c_bytes = ctypes.POINTER(ctypes.c_uint8)
 
 jb_print_fn = ctypes.CFUNCTYPE(None, _c_bytes, _c_i32)
 jb_panic_fn = ctypes.CFUNCTYPE(None, _c_bytes, _c_i32)
-jb_paint_fn = ctypes.CFUNCTYPE(None, _c_bytes, _c_i32)
+jb_state_fn = ctypes.CFUNCTYPE(None, _c_bytes, _c_i32)
 jb_random_fn = ctypes.CFUNCTYPE(_c_i32, _c_bytes, _c_i32)
 jb_entry_fn = ctypes.CFUNCTYPE(_c_i32)
 jb_fail_ptr_fn = ctypes.CFUNCTYPE(_c_bytes)
@@ -259,17 +259,17 @@ def load_wasm(
             _jb_panic,
         ),
     )
-    if callable(getattr(imports, "jb_paint", None)):
-        def _jb_paint(_caller: object, ptr: int, length: int) -> None:
-            imports.jb_paint(int(ptr), int(length))
+    if callable(getattr(imports, "jb_state", None)):
+        def _jb_state(_caller: object, ptr: int, length: int) -> None:
+            imports.jb_state(int(ptr), int(length))
         linker.define(
             store,
             "jb",
-            "jb_paint",
+            "jb_state",
             wasmtime.Func(
                 store,
                 wasmtime.FuncType([wasmtime.ValType.i32(), wasmtime.ValType.i32()], []),
-                _jb_paint,
+                _jb_state,
             ),
         )
     if callable(getattr(imports, "jb_random", None)):

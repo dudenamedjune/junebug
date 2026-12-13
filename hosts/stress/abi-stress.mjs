@@ -7,7 +7,7 @@
  *   5    flags
  *   6    capability count
  *   7    reserved
- *   8..  ids: 1 print, 2 panic, 3 paint, 4 random
+ *   8..  ids: 1 print, 2 panic, 3 state, 4 random
  *
  * Several compiled modules stay instantiated together. Round-trips copy
  * print/panic bytes out of each module's linear memory, reject malformed
@@ -32,7 +32,7 @@ const stats = {
   calls: 0,
   prints: 0,
   panics: 0,
-  paints: 0,
+  snapshots: 0,
   randoms: 0,
   bytes: 0,
   malformed: 0,
@@ -145,9 +145,9 @@ function instantiate(slot) {
         stats.panics += 1;
         stats.bytes += text.length;
       },
-      jb_paint(ptr, len) {
+      jb_state(ptr, len) {
         const text = readMem(instance, ptr, len);
-        stats.paints += 1;
+        stats.snapshots += 1;
         stats.bytes += text.length;
       },
       jb_random(ptr, len) {

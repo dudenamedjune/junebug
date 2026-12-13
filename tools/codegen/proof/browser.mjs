@@ -117,7 +117,7 @@ const imports = {
   jb: {
     jb_print(ptr, len) { stdout += readMem(ptr, len); },
     jb_panic(ptr, len) { panicked = true; stderr += readMem(ptr, len); },
-    jb_paint(ptr, len) { stdout += ""; void ptr; void len; },
+    jb_state(ptr, len) { stdout += ""; void ptr; void len; },
     jb_random(ptr, len) {
       const n = len < 0 ? 0 : len;
       if (n === 0) return 0;

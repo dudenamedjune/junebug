@@ -2413,11 +2413,7 @@ impl Cx {
     }
 
     fn write_dump(&mut self) -> Result<(), FrontError> {
-        let builtins = ["Role", "Axis", "Row", "Node"];
         for name in &self.type_order.clone() {
-            if builtins.contains(&name.as_str()) {
-                continue;
-            }
             let Some(nom) = self.noms.get(name) else {
                 continue;
             };
@@ -2511,9 +2507,6 @@ impl Cx {
         }
         for name in &self.type_order.clone() {
             if let Some(nom) = self.noms.get(name) {
-                if matches!(name.as_str(), "Role" | "Axis" | "Row" | "Node") {
-                    continue;
-                }
                 types.push(nom.def.clone());
             }
         }

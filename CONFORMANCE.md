@@ -76,7 +76,7 @@ every normative statement in SPEC.md maps to at least one test here. a conformin
 | 9.7 | a pure lambda is clean, and no worked program has an effect in a pure position | core/pure-ok.jb, runner: every example | built |
 | 9.7 | an effectful named function passed as a callback → JB2011 | negative/callback-effect.jb | planned |
 | 9.6 | `is` is strict. `1 is 1.0` is JB2003. `nan is nan` is false. `-0.0 is 0.0` is true. `Map` and `Set` equality ignores order | conformance/ops/negative/is-int-float.jb, is-nothing.jb, cmp-payload.jb, ops/golden.json, ops/value/float-nan-is.jb, float-zero-is.jb | built |
-| 9.7 | a function that gives `Node` and performs an effect → JB2011. a pure one is clean | core/view-effect.jb, core/view-pure.jb | built |
+| 9.7 | `init` or `update` that performs an effect → JB2011. a pure `update` is clean | core/view-effect.jb, core/view-pure.jb | built |
 | 9.8 | out-of-range index → JB5002, exit code 70 | run/index-panic.jb | planned |
 | 9.9 | `jb test` output format | run: 07-tests (`expected.txt`), ts twin with `node --test` | built (ts twin) |
 | 10 | no observable identity; `with` shares structure invisibly | run/value-semantics.jb | planned |
@@ -99,7 +99,7 @@ every normative statement in SPEC.md maps to at least one test here. a conformin
 | 14 | every stdlib surface block parses | runner: SPEC block check | built |
 | 14.3 | `scan` includes start. `sortedBy` is stable. maps iterate in insertion order. `take` | run: 05-counter, 06-words, 09-store | built (ts twin) |
 | 14.3 | a `Float` key, including a struct, enum, list, maybe or derived `let` that contains one, is JB2017. a function key is JB2003. a `Float` value is allowed. updating a key does not move it | conformance/ops/negative/map-float-key.jb, set-float.jb, map-struct-float.jb, set-enum-float.jb, map-nested.jb, map-list-float.jb, map-maybe-float.jb, field-map-float.jb, map-derived-float.jb, map-fn-key.jb, map-float-value.jb, ops/golden.json | built |
-| 14.6 | the twelve node kinds parse, and a function that gives `Node of A` stays pure | SPEC block check, core/view-pure.jb, core/view-effect.jb | built |
+| 14.6 | a state module parses, and `update` stays pure | SPEC block check, core/view-pure.jb, core/view-effect.jb | built |
 | 14.7 | `Effect` and `Receipt` parse. the runtime action is `hearing`, and the wait effect is `wait` | SPEC block check | built |
 | 14.8 | no bitwise token. `&` is JB0001 | conformance/negative/no-bitwise.jb | built |
 | 14.5 | the store derives `state` and `history` from the action log, and `rewound` restores an earlier state | run: 09-store (expected.txt, 7 lines), ts twin | built (ts twin) |
