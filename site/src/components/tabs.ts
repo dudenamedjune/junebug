@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState, type CSSProperties, type RefObject } from "react";
-import { prefersReducedMotion } from "../motion";
+import { useReducedMotion } from "../motion";
 
 const STEP: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowLeft: -1 };
 
@@ -8,6 +8,7 @@ export const useTabMotion = (
   selected: string,
   attribute: string,
 ): CSSProperties => {
+  const reduced = useReducedMotion();
   const [motion, setMotion] = useState({ x: 0, scale: 0 });
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -28,7 +29,7 @@ export const useTabMotion = (
   }, [attribute, listRef, selected]);
   return {
     transform: `translateX(${motion.x}px) scaleX(${motion.scale})`,
-    transition: prefersReducedMotion() ? "none" : undefined,
+    transition: reduced ? "none" : undefined,
   };
 };
 

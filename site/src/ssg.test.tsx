@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { StrictMode, act } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { build } from "vite";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { App } from "./App";
 import { HOST_IDS } from "./data/adapters";
 import { DEMO_ORDER } from "./data/modules";
@@ -44,23 +44,64 @@ const installMissing = (name: "ResizeObserver" | "IntersectionObserver"): void =
   Object.defineProperty(globalThis, name, { value: emptyObserver(), configurable: true });
 };
 
-describe("static render", () => {
-  it("hydrates the same tree with no recoverable error", async () => {
-    installMissing("ResizeObserver");
-    installMissing("IntersectionObserver");
-    Object.defineProperty(globalThis, "IS_REACT_ACT_ENVIRONMENT", { value: true, configurable: true });
-    document.documentElement.setAttribute("data-jb-theme", "light");
-    const markup = renderPage();
-    const mount = document.createElement("div");
-    mount.setAttribute("id", "root");
-    mount.insertAdjacentHTML("afterbegin", markup);
-    document.body.replaceChildren(mount);
-    const errors = cell<readonly string[]>([]);
-    const root = document.getElementById("root");
-    if (root === null) {
-      throw new Error("missing root");
-    }
-    await act(async () => {
+const mediaList = (matches: boolean) => ({
+  matches,
+  media: "(prefers-reduced-motion: reduce)",
+  onchange: null,
+  addListener: () => undefined,
+  removeListener: () => undefined,
+  addEventListener: () => undefined,
+  removeEventListener: () => undefined,
+  dispatchEvent: () => false,
+});
+
+const installMedia = (reduced: boolean): void => {
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    writable: true,
+    value: (query: string) => mediaList(query.includes("prefers-reduced-motion") && reduced),
+  });
+};
+
+const serverMarkup = (): string => {
+  document.documentElement.setAttribute("data-jb-theme", "light");
+  localStorage.removeItem("jb-theme-b");
+  window.history.replaceState(null, "", "/");
+  installMedia(false);
+  return renderPage();
+};
+
+type ReactRoot = { readonly unmount: () => void };
+
+const mounted = cell<ReactRoot | null>(null);
+
+const loggedErrors = cell<readonly string[]>([]);
+
+const restoreConsole = cell<typeof console.error | null>(null);
+
+const hydrateSaved = async (markup: string): Promise<readonly string[]> => {
+  installMissing("ResizeObserver");
+  installMissing("IntersectionObserver");
+  Object.defineProperty(globalThis, "IS_REACT_ACT_ENVIRONMENT", { value: true, configurable: true });
+  const recoverable = cell<readonly string[]>([]);
+  loggedErrors.put([]);
+  restoreConsole.put(console.error);
+  Object.defineProperty(console, "error", {
+    configurable: true,
+    value: (...args: readonly unknown[]) => {
+      loggedErrors.put([...loggedErrors.read(), args.map(String).join(" ")]);
+    },
+  });
+  const mount = document.createElement("div");
+  mount.setAttribute("id", "root");
+  mount.insertAdjacentHTML("afterbegin", markup);
+  document.body.replaceChildren(mount);
+  const root = document.getElementById("root");
+  if (root === null) {
+    throw new Error("missing root");
+  }
+  await act(async () => {
+    mounted.put(
       hydrateRoot(
         root,
         <StrictMode>
@@ -68,14 +109,73 @@ describe("static render", () => {
         </StrictMode>,
         {
           onRecoverableError: (error: unknown) => {
-            errors.put([...errors.read(), String(error)]);
+            recoverable.put([...recoverable.read(), String(error)]);
           },
         },
-      );
-    });
-    expect(errors.read()).toEqual([]);
+      ),
+    );
+  });
+  return recoverable.read();
+};
+
+afterEach(() => {
+  mounted.read()?.unmount();
+  mounted.put(null);
+  const previous = restoreConsole.read();
+  if (previous !== null) {
+    Object.defineProperty(console, "error", { configurable: true, value: previous });
+    restoreConsole.put(null);
+  }
+  document.body.replaceChildren();
+  localStorage.clear();
+  window.history.replaceState(null, "", "/");
+  document.documentElement.setAttribute("data-jb-theme", "light");
+});
+
+describe("static render", () => {
+  it("hydrates the same tree with no recoverable error", async () => {
+    const markup = serverMarkup();
+    const recoverable = await hydrateSaved(markup);
+    expect(recoverable).toEqual([]);
+    expect(loggedErrors.read()).toEqual([]);
     expect(markup).toContain("<h1");
     expect(markup).toContain("for humans and agents");
+  });
+
+  it("hydrates a stored dark theme without a mismatch and presses the toggle", async () => {
+    const markup = serverMarkup();
+    localStorage.setItem("jb-theme-b", "dark");
+    const recoverable = await hydrateSaved(markup);
+    expect(recoverable).toEqual([]);
+    expect(loggedErrors.read()).toEqual([]);
+    expect(document.querySelector("[data-theme-toggle]")?.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("hydrates ?theme=dark without a mismatch and presses the toggle", async () => {
+    const markup = serverMarkup();
+    window.history.replaceState(null, "", "/?theme=dark");
+    const recoverable = await hydrateSaved(markup);
+    expect(recoverable).toEqual([]);
+    expect(loggedErrors.read()).toEqual([]);
+    expect(document.querySelector("[data-theme-toggle]")?.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("hydrates ?module=06-words without a mismatch and selects that module", async () => {
+    const markup = serverMarkup();
+    window.history.replaceState(null, "", "/?module=06-words");
+    const recoverable = await hydrateSaved(markup);
+    expect(recoverable).toEqual([]);
+    expect(loggedErrors.read()).toEqual([]);
+    expect(document.querySelector("#workbench")?.getAttribute("data-module")).toBe("06-words");
+    expect(document.querySelector("[data-module-tab='06-words']")?.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("hydrates reduced motion without a mismatch", async () => {
+    const markup = serverMarkup();
+    installMedia(true);
+    const recoverable = await hydrateSaved(markup);
+    expect(recoverable).toEqual([]);
+    expect(loggedErrors.read()).toEqual([]);
   });
 
   it("writes dist/index.html with the heading, tab labels, and the theme script hash", async () => {

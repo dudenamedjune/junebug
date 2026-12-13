@@ -51,13 +51,16 @@ const rememberTheme = (theme: JbTheme): void => {
 };
 
 export const useTheme = (): { readonly theme: JbTheme; readonly toggleTheme: () => void } => {
-  const [theme, setTheme] = useState<JbTheme>(readTheme);
+  const [theme, setTheme] = useState<JbTheme>("light");
   useEffect(() => {
-    applyHostTheme(document.documentElement, theme);
-  }, [theme]);
+    const next = readTheme();
+    applyHostTheme(document.documentElement, next);
+    setTheme(next);
+  }, []);
   const toggleTheme = () => {
     const next = NEXT_THEME[theme];
     rememberTheme(next);
+    applyHostTheme(document.documentElement, next);
     setTheme(next);
   };
   return { theme, toggleTheme };

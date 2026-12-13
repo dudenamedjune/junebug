@@ -177,7 +177,7 @@ export const Workbench = () => {
   const railRef = useRef<HTMLElement>(null);
   const benchRef = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(false);
-  const [moduleId, setModuleId] = useState(readModule);
+  const [moduleId, setModuleId] = useState<DemoModuleId>("01-hello");
   const [tabs, setTabs] = useState(blankTabs);
   const [attempts, setAttempts] = useState(blankAttempts);
   const motion = useTabMotion(listRef, moduleId, "data-module-tab");
@@ -187,6 +187,10 @@ export const Workbench = () => {
   const phase: Phase = tab.kind;
   const problem = tab.kind === "error" ? tab.problem : null;
   const stdout = tab.kind === "success" ? tab.stdout : "";
+
+  useEffect(() => {
+    setModuleId(readModule());
+  }, []);
 
   useEffect(() => {
     const node = benchRef.current;
