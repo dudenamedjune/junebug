@@ -427,16 +427,19 @@ impl P {
             let ty = self.parse_type()?;
             self.eat_dot()?;
             self.open.as_mut().unwrap().reqs.push((field, ty));
-        } else {
-            let e = self.parse_expr()?;
-            self.eat_dot()?;
-            if let Some(t) = self.derived_type(&e) {
-                let key = self.open.as_ref().unwrap().key.clone();
-                self.note_field(&key, &field, &t);
-            }
-            self.open.as_mut().unwrap().derived.push((field, e));
+            return Ok(());
         }
+        let e = self.parse_expr()?;
+        self.eat_dot()?;
+        self.note_derived(&field, &e);
+        self.open.as_mut().unwrap().derived.push((field, e));
         Ok(())
+    }
+    fn note_derived(&mut self, field: &str, expr: &Expr) {
+        let Some((key, ty)) = self.derived_type(expr) else {
+            return;
+        };
+        self.note_field(&key, field, &ty);
     }
     fn looks_like_method(&self) -> bool {
         self.at_word("To") && self.peek_word(2, "it") && self.open.is_some()
@@ -455,10 +458,7 @@ impl P {
             if let Some(t) = &written {
                 self.returns.insert(name.clone(), t.clone());
             }
-            let saved = self.here.clone();
-            self.here = Some(name.clone());
-            let body = self.colon_block()?;
-            self.here = saved;
+            let body = self.parse_body_here(&name)?;
             let call = Callable { name: &name, params: &[], written };
             let ret = self.finish_ret(span, &call, &body)?;
             if let Some(t) = &ret {
@@ -482,10 +482,7 @@ impl P {
             for (n, _) in &params {
                 self.define(n);
             }
-            let saved = self.here.clone();
-            self.here = Some(name.clone());
-            let body = self.colon_block()?;
-            self.here = saved;
+            let body = self.parse_body_here(&name)?;
             let call = Callable { name: &name, params: &params, written };
             let ret = self.finish_ret(span, &call, &body)?;
             if let Some(t) = &ret {
@@ -495,11 +492,18 @@ impl P {
         }
         Ok(())
     }
-    fn derived_type(&self, expr: &Expr) -> Option<Type> {
+    fn parse_body_here(&mut self, name: &str) -> Result<Vec<Stmt>, ParseError> {
+        let saved = self.here.clone();
+        self.here = Some(name.to_string());
+        let body = self.colon_block();
+        self.here = saved;
+        body
+    }
+    fn derived_type(&self, expr: &Expr) -> Option<(String, Type)> {
         let key = self.open.as_ref().map(|o| o.key.clone())?;
         let scope = self.known.get(&key).map(|k| k.field_tys.clone()).unwrap_or_default();
         let env = Env { known: &self.known, returns: &self.returns, here: None };
-        infer(expr, &scope, &env).ok()
+        infer(expr, &scope, &env).ok().map(|ty| (key, ty))
     }
     fn finish_ret(&self, span: Span, call: &Callable, body: &[Stmt]) -> Result<Option<Type>, ParseError> {
         if let Some(t) = call.written.clone() {
@@ -1691,13 +1695,10 @@ fn emit_type(t: &Type) -> String {
         Type::List(i) => format!("List of {}", emit_type(i)),
         Type::Nothing => "nothing".into(),
         Type::Map(k, v) => format!("Map of {} and {}", emit_type(k), emit_type(v)),
-        Type::Or(a, b) => {
-            if matches!(b.as_ref(), Type::Nothing) {
-                format!("{} or nothing", emit_type(a))
-            } else {
-                format!("{} or {}", emit_type(a), emit_type(b))
-            }
-        }
+        Type::Or(a, b) => match (a.as_ref(), b.as_ref()) {
+            (other, Type::Nothing) | (Type::Nothing, other) => format!("{} or nothing", emit_type(other)),
+            _ => format!("{} or {}", emit_type(a), emit_type(b)),
+        },
     }
 }
 
@@ -2034,7 +2035,7 @@ fn nothing_side(value: &Type, other: &Type) -> bool {
 fn contains_nothing(t: &Type) -> bool {
     match t {
         Type::Nothing => true,
-        Type::Or(_, rest) => contains_nothing(rest),
+        Type::Or(left, right) => contains_nothing(left) || contains_nothing(right),
         _ => false,
     }
 }
@@ -3137,6 +3138,11 @@ to update(state: Tally, action: Tap) gives Tally
     #[test]
     fn an_or_compared_with_nothing_is_bool() {
         checks("To missing, given reading as a whole number or nothing:\n  Answer reading is nothing.\n");
+    }
+
+    #[test]
+    fn nothing_on_the_left_compared_with_nothing_is_bool() {
+        checks("To missing, given reading as nothing or a whole number:\n  Answer reading is nothing.\n");
     }
 
     #[test]
