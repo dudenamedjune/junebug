@@ -68,6 +68,11 @@ describe("grounding validator", () => {
     expect(codesOf(callout("crypto.hybrid is specified and not built.", "caveat"))).toEqual([]);
     expect(codesOf(callout("The site compiles your .jb file in the browser."))).toEqual(["unshipped-feature"]);
     expect(codesOf(callout("ML-KEM encapsulation runs in the browser."))).toEqual(["unshipped-feature"]);
+    expect(codesOf(callout("The host still paints with std.ui."))).toEqual(["unshipped-feature"]);
+    expect(codesOf(callout("std.ui was retired by JCP-0012.", "caveat"))).toEqual([]);
+    expect(codesOf(callout("Plugins ship today."))).toEqual(["unshipped-feature"]);
+    expect(codesOf(callout("effect.get is a live capability."))).toEqual(["unshipped-feature"]);
+    expect(codesOf(callout("beforeEvent mutates the store."))).toEqual(["unshipped-feature"]);
   });
 
   it("allows unverified platforms only in caveats, refusals and emitted-only rows", () => {

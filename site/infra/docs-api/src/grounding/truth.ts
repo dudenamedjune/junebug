@@ -1,5 +1,6 @@
 // Parses docs-api/data/ground-truth.json. A bad file fails the cold start, never a request.
-import { DEMO_IDS, HOST_LANGS, type DemoId, type HostLang } from "../catalog/spec";
+import type { HostAbiFacts, PluginContractFacts, VerifiedRun } from "./abi-facts";
+import { DEMO_IDS, type DemoId } from "../catalog/spec";
 
 export class GroundTruthError extends Error {
   readonly path: string;
@@ -11,46 +12,21 @@ export class GroundTruthError extends Error {
   }
 }
 
-export type FlagValueJson =
-  | { readonly kind: "switch" }
-  | { readonly kind: "path" }
-  | { readonly kind: "one-of"; readonly values: readonly string[] };
-
-export type CommandSpecJson = {
-  readonly flags: Readonly<Record<string, FlagValueJson>>;
-  readonly positionals: number | "unbounded";
-  readonly required: readonly string[];
-  readonly passthrough: boolean;
-};
-
-export type ExplainerJson = {
-  readonly summary: string;
-  readonly bad: string;
-  readonly fixed: string;
-  readonly source: string;
-};
-
 export type GroundTruth = {
-  readonly schemaVersion: 2;
   readonly commit: string;
   readonly abi: { readonly major: number; readonly minor: number };
-  readonly cli: {
-    readonly usage: string;
-    readonly globalFlags: readonly string[];
-    readonly commands: Readonly<Record<string, CommandSpecJson>>;
-  };
+  readonly hostAbi: HostAbiFacts;
+  readonly pluginContract: PluginContractFacts;
+  readonly cliUsage: string;
   readonly diagnosticCodes: readonly { readonly code: string; readonly area: string }[];
-  readonly explainers: Readonly<Record<string, ExplainerJson>>;
   readonly demoExpected: Readonly<Record<DemoId, string>>;
-  readonly demoSources: Readonly<Record<DemoId, string>>;
-  readonly verifiedHosts: readonly { readonly lang: HostLang; readonly platform: string; readonly proof: string }[];
-  readonly unverifiedPlatforms: readonly string[];
-  readonly unshipped: readonly { readonly id: string; readonly pattern: string; readonly flags: string; readonly source: string }[];
-  readonly repoPaths: readonly string[];
   readonly specSections: readonly string[];
   readonly headings: Readonly<Record<string, readonly string[]>>;
+  readonly repoPaths: readonly string[];
   readonly sentenceHashes: Readonly<Record<string, readonly number[]>>;
 };
+
+const TRAP_KEYS = ["preEntry", "oversize", "frame", "retainedState"] as const;
 
 const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -121,98 +97,18 @@ const needCommit = (value: unknown, path: string): string => {
   throw new GroundTruthError(path, "expected 40 hex characters");
 };
 
-const needPositionals = (value: unknown, path: string): number | "unbounded" => {
-  if (value === "unbounded") {
-    return value;
+const needSha256 = (value: unknown, path: string): string => {
+  const text = needString(value, path);
+  if (/^[0-9a-f]{64}$/.test(text)) {
+    return text;
   }
-  if (typeof value === "number" && Number.isInteger(value) && value >= 0) {
-    return value;
-  }
-  throw new GroundTruthError(path, 'expected a non-negative integer or "unbounded"');
-};
-
-const needFlag = (value: unknown, path: string): FlagValueJson => {
-  const record = needRecord(value, path);
-  const kind = needString(need(record, "kind", path), join(path, "kind"));
-  if (kind === "switch" || kind === "path") {
-    return { kind };
-  }
-  if (kind === "one-of") {
-    return { kind, values: needStringList(need(record, "values", path), join(path, "values")) };
-  }
-  throw new GroundTruthError(join(path, "kind"), "expected switch, path, or one-of");
-};
-
-const needCommand = (value: unknown, path: string): CommandSpecJson => {
-  const record = needRecord(value, path);
-  const flags = needRecord(need(record, "flags", path), join(path, "flags"));
-  return {
-    flags: Object.fromEntries(Object.entries(flags).map(([name, flag]) => [name, needFlag(flag, join(join(path, "flags"), name))])),
-    positionals: needPositionals(need(record, "positionals", path), join(path, "positionals")),
-    required: needStringList(need(record, "required", path), join(path, "required")),
-    passthrough: needBoolean(need(record, "passthrough", path), join(path, "passthrough")),
-  };
-};
-
-const needCommands = (value: unknown, path: string): Readonly<Record<string, CommandSpecJson>> => {
-  const record = needRecord(value, path);
-  return Object.fromEntries(Object.entries(record).map(([name, spec]) => [name, needCommand(spec, join(path, name))]));
-};
-
-const needExplainer = (value: unknown, path: string): ExplainerJson => {
-  const record = needRecord(value, path);
-  return {
-    summary: needString(need(record, "summary", path), join(path, "summary")),
-    bad: needString(need(record, "bad", path), join(path, "bad")),
-    fixed: needString(need(record, "fixed", path), join(path, "fixed")),
-    source: needString(need(record, "source", path), join(path, "source")),
-  };
+  throw new GroundTruthError(path, "expected 64 hex characters");
 };
 
 const needDemoMap = (value: unknown, path: string): Readonly<Record<DemoId, string>> => {
   const record = needRecord(value, path);
   const entries = DEMO_IDS.map((id) => [id, needString(need(record, id, path), join(path, id))] as const);
   return Object.fromEntries(entries) as Readonly<Record<DemoId, string>>;
-};
-
-const needLang = (value: unknown, path: string): HostLang => {
-  const text = needString(value, path);
-  const langs: readonly string[] = HOST_LANGS;
-  if (langs.includes(text)) {
-    return text as HostLang;
-  }
-  throw new GroundTruthError(path, "expected a host language");
-};
-
-const needHost = (value: unknown, path: string): GroundTruth["verifiedHosts"][number] => {
-  const record = needRecord(value, path);
-  return {
-    lang: needLang(need(record, "lang", path), join(path, "lang")),
-    platform: needString(need(record, "platform", path), join(path, "platform")),
-    proof: needString(need(record, "proof", path), join(path, "proof")),
-  };
-};
-
-const compilePattern = (pattern: string, flags: string, path: string): void => {
-  try {
-    new RegExp(pattern, flags);
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : "invalid pattern";
-    throw new GroundTruthError(path, detail);
-  }
-};
-
-const needUnshipped = (value: unknown, path: string): GroundTruth["unshipped"][number] => {
-  const record = needRecord(value, path);
-  const pattern = needString(need(record, "pattern", path), join(path, "pattern"));
-  const flags = needString(need(record, "flags", path), join(path, "flags"));
-  compilePattern(pattern, flags, join(path, "pattern"));
-  return {
-    id: needString(need(record, "id", path), join(path, "id")),
-    pattern,
-    flags,
-    source: needString(need(record, "source", path), join(path, "source")),
-  };
 };
 
 const needDiagnostic = (value: unknown, path: string): GroundTruth["diagnosticCodes"][number] => {
@@ -237,35 +133,112 @@ const needHashMatrix = (value: unknown, path: string): Readonly<Record<string, r
 const mapList = <T>(value: unknown, path: string, parse: (item: unknown, itemPath: string) => T): readonly T[] =>
   needList(value, path).map((item, index) => parse(item, `${path}[${index}]`));
 
+const needRun = (value: unknown, path: string): VerifiedRun => {
+  const record = needRecord(value, path);
+  return {
+    runner: needString(need(record, "runner", path), join(path, "runner")),
+    result: needString(need(record, "result", path), join(path, "result")),
+    executed: needBoolean(need(record, "executed", path), join(path, "executed")),
+  };
+};
+
+const needTrap = (record: Readonly<Record<string, unknown>>, key: (typeof TRAP_KEYS)[number], path: string): { readonly message: string; readonly haltCode: number } => {
+  const itemPath = join(path, key);
+  const item = needRecord(need(record, key, path), itemPath);
+  return {
+    message: needString(need(item, "message", itemPath), join(itemPath, "message")),
+    haltCode: needInt(need(item, "haltCode", itemPath), join(itemPath, "haltCode")),
+  };
+};
+
+const needHostAbi = (value: unknown, path: string): HostAbiFacts => {
+  const record = needRecord(value, path);
+  const imports = needRecord(need(record, "imports", path), join(path, "imports"));
+  const exportsRecord = needRecord(need(record, "exports", path), join(path, "exports"));
+  const envelope = needRecord(need(record, "eventEnvelope", path), join(path, "eventEnvelope"));
+  const traps = needRecord(need(record, "traps", path), join(path, "traps"));
+  const stateModule = needRecord(need(record, "stateModule", path), join(path, "stateModule"));
+  return {
+    major: needInt(need(record, "major", path), join(path, "major")),
+    minor: needInt(need(record, "minor", path), join(path, "minor")),
+    accepts: needStringList(need(record, "accepts", path), join(path, "accepts")),
+    rejects: needStringList(need(record, "rejects", path), join(path, "rejects")),
+    imports: {
+      module: needString(need(imports, "module", join(path, "imports")), join(join(path, "imports"), "module")),
+      required: needStringList(need(imports, "required", join(path, "imports")), join(join(path, "imports"), "required")),
+      optional: needStringList(need(imports, "optional", join(path, "imports")), join(join(path, "imports"), "optional")),
+    },
+    exports: {
+      every: needStringList(need(exportsRecord, "every", join(path, "exports")), join(join(path, "exports"), "every")),
+      stateModuleOnly: needStringList(need(exportsRecord, "stateModuleOnly", join(path, "exports")), join(join(path, "exports"), "stateModuleOnly")),
+    },
+    nonStoreModules: needStringList(need(record, "nonStoreModules", path), join(path, "nonStoreModules")),
+    eventBufCapBytes: needInt(need(record, "eventBufCapBytes", path), join(path, "eventBufCapBytes")),
+    retainedStateCapBytesPerSide: needInt(need(record, "retainedStateCapBytesPerSide", path), join(path, "retainedStateCapBytesPerSide")),
+    floatBufferBytes: needInt(need(record, "floatBufferBytes", path), join(path, "floatBufferBytes")),
+    stateFormatByte: needInt(need(record, "stateFormatByte", path), join(path, "stateFormatByte")),
+    eventEnvelope: {
+      versionByte: needInt(need(envelope, "versionByte", join(path, "eventEnvelope")), join(join(path, "eventEnvelope"), "versionByte")),
+      lengthBytes: needInt(need(envelope, "lengthBytes", join(path, "eventEnvelope")), join(join(path, "eventEnvelope"), "lengthBytes")),
+      endian: needString(need(envelope, "endian", join(path, "eventEnvelope")), join(join(path, "eventEnvelope"), "endian")),
+      copy: needString(need(envelope, "copy", join(path, "eventEnvelope")), join(join(path, "eventEnvelope"), "copy")),
+    },
+    traps: {
+      preEntry: needTrap(traps, "preEntry", join(path, "traps")),
+      oversize: needTrap(traps, "oversize", join(path, "traps")),
+      frame: needTrap(traps, "frame", join(path, "traps")),
+      retainedState: needTrap(traps, "retainedState", join(path, "traps")),
+    },
+    stateModule: {
+      hasMain: needBoolean(need(stateModule, "hasMain", join(path, "stateModule")), join(join(path, "stateModule"), "hasMain")),
+      init: needString(need(stateModule, "init", join(path, "stateModule")), join(join(path, "stateModule"), "init")),
+      update: needString(need(stateModule, "update", join(path, "stateModule")), join(join(path, "stateModule"), "update")),
+    },
+    languageVersion: needString(need(record, "languageVersion", path), join(path, "languageVersion")),
+    jcp0012Status: needString(need(record, "jcp0012Status", path), join(path, "jcp0012Status")),
+    soakMemoryBytes: needInt(need(record, "soakMemoryBytes", path), join(path, "soakMemoryBytes")),
+    verifiedRuns: mapList(need(record, "verifiedRuns", path), join(path, "verifiedRuns"), needRun),
+    retired: needStringList(need(record, "retired", path), join(path, "retired")),
+  };
+};
+
+const needPlugin = (value: unknown, path: string): PluginContractFacts => {
+  const record = needRecord(value, path);
+  return {
+    status: needString(need(record, "status", path), join(path, "status")),
+    draft: needString(need(record, "draft", path), join(path, "draft")),
+    onMain: needBoolean(need(record, "onMain", path), join(path, "onMain")),
+    sha256: needSha256(need(record, "sha256", path), join(path, "sha256")),
+    hosts: needStringList(need(record, "hosts", path), join(path, "hosts")),
+    kinds: needStringList(need(record, "kinds", path), join(path, "kinds")),
+    liveCapabilities: needStringList(need(record, "liveCapabilities", path), join(path, "liveCapabilities")),
+    specifiedOnlyCapabilities: needStringList(need(record, "specifiedOnlyCapabilities", path), join(path, "specifiedOnlyCapabilities")),
+    errorCodes: needStringList(need(record, "errorCodes", path), join(path, "errorCodes")),
+    queueBoundPerOuterDispatch: needInt(need(record, "queueBoundPerOuterDispatch", path), join(path, "queueBoundPerOuterDispatch")),
+    rejectedHooks: needStringList(need(record, "rejectedHooks", path), join(path, "rejectedHooks")),
+    taps: needStringList(need(record, "taps", path), join(path, "taps")),
+  };
+};
+
 export const parseGroundTruth = (input: unknown): GroundTruth => {
   const root = needRecord(input, "");
-  const version = need(root, "schemaVersion", "");
-  if (version !== 2) {
-    throw new GroundTruthError("schemaVersion", "expected 2");
+  const abiRecord = needRecord(need(root, "abi", ""), "abi");
+  const abi = { major: needInt(need(abiRecord, "major", "abi"), "abi.major"), minor: needInt(need(abiRecord, "minor", "abi"), "abi.minor") };
+  const hostAbi = needHostAbi(need(root, "hostAbi", ""), "hostAbi");
+  if (hostAbi.major !== abi.major || hostAbi.minor !== abi.minor) {
+    throw new GroundTruthError("hostAbi.major", "differs from abi");
   }
-  const abi = needRecord(need(root, "abi", ""), "abi");
-  const cli = needRecord(need(root, "cli", ""), "cli");
   return {
-    schemaVersion: 2,
     commit: needCommit(need(root, "commit", ""), "commit"),
-    abi: { major: needInt(need(abi, "major", "abi"), "abi.major"), minor: needInt(need(abi, "minor", "abi"), "abi.minor") },
-    cli: {
-      usage: needString(need(cli, "usage", "cli"), "cli.usage"),
-      globalFlags: needStringList(need(cli, "globalFlags", "cli"), "cli.globalFlags"),
-      commands: needCommands(need(cli, "commands", "cli"), "cli.commands"),
-    },
+    abi,
+    hostAbi,
+    pluginContract: needPlugin(need(root, "pluginContract", ""), "pluginContract"),
+    cliUsage: needString(need(root, "cliUsage", ""), "cliUsage"),
     diagnosticCodes: mapList(need(root, "diagnosticCodes", ""), "diagnosticCodes", needDiagnostic),
-    explainers: Object.fromEntries(
-      Object.entries(needRecord(need(root, "explainers", ""), "explainers")).map(([key, item]) => [key, needExplainer(item, join("explainers", key))]),
-    ),
     demoExpected: needDemoMap(need(root, "demoExpected", ""), "demoExpected"),
-    demoSources: needDemoMap(need(root, "demoSources", ""), "demoSources"),
-    verifiedHosts: mapList(need(root, "verifiedHosts", ""), "verifiedHosts", needHost),
-    unverifiedPlatforms: needStringList(need(root, "unverifiedPlatforms", ""), "unverifiedPlatforms"),
-    unshipped: mapList(need(root, "unshipped", ""), "unshipped", needUnshipped),
-    repoPaths: needStringList(need(root, "repoPaths", ""), "repoPaths"),
     specSections: needStringList(need(root, "specSections", ""), "specSections"),
     headings: needStringMatrix(need(root, "headings", ""), "headings"),
+    repoPaths: needStringList(need(root, "repoPaths", ""), "repoPaths"),
     sentenceHashes: needHashMatrix(need(root, "sentenceHashes", ""), "sentenceHashes"),
   };
 };

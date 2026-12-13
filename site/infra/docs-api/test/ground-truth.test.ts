@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { CLI_COMMANDS, CLI_USAGE, DEMO_EXPECTED, DIAGNOSTIC_CODES, EXPLAINERS, HOST_ABI, groundTruth } from "../src/grounding/registry";
+import { CLI_COMMANDS, CLI_USAGE, DEMO_EXPECTED, DIAGNOSTIC_CODES, EXPLAINERS, GROUND_TRUTH_COMMIT, HOST_ABI, HOST_ABI_FACTS, PLUGIN_CONTRACT, VERIFIED_HOSTS, groundTruth } from "../src/grounding/registry";
 
 const repo = fileURLToPath(new URL("../../../..", import.meta.url));
 const read = (relative: string): string => readFileSync(path.join(repo, relative), "utf8");
@@ -10,18 +10,39 @@ const truthText = readFileSync(new URL("../data/ground-truth.json", import.meta.
 
 describe("registry matches the repo at the PR base", () => {
   it("reads ABI 2.0 from tools/codegen/src/host.rs", () => {
-    expect(groundTruth.schemaVersion).toBe(2);
     expect(HOST_ABI).toEqual({ major: 2, minor: 0 });
+    expect(HOST_ABI_FACTS.accepts).toEqual(["2.0"]);
+    expect(HOST_ABI_FACTS.rejects).toEqual(["1.0", "1.1", "2.1", "3.0"]);
+    expect(HOST_ABI_FACTS.eventBufCapBytes).toBe(65536);
+    expect(HOST_ABI_FACTS.retainedStateCapBytesPerSide).toBe(65536);
+    expect(HOST_ABI_FACTS.soakMemoryBytes).toBe(327680);
+    expect(HOST_ABI_FACTS.languageVersion).toBe("0.3.0");
+    expect(HOST_ABI_FACTS.jcp0012Status).toBe("Accepted");
+    expect(PLUGIN_CONTRACT).toMatchObject({
+      status: "draft",
+      draft: "0.2",
+      onMain: false,
+      sha256: "9aea866966fef57f5a0a025cbf448a32eaf313d2a9c41dd2557a5d8a99119811",
+    });
+    expect(GROUND_TRUTH_COMMIT).toBe(groundTruth.commit);
     expect(read("tools/codegen/src/host.rs")).toContain("pub const HOST_ABI_MAJOR: u32 = 2;");
     expect(read("tools/codegen/src/host.rs")).toContain("pub const HOST_ABI_MINOR: u32 = 0;");
     expect(read("site/src/generated/junebug-host.d.ts")).toContain("export const JB_HOST_ABI_MAJOR: 2;");
     expect(read("site/src/generated/junebug-host.d.ts")).toContain("export const JB_HOST_ABI_MINOR: 0;");
   });
 
-  it("carries no std.ui, jb_paint, or PaintTree text", () => {
-    expect(truthText).not.toContain("std.ui");
-    expect(truthText).not.toContain("jb_paint");
-    expect(truthText).not.toContain("PaintTree");
+  it("records std.ui, jb_paint, and PaintTree as retired, and the fallback answers stay on ABI 2.0", () => {
+    expect(HOST_ABI_FACTS.retired).toEqual(expect.arrayContaining(["std.ui", "jb_paint", "ui.paint", "PaintTree"]));
+    const fallback = JSON.parse(readFileSync(new URL("../src/docs/generated/fallback-manifest.json", import.meta.url), "utf8")) as {
+      commit: string;
+      entries: readonly { id: string; statements: readonly string[] }[];
+    };
+    expect(fallback.commit).toBe(groundTruth.commit);
+    const bag = fallback.entries.find((entry) => entry.id === "capability-bag");
+    expect(bag?.statements.join("\n")).toContain('CapabilityBagInspector("05-counter", 2, 0, ["log.print", "log.panic"])');
+    expect(fallback.entries.flatMap((entry) => entry.statements).join("\n")).not.toContain("ui.paint");
+    expect(VERIFIED_HOSTS.map((host) => host.platform)).toEqual(["headless Chromium", "headless WebKit", "Linux native", "Linux native"]);
+    expect(truthText).toContain('"draft":"0.2"');
   });
 
   it("names every flag the usage() text in tools/cli/src/main.rs names, and no other", () => {

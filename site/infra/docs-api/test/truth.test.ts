@@ -4,15 +4,24 @@ import { parseGroundTruth } from "../src/grounding/truth";
 
 const shipped = (): Record<string, unknown> => JSON.parse(readFileSync(new URL("../data/ground-truth.json", import.meta.url), "utf8")) as Record<string, unknown>;
 
-const cli = (doc: Record<string, unknown>): Record<string, unknown> => doc.cli as Record<string, unknown>;
-const commands = (doc: Record<string, unknown>): Record<string, Record<string, unknown>> => cli(doc).commands as Record<string, Record<string, unknown>>;
-
 describe("parseGroundTruth", () => {
-  it("accepts the shipped file", () => {
+  it("accepts the shipped ABI 2.0 file and the plugin draft", () => {
     const truth = parseGroundTruth(shipped());
-    expect(truth.schemaVersion).toBe(2);
     expect(truth.abi).toEqual({ major: 2, minor: 0 });
-    expect(truth.cli.commands.pkg?.positionals).toBe("unbounded");
+    expect(truth.hostAbi.accepts).toEqual(["2.0"]);
+    expect(truth.hostAbi.rejects).toEqual(["1.0", "1.1", "2.1", "3.0"]);
+    expect(truth.hostAbi.retired).toEqual(["std.ui", "jb_paint", "ui.paint", "PaintTree", "Role", "Axis", "Node", "jbScreenInit", "jbScreenOn", "view"]);
+    expect(truth.pluginContract).toMatchObject({
+      status: "draft",
+      draft: "0.2",
+      onMain: false,
+      sha256: "9aea866966fef57f5a0a025cbf448a32eaf313d2a9c41dd2557a5d8a99119811",
+      liveCapabilities: ["log.print", "log.panic", "random", "store.snapshot"],
+      specifiedOnlyCapabilities: ["effect.get", "effect.wait", "effect.save", "effect.load"],
+      queueBoundPerOuterDispatch: 64,
+      rejectedHooks: ["beforeEvent", "afterEvent"],
+      taps: ["onState", "onEvent", "onTrap"],
+    });
   });
 
   it("names the JSON path when a field is missing", () => {
@@ -21,17 +30,18 @@ describe("parseGroundTruth", () => {
     expect(() => parseGroundTruth(doc)).toThrow("commit: missing");
   });
 
-  it("names the JSON path when a pattern does not compile", () => {
+  it("names the JSON path when a plugin digest is not hex", () => {
     const doc = shipped();
-    const rows = doc.unshipped as Record<string, unknown>[];
-    rows[0] = { ...rows[0], pattern: "(" };
-    expect(() => parseGroundTruth(doc)).toThrow(/unshipped\[0\]\.pattern/);
+    const plugin = doc.pluginContract as Record<string, unknown>;
+    plugin.sha256 = "not-a-digest";
+    expect(() => parseGroundTruth(doc)).toThrow("pluginContract.sha256: expected 64 hex characters");
   });
 
-  it("rejects Infinity where a command wants unbounded", () => {
+  it("names the JSON path when a host ABI cap is not an integer", () => {
     const doc = shipped();
-    commands(doc).pkg = { ...commands(doc).pkg, positionals: Number.POSITIVE_INFINITY };
-    expect(() => parseGroundTruth(doc)).toThrow("cli.commands.pkg.positionals:");
+    const host = doc.hostAbi as Record<string, unknown>;
+    host.eventBufCapBytes = "65536";
+    expect(() => parseGroundTruth(doc)).toThrow("hostAbi.eventBufCapBytes: expected a non-negative integer");
   });
 
   it("rejects an abi major that is not an integer", () => {

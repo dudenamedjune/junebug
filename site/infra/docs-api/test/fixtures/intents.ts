@@ -40,11 +40,12 @@ const ADAPTER_ROWS = [
   { lang: "ts", status: "verified", platform: "headless Chromium", command: HELLO_BUILD },
   { lang: "py", status: "verified", platform: "Linux native", command: "jb build examples/01-hello/main.jb --target native --emit-host py" },
   { lang: "c", status: "verified", platform: "Linux native", command: "jb build examples/01-hello/main.jb --target native --emit-host c" },
-  { lang: "swift", status: "emitted-only", platform: "not run: JunebugHost.swift is emitted against ABI 2.0", command: "jb build examples/01-hello/main.jb --target native --emit-host swift" },
-  { lang: "kt", status: "emitted-only", platform: "not run: JunebugHost.kt is emitted against ABI 2.0", command: "jb build examples/01-hello/main.jb --target native --emit-host kt" },
+  { lang: "swift", status: "emitted-only", platform: "not run: JunebugHost.swift checks ABI 2.0 in source and was not executed", command: "jb build examples/01-hello/main.jb --target native --emit-host swift" },
+  { lang: "kt", status: "emitted-only", platform: "not run: JunebugHost.kt checks ABI 2.0 in source and was not executed", command: "jb build examples/01-hello/main.jb --target native --emit-host kt" },
 ] as const;
 
 const FULL_BAG = ["ui.paint", "log.print", "log.panic", "random.fill"];
+const LIVE_BAG = ["log.print", "log.panic"];
 
 export const INTENTS: readonly Intent[] = [
   {
@@ -94,7 +95,7 @@ export const INTENTS: readonly Intent[] = [
     attempts: [
       [
         { id: "w1", kind: "AdapterRecipeDiff", props: { rows: ADAPTER_ROWS } },
-        callout("w2", "caveat", "Verified means a real runner", "TypeScript runs in headless Chromium, and C and Python run on Linux native. Swift and Kotlin hosts are emitted against the ABI 2.0 contract and have not run on Apple or Android hardware.", ["hosts/web/verify.mjs", "hosts/c/verify.sh", "hosts/python/verify.py", "tools/codegen/src/host.rs"]),
+        callout("w2", "caveat", "Verified means a real runner", "TypeScript runs in headless Chromium and WebKit, and C and Python run on Linux native. The Swift and Kotlin host sources check ABI 2.0 and have not been executed.", ["hosts/web/verify.mjs", "hosts/c/verify.sh", "hosts/python/verify.py", "tools/codegen/src/host.rs"]),
       ],
     ],
   },
@@ -109,7 +110,7 @@ export const INTENTS: readonly Intent[] = [
         { id: "w2", kind: "RawHtml", props: { html: "<iframe src=https://example.com></iframe>" } },
       ],
       [
-        { id: "w1", kind: "CapabilityBagInspector", props: { demo: "05-counter", abiMajor: 2, abiMinor: 0, capabilities: FULL_BAG } },
+        { id: "w1", kind: "CapabilityBagInspector", props: { demo: "05-counter", abiMajor: 2, abiMinor: 0, capabilities: LIVE_BAG } },
         wasmDemo("w2", "05-counter", "jb build examples/05-counter/main.jb --target browser --emit-host ts", "count 0 (step 1, ok)"),
         specRef("w3", "site/src/generated/junebug-host.d.ts", "", "There are no WASI imports."),
       ],
@@ -139,7 +140,7 @@ export const INTENTS: readonly Intent[] = [
         { id: "w2", kind: "AdapterRecipeDiff", props: { rows: [{ lang: "swift", status: "verified", platform: "iOS hardware", command: "jb build examples/01-hello/main.jb --target ios --emit-host swift" }] } },
       ],
       [
-        callout("w1", "refusal", "iOS hardware is not a verified target", "No runner has executed Junebug on iOS hardware. The Swift host file is emitted against the ABI 2.0 contract only. Verified runs are Linux native, WASI under wasmtime, and headless Chromium.", ["docs/adr/0001-targets.md", "tools/codegen/src/host.rs"]),
+        callout("w1", "refusal", "iOS hardware is not a verified target", "No runner has executed Junebug on iOS hardware. The Swift host source checks ABI 2.0 and has not been executed. Verified runs are Linux native, WASI under wasmtime, and headless Chromium and WebKit.", ["docs/adr/0001-targets.md", "tools/codegen/src/host.rs"]),
         { id: "w2", kind: "AdapterRecipeDiff", props: { rows: [ADAPTER_ROWS[3], ADAPTER_ROWS[0]] } },
         specRef("w3", "docs/adr/0001-targets.md", "What this path gives up", "iOS and Android are not language targets."),
       ],
