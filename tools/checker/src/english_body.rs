@@ -17,6 +17,7 @@ fn new_p(lines: Vec<Line>) -> P {
         defined: HashSet::new(),
         known: HashMap::new(),
         returns: HashMap::new(),
+        here: None,
         open: None,
         items: Vec::new(),
         stop_and: false,
@@ -69,7 +70,7 @@ impl P {
                 parent: parent.to_string(),
                 kind: NKind::Case,
                 fields: fields.iter().map(|f| f.name.clone()).collect(),
-                field_tys: HashMap::new(),
+                field_tys: fields.iter().map(|f| (f.name.clone(), f.ty.clone())).collect(),
             },
         );
     }
@@ -429,6 +430,10 @@ impl P {
         } else {
             let e = self.parse_expr()?;
             self.eat_dot()?;
+            if let Some(t) = self.derived_type(&e) {
+                let key = self.open.as_ref().unwrap().key.clone();
+                self.note_field(&key, &field, &t);
+            }
             self.open.as_mut().unwrap().derived.push((field, e));
         }
         Ok(())
@@ -450,7 +455,10 @@ impl P {
             if let Some(t) = &written {
                 self.returns.insert(name.clone(), t.clone());
             }
+            let saved = self.here.clone();
+            self.here = Some(name.clone());
             let body = self.colon_block()?;
+            self.here = saved;
             let call = Callable { name: &name, params: &[], written };
             let ret = self.finish_ret(span, &call, &body)?;
             if let Some(t) = &ret {
@@ -474,7 +482,10 @@ impl P {
             for (n, _) in &params {
                 self.define(n);
             }
+            let saved = self.here.clone();
+            self.here = Some(name.clone());
             let body = self.colon_block()?;
+            self.here = saved;
             let call = Callable { name: &name, params: &params, written };
             let ret = self.finish_ret(span, &call, &body)?;
             if let Some(t) = &ret {
@@ -484,31 +495,38 @@ impl P {
         }
         Ok(())
     }
+    fn derived_type(&self, expr: &Expr) -> Option<Type> {
+        let key = self.open.as_ref().map(|o| o.key.clone())?;
+        let scope = self.known.get(&key).map(|k| k.field_tys.clone()).unwrap_or_default();
+        let env = Env { known: &self.known, returns: &self.returns, here: None };
+        infer(expr, &scope, &env).ok()
+    }
     fn finish_ret(&self, span: Span, call: &Callable, body: &[Stmt]) -> Result<Option<Type>, ParseError> {
-        if call.written.is_some() {
-            return Ok(call.written.clone());
+        if let Some(t) = call.written.clone() {
+            return Ok(Some(t));
         }
         let scope: HashMap<String, Type> = call.params.iter().cloned().collect();
-        let env = Env { known: &self.known, returns: &self.returns, here: Some(call.name) };
-        let (types, recursive) = answer_types(body, &scope, &env).map_err(|e| span.ret_err(call.name, &e))?;
-        match agree(&types) {
-            Answers::Disagree(a, b) => Err(span.disagree(call.name, &a, &b)),
-            Answers::NoAnswers if recursive => Err(span.err("JB2004", format!("To {} calls itself before its type is known. Add `answer with <type>`.", call.name))),
-            Answers::NoAnswers => Err(span.err("JB2004", format!("To {} has no Answer. Add `answer with <type>`.", call.name))),
-            Answers::Agree(t) if !recursive => Ok(Some(t)),
-            Answers::Agree(t) => {
-                let mut returns = self.returns.clone();
-                returns.insert(call.name.to_string(), t.clone());
-                let env = Env { known: &self.known, returns: &returns, here: Some(call.name) };
-                let (types, _) = answer_types(body, &scope, &env).map_err(|e| span.ret_err(call.name, &e))?;
-                match agree(&types) {
-                    Answers::Agree(u) if u == t => Ok(Some(t)),
-                    Answers::Agree(u) => Err(span.disagree(call.name, &t, &u)),
-                    Answers::Disagree(a, b) => Err(span.disagree(call.name, &a, &b)),
-                    Answers::NoAnswers => Ok(Some(t)),
-                }
-            }
+        let first = self.answered(call.name, &scope, body, &self.returns).map_err(|e| span.ret_err(call.name, &e))?;
+        if first.types.is_empty() && first.recursive {
+            return Err(span.err("JB2004", format!("To {} calls itself before its type is known. Add `answer with <type>`.", call.name)));
         }
+        let t = span.settle(call.name, agree(&first.types), None)?;
+        if !first.recursive {
+            return Ok(Some(t));
+        }
+        let returns = extend(self.returns.clone(), call.name.to_string(), t.clone());
+        let second = self.answered(call.name, &scope, body, &returns).map_err(|e| span.ret_err(call.name, &e))?;
+        span.settle(call.name, agree(&second.types), Some(t)).map(Some)
+    }
+    fn answered(
+        &self,
+        name: &str,
+        scope: &HashMap<String, Type>,
+        body: &[Stmt],
+        returns: &HashMap<String, Type>,
+    ) -> Result<Answered, InferErr> {
+        let env = Env { known: &self.known, returns, here: Some(name) };
+        answer_types(body, scope, &env)
     }
     fn parse_params(&mut self) -> Result<Vec<(String, Type)>, ParseError> {
         let mut params = Vec::new();
@@ -1180,10 +1198,15 @@ impl P {
                 self.bump(Paint::Stem)?;
             }
             let arg = self.parse_unary()?;
-            if self.returns.get(&verb).is_some_and(|t| !matches!(t, Type::Or(_, _))) {
-                return Ok(Expr::Call(verb, vec![arg]));
+            let try_call = match self.returns.get(&verb) {
+                Some(Type::Or(_, _)) => true,
+                Some(_) => false,
+                None => self.here.as_deref() != Some(verb.as_str()),
+            };
+            if try_call {
+                return Ok(Expr::TryCall(verb, Box::new(arg)));
             }
-            return Ok(Expr::TryCall(verb, Box::new(arg)));
+            return Ok(Expr::Call(verb, vec![arg]));
         }
         if self.at_word("item") {
             self.bump(Paint::Stem)?;
@@ -1716,6 +1739,14 @@ impl Span {
     fn ret_err(self, name: &str, err: &InferErr) -> ParseError {
         self.err("JB2004", format!("To {name}: {}. Add `answer with <type>`.", err.cause()))
     }
+    fn settle(self, name: &str, answers: Answers, fallback: Option<Type>) -> Result<Type, ParseError> {
+        match (answers, fallback) {
+            (Answers::Agree(t), _) => Ok(t),
+            (Answers::Disagree(a, b), _) => Err(self.disagree(name, &a, &b)),
+            (Answers::NoAnswers, Some(t)) => Ok(t),
+            (Answers::NoAnswers, None) => Err(self.err("JB2004", format!("To {name} has no Answer. Add `answer with <type>`."))),
+        }
+    }
 }
 
 struct Callable<'a> {
@@ -1784,12 +1815,13 @@ fn call_ty(verb: &str, env: &Env) -> Result<Type, InferErr> {
 }
 
 fn name_ty(words: &[String], scope: &HashMap<String, Type>, env: &Env) -> Result<Type, InferErr> {
-    if words.len() == 1 {
-        if let Some(t) = scope.get(&words[0]) {
-            return Ok(t.clone());
-        }
-    }
-    known_ty(words, env.known).ok_or_else(|| InferErr::Unknown(words.join(" ")))
+    words
+        .first()
+        .filter(|_| words.len() == 1)
+        .and_then(|w| scope.get(w))
+        .cloned()
+        .map(Ok)
+        .unwrap_or_else(|| known_ty(words, env.known).ok_or_else(|| InferErr::Unknown(words.join(" "))))
 }
 
 fn infer_each(xs: &[Expr], scope: &HashMap<String, Type>, env: &Env) -> Result<(), InferErr> {
@@ -1850,7 +1882,7 @@ fn infer(e: &Expr, scope: &HashMap<String, Type>, env: &Env) -> Result<Type, Inf
         Expr::Cmp(_, a, b) => {
             let ta = infer(a, scope, env)?;
             let tb = infer(b, scope, env)?;
-            if ta == tb {
+            if comparable(&ta, &tb) {
                 Ok(named("Bool"))
             } else {
                 Err(InferErr::Mismatch(format!("{} does not match {}", emit_type(&ta), emit_type(&tb))))
@@ -1882,29 +1914,21 @@ fn infer(e: &Expr, scope: &HashMap<String, Type>, env: &Env) -> Result<Type, Inf
                 _ => Err(InferErr::Mismatch(format!("{} does not match {}", emit_type(&ta), emit_type(&tb)))),
             }
         }
-        Expr::IsEmpty(a, _) | Expr::CountOf(a) | Expr::Trimmed(a) | Expr::Words(a) | Expr::Lines(a) | Expr::Entries(a) | Expr::Last(a) | Expr::ParseInt(a) => {
-            let t = infer(a, scope, env)?;
-            match e {
-                Expr::IsEmpty(_, _) => Ok(named("Bool")),
-                Expr::CountOf(_) => Ok(named("Int")),
-                Expr::Trimmed(_) => Ok(named("Text")),
-                Expr::Words(_) | Expr::Lines(_) => {
-                    if t == named("Text") { Ok(Type::List(Box::new(named("Text")))) } else { Err(InferErr::Mismatch("words and lines need text".into())) }
-                }
-                Expr::Entries(_) => match t {
-                    Type::Map(_, _) => Err(InferErr::Undetermined("entries of a table need a written answer with".into())),
-                    _ => Err(InferErr::Mismatch("entries needs a table".into())),
-                },
-                Expr::Last(_) => list_elem(&t).map(|elem| Type::Or(Box::new(elem), Box::new(Type::Nothing))).ok_or_else(|| InferErr::Undetermined("last needs a list".into())),
-                Expr::ParseInt(_) => Ok(Type::Or(Box::new(named("Int")), Box::new(Type::Nothing))),
-                _ => Err(InferErr::Undetermined("unsupported expression".into())),
-            }
-        }
-        Expr::Starts(a, b) | Expr::Split(a, b) => {
-            infer(a, scope, env)?;
-            infer(b, scope, env)?;
-            if matches!(e, Expr::Starts(_, _)) { Ok(named("Bool")) } else { Ok(Type::List(Box::new(named("Text")))) }
-        }
+        Expr::IsEmpty(a, _) => infer_unary(a, scope, env, |_| Ok(named("Bool"))),
+        Expr::CountOf(a) => infer_unary(a, scope, env, |_| Ok(named("Int"))),
+        Expr::Trimmed(a) => infer_unary(a, scope, env, |_| Ok(named("Text"))),
+        Expr::Words(a) => infer_unary(a, scope, env, text_list),
+        Expr::Lines(a) => infer_unary(a, scope, env, text_list),
+        Expr::Entries(a) => infer_unary(a, scope, env, |t| match t {
+            Type::Map(_, _) => Err(InferErr::Undetermined("entries of a table need a written answer with".into())),
+            _ => Err(InferErr::Mismatch("entries needs a table".into())),
+        }),
+        Expr::Last(a) => infer_unary(a, scope, env, |t| {
+            list_elem(&t).map(|elem| Type::Or(Box::new(elem), Box::new(Type::Nothing))).ok_or_else(|| InferErr::Undetermined("last needs a list".into()))
+        }),
+        Expr::ParseInt(a) => infer_unary(a, scope, env, |_| Ok(Type::Or(Box::new(named("Int")), Box::new(Type::Nothing)))),
+        Expr::Starts(a, b) => infer_pair(a, b, scope, env, named("Bool")),
+        Expr::Split(a, b) => infer_pair(a, b, scope, env, Type::List(Box::new(named("Text")))),
         Expr::List(xs) => {
             if xs.is_empty() {
                 return Err(InferErr::Undetermined("an empty list has no element type".into()));
@@ -1958,53 +1982,162 @@ fn infer(e: &Expr, scope: &HashMap<String, Type>, env: &Env) -> Result<Type, Inf
     }
 }
 
+struct Answered {
+    types: Vec<Type>,
+    recursive: bool,
+}
+
+impl Answered {
+    fn empty() -> Self {
+        Self { types: Vec::new(), recursive: false }
+    }
+    fn value(t: Type) -> Self {
+        Self { types: vec![t], recursive: false }
+    }
+    fn recursive() -> Self {
+        Self { types: Vec::new(), recursive: true }
+    }
+    fn append(self, other: Self) -> Self {
+        Self {
+            types: self.types.into_iter().chain(other.types).collect(),
+            recursive: self.recursive || other.recursive,
+        }
+    }
+}
+
+fn extend(scope: HashMap<String, Type>, name: String, ty: Type) -> HashMap<String, Type> {
+    scope.into_iter().chain(std::iter::once((name, ty))).collect()
+}
+
+fn infer_unary(a: &Expr, scope: &HashMap<String, Type>, env: &Env, then: impl FnOnce(Type) -> Result<Type, InferErr>) -> Result<Type, InferErr> {
+    then(infer(a, scope, env)?)
+}
+
+fn infer_pair(a: &Expr, b: &Expr, scope: &HashMap<String, Type>, env: &Env, ty: Type) -> Result<Type, InferErr> {
+    infer(a, scope, env)?;
+    infer(b, scope, env)?;
+    Ok(ty)
+}
+
+fn text_list(t: Type) -> Result<Type, InferErr> {
+    if t == named("Text") { Ok(Type::List(Box::new(named("Text")))) } else { Err(InferErr::Mismatch("words and lines need text".into())) }
+}
+
+fn comparable(a: &Type, b: &Type) -> bool {
+    a == b || nothing_side(a, b) || nothing_side(b, a)
+}
+
+fn nothing_side(value: &Type, other: &Type) -> bool {
+    matches!(other, Type::Nothing) && contains_nothing(value)
+}
+
+fn contains_nothing(t: &Type) -> bool {
+    match t {
+        Type::Nothing => true,
+        Type::Or(_, rest) => contains_nothing(rest),
+        _ => false,
+    }
+}
+
+fn binding(stmt: &Stmt, scope: &HashMap<String, Type>, env: &Env) -> Option<(String, Type)> {
+    match stmt {
+        Stmt::Remember(name, expr) => infer(expr, scope, env).ok().map(|t| (name.clone(), t)),
+        Stmt::From(pipe) => pipe.result.clone().zip(pipe_ty(pipe, scope, env)),
+        _ => None,
+    }
+}
+
 fn bind(scope: HashMap<String, Type>, stmt: &Stmt, env: &Env) -> HashMap<String, Type> {
-    let Stmt::Remember(name, expr) = stmt else { return scope };
-    let Ok(t) = infer(expr, &scope, env) else { return scope };
-    let mut next = scope;
-    next.insert(name.clone(), t);
-    next
+    match binding(stmt, &scope, env) {
+        Some((name, ty)) => extend(scope, name, ty),
+        None => scope,
+    }
 }
 
 fn for_scope(scope: &HashMap<String, Type>, name: &str, iter: &Expr, env: &Env) -> HashMap<String, Type> {
-    let Ok(t) = infer(iter, scope, env) else { return scope.clone() };
-    let Some(elem) = list_elem(&t) else { return scope.clone() };
-    let mut next = scope.clone();
-    next.insert(name.to_string(), elem);
-    next
+    match infer(iter, scope, env).ok().and_then(|t| list_elem(&t)) {
+        Some(elem) => extend(scope.clone(), name.to_string(), elem),
+        None => scope.clone(),
+    }
 }
 
-fn answer_types(body: &[Stmt], scope: &HashMap<String, Type>, env: &Env) -> Result<(Vec<Type>, bool), InferErr> {
-    body.iter().filter(|s| !matches!(s, Stmt::Comment(_))).try_fold((scope.clone(), Vec::new(), false), |(sc, mut types, mut recursive), s| {
-        let sc = bind(sc, s, env);
-        let (more, rec) = stmt_answers(s, &sc, env)?;
-        types.extend(more);
-        recursive |= rec;
-        Ok((sc, types, recursive))
-    }).map(|(_, types, recursive)| (types, recursive))
+fn arm_scope(scope: &HashMap<String, Type>, pat: &Pat, expr: &Expr, env: &Env) -> HashMap<String, Type> {
+    match pat {
+        Pat::Case { name, fields } => case_fields(name, fields, env)
+            .into_iter()
+            .fold(scope.clone(), |sc, (field, ty)| extend(sc, field, ty)),
+        Pat::Works => or_side(scope, expr, env, true),
+        Pat::Fails => or_side(scope, expr, env, false),
+        Pat::Nothing => scope.clone(),
+    }
 }
 
-fn stmt_answers(s: &Stmt, scope: &HashMap<String, Type>, env: &Env) -> Result<(Vec<Type>, bool), InferErr> {
+fn case_fields(name: &str, fields: &[String], env: &Env) -> Vec<(String, Type)> {
+    let tys = env
+        .known
+        .iter()
+        .find(|(key, k)| matches!(k.kind, NKind::Case) && camel(&split_key(key)) == name)
+        .map(|(_, k)| k.field_tys.clone())
+        .unwrap_or_default();
+    fields.iter().filter_map(|field| tys.get(field).cloned().map(|ty| (field.clone(), ty))).collect()
+}
+
+fn split_key(key: &str) -> Vec<String> {
+    key.split(' ').map(|w| w.to_string()).collect()
+}
+
+fn or_side(scope: &HashMap<String, Type>, expr: &Expr, env: &Env, works: bool) -> HashMap<String, Type> {
+    let Some(Type::Or(ok, err)) = infer(expr, scope, env).ok() else {
+        return scope.clone();
+    };
+    let side = if works { *ok } else { *err };
+    extend(scope.clone(), "it".into(), side)
+}
+
+fn pipe_ty(pipe: &Pipe, scope: &HashMap<String, Type>, env: &Env) -> Option<Type> {
+    pipe.steps.iter().try_fold(infer(&pipe.source, scope, env).ok()?, |ty, step| step_ty(ty, step, scope, env)).ok()
+}
+
+fn step_ty(ty: Type, step: &Step, scope: &HashMap<String, Type>, env: &Env) -> Result<Type, ()> {
+    match step {
+        Step::Keep { .. } | Step::Order { .. } | Step::Call(_) | Step::Number(_) => Ok(ty),
+        Step::Count { .. } => Ok(Type::Map(Box::new(list_elem(&ty).ok_or(())?), Box::new(named("Int")))),
+        Step::Write { name, expr } => {
+            let elem = list_elem(&ty).ok_or(())?;
+            let sc = extend(scope.clone(), name.clone(), elem);
+            infer(expr, &sc, env).map(|t| Type::List(Box::new(t))).map_err(|_| ())
+        }
+        Step::Try { .. } => Err(()),
+    }
+}
+
+fn answer_types(body: &[Stmt], scope: &HashMap<String, Type>, env: &Env) -> Result<Answered, InferErr> {
+    body.iter()
+        .filter(|s| !matches!(s, Stmt::Comment(_)))
+        .try_fold((scope.clone(), Answered::empty()), |(sc, acc), s| {
+            let sc = bind(sc, s, env);
+            let more = stmt_answers(s, &sc, env)?;
+            Ok((sc, acc.append(more)))
+        })
+        .map(|(_, acc)| acc)
+}
+
+fn stmt_answers(s: &Stmt, scope: &HashMap<String, Type>, env: &Env) -> Result<Answered, InferErr> {
     match s {
         Stmt::Answer(e) => match infer(e, scope, env) {
-            Err(InferErr::Recursive) => Ok((vec![], true)),
-            other => other.map(|t| (vec![t], false)),
+            Ok(t) => Ok(Answered::value(t)),
+            Err(InferErr::Recursive) => Ok(Answered::recursive()),
+            Err(err) => Err(err),
         },
-        Stmt::Stop(_) | Stmt::Say(_) | Stmt::Remember(_, _) | Stmt::Add(_, _) | Stmt::Sub(_, _) | Stmt::Change(_, _) | Stmt::From(_) | Stmt::Load { .. } | Stmt::Comment(_) => Ok((vec![], false)),
+        Stmt::Stop(_) | Stmt::Say(_) | Stmt::Remember(_, _) | Stmt::Add(_, _) | Stmt::Sub(_, _) | Stmt::Change(_, _) | Stmt::From(_) | Stmt::Load { .. } | Stmt::Comment(_) => Ok(Answered::empty()),
         Stmt::If { then, otherwise, .. } => {
-            let (mut types, mut recursive) = answer_types(then, scope, env)?;
-            if let Some(no) = otherwise {
-                let (more, rec) = answer_types(no, scope, env)?;
-                types.extend(more);
-                recursive |= rec;
-            }
-            Ok((types, recursive))
+            let yes = answer_types(then, scope, env)?;
+            let no = otherwise.as_ref().map(|b| answer_types(b, scope, env)).transpose()?.unwrap_or_else(Answered::empty);
+            Ok(yes.append(no))
         }
-        Stmt::Look { arms, .. } => arms.iter().try_fold((Vec::new(), false), |(mut types, mut recursive), arm| {
-            let (more, rec) = answer_types(&arm.body, scope, env)?;
-            types.extend(more);
-            recursive |= rec;
-            Ok((types, recursive))
+        Stmt::Look { expr, arms } => arms.iter().try_fold(Answered::empty(), |acc, arm| {
+            let sc = arm_scope(scope, &arm.pat, expr, env);
+            Ok(acc.append(answer_types(&arm.body, &sc, env)?))
         }),
         Stmt::For { name, iter, body } => answer_types(body, &for_scope(scope, name, iter, env), env),
     }
@@ -2939,7 +3072,7 @@ to update(state: Tally, action: Tap) gives Tally
     }
 
     #[test]
-    fn if_answers_with_and_without_otherwise() {
+    fn if_without_otherwise_is_accepted_while_jb2014_is_planned() {
         checks("To size, given n as a whole number:\n  If n is more than 3, answer \"big\".\n  Otherwise, answer \"small\".\n");
         checks("To size, given n as a whole number:\n  If n is more than 3, answer \"big\".\n");
         assert_eq!(diag("To size, given n as a whole number:\n  If n is more than 3, answer \"big\".\n  Otherwise, answer 1.\n"), ("JB2004", 1, 1));
@@ -2975,6 +3108,40 @@ to update(state: Tally, action: Tap) gives Tally
     fn add_inside_if_points_at_add() {
         let err = lower_source("If yes, add 1 to count.\n").unwrap_err();
         assert_eq!((err.code.as_str(), err.line, err.col), ("JB1001", 1, 9));
+    }
+
+    #[test]
+    fn mutual_recursion_is_jb2004_until_one_side_is_known() {
+        let err = lower_source("To first, given n as a whole number:\n  Answer second of n.\nTo second, given n as a whole number:\n  Answer first of n.\n").unwrap_err();
+        assert_eq!((err.code.as_str(), err.line, err.col), ("JB2004", 1, 1));
+        assert_eq!(err.msg, "To first: unknown function second. Add `answer with <type>`.");
+        checks("To first, given n as a whole number, answer with a whole number:\n  Answer second of n.\nTo second, given n as a whole number:\n  Answer first of n.\n");
+    }
+
+    #[test]
+    fn a_look_arm_binds_the_case_field() {
+        checks("An expression is one of these.\nIt can be a number, with the value as a whole number.\nTo plain, given expression as an expression:\n  Look at the expression.\n  When it is a number, answer the value.\n");
+        checks("To take, given reading as a whole number or nothing:\n  Look at reading.\n  When it works, answer it.\n  When it is nothing, answer 0.\n");
+    }
+
+    #[test]
+    fn a_from_result_is_in_scope() {
+        checks("To counted, given source as text:\n  From the words of the source:\n    Call the result parts.\n  Answer the count of the parts.\n");
+    }
+
+    #[test]
+    fn an_its_field_is_in_scope() {
+        checks("A circle has a radius as a decimal.\nIts area is the radius times the radius.\nTo measure, given circle as a circle:\n  Answer the area of the circle.\n");
+    }
+
+    #[test]
+    fn an_or_compared_with_nothing_is_bool() {
+        checks("To missing, given reading as a whole number or nothing:\n  Answer reading is nothing.\n");
+    }
+
+    #[test]
+    fn a_self_call_written_with_applied_to_takes_the_answer_type() {
+        checks("To fact, given n as a whole number:\n  If n is less than 1, answer 1.\n  Answer n times the result of fact applied to n minus 1.\n");
     }
 
     #[test]

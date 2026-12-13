@@ -566,6 +566,7 @@ struct P {
     /// Return types of functions seen so far, so "the result of" is `try` only
     /// when that function gives an or-type.
     returns: HashMap<String, Type>,
+    here: Option<String>,
     open: Option<OpenDef>,
     items: Vec<Item>,
     stop_and: bool,
