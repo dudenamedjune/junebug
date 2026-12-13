@@ -1,0 +1,13 @@
+A tally has count as a whole number.
+
+A tap is one of these.
+It can be stay.
+It can be add one.
+
+To init:
+  Answer a tally with the count as 0.
+
+To update, given the state as a tally and the action as a tap:
+  Look at the action.
+  When it is stay, answer the state.
+  When it is add one, answer the state with the count changed to the count of the state plus 1.

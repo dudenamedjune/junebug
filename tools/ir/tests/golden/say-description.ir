@@ -1,0 +1,30 @@
+module tools/ir/tests/fixtures/say-description.jb
+;
+; checked Int: add, sub, mul, and neg trap JB5001 on overflow
+; checked Int: divisor 0 traps JB5003 before any divide or remainder
+; checked Int: minimum Int divided by -1 traps JB5001 and does not divide
+; checked Int: minimum Int modulo -1 is 0 and does not take a remainder
+; Float is IEEE 754 binary64 with no fast-math flags
+; float mod truncates toward zero and stores one quiet NaN
+; Map and Set walk in insertion order. `is` ignores that order
+; jb_state and jb_event are the host boundary, not language ffi
+; a state module sends typed State as compact JSON
+
+fn main() gives Nothing {
+b0:
+  v0 = int 3 -> Int @2
+  v1 = int 3 -> Int @3
+  v2 = show v1 -> Text @3
+  v3 = call.rt jb_print(v2) -> Nothing @3
+  v4 = show v0 -> Text @4
+  v5 = call.rt jb_print(v4) -> Nothing @4
+  v6 = int 1 -> Int @5
+  v7 = int.add v0, v6 -> Int ! overflow:JB5001 @5
+  v8 = show v7 -> Text @5
+  v9 = call.rt jb_print(v8) -> Nothing @5
+  v10 = bool true -> Bool @6
+  v11 = show v10 -> Text @6
+  v12 = call.rt jb_print(v11) -> Nothing @6
+  return v12
+}
+

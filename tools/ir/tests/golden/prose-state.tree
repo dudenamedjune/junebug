@@ -1,0 +1,144 @@
+{
+  "items": [
+    {
+      "k": "struct",
+      "members": [
+        {
+          "k": "field",
+          "name": "count",
+          "type": {
+            "k": "tname",
+            "name": "Int"
+          }
+        }
+      ],
+      "name": "Tally"
+    },
+    {
+      "cases": [
+        {
+          "k": "case",
+          "name": "stay"
+        },
+        {
+          "k": "case",
+          "name": "addOne"
+        }
+      ],
+      "k": "enum",
+      "name": "Tap"
+    },
+    {
+      "body": [
+        {
+          "expr": {
+            "args": [
+              {
+                "label": "count",
+                "value": {
+                  "k": "int",
+                  "v": 0
+                }
+              }
+            ],
+            "fn": {
+              "k": "tref",
+              "v": "Tally"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        }
+      ],
+      "gives": {
+        "k": "tname",
+        "name": "Tally"
+      },
+      "k": "fn",
+      "name": "init",
+      "params": []
+    },
+    {
+      "body": [
+        {
+          "arms": [
+            {
+              "k": "arm",
+              "pattern": {
+                "k": "pcase",
+                "name": "stay"
+              },
+              "value": {
+                "k": "name",
+                "v": "state"
+              }
+            },
+            {
+              "k": "arm",
+              "pattern": {
+                "k": "pcase",
+                "name": "addOne"
+              },
+              "value": {
+                "fields": [
+                  {
+                    "name": "count",
+                    "value": {
+                      "k": "bin",
+                      "l": {
+                        "k": "member",
+                        "name": "count",
+                        "obj": {
+                          "k": "name",
+                          "v": "state"
+                        }
+                      },
+                      "op": "add",
+                      "r": {
+                        "k": "int",
+                        "v": 1
+                      }
+                    }
+                  }
+                ],
+                "k": "with",
+                "obj": {
+                  "k": "name",
+                  "v": "state"
+                }
+              }
+            }
+          ],
+          "k": "match",
+          "subject": {
+            "k": "name",
+            "v": "action"
+          }
+        }
+      ],
+      "gives": {
+        "k": "tname",
+        "name": "Tally"
+      },
+      "k": "fn",
+      "name": "update",
+      "params": [
+        {
+          "name": "state",
+          "type": {
+            "k": "tname",
+            "name": "Tally"
+          }
+        },
+        {
+          "name": "action",
+          "type": {
+            "k": "tname",
+            "name": "Tap"
+          }
+        }
+      ]
+    }
+  ],
+  "k": "module"
+}

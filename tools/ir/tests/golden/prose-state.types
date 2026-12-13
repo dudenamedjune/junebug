@@ -1,0 +1,7 @@
+type Tally
+  count: Int
+type Tap
+  stay
+  addOne
+fn init() gives Tally
+fn update(state: Tally, action: Tap) gives Tally

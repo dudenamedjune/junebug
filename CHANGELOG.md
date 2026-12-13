@@ -2,6 +2,18 @@
 
 0.1.2 was approved on 2026-12-09 (SPEC §16.1). 0.3.0 folds JCP-0005 through JCP-0010. JCP-0012 retires `std.ui` inside that document and moves the host ABI to 2.0. further changes go through numbered JCP proposals only.
 
+## 2026-12-13: English lowering, JCP-0014 proposed
+
+JCP-0014 is proposed, not folded. SPEC §5.6 in this change is that proposal. June accepts or rejects it at merge. The host ABI stays 2.0.
+
+- A `To` with no `answer with` takes the type of its `Answer` and lowers with `gives`. A body that does not determine a type is JB2004.
+- `To <verb>, answer with <type>:` with no `given` stays a parse error. JCP-0010 does not list that form.
+- `Say` of a non-text value lowers to `print` of that value's description.
+- A type or a function beside a screen is JB1001, `a screen stands alone`.
+- A title expression is checked. An unknown name is JB2005. A type mismatch is JB2003. An expression that does not determine a type is JB2004.
+- `Add`, `Subtract`, and `Change` outside `When clicked` are JB1001. They belong on the click.
+- The `When clicked:` block stays unlowered.
+
 ## 2026-12-13: JCP-0012, host ABI 2.0
 
 - `std.ui` is retired. `Role`, `Axis`, `Row`, and `Node` are not built in. `jb_paint` is gone.

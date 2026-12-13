@@ -1,0 +1,46 @@
+module tools/ir/tests/fixtures/prose-state.jb
+;
+; checked Int: add, sub, mul, and neg trap JB5001 on overflow
+; checked Int: divisor 0 traps JB5003 before any divide or remainder
+; checked Int: minimum Int divided by -1 traps JB5001 and does not divide
+; checked Int: minimum Int modulo -1 is 0 and does not take a remainder
+; Float is IEEE 754 binary64 with no fast-math flags
+; float mod truncates toward zero and stores one quiet NaN
+; Map and Set walk in insertion order. `is` ignores that order
+; jb_state and jb_event are the host boundary, not language ffi
+; a state module sends typed State as compact JSON
+
+type Tally
+  count: Int
+
+type Tap
+  stay
+  addOne
+
+fn init() gives Tally {
+b0:
+  v0 = int 0 -> Int @7
+  v1 = record.new Tally(v0) -> Tally @7
+  return v1
+}
+
+fn update(state: Tally, action: Tap) gives Tally {
+b0:
+  v3 = enum.tag v1 -> Int @9
+  v4 = int 0 -> Int @9
+  v5 = cmp.eq v3, v4 -> Bool @9
+  branch v5, b2, b3
+b1(v2: Tally):
+  return v2
+b2:
+  jump b1(v0)
+b3:
+  jump b4
+b4:
+  v6 = field v0.count -> Int @9
+  v7 = int 1 -> Int @9
+  v8 = int.add v6, v7 -> Int ! overflow:JB5001 @9
+  v9 = with v0, v8 .count -> Tally @9
+  jump b1(v9)
+}
+

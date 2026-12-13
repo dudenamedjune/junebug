@@ -38,6 +38,11 @@ every normative statement in SPEC.md maps to at least one test here. a conformin
 | 5.3 | missing construction label → JB2008 | negative/unlabeled-ctor.jb | planned |
 | 5.3 | function that gives a value ends in a statement without one → JB2014 | negative/no-value.jb | planned |
 | 5.4 | precedence table | golden/precedence.jb: 30 expressions whose printed parentheses are fixed | planned |
+| 5.6 | a `To` with no `answer with` takes the type of its `Answer`. a body that does not determine a type is JB2004 | tools/ir/tests/fixtures/prose-state.jb, tools/checker unit tests | built |
+| 5.6 | `Say` of a non-text value prints its description | tools/ir/tests/fixtures/say-description.jb, tools/codegen/tests/execute.rs `say_non_text_prints_description` | built |
+| 5.6 | a type or a function beside a screen is JB1001 | conformance/negative/screen-beside.jb | built |
+| 5.6 | a title names a real field. an unknown name is JB2005. a mismatched type is JB2003 | conformance/negative/title-unknown.jb, conformance/negative/title-mismatch.jb | built |
+| 5.6 | `Add`, `Subtract`, and `Change` outside a click are JB1001 | conformance/negative/click-add.jb, click-subtract.jb, click-change.jb | built |
 | 6.2 | node kinds named by profile queries exist | profile checker: every query in june's profile resolves | built |
 | 7.2 | formatter is canonical, idempotent, comment-preserving and tree-preserving | tools/fmt_check.py: 19 files, plus messy variants | built |
 | 7.2 | fixed programs from profile fixes are formatter output | runner: 3 fixes | built |
@@ -100,6 +105,7 @@ every normative statement in SPEC.md maps to at least one test here. a conformin
 | 14.3 | `scan` includes start. `sortedBy` is stable. maps iterate in insertion order. `take` | run: 05-counter, 06-words, 09-store | built (ts twin) |
 | 14.3 | a `Float` key, including a struct, enum, list, maybe or derived `let` that contains one, is JB2017. a function key is JB2003. a `Float` value is allowed. updating a key does not move it | conformance/ops/negative/map-float-key.jb, set-float.jb, map-struct-float.jb, set-enum-float.jb, map-nested.jb, map-list-float.jb, map-maybe-float.jb, field-map-float.jb, map-derived-float.jb, map-fn-key.jb, map-float-value.jb, ops/golden.json | built |
 | 14.6 | a state module parses, and `update` stays pure | SPEC block check, core/view-pure.jb, core/view-effect.jb | built |
+| 14.6 | a prose state module with no `main` exports `jb_state` and `jb_event` and replays `stay` and `addOne` | tools/ir/tests/fixtures/prose-state.jb, tools/codegen/tests/screen.rs `prose_state_replays_events` | built |
 | 14.7 | `Effect` and `Receipt` parse. the runtime action is `hearing`, and the wait effect is `wait` | SPEC block check | built |
 | 14.8 | no bitwise token. `&` is JB0001 | conformance/negative/no-bitwise.jb | built |
 | 14.5 | the store derives `state` and `history` from the action log, and `rewound` restores an earlier state | run: 09-store (expected.txt, 7 lines), ts twin | built (ts twin) |
