@@ -61,6 +61,8 @@ const TEXTS: { readonly [K in Widget["kind"]]: (widget: Extract<Widget, { kind: 
 const textsOf = (widget: Widget): readonly Text[] =>
   (TEXTS[widget.kind] as (w: Widget) => readonly Text[])(widget);
 
+export const widgetTexts = (widget: Widget): readonly string[] => textsOf(widget).map((field) => field.text);
+
 const commandsOf = (widget: Widget): readonly string[] => {
   const fromProse = textsOf(widget).flatMap((t) => backtickCommands(t.text));
   const structured =
@@ -75,7 +77,7 @@ const rejection = (widget: Widget, code: RejectionCode) => (detail: string): Rej
 type MarkupPattern = { readonly name: string; readonly pattern: RegExp };
 
 // Grounded fixtures keep non-command spans (`admin`, `jb-rt-crypto`, `--watch`, `use crypto.hybrid`).
-// A span that does not start with `jb ` is markup only when that span carries a URL or a pipe.
+// A span that does not start with `jb ` is markup when it carries a URL, a pipe, a shell metacharacter, a command word, or a host path.
 const MARKUP_PATTERNS: readonly MarkupPattern[] = [
   { name: "tag", pattern: /<\/?[A-Za-z][^>]*>/ },
   { name: "javascript", pattern: /javascript:/i },
@@ -85,10 +87,14 @@ const MARKUP_PATTERNS: readonly MarkupPattern[] = [
   { name: "markdown-link", pattern: /\]\(/ },
   { name: "www-host", pattern: /www\./i },
   { name: "email", pattern: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/ },
-  { name: "foreign-backtick", pattern: /`(?!jb )[^`]*(?:\/\/|\|)[^`]*`/ },
+  { name: "foreign-backtick", pattern: /`(?!jb )[^`]*(?:\/\/|[|;&<>$\\]|\b(?:[a-z0-9-]+\.)+[a-z]{2,}\/)[^`]*`/ },
+  { name: "foreign-command", pattern: /`\s*(?:sudo|rm|curl|wget|bash|sh|zsh|eval|exec|npm|npx|pnpm|yarn|pip3?|cargo|brew|apt(?:-get)?|powershell|pwsh|iwr|irm|nc|ncat|chmod|chown|dd|python3?|node|ssh|scp|docker)\b[^`]*`/i },
+  { name: "bare-host-path", pattern: /(?:^|[\s(])(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?\/|\b(?:[a-z0-9-]+\.)+[a-z]{2,}\/\S/i },
 ];
 
-const carriesMarkup = (text: string): boolean => MARKUP_PATTERNS.some((rule) => rule.pattern.test(text));
+export const markupRule = (text: string): string | null => MARKUP_PATTERNS.find((rule) => rule.pattern.test(text))?.name ?? null;
+
+const carriesMarkup = (text: string): boolean => markupRule(text) !== null;
 
 const rawMarkup: Rule = (widget) =>
   textsOf(widget)
