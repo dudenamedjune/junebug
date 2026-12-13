@@ -11,7 +11,7 @@ import { moveTab, useTabMotion } from "./tabs";
 const bagLines: readonly CodeLine[] = [
   [stem("const"), plain(" "), name("recording"), plain(" = openRecording();")],
   [plain("await runModule("), name("bytes"), plain(", "), name("recording"), plain(");")],
-  [comment("// throws JbAbiError unless the module ABI is 1.0")],
+  [comment("// throws JbAbiError unless the module ABI is 1.0 or 1.1")],
 ];
 
 const tokenLines: readonly CodeLine[] = [

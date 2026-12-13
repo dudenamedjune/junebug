@@ -120,11 +120,11 @@ check_abi() {
     echo "blocker: ${host_dts} does not declare JB_HOST_ABI_MAJOR as 1." >&2
     exit 1
   fi
-  if ! grep -q 'export const JB_HOST_ABI_MINOR: 0;' "$host_dts"; then
-    echo "blocker: ${host_dts} does not declare JB_HOST_ABI_MINOR as 0." >&2
+  if ! grep -q 'export const JB_HOST_ABI_MINOR: 1;' "$host_dts"; then
+    echo "blocker: ${host_dts} does not declare JB_HOST_ABI_MINOR as 1." >&2
     exit 1
   fi
-  echo "verified JB_HOST_ABI_MAJOR 1 and JB_HOST_ABI_MINOR 0"
+  echo "verified JB_HOST_ABI_MAJOR 1 and JB_HOST_ABI_MINOR 1"
 }
 
 write_metrics() {

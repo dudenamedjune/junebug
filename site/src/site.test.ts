@@ -32,7 +32,7 @@ const FORBIDDEN = [
 const repoFile = (relative: string): string => readFileSync(join(import.meta.dirname, "..", "..", relative), "utf8");
 
 describe("host contract", () => {
-  it("names the nine host tokens and accepts ABI 1.0", () => {
+  it("names the nine host tokens and accepts ABI 1.0 and 1.1", () => {
     expect(JB_HOST_TOKENS).toEqual([
       "--jb-host-accent",
       "--jb-host-corner",
@@ -45,13 +45,14 @@ describe("host contract", () => {
       "--jb-host-surface",
     ]);
     expect(JB_HOST_ABI_MAJOR).toBe(1);
-    expect(JB_HOST_ABI_MINOR).toBe(0);
+    expect(JB_HOST_ABI_MINOR).toBe(1);
     expect(() => jb_host_abi_check(1, 0)).not.toThrow();
+    expect(() => jb_host_abi_check(1, 1)).not.toThrow();
   });
 
   it("rejects a newer major or minor before any module runs", () => {
     expect(() => jb_host_abi_check(2, 0)).toThrow(/not supported/);
-    expect(() => jb_host_abi_check(1, 1)).toThrow(/not supported/);
+    expect(() => jb_host_abi_check(1, 2)).toThrow(/not supported/);
   });
 
   it("matches wasm-metrics.json to the four compiled modules", () => {

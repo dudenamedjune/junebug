@@ -131,13 +131,23 @@ describe("junebug host adapter", () => {
     expect(gate.notes.read()).toEqual([]);
   });
 
-  it("rejects an ABI minor newer than 0 before instantiation", async () => {
-    const gate = loaderThatMustNotRun();
-    const error = asAbiError(await catchRun(1, 1, gate.loader));
-    expect(error.major).toBe(1);
-    expect(error.minor).toBe(1);
-    expect(gate.notes.read()).toEqual([]);
+  it("accepts ABI 1.1 and still runs a 1.0 demo", async () => {
+    const tagged = withAbiSection(readWasm("01-hello"), 1, 1);
+    const recording = openRecording();
+    const result = await runModule(tagged, recording);
+    expect(readModuleAbi(tagged)).toEqual({ major: 1, minor: 1 });
+    expect(result.status).toBe(0);
+    expect(recording.transcript().stdout).toBe(helloStdout);
     expect(() => jb_host_abi_check(1, 0)).not.toThrow();
+    expect(() => jb_host_abi_check(1, 1)).not.toThrow();
+  });
+
+  it("rejects an ABI minor newer than 1 before instantiation", async () => {
+    const gate = loaderThatMustNotRun();
+    const error = asAbiError(await catchRun(1, 2, gate.loader));
+    expect(error.major).toBe(1);
+    expect(error.minor).toBe(2);
+    expect(gate.notes.read()).toEqual([]);
   });
 
   it("does not leak logs or capabilities across bags", async () => {
@@ -165,7 +175,7 @@ describe("junebug host adapter", () => {
   it("lists the host tokens from the shipped theme CSS", () => {
     const css = shippedCss();
     expect(JB_HOST_ABI_MAJOR).toBe(1);
-    expect(JB_HOST_ABI_MINOR).toBe(0);
+    expect(JB_HOST_ABI_MINOR).toBe(1);
     expect([...JB_HOST_TOKENS]).toEqual([
       "--jb-host-accent",
       "--jb-host-corner",
