@@ -1,0 +1,36 @@
+.paint-root {
+  display: block;
+}
+
+.paint-stack.down {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.paint-stack.beside {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+}
+
+.paint-scrolling {
+  overflow: auto;
+}
+
+.paint-gap {
+  display: block;
+}
+
+.label {
+  display: inline;
+}
+
+.paint-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.jb-demo-slot {
+  display: block;
+}
