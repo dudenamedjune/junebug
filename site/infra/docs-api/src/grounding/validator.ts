@@ -77,24 +77,33 @@ const rejection = (widget: Widget, code: RejectionCode) => (detail: string): Rej
 type MarkupPattern = { readonly name: string; readonly pattern: RegExp };
 
 // Grounded fixtures keep non-command spans (`admin`, `jb-rt-crypto`, `--watch`, `use crypto.hybrid`).
-// A span that does not start with `jb ` is markup when it carries a URL, a pipe, a shell metacharacter, a command word, or a host path.
+// A span is markup when it carries a URL, a pipe, a shell metacharacter, a command word, or a host path.
+// A `jb ` span is markup when that span carries a shell metacharacter.
+// Host labels, email labels, and the scheme run are length-capped so a dotted string cannot backtrack across the whole text.
 const MARKUP_PATTERNS: readonly MarkupPattern[] = [
   { name: "tag", pattern: /<\/?[A-Za-z][^>]*>/ },
   { name: "javascript", pattern: /javascript:/i },
   { name: "event-handler", pattern: /\bon[a-z]+\s*=/i },
-  { name: "scheme-url", pattern: /\b[a-z][a-z0-9+.-]*:\/\//i },
+  { name: "scheme-url", pattern: /\b[a-z][a-z0-9+.-]{0,32}:\/\//i },
   { name: "script-scheme", pattern: /\b(?:data|vbscript|file):/i },
   { name: "markdown-link", pattern: /\]\(/ },
   { name: "www-host", pattern: /www\./i },
-  { name: "email", pattern: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/ },
-  { name: "foreign-backtick", pattern: /`(?!jb )[^`]*(?:\/\/|[|;&<>$\\]|\b(?:[a-z0-9-]+\.)+[a-z]{2,}\/)[^`]*`/ },
+  { name: "email", pattern: /\b[A-Za-z0-9._%+-]{1,64}@(?:[A-Za-z0-9-]{1,63}\.){1,8}[A-Za-z]{2,24}\b/ },
+  { name: "foreign-backtick", pattern: /`(?!jb )[^`]*(?:\/\/|[|;&<>$\\]|\b(?:[a-z0-9-]{1,63}\.){1,8}[a-z]{2,24}\/)[^`]*`/ },
   { name: "foreign-command", pattern: /`\s*(?:sudo|rm|curl|wget|bash|sh|zsh|eval|exec|npm|npx|pnpm|yarn|pip3?|cargo|brew|apt(?:-get)?|powershell|pwsh|iwr|irm|nc|ncat|chmod|chown|dd|python3?|node|ssh|scp|docker)\b[^`]*`/i },
-  { name: "bare-host-path", pattern: /(?:^|[\s(])(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?\/|\b(?:[a-z0-9-]+\.)+[a-z]{2,}\/\S/i },
+  { name: "bare-host-path", pattern: /(?:^|[\s(])(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?\/|\b(?:[a-z0-9-]{1,63}\.){1,8}[a-z]{2,24}\/\S/i },
+  { name: "jb-shell-meta", pattern: /`jb [^`]*[|;&<>$\\][^`]*`/ },
 ];
 
 export const markupRule = (text: string): string | null => MARKUP_PATTERNS.find((rule) => rule.pattern.test(text))?.name ?? null;
 
-const carriesMarkup = (text: string): boolean => markupRule(text) !== null;
+// Validate a canonical copy only. The widget that leaves the validator is untouched.
+const IGNORED = /[\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200B-\u200F\u202A-\u202E\u2060-\u206F\u3164\uFE00-\uFE0F\uFEFF\uFFA0]/gu;
+const DOTS = /[\u3002\uFF61]/gu;
+const canonical = (text: string): string => text.normalize("NFKC").replace(IGNORED, "").replace(DOTS, ".");
+const carriesMarkup = (text: string): boolean => markupRule(text) !== null || markupRule(canonical(text)) !== null;
+
+export const markupHit = (text: string): string | null => markupRule(text) ?? markupRule(canonical(text));
 
 const rawMarkup: Rule = (widget) =>
   textsOf(widget)

@@ -171,8 +171,8 @@ Do not run these in CI. Confirm them in the account before the first deploy that
 6. A direct call to the Function URL without a SigV4 signature returns 403.
 7. Flipping the kill switch to `false` stops model calls, and the 11th request from one address in an hour falls back.
 8. The Free plan accepts the Lambda Function URL origin. That check is documented by AWS; this repository does not deploy it.
-9. CloudFront forwards `Sec-Fetch-Site` to the Lambda Function URL origin. A same-origin browser request to `/api/docs/stream` returns 200. `curl -H 'Sec-Fetch-Site: cross-site'` returns 403 with no Bedrock call.
-10. Odd `/docs` URIs normalize as expected. `/docs`, `/docs/`, and `/docs?q=x` return the SPA with its security headers. Forms such as `/DOCS`, `/docs%2F`, and `//docs` do not get rewritten.
+9. CloudFront forwards `Sec-Fetch-Site` to the Lambda Function URL origin. A same-origin browser request to `/api/docs/stream?q=hello` returns 200. `curl -i -H 'Sec-Fetch-Site: cross-site' 'https://<distribution-domain>/api/docs/stream?q=hello'` returns 403 with no Bedrock call.
+10. Odd `/docs` URIs normalize as expected. `/docs`, `/docs/`, and `/docs?q=x` return the SPA with its security headers. `/DOCS`, `/docs%2F`, and `//docs` return the S3/OAC 403 or 404, not the SPA.
 
 ## Cost
 
