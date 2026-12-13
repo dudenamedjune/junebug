@@ -1,0 +1,4 @@
+-- expect: JB1001
+A point has x as a whole number.
+Counter screen.
+Start with count at 0.

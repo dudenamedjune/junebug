@@ -472,6 +472,32 @@ fn assert_no_paint(wasm: &Path) {
     assert!(!text.contains("wasi"), "{text}");
 }
 
+#[test]
+fn say_non_text_prints_description() {
+    let file = repo().join("tools/ir/tests/fixtures/say-description.jb");
+    let expected = b"3\n3\n4\ntrue\n";
+    let host = host_target().expect("host triple");
+    for opt in [0u8, 2] {
+        assert_stdout(host, opt, &file, expected);
+        assert_stdout(Target::Wasm32Wasip1, opt, &file, expected);
+    }
+    let more = write_jb(
+        "say-more.jb",
+        "A point has x as a whole number.\n\
+         Remember name as \"Ada\".\n\
+         Say 1.5.\n\
+         Say the list of 1 and 2.\n\
+         Say nothing.\n\
+         Say a point with the x as 1.\n\
+         Say name.\n",
+    );
+    let expected = b"1.5\n[1, 2]\nnothing\nvalue\nAda\n";
+    for opt in [0u8, 2] {
+        assert_stdout(host, opt, &more, expected);
+        assert_stdout(Target::Wasm32Wasip1, opt, &more, expected);
+    }
+}
+
 fn float_and_min(target: Target) {
     assert_stdout(
         target,

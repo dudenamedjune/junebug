@@ -1,0 +1,3 @@
+-- expect: JB2004
+To greet:
+  Say "hi".

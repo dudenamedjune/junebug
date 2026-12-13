@@ -245,3 +245,27 @@ fn extreme_floats_round_trip_through_jb_state() {
     let _ = fs::remove_file(&file);
     let _ = fs::remove_file(wasm);
 }
+
+#[test]
+fn prose_state_replays_events() {
+    let wasm = build(&repo().join("tools/ir/tests/fixtures/prose-state.jb"));
+    let text = exports(&wasm);
+    for name in [
+        "jb_entry",
+        "jb_event",
+        "jb_event_buf_ptr",
+        "jb_event_buf_cap",
+        "jb_state",
+    ] {
+        assert!(text.contains(name), "{name} missing\n{text}");
+    }
+    let script = repo().join("tools/codegen/tests/prose-state.mjs");
+    let out = Command::new("node").arg(&script).arg(&wasm).output().expect("node");
+    assert!(
+        out.status.success(),
+        "stdout {}\nstderr {}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let _ = fs::remove_file(wasm);
+}

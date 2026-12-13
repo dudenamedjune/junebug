@@ -1,0 +1,117 @@
+{
+  "items": [
+    {
+      "body": [
+        {
+          "k": "let",
+          "name": "n",
+          "value": {
+            "k": "int",
+            "v": 3
+          }
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "member",
+                  "name": "description",
+                  "obj": {
+                    "k": "int",
+                    "v": 3
+                  }
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "text",
+                  "parts": [
+                    {
+                      "k": "name",
+                      "v": "n"
+                    }
+                  ]
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "member",
+                  "name": "description",
+                  "obj": {
+                    "k": "bin",
+                    "l": {
+                      "k": "name",
+                      "v": "n"
+                    },
+                    "op": "add",
+                    "r": {
+                      "k": "int",
+                      "v": 1
+                    }
+                  }
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "value": {
+                  "k": "member",
+                  "name": "description",
+                  "obj": {
+                    "k": "bool",
+                    "v": true
+                  }
+                }
+              }
+            ],
+            "fn": {
+              "k": "name",
+              "v": "print"
+            },
+            "k": "call"
+          },
+          "k": "do"
+        }
+      ],
+      "k": "fn",
+      "name": "main",
+      "params": []
+    }
+  ],
+  "k": "module"
+}

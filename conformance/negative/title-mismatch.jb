@@ -1,0 +1,4 @@
+-- expect: JB2003
+Counter screen.
+Start with count at 0.
+Show yes plus 1 as the title.
