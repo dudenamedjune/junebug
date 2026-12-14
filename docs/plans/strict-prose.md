@@ -349,6 +349,13 @@ Calculations such as distance are a natural fit for option A. Things the host ow
 9. **Open. Does a coined word need review before the shared package, and by whom?** Recommendation: an owner signs. An agent never signs alone. `CODEOWNERS` on the package file enforces it. One shared package is the point of question 8.
 10. **Open. Two placements.** Where an adapter word lives is JCP-0025, with option A and option B and no pick. JCP-0024, JCP-0025, and JCP-0026 stay after the flip. June has not confirmed taking coining out of JCP-0024.
 11. **Open. `Define` is not a program sentence.** June pictured a sentence in the `.jb`. This plan passes `Define cache as "a store that keeps a recent answer"` to `jb words add`. A `.jb` that contains `Define` is JB1006, and the hint is `run jb words add`. The core gains zero sentences. Recommendation: yes.
+12. **Open. Six gaps stay out of the core unless June says otherwise.** The plan coins the word, or leaves the example as it is. Keeping any of these in the core is June's call.
+    - 0016. Coin the word and put it in JCP-0025. A counted phrase in the core is June's call.
+    - 0018. Coin the word. A decimal phrase in the core is June's call.
+    - 0019. Leave example 07 a core fixture. A test sentence in the core is June's call.
+    - 0020. Keep one file and the vocabulary package. A chapter sentence in the core is June's call.
+    - 0021. Coin the word the domain needs. A filter phrase in the core is June's call.
+    - 0023. Keep the history in the program. A store phrase in the core is June's call.
 
 ## Token cost
 
