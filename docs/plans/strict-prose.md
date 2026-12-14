@@ -272,42 +272,42 @@ Nothing before the flip needs a type or a coined word. `f69a3a4` still put coini
 
 ## Coining a word
 
-This is the design for step 13, JCP-0026. That JCP is not drafted. It covers an operation such as `total` and a type such as `cache`. JCP-0024 decides only the runtime form of a domain type.
+This is the design for step 13, JCP-0026. That JCP is not drafted. It covers a business word such as `total views`. JCP-0024 decides only the runtime form of a domain type.
 
 June, 2026-12-14: "I want a way for the agent or human to bind a word to a exported type, say they create a new thing and the dictionary has no way to describe it."
 
 June, the same day: "Could be engineering terms to that non engineers vibe coding don't know."
 
-A coined word may be an engineering term such as `cache` or `retry`. The display name can be that term. Every entry carries a plain-English `meaning`.
+A coined word is business language. June's example is a customer who needs the total views of a product. `cache` and `retry` are not vocabulary words. They live in the adapter that makes the business phrase work. An implementation word is coined only when an engineer must build an adapter export for it. Every entry carries a plain-English `meaning` and one runnable example.
 
 The vocabulary package is the one source of truth. `Define` is not a program sentence. A human or an agent passes it to `jb words add`, or writes it in a words-request file that `jb check` never reads as a program.
 
 ```text
-Define cache as "a store that keeps a recent answer"
+Define total views as "how many times customers have looked at the product"
 ```
 
 The word after `Define` is `english`. The quoted text is `meaning`. A `.jb` that contains `Define` is JB1006. The hint is `run jb words add`. The core gains zero sentences. June pictured this as a sentence in the program. That change is open question 11.
 
-`jb words add` and `jb words bind <key> <symbol>` are the writers. `jb words add` runs `key()` on `english` and refuses a key the active collision rows reject. Each write sorts object keys, sorts exports by key, and uses separators comma and colon, UTF-8, with no trailing newline. The write is a package diff, and `junebug.lock` stores the new sha-256. The code-phase PR for step 13 commits that writer as a test. Two writes of one request hash equal. An earlier throwaway of one package, with that meaning and status `coined`, hashed to `dd5bffbdab26987221227b73ada4a6edbbcfab73d6ba376d9011fecd78c95ad3`. This docs PR does not add the test.
+`jb words add` and `jb words bind <key> <symbol>` are the writers. `jb words add` runs `key()` on `english` and refuses a key the active collision rows reject. Each write sorts object keys, sorts exports by key, and uses separators comma and colon, UTF-8, with no trailing newline. The write is a package diff, and `junebug.lock` stores the new sha-256. The code-phase PR for step 13 commits that writer as a test. Two writes of one request hash equal. An earlier throwaway, with the meaning `a store that keeps a recent answer` and status `coined`, hashed to `dd5bffbdab26987221227b73ada4a6edbbcfab73d6ba376d9011fecd78c95ad3`. That meaning is not the business example above. This docs PR does not add the test.
 
 Status is `coined`, `bound`, or `deprecated`. Any other value is JB1007 on the entry.
 
-`english` is the display name. `meaning` is required. It is valid when the trimmed text is not empty, it is at most 140 characters, and `tokens(meaning)` is not only the words of the key. `cache`, `the cache`, and `cache cache` fail that last check. `a store that keeps a recent answer` passes. A bad meaning is JB1007 on the entry.
+`english` is the display name. `meaning` is required. It is valid when the trimmed text is not empty, it is at most 140 characters, and `tokens(meaning)` is not only the words of the key. `total views`, `the total views`, and `total views total views` fail that last check. `how many times customers have looked at the product` passes. A bad meaning is JB1007 on the entry.
 
 ```text
-JB1007: "cache" needs a plain-English meaning.
-JB1007: the meaning of "cache" is longer than 140 characters.
-JB1007: the meaning of "cache" only repeats the word.
+JB1007: "total views" needs a plain-English meaning.
+JB1007: the meaning of "total views" is longer than 140 characters.
+JB1007: the meaning of "total views" only repeats the word.
 ```
 
 While the status is `coined`, `jb words add` may replace `meaning` on that key. `jb words bind <key> <symbol>` sets the symbol and sets the status to `bound`.
 
-A package version is published when a `junebug.lock` pins its sha-256. Those bytes do not change. Immutability holds for that version, not for the word forever. Once the word is `bound`, a meaning change bumps the package version and appends the old meaning to `meanings` on the same key. That list only grows. A rename sets the old status to `deprecated` and sets `deprecated` to the new key. The old key stays. Hover and `jb words find` show the new key.
+A package version is published when a `junebug.lock` pins its sha-256. Those bytes do not change. Immutability holds for that version, not for the word forever. Once the word is `bound`, a meaning change bumps the package version and appends the old meaning to `meanings` on the same key. That list only grows. `jb words rename <old key> <new english>` copies the meaning and the example onto the new key, sets the old status to `deprecated`, and sets `deprecated` to the new key. The old key stays. The field name `replaced_by` stays held for the JCP-0026 draft. Hover, `jb words find`, and `jb fmt` show the new key.
 
 `jb check` keeps going when it meets a `coined` word. The word is an opaque placeholder, and the rest of the file is still checked. One diagnostic per coined word.
 
 ```text
-JB1007: "cache" is waiting on an engineer.
+JB1007: "total views" is waiting on an engineer.
 ```
 
 `jb build` refuses that file. CI refuses it too.
@@ -322,7 +322,7 @@ On coining, the diagnostic makes one suggestion. A key at Levenshtein distance a
 
 LSP hover shows `english` and `meaning`. No model is called. A model suggestion is outside the compiler.
 
-Whether a coined word needs review before the shared package is open question 9. The recommendation is that an owner signs, an agent never signs alone, and `CODEOWNERS` on the package file enforces it.
+Whether a coined word needs review before the shared package is open question 9. The recommendation is that an owner signs, an agent never signs alone, and `CODEOWNERS` on the package file enforces it. The engineer and a stakeholder both confirm the `meaning` and the runnable example. Q9 stays open.
 
 ## Adapter words
 
@@ -333,6 +333,106 @@ Option A. A word library inside the vocabulary package. Engineers write it in co
 Option B. A host-implemented function. The guest calls a new wasm import. That is an ABI change. Each host must match, or the same `.jb` can fail on one host and pass on another. That breaks SPEC §14.8 (`spec/SPEC.src.md:892`). The cost is the ABI bump. The gain is a word whose work truly belongs to the host, such as a screen or a device.
 
 Calculations such as distance are a natural fit for option A. Things the host owns are a natural fit for option B. That split is a recommendation, not a decision.
+
+## Writability
+
+June asked for this section before she signs JCP-0015. It adds no sentence frame. The scope words below are rules on words the language already uses.
+
+The source is English. That is a decision. There is no second dialect. Cook records that AppleScript shipped English, Japanese, and French, and that later versions dropped the dialects (Cook, "AppleScript", HOPL III, 2007, draft of 29 September 2006, `https://www.cs.utexas.edu/~wcook/Drafts/2006/ashopl.pdf`). Display spelling may still carry an accent in the package `english` field. The source stays the ASCII form already in the spelling draft.
+
+### What the sources got wrong
+
+Nelson, Graham. "Natural Language, Semantic Analysis and Interactive Fiction." 10 April 2005, revised 10 April 2006. `https://www.cs.tufts.edu/comp/150FP/archive/graham-nelson/WhitePaper.pdf`. Inform 7 aims at "a subset of English." Nelson writes that the largest source of bugs was his own grammar. He asks whether "the door is not closed" equates the door with "open", or forbids equating it with "closed". He also cannot carry a quantifier into the next sentence. "Every man has a weakness. It need only be found out." His current fix is "disallow the use of pronouns except in limited circumstances."
+
+Cook, William R. "AppleScript." HOPL III, 2007. The draft says "Although the naturalistic syntax is easy to read, it can make scripts much more difficult to write." The same draft says "It is easy to read AppleScript, but quite hard to write it," and that "the syntactic variations and flexibility did more to confuse programmers than to help them out." That is the read-only finding. The draft does not use the words "read-only language."
+
+Dijkstra, E. W. EWD667, "On the foolishness of 'natural language programming'" (1978). `https://www.cs.utexas.edu/~EWD/transcriptions/EWD06xx/EWD667.html`. The HTML page did not load in this session. The sentences here are the archive text as printed from that page and from `EWD667.PDF`. "The virtue of formal texts is that their manipulations, in order to be legitimate, need to satisfy only a few simple rules; they are, when you come to think of it, an amazingly effective tool for ruling out all sorts of nonsense that, when we use our native tongues, are almost impossible to avoid." He also writes that a change of interface "can easily increase at both sides of the fence the amount of work to be done." The close of the essay: "I suspect that machines to be programmed in our native tongues —be it Dutch, English, American, French, German, or Swahili— are as damned difficult to make as they would be to use."
+
+What we take from each failure:
+
+- Nelson's `not` does not become an antonym. `is not closed` is the negation of `is closed`. It is not rewritten as `is open`.
+- Nelson's pronoun does not cross a period. `it` and `that` bind inside one sentence, or the check fails.
+- Cook's extra spellings do not survive. `jb fmt` writes one form, and it does not pick a reading when two exist.
+- Cook's dialects do not return. English is the only source language.
+- Dijkstra's nonsense does not pass in silence. Two readings are an error. A runtime failure quotes the sentence, so the result is not a quiet wrong answer.
+- Dijkstra's wider interface does not grow the core. These are attachment rules, not new sentences. Implementation words stay in the adapter.
+
+### Scope words
+
+`not`, `and`, `or`, `every`, `it`, and `that` do not add a sentence. Each rule is total. If two attachments are possible, the check fails and prints both readings, the smaller one first. It does not pick. `jb fmt` leaves the text alone in that case.
+
+- `not` negates the next comparison and nothing past it. The comparisons already in JCP-0010 are `is`, `is not`, `is empty`, `is not empty`, and the four ordered compares. `not` does not cross `and` or `or`.
+- `and` joins two yes-or-no phrases. `or` joins two yes-or-no phrases. A phrase that contains both `and` and `or` fails.
+- `every` covers the one noun that follows it, and only inside this sentence. `jb fmt` writes that noun as `For each`, which is JCP-0010 pattern 11. `every` does not bind the next sentence.
+- `it` and `its` refer to the one noun of this sentence, or of the block opener `Look at`, `For each`, or `A <name> is`. Zero nouns, or two nouns, is a failure. `it` does not reach the previous sentence.
+- `that` starts one comparison on the nearest noun before it whose number matches the verb. The comparison ends before `and` or `or`. This is not the general filter of JCP-0021. That row stays out of the core unless June says otherwise.
+
+Worked example. The business sentence is June's. "Customers need to be able to quickly access their total views on a product." The coined word is `total views`. The adapter stores the number. The vocabulary does not contain `cache`.
+
+```text
+Say the total views of the product that are not hidden.
+```
+
+`that` binds to `views`, because `are` is plural and `views` is the nearest plural noun. `not` negates `hidden` only.
+
+```text
+Say the tasks that are not done or late.
+```
+
+This fails. The two readings, smaller first, are `the tasks that are not done, or late` and `the tasks that are not (done or late)`. The message quotes both and does not choose. The author writes one reading as its own sentence.
+
+### One example on every coined word
+
+Each package entry has `example`, one `.jb` fragment that uses the word. The engineer and a stakeholder both confirm the `meaning` and the example before the word is `bound`. An agent may draft them. An agent does not sign. While the word is `coined`, `jb check` still reports `waiting on an engineer` and `jb build` still refuses the file. Once the word is `bound`, `jb check` accepts that fragment, and CI runs every example. A bound entry with no example is JB1007.
+
+```text
+Remember the views as the total views of the product.
+Say the views.
+```
+
+That fragment is the example for `total views`. The stakeholder confirms that the count is how many times customers have looked. The adapter stores the number. The vocabulary does not.
+
+### Two packages, one key
+
+June decided on one vocabulary package. If a program names two, and both coin the same key, the recommendation is JB1007 when the lock is written. Neither package wins by silence. The only resolution is an explicit alias in `junebug.toml`.
+
+```text
+JB1007: "total views" is in shop and in catalog. Name one alias in junebug.toml.
+```
+
+```toml
+[vocabulary.alias]
+"total views" = "product views"
+```
+
+The source uses the left key. The right key is the other package's word. Both keys already exist. This is a recommendation, and it is open question 13.
+
+### One written form
+
+`jb fmt` writes one spelling. `an` comes before a word that starts with A, E, I, O, or U, and `a` otherwise, as JCP-0010 already says. `not` sits immediately before its comparison. `and` and `or` have one space on each side. `every` is written `For each`. After `jb words rename`, the source shows the new english and not the old one. An ambiguous sentence is not rewritten.
+
+### A failure names its sentence
+
+A runtime failure quotes the sentence that failed, the file, and the line. A trap that names only the lowered core expression is not enough. The lowerer already has the sentence span. This adds no wasm export. It is required.
+
+### The writing test
+
+This PR defines the test and does not run it. Agents are expected to be the main writers and to get it right. The test is the proof of that claim. An agent learns Junebug from the spec in context, not from training.
+
+Ten tasks. One model. One person who has not written Junebug. Each subject sees the spec and the vocabulary package, and nothing else. Each task is written twice, strict English first, then core syntax. The first try is the first `jb check` of that file. If it fails, the subject may read the hint and submit once more, with no other help. The second count is how many failures the hint alone fixed.
+
+The pass bar is set now. The model passes at least 8 of the 10 strict tasks on the first try, and that count is not lower than its first-try core count. The person passes at least 6 of the 10 strict tasks on the first try. The hint count is reported and is not part of the bar.
+
+1. Say hello.
+2. Remember a count as 0, then add 1.
+3. If the count is not 0, say the count.
+4. For each product, say the name.
+5. Say the total views of a product. The package defines that word.
+6. Name the tasks that are not done, and leave the late ones out, in one sentence the check accepts.
+7. A button click calls the action increment.
+8. Look at a result. When it is yes, say yes.
+9. Say that every product is shown, and do not start the next sentence with it.
+10. Say that a customer can see how many times a product was viewed. Do not write `cache`.
 
 ## Open questions
 
@@ -346,9 +446,9 @@ Calculations such as distance are a natural fit for option A. Things the host ow
    - `Say yes.` Recommendation: print `true`. Bool description is already `true` or `false` (CHANGELOG, 0.3.0). The other option is to print `yes`. Printing `true` keeps one description for every bool. Printing `yes` matches the source word and makes the printed text differ from the description.
 7. **Decided by June on 2026-12-14.** Domain types get their own JCP. JCP-0015 exports are `kind: action` only. The runtime form is decided in JCP-0024. This plan does not draft it. Its place after the flip is open question 10.
 8. **Decided by June on 2026-12-14.** There is one vocabulary package. `junebug.toml` names it under `[vocabulary]`. `junebug.lock` pins its sha-256. Every host implements that package, so the same `.jb` checks the same way on web, Swift, and Kotlin. That keeps SPEC §14.8 (`spec/SPEC.src.md:892`).
-9. **Open. Does a coined word need review before the shared package, and by whom?** Recommendation: an owner signs. An agent never signs alone. `CODEOWNERS` on the package file enforces it. One shared package is the point of question 8.
+9. **Open. Does a coined word need review before the shared package, and by whom?** Recommendation: an owner signs. An agent never signs alone. `CODEOWNERS` on the package file enforces it. The engineer and a stakeholder both confirm the `meaning` and the runnable example. One shared package is the point of question 8. This question stays open.
 10. **Open. Two placements.** Where an adapter word lives is JCP-0025, with option A and option B and no pick. JCP-0024, JCP-0025, and JCP-0026 stay after the flip. June has not confirmed taking coining out of JCP-0024.
-11. **Open. `Define` is not a program sentence.** June pictured a sentence in the `.jb`. This plan passes `Define cache as "a store that keeps a recent answer"` to `jb words add`. A `.jb` that contains `Define` is JB1006, and the hint is `run jb words add`. The core gains zero sentences. Recommendation: yes.
+11. **Open. `Define` is not a program sentence.** June pictured a sentence in the `.jb`. This plan passes `Define total views as "how many times customers have looked at the product"` to `jb words add`. A `.jb` that contains `Define` is JB1006, and the hint is `run jb words add`. The core gains zero sentences. Recommendation: yes.
 12. **Open. Six gaps stay out of the core unless June says otherwise.** The plan coins the word, or leaves the example as it is. Keeping any of these in the core is June's call.
     - 0016. Coin the word and put it in JCP-0025. A counted phrase in the core is June's call.
     - 0018. Coin the word. A decimal phrase in the core is June's call.
@@ -356,6 +456,7 @@ Calculations such as distance are a natural fit for option A. Things the host ow
     - 0020. Keep one file and the vocabulary package. A chapter sentence in the core is June's call.
     - 0021. Coin the word the domain needs. A filter phrase in the core is June's call.
     - 0023. Keep the history in the program. A store phrase in the core is June's call.
+13. **Open. Two vocabulary packages coin the same key.** Recommendation: JB1007 when the lock is written, no silent winner, and an explicit alias in `junebug.toml`. Question 8 still stands. One package is the decision. This question is only the collision.
 
 ## Token cost
 
