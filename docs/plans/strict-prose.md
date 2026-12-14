@@ -135,7 +135,7 @@ Full Unicode in the source is a separate lexer proposal. It is not this decision
 
 The key is specified as one function in JCP-0015. It is Unicode 16.0.0 NFKC, then full case fold (statuses C and F), then NFD, then drop category Mn, then the punctuation rules there. A combining accent matches the base letter. `ø`, `ł`, `æ`, `đ`, and dotless `ı` do not decompose, so they are rejected. On every accepted string, `key(key(s))` equals `key(s)`. An accepted word matches `[a-z0-9]+`, and the first word is not an article, so those checks leave the string unchanged. An empty result is JB1007.
 
-A word may start with a digit. After the words are split, any word that does not match `[a-z0-9]+` is rejected. `area51` stays `area51`. `3D Model` becomes `3d model`. `[Covid-19]` becomes `covid 19`. `[F-16]` becomes `f 16`. `[R2-D2]` becomes `r2 d2`. An all-digit word is allowed. The key is still rejected when it is empty. This shape applies to a coined word and to a vocabulary entry. Bracket contents never reach the lexer. A name the file defines is still lexed as source, so a token that starts with a digit stays an integer. A period, comma, slash, or parenthesis is rejected earlier. The package entry that contains it is JB1007. The compiler does not delete it and does not turn it into a space.
+A word may start with a digit. After the words are split, any word that does not match `[a-z0-9]+` is rejected. `area51` stays `area51`. `3D Model` becomes `3d model`. `[Covid-19]` becomes `covid 19`. `[F-16]` becomes `f 16`. `[R2-D2]` becomes `r2 d2`. `f16` stays `f16`. `covid19` stays `covid19`. Those are different keys from `f 16` and `covid 19`. A key made only of digits is JB1007. `[16]`, `[2026]`, and `the 3` are that rejection. `the 3` drops the article and leaves `3`. A word of only digits may sit beside a word that has a letter. Her `yes` covers a word that starts with a digit. The digits-only rejection is Lang and Archy. An empty key is still JB1007. This shape applies to a coined word's key and to that entry's `english`. An action `symbol` stays an `LNAME` and starts with a letter. Bracket contents never reach the lexer. A name the file defines is still lexed as source, so a token that starts with a digit stays an integer. A period, comma, slash, or parenthesis is rejected earlier. The package entry that contains it is JB1007. The compiler does not delete it and does not turn it into a space.
 
 Only a leading article is dropped, once. That matches JCP-0010 (`changes/JCP-0010.md:27`). `the count` becomes `count`. `count the` stays `count the`. If the first remaining word is still `a`, `an`, or `the`, the key is rejected. `the the hague` and `a an` are JB1007. `The A-Team` is rejected too, because the remaining first word is `a`. That is a known limit. `The` alone is an empty key and is JB1007. An accepted key does not start with an article, so the drop does not fire again. A name in the `.jb` whose key is rejected is JB1007 at that name. `Call the action the the hague.` is JB1007 on `the the hague`.
 
@@ -143,7 +143,7 @@ The compiler does not derive `symbol` from the key. Deriving it would recreate `
 
 ## The vocabulary package
 
-`jb check`, `jb fmt`, `jb build`, and `jb-lsp` read one vocabulary package. `junebug.toml` names it under `[vocabulary]`. The tools find `junebug.toml` by walking parent directories from the source file. An LSP document uses the same walk from the document path. `junebug.lock` stores the sha-256 of that package, the same way §12.3 already records a sha-256 per dependency (`spec/SPEC.src.md:583`). A hash that disagrees is JB4005 in ci mode, the mode §12.3 already names. This proposal does not add a second code for a mismatch outside ci mode.
+`jb check`, `jb fmt`, `jb build`, and `jb-lsp` read one vocabulary package. `junebug.toml` names it under `[vocabulary]`. The tools find `junebug.toml` by walking parent directories from the source file. An LSP document uses the same walk from the document path. `junebug.lock` stores `blake3` and `sha3-256` of that package. That is the pair `jb-pkg` already writes (`tools/pkg/src/lock.rs:55-56`, `tools/pkg/src/hash.rs:4-11`). SPEC §12.3 names sha-256 (`spec/SPEC.src.md:583`). The shipped code and the approved spec disagree. That drift is a follow-up. This proposal does not edit SPEC and does not change the shipped pair. A hash that disagrees is JB4005 in ci mode, the mode §12.3 already names. This proposal does not add a second code for a mismatch outside ci mode.
 
 ```json
 {
@@ -156,7 +156,7 @@ The compiler does not derive `symbol` from the key. Deriving it would recreate `
 }
 ```
 
-`schema` is 1. Any other schema is JB1007 on the file. `name` and `version` identify the vocabulary package. An action `symbol` is an `LNAME` (`lexical.ebnf:6`). Any other symbol is JB1007 on that entry.
+`schema` is 1. Any other schema is JB1007 on the file. `name` and `version` identify the vocabulary package. An action `symbol` is an `LNAME` (`lexical.ebnf:6`). It starts with a letter. A digit-leading spelling is a coined key, not an action `symbol`. Any other symbol is JB1007 on that entry.
 
 No `[vocabulary]` entry in `junebug.toml` means the export list is empty. A program that defines every name, as examples 01 through 06 do, checks against that empty list. This sentence is the only statement of that default.
 
@@ -192,7 +192,7 @@ A domain type such as Navier-Stokes is not an export in this JCP. Provenance quo
 Call the action increment.
 ```
 
-It follows the choice it names. The core event sentence is `When the viewer chooses [play]:`. Provenance quotes her. JCP-0013 records it. A click, a tap, the Enter key, a remote button, and a voice command all count as choosing. The accessibility term is activate. Hover, long-press, and swipe are not core. A device gesture is a coined word, as in `When the viewer [swipes past] a [title]:`. SPEC §5.6 pattern 5 still says `When clicked, action.` (`SPEC.md`). This plan does not edit that line. The counter that the site shows becomes:
+It follows the choice it names. The core event sentence is `When the viewer chooses [play]:`. Provenance quotes her. JCP-0013 records it. Lang recommends that a click, a tap, the Enter key, a remote button, and a voice command all count as choosing. The accessibility term is activate. Hover, long-press, and swipe are not core. A device gesture is a coined word, as in `When the viewer [swipes past] a [title]:`. Those gesture details are his recommendation. Her words are `chooses is great`. SPEC §5.6 pattern 5 still says `When clicked, action.` (`SPEC.md`). This plan does not edit that line. The counter that the site shows becomes:
 
 ```text
 Counter screen.
@@ -287,7 +287,7 @@ The small-core rule keeps no new phrase from JCP-0016 through JCP-0023. Archy's 
 3. Member-path narrowing, which SPEC §8.11 already requires. Regression test on example 10. The file stays byte-stable. `total::analyze` no longer reports JB2019 at line 15 for a narrowed member path.
 4. Split `parse` into `parse_user` and `parse_core`. Route the conformance runner, `jb-check core`, and the tool fixtures to `parse_core`. No diagnostic changes. Test: a scan of all 234 `.jb` files reports the same codes as before the split.
 5. `jb check` typechecks lowered prose through `parse_user`. Tests: examples 01 through 06 are clean, and one prose negative per JB200x asserts code, line, and column. The JB2004 negative is a `To` that declares an answer type and has no `Answer` on a path. The message names the action and contains `Answer with`. That action does not return `nothing`. Core fixtures still go through `parse_core`.
-6. Vocabulary-package parse, the key function, the collision table, JB1007 for a bad entry or an unknown name, and parsing `Call the action`. The same PR adds `jb words explain` and `jb skill`. A coined word in the source wears brackets. `jb fmt` adds them only when one package entry matches. Unit tests: the sentence after a choice lowers to the package symbol, and the same sentence in any other position is a diagnostic. A property test checks `key(key(s))` equals `key(s)` on accepted strings, including `Covid-19`, `F-16`, `R2-D2`, and `3D Model`. It rejects `the the hague` and `a an`. Conformance asserts positions. A button with no `Call the action` is still accepted. `hosts/web/counter.jb` has that shape today. `jb words explain` prints each word's kind. `jb skill` writes `SKILL.md`, and CI fails when the committed file differs from that output. The same check reports JB1008 when one sentence appears three or more times. That report is a warning.
+6. Vocabulary-package parse, the key function, the collision table, JB1007 for a bad entry or an unknown name, and parsing `Call the action`. The same PR adds `jb words explain` and `jb skill`. A coined word in the source wears brackets. `jb fmt` adds them only when one package entry matches. Unit tests: the sentence after a choice lowers to the package symbol, and the same sentence in any other position is a diagnostic. A property test checks `key(key(s))` equals `key(s)` on accepted strings, including `Covid-19`, `F-16`, `R2-D2`, and `3D Model`. It rejects `the the hague`, `a an`, `16`, `2026`, and `the 3`. Conformance asserts positions. A button with no `Call the action` is still accepted. `hosts/web/counter.jb` has that shape today. `jb words explain` prints each word's kind. `jb skill` writes `SKILL.md`, and CI fails when the committed file differs from that output. The same check reports JB1008 when one sentence appears three or more times. That report is a warning.
 7. Skipped. Provenance quotes her `great` on the hyphen. There is no lexer change and no EBNF change. `parse_core` keeps `a-b` as subtraction. Outside brackets, `-` is JB1006 and the hint is `minus`. Inside brackets, `[navier stokes]` formats back to the coined spelling `[Navier-Stokes]`.
 8. `jb migrate`. It does not exist. `tools/cli/src/main.rs` dispatches `check`, `fmt`, and `build`. This PR adds the command. Golden before and after files cover each row of the JCP-0015 replacement table. A form with no core sentence gets a failing note that names JCP-0025 or JCP-0026. There is no second spelling and no alias window.
 9. Dan's host PR. `hosts/web/counter.jb` gains `Call the action`. `hosts/web/verify.mjs` sends `increment` and `decrement` where it now sends `add1ToCount` (lines 395, 397, 410, 418, 425). The drift test compares the package symbols with `site/src/host/event.ts` in both directions. After that PR is green, a missing `Call the action` becomes JB1007.
@@ -319,7 +319,7 @@ Define total views as "how many times customers have looked at the product"
 
 The word after `Define` is `english`. The quoted text is `meaning`. A `.jb` that contains `Define` is JB1006. The hint is `run jb words add`. The core gains zero sentences. `Define` stays out of programs and goes only to `jb words add`. Provenance quotes her `11. yes`.
 
-`jb words add` and `jb words bind <key> <symbol>` are the writers. `jb words add` runs `key()` on `english` and refuses a key the active collision rows reject. Each write sorts object keys, sorts exports by key, and uses separators comma and colon, UTF-8, with no trailing newline. The write is a package diff, and `junebug.lock` stores the new sha-256. The code-phase PR for step 13 commits that writer as a test. Two writes of one request hash equal. An earlier throwaway, with the meaning `a store that keeps a recent answer` and status `coined`, hashed to `dd5bffbdab26987221227b73ada4a6edbbcfab73d6ba376d9011fecd78c95ad3`. That meaning is not the business example above. This docs PR does not add the test.
+`jb words add` and `jb words bind <key> <symbol>` are the writers. `jb words add` runs `key()` on `english` and refuses a key the active collision rows reject. Each write sorts object keys, sorts exports by key, and uses separators comma and colon, UTF-8, with no trailing newline. The write is a package diff, and `junebug.lock` stores the new `blake3` and `sha3-256`. The code-phase PR for step 13 commits that writer as a test. Two writes of one request hash equal. An earlier throwaway, with the meaning `a store that keeps a recent answer` and status `coined`, hashed to `dd5bffbdab26987221227b73ada4a6edbbcfab73d6ba376d9011fecd78c95ad3`. That meaning is not the business example above. This docs PR does not add the test.
 
 Status is `coined`, `bound`, or `deprecated`. Any other value is JB1007 on the entry.
 
@@ -347,15 +347,15 @@ When the engineer runs `jb words bind`, the screen shows `meaning`, `explanation
 
 While the status is `coined`, `explanation` and `example` may be edited. Once the word is `bound`, a change bumps the package version and appends one snapshot of `meaning`, `explanation`, and `example`. That list only grows.
 
-`jb words find` still scores `meaning` only. Hover, `jb words find`, `jb words bind`, and the skill file show `explanation` as the stored characters. Neither field is required. This plan adds no implementation code.
+`jb words find` still scores `meaning` only. Hover shows `english` and `meaning`. It does not show `explanation`. `jb words bind` and the skill file show `explanation` as the stored characters. Neither field is required. This plan adds no implementation code.
 
 Three rulings are Lang and Archy's. They are not her decisions.
 
-The cap on `explanation` is 1000 code points after NFC. Plain text has no control character except newline, U+000A. It also has no character of Unicode General Category Cf, and no bidi control. Every surface shows that text as stored characters. The length holds one what and one why, and the entry stays a word entry.
+The cap on `explanation` is 1000 code points after NFC. `meaning`, `explanation`, and `example` are plain text. The text may contain newline, U+000A. It has no other control character. It has no character of Unicode General Category Cf, and no bidi control. The writer stores each of the three as NFC. The caps count code points after that NFC. A surface that shows `explanation` shows the stored characters. Hover is not one of those surfaces. The length holds one what and one why, and the entry stays a word entry.
 
-`jb check` checks `example` with every coined entry treated as a placeholder. The check suppresses only the `waiting on an engineer` message. The entry's own word must appear in brackets in its example, and that appearance is checked. A failure is JB1007 on the entry, and the message quotes the inner diagnostic. Every example is checked again on each package write and in CI.
+`jb check` checks `example` with every coined entry treated as a placeholder. The check suppresses only the `waiting on an engineer` message. The entry's own word must appear in brackets in its example, and that appearance is checked. An `example` uses only core words and entries from the vocabulary package it belongs to. A failure is JB1007 on the entry, and the message quotes the inner diagnostic. Every example is checked again on each package write and in CI.
 
-Both fields are part of the entry bytes hashed into `junebug.lock`, the same as `meaning`. A change to a bound word's documented intent shows up as a lock change.
+Both fields are part of the entry bytes covered by the lock's `blake3` and `sha3-256`, the same as `meaning`. A change to a bound word's documented intent shows up as a lock change.
 
 Worked entry. The coined word is `[watch time]`.
 
@@ -369,7 +369,7 @@ example: Say the [watch time] of the [title].
 
 While the status is `coined`, `jb words add` may replace `meaning` on that key. `jb words bind <key> <symbol>` sets the symbol and sets the status to `bound`. The screen for that command is the block above.
 
-A package version is published when a `junebug.lock` pins its sha-256. Those bytes do not change. Immutability holds for that version, not for the word forever. Once the word is `bound`, a change to `meaning`, `explanation`, or `example` bumps the package version and appends one snapshot of those three fields. That list only grows. `jb words rename <old key> <new english>` copies `meaning` and `explanation` onto the new key. It copies `example` and rewrites the old bracketed word to the new one. It sets the old status to `deprecated`, and sets `deprecated` to the new key. The old key stays. The field name `replaced_by` stays held for the JCP-0026 draft. Hover, `jb words find`, and `jb fmt` show the new key.
+A package version is published when a `junebug.lock` pins its `blake3` and `sha3-256`. Those bytes do not change. Immutability holds for that version, not for the word forever. Once the word is `bound`, a change to `meaning`, `explanation`, or `example` bumps the package version and appends one snapshot of those three fields. That list only grows. `jb words rename <old key> <new english>` copies `meaning` and `explanation` onto the new key. It copies `example` and rewrites the old bracketed word to the new one. It sets the old status to `deprecated`, and sets `deprecated` to the new key. The old key stays. The field name `replaced_by` stays held for the JCP-0026 draft. Hover, `jb words find`, and `jb fmt` show the new key.
 
 `jb check` keeps going when it meets a `coined` word. The word is an opaque placeholder, and the rest of the file is still checked. One diagnostic per coined word.
 
@@ -383,9 +383,11 @@ A `bound` word is defined by the option A library. `parse_core` of that library 
 
 `Define` is not in the `.jb`, so the coined word is not a name the file defines. A duplicate key is still JB1007.
 
-`jb words find` does not call `key()`. `key()` rejects punctuation, a digit-led word, and a doubled article, and a search query may contain all three. `tokens(s)` uses Unicode 16.0.0. It applies NFKC, then the full case fold, then NFD, then drops `Mn`. It splits on every character outside `[a-z0-9]`. It drops empty pieces. It drops these words and no others: `a`, `an`, `the`, `and`, `or`, `of`, `to`, `for`, `from`, `in`, `on`, `with`, `as`, `is`, `are`, `be`, `that`, `this`, `it`. It never rejects. The score is the count of distinct query tokens that appear in the meaning tokens. Score 0 is dropped. The order is the score descending, then the lesser key in unsigned byte order. The command prints the first 5.
+`jb words find` does not call `key()`. `key()` rejects punctuation and a doubled article, and a search query may contain both. A digit-led word is a valid coined key when the key also has a letter. `tokens(s)` uses Unicode 16.0.0. It applies NFKC, then the full case fold, then NFD, then drops `Mn`. It splits on every character outside `[a-z0-9]`. It drops empty pieces. It drops these words and no others: `a`, `an`, `the`, `and`, `or`, `of`, `to`, `for`, `from`, `in`, `on`, `with`, `as`, `is`, `are`, `be`, `that`, `this`, `it`. It never rejects. The score is the count of distinct query tokens that appear in the meaning tokens. Score 0 is dropped. The order is the score descending, then the lesser key in unsigned byte order. The command prints the first 5.
 
-On coining, the diagnostic makes one suggestion. A key at Levenshtein distance at most 1 wins, and a tie takes the lesser key. If there is no key miss, and a `tokens()` overlap scores at least 2, the highest score wins, with the same tie-break.
+`squeeze(k)` deletes each space that has a letter on one side and a digit on the other. `f 16` becomes `f16`. `covid 19` becomes `covid19`. `navier stokes` stays. When a new key and an existing key are not equal, and `squeeze` makes them equal, the new key is JB1007. The message is `did you mean [F16]?` when the existing spelling is `F16`. If two existing keys squeeze to the new key, the lesser key in unsigned byte order is the one suggestion. Lang and Archy specified this.
+
+On coining, the diagnostic makes one suggestion. A key at Levenshtein distance at most 1 wins, and a tie takes the lesser key. If there is no key miss, and a `tokens()` overlap scores at least 2, the highest score wins, with the same tie-break. The letter-digit squeeze runs first.
 
 LSP hover shows `english` and `meaning`. No model is called. A model suggestion is outside the compiler.
 
@@ -403,7 +405,7 @@ Option B was a host-implemented function. The guest would call a new wasm import
 
 She asked for this section before she signs JCP-0015. Provenance quotes the request. It adds no sentence frame. The scope words below are rules on words the language already uses. The rules are the plan's text for that request.
 
-The source is English. That is a decision. There is no second dialect. Cook records that AppleScript shipped English, Japanese, and French, and that later versions dropped the dialects (Cook, "AppleScript", HOPL III, 2007, draft of 29 September 2006, `https://www.cs.utexas.edu/~wcook/Drafts/2006/ashopl.pdf`). Display spelling may still carry an accent in the package `english` field. Inside brackets, the coined spelling is the display name, and `jb fmt` restores it.
+The source is English. Provenance quotes her. "state English-only as a decision" There is no second dialect. Cook records that AppleScript shipped English, Japanese, and French, and that later versions dropped the dialects (Cook, "AppleScript", HOPL III, 2007, draft of 29 September 2006, `https://www.cs.utexas.edu/~wcook/Drafts/2006/ashopl.pdf`). Display spelling may still carry an accent in the package `english` field. Inside brackets, the coined spelling is the display name, and `jb fmt` restores it.
 
 ### What the sources got wrong
 
@@ -484,11 +486,13 @@ Say "Welcome back, " followed by the [viewer]'s [name].
 
 `Say` and `followed by` are core. `"Welcome back, "` is a literal. `[viewer]` and `[name]` are coined words, or fields of an adapter export. A field resolves through the package. It is not a fifth kind. The possessive sits outside the bracket. Brackets do not nest. A core word never wears brackets. Brackets around a core word are JB1006.
 
-A name this file defines does not wear brackets. `Remember` introduces one. `To` introduces one. The file resolves it. `Remember a count as 0` defines `count`. `Call the action increment` names `increment` when this file defines that action. When the file does not define the action, the name is a package export. Writing-test task 2 is not JB1007 for a missing bracket. `Call the action increment` is not JB1007 for a missing bracket.
+A name this file defines does not wear brackets. `Remember` introduces one. `To` introduces one. The file resolves it. `Remember a count as 0` defines `count`. Writing-test task 2 is not JB1007 for a missing bracket.
+
+The words after `Call the action` are an unbracketed name. That is the same kind as a name this file defines. The file resolves the name when `To` defines it. When the file does not define it, the vocabulary package resolves it as an action export, by `key()` on those words. The name does not wear brackets. The export's `symbol` is an `LNAME` and starts with a letter. `Call the action increment` is that slot. It is not JB1007 for a missing bracket.
 
 A file-defined name whose key equals a coined key is JB1007. The collision table names both locations. The file does not silently win.
 
-`key()` runs on the text inside the brackets. The function is unchanged. `[total]` and `[total views]` may both be entries. The brackets mark the boundary.
+`key()` runs on the text inside the brackets. The function is the match-key section. A word may start with a digit. A key made only of digits is JB1007. `[total]` and `[total views]` may both be entries. The brackets mark the boundary.
 
 Inside double quotes, the text is a literal. It is not keyed and it is not looked up, even when the letters spell a coined word. Brackets inside the quotes are plain text. A heading `"Continue watching"` stays a literal. So does `"[continue watching]"`.
 
@@ -560,6 +564,7 @@ Each row is her words, the time on 2026-12-14 in CT, and the channel. A decision
 Direct chat with Lang.
 
 - Writability section, 1:54 PM. "add a writability section to the plan..."
+- Same message, English-only. "state English-only as a decision"
 - Same message, meaning and example confirmed by an engineer and a stakeholder. "3. That would have to be confirmed by the engineer and stake holder"
 - Same message, `jb words rename` and one formatter spelling. "5. sure"
 - Same message, a runtime error points at its sentence. "7. Yes"
@@ -588,7 +593,7 @@ Relayed by Team Runner from June's approval card.
 2. **Her words, Provenance, 3:35 PM CT.** "2. drop" `pq-browser.jb` leaves the domain demos. The wasm build is a host proof. It is not a sample program. The file is a crypto self-test, and the vocabulary has no sentence for it.
 3. **Open.** She did not answer. Recommendation: the author writes the English action name, and the vocabulary package supplies the symbol. See the English names section. The other option is the generated `click_name` scheme. This branch does not change JCP-0012 or the spec.
 4. **Open.** She did not answer. Recommendation: examples 07 through 10 stay domain logic and stay core fixtures through the flip. No row from 0016 through 0023 becomes a core phrase. A later rewrite uses a coined word or an adapter word. Hiding the files is not the recommendation.
-5. **Her words, Provenance, 3:25 PM CT.** "chooses is great" The event verb is chooses. The core sentence is `When the viewer chooses [play]:`. A click, a tap, the Enter key, a remote button, and a voice command all count as choosing. The accessibility term is activate. Hover, long-press, and swipe are not core. They are coined words, as in `When the viewer [swipes past] a [title]:`. Sentences under the event run from top to bottom. JCP-0013 owns the verb and the order. The block is not lowered today (`english_body.rs:260`). SPEC §5.6 pattern 5 still says `When clicked, action.` This plan does not edit that line.
+5. **Her words, Provenance, 3:25 PM CT.** "chooses is great" The event verb is chooses. The core sentence is `When the viewer chooses [play]:`. Lang recommends that a click, a tap, the Enter key, a remote button, and a voice command all count as choosing. The accessibility term is activate. Hover, long-press, and swipe are not core. They are coined words, as in `When the viewer [swipes past] a [title]:`. Those gesture details are his recommendation. Sentences under the event run from top to bottom. JCP-0013 owns the verb and the order. The block is not lowered today (`english_body.rs:260`). SPEC §5.6 pattern 5 still says `When clicked, action.` This plan does not edit that line.
 6. **Her words, Provenance, 3:42 PM CT.** "your pick" Lang's pick is both parts below.
    - A `To` that declares an answer type and has no `Answer` sentence on some path stays an error. The code is JB2004. This is the existing rule, kept. JCP-0010 says a body that does not determine a type is JB2004, and the checker does not invent `or nothing`. The action does not return `nothing` on that path. The message names the action and suggests adding `Answer with ...`.
 
@@ -618,7 +623,7 @@ A person sees `no`. The same value in JSON is `false`.
 PR #55 prints `true` for a Bool on the screen. After this plan settles, that display changes to `yes` and `no`. The change is the #55 follow-up. This branch does not edit #55.
 
 7. **Relayed, Provenance, 10:12 AM CT.** "Domain types get their own JCP, as Archy recommends." JCP-0015 exports are `kind: action` only. The runtime form is decided in JCP-0024. This plan does not draft it. Coining stays in JCP-0026. Question 15 records that split.
-8. **Relayed, Provenance, 10:12 AM CT.** "One vocabulary package referenced from junebug.toml and pinned in the lock." `junebug.toml` names it under `[vocabulary]`. `junebug.lock` pins its sha-256. Every host implements that package, so the same `.jb` checks the same way on web, Swift, and Kotlin. That keeps SPEC §14.8 (`spec/SPEC.src.md:892`).
+8. **Relayed, Provenance, 10:12 AM CT.** "One vocabulary package referenced from junebug.toml and pinned in the lock." `junebug.toml` names it under `[vocabulary]`. `junebug.lock` pins its `blake3` and `sha3-256`. Every host implements that package, so the same `.jb` checks the same way on web, Swift, and Kotlin. That keeps SPEC §14.8 (`spec/SPEC.src.md:892`).
 9. **Her words, Provenance, 3:27 PM CT.** "9. yes never an agent alone" A coined word needs human signatures before the shared package. The engineer signs. A stakeholder signs. An agent never signs alone. `CODEOWNERS` on the package file enforces it. The 1:54 PM line confirms the `meaning` and the example.
 10. **Her words, Provenance, 3:27 PM CT.** "10. A" An adapter word is option A. It is a word library in the vocabulary package, written in core. There is no ABI change. Coining stays in JCP-0026. Question 15 records that split.
 11. **Her words, Provenance, 3:27 PM CT.** "11. yes" `Define` stays out of programs. It goes only to `jb words add`. A `.jb` that contains `Define` is JB1006. The hint is `run jb words add`.
@@ -629,7 +634,7 @@ PR #55 prints `true` for a Bool on the screen. After this plan settles, that dis
 
 The hyphen spelling is her `great` at 3:54 PM CT. Digit-leading keys are her `yes` at 4:21 PM CT. `[Covid-19]`, `[F-16]`, and `[R2-D2]` are valid. Their keys are `covid 19`, `f 16`, and `r2 d2`.
 
-The richer-entry cap, the example check, and the lock hash are Lang and Archy's rulings. They are not her decisions. Acceptance of JCP-0015 is open. Plan sign-off is open.
+The richer-entry cap, the example check, the lock pair, the digits-only rejection, and the letter-digit squeeze are Lang and Archy's rulings. They are not her decisions. SPEC §12.3 names sha-256. Shipped `jb-pkg` writes `blake3` and `sha3-256`. That drift is a follow-up. This plan does not edit SPEC. Acceptance of JCP-0015 is open. Plan sign-off is open. Questions 3 and 4 are open. 0020 and 0023 are reopened.
 
 ## Token cost
 
