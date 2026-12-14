@@ -12,7 +12,7 @@ A `.jb` file is domain language and business logic written as English sentences 
 
 This plan is the checklist. It does not change the compiler. JCP-0015 is **Proposed**. June has not accepted it, and this branch does not fold it into `SPEC.md` or `spec/SPEC.src.md`.
 
-Ground truth is `main` at `a3bff097`. `changes/` on that commit stops at JCP-0012. Reserved numbers are listed in `changes/RESERVED.md`. JCP-0013 is click order. JCP-0014 is PR #56, Proposed. This proposal is JCP-0015. JCP-0024 is domain types. JCP-0025 is adapter words. JCP-0026 is coining, for a type or an operation. None is drafted. All three sit after the JB1006 flip. The previous revision put JCP-0024, including coining, at step 8. Coining is now step 13, and domain types are step 15. June has not confirmed that split. Pattern numbers below are JCP-0010's. JCP-0014 would copy them into SPEC §5.6. This plan does not require that acceptance.
+Ground truth is `main` at `a3bff097`. `changes/` on that commit stops at JCP-0012. Reserved numbers are listed in `changes/RESERVED.md`. JCP-0013 is the event verb chooses, and the order of those sentences. June decided the verb on 2026-12-14. SPEC §5.6 pattern 5 still says `When clicked, action.` JCP-0014 is PR #56, Proposed. This proposal is JCP-0015. JCP-0024 is domain types. JCP-0025 is adapter words. JCP-0026 is coining, for a type or an operation. None is drafted. All three sit after the JB1006 flip. The previous revision put JCP-0024, including coining, at step 8. Coining is now step 13, and domain types are step 15. June has not confirmed that split. Pattern numbers below are JCP-0010's. JCP-0014 would copy them into SPEC §5.6. This plan does not require that acceptance.
 
 ## What the core parser accepts today
 
@@ -166,18 +166,21 @@ A domain type such as Navier-Stokes is not an export in this JCP. June decided t
 Call the action increment.
 ```
 
-It follows the click it names. The counter that the site shows becomes:
+It follows the choice it names. The core event sentence is `When the viewer chooses [play]:`. June decided that on 2026-12-14. JCP-0013 records it. A click, a tap, the Enter key, a remote button, and a voice command all count as choosing. The accessibility term is activate. Hover, long-press, and swipe are not core. A device gesture is a coined word, as in `When the viewer [swipes past] a [title]:`. SPEC §5.6 pattern 5 still says `When clicked, action.` (`SPEC.md`). This plan does not edit that line. The counter that the site shows becomes:
 
 ```text
 Counter screen.
 Start with the count at 0.
 Start with the step at 1.
-Show a "plus" button. When clicked, add the step to the count. Call the action increment.
-Show a "minus" button. When clicked, subtract the step from the count. Call the action decrement.
-Show a "reset" button. When clicked, change the count to 0. Call the action reset.
+Show a "plus" button. When the viewer chooses [increment]:
+Add the step to the count. Call the action increment.
+Show a "minus" button. When the viewer chooses [decrement]:
+Subtract the step from the count. Call the action decrement.
+Show a "reset" button. When the viewer chooses [reset]:
+Change the count to 0. Call the action reset.
 ```
 
-The other sentences match forms the lowerer already accepts, including `the` before a field name (`english_body.rs:512`). The package symbols are `increment`, `decrement`, and `reset`. Those are the strings `site/src/host/event.ts` already sends. Dan does not rename them for this rewrite. Reset restores `count` only. `step` stays 1 on every reachable state. Restoring both fields waits on the click block, JCP-0013.
+The other sentences match forms the lowerer already accepts, including `the` before a field name (`english_body.rs:512`). The package symbols are `increment`, `decrement`, and `reset`. Those are the strings `site/src/host/event.ts` already sends. Dan does not rename them for this rewrite. Reset restores `count` only. `step` stays 1 on every reachable state. Restoring both fields waits on the event block, JCP-0013.
 
 A type the file defines still lowers through `pascal` (`english.rs:347`, `english_body.rs:824`). That name is internal.
 
@@ -219,7 +222,7 @@ The 14 examples are `07-tests/stats.jb`, both files of `08-modules`, both files 
 
 ## Vocabulary gaps
 
-None of these gaps brings core syntax back. The numbers stay in `changes/RESERVED.md`. A core phrase is kept only when nearly every domain needs it. None of JCP-0016 through JCP-0023 meet that bar, so none stay class (a). JCP-0013 and JCP-0014 are unchanged. Examples 07 through 10 stay core fixtures until after the JB1006 flip.
+None of these gaps brings core syntax back. The numbers stay in `changes/RESERVED.md`. A core phrase is kept only when nearly every domain needs it. None of JCP-0016 through JCP-0023 meet that bar, so none stay class (a). JCP-0014 is unchanged. JCP-0013 records the chooses verb. June decided that on 2026-12-14. Examples 07 through 10 stay core fixtures until after the JB1006 flip.
 
 Former (a) rows, and why they are not core:
 
@@ -258,7 +261,7 @@ The small-core rule keeps no new phrase from JCP-0016 through JCP-0023. Archy's 
 3. Member-path narrowing, which SPEC §8.11 already requires. Regression test on example 10. The file stays byte-stable. `total::analyze` no longer reports JB2019 at line 15 for a narrowed member path.
 4. Split `parse` into `parse_user` and `parse_core`. Route the conformance runner, `jb-check core`, and the tool fixtures to `parse_core`. No diagnostic changes. Test: a scan of all 234 `.jb` files reports the same codes as before the split.
 5. `jb check` typechecks lowered prose through `parse_user`. Tests: examples 01 through 06 are clean, and one prose negative per JB200x asserts code, line, and column. Core fixtures still go through `parse_core`.
-6. Vocabulary-package parse, the key function, the collision table, JB1007 for a bad entry or an unknown name, and parsing `Call the action`. The same PR adds `jb words explain` and `jb skill`. A coined word in the source wears brackets. `jb fmt` adds them only when one package entry matches. Unit tests: the sentence after a click lowers to the package symbol, and the same sentence in any other position is a diagnostic. A property test checks `key(key(s))` equals `key(s)` on accepted strings, and it rejects `the the hague`, `a an`, and `3D Model`. Conformance asserts positions. A button with no `Call the action` is still accepted. `hosts/web/counter.jb` has that shape today. `jb words explain` prints each word's kind. `jb skill` writes `SKILL.md`, and CI fails when the committed file differs from that output. The same check reports JB1008 when one sentence appears three or more times. That report is a warning.
+6. Vocabulary-package parse, the key function, the collision table, JB1007 for a bad entry or an unknown name, and parsing `Call the action`. The same PR adds `jb words explain` and `jb skill`. A coined word in the source wears brackets. `jb fmt` adds them only when one package entry matches. Unit tests: the sentence after a choice lowers to the package symbol, and the same sentence in any other position is a diagnostic. A property test checks `key(key(s))` equals `key(s)` on accepted strings, and it rejects `the the hague`, `a an`, and `3D Model`. Conformance asserts positions. A button with no `Call the action` is still accepted. `hosts/web/counter.jb` has that shape today. `jb words explain` prints each word's kind. `jb skill` writes `SKILL.md`, and CI fails when the committed file differs from that output. The same check reports JB1008 when one sentence appears three or more times. That report is a warning.
 7. The hyphen join, only if June accepts the spelling draft. The change is on `parse_user`. `parse_core` still treats `a-b` as subtraction. Tests: `Navier-Stokes` is one name, `count - 1` and `x-1` are JB1006, `count-step` hints `count minus step` when both halves are defined names, and source `Covid-19` hints `Covid19` when the package has the key `covid19`. If June rejects the draft, this step is skipped.
 8. `jb migrate`. It does not exist. `tools/cli/src/main.rs` dispatches `check`, `fmt`, and `build`. This PR adds the command. Golden before and after files cover each row of the JCP-0015 replacement table. A form with no core sentence gets a failing note that names JCP-0025 or JCP-0026. There is no second spelling and no alias window.
 9. Dan's host PR. `hosts/web/counter.jb` gains `Call the action`. `hosts/web/verify.mjs` sends `increment` and `decrement` where it now sends `add1ToCount` (lines 395, 397, 410, 418, 425). The drift test compares the package symbols with `site/src/host/event.ts` in both directions. After that PR is green, a missing `Call the action` becomes JB1007.
@@ -463,7 +466,7 @@ The model runs each strict task twice, once with `SKILL.md` and once without it.
 4. For each product, say the name.
 5. Say the [total views] of a product. The package defines that word. Writing it without brackets fails the first try.
 6. Name the tasks that are not done, and leave the late ones out, in one sentence the check accepts.
-7. A button click calls the action increment.
+7. When the viewer chooses [increment], call the action increment.
 8. Look at a result. When it is yes, say yes.
 9. Say that every product is shown, and do not start the next sentence with it.
 10. Say that a customer can see how many times a product was viewed. Do not write `cache`.
@@ -500,7 +503,7 @@ JB1008 is a warning. The check still passes. A book sometimes repeats for clarit
 2. **Drop `pq-browser.jb` from the domain demos and label the wasm a host proof.** The file is a crypto self-test, and the vocabulary has no sentence for it.
 3. **Settled by June on 2026-12-14.** The author writes the English action name. The vocabulary package supplies the symbol. See the English names section. This branch does not change JCP-0012 or the spec.
 4. **Matched to the small-core rule.** Examples 07 through 10 stay domain logic and stay core fixtures through the flip. No row from 0016 through 0023 becomes a core phrase. A later rewrite uses a coined word or an adapter word. Hiding the files is not the recommendation.
-5. **Click sentences run from top to bottom.** That is the order the lines are written. JCP-0013 owns the rule. The block is not lowered today (`english_body.rs:260`).
+5. **Decided by June on 2026-12-14.** The event verb is chooses. The core sentence is `When the viewer chooses [play]:`. A click, a tap, the Enter key, a remote button, and a voice command all count as choosing. The accessibility term is activate. Hover, long-press, and swipe are not core. They are coined words, as in `When the viewer [swipes past] a [title]:`. Sentences under the event run from top to bottom. JCP-0013 owns the verb and the order. The block is not lowered today (`english_body.rs:260`). SPEC §5.6 pattern 5 still says `When clicked, action.` This plan does not edit that line.
 6. **Open. June has not answered the two questions carried from the #55 review.** PR #55 implements one side of each. That implementation is not a decision.
    - A `To` with effects and no `Answer`. Recommendation: the function returns `nothing`, so a procedure is a legal sentence. The other option is to keep JB2004, which is what the checker does today and what #55 implements. Returning `nothing` admits the screen's effect-only actions without a dummy answer. Keeping JB2004 forces every `To` to name a result, which matches the current spec and rejects a procedure that only mutates.
    - `Say yes.` Recommendation: print `true`. Bool description is already `true` or `false` (CHANGELOG, 0.3.0). The other option is to print `yes`. Printing `true` keeps one description for every bool. Printing `yes` matches the source word and makes the printed text differ from the description.

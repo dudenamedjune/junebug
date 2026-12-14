@@ -6,7 +6,7 @@ Rows 0016 through 0023 were reserved to port examples 07 through 10. June's book
 
 | Number | Held for |
 |---|---|
-| 0013 | Click order. Sentences under `When clicked:` run from top to bottom. |
+| 0013 | Event order, and the verb chooses. June decided on 2026-12-14 that the core sentence is `When the viewer chooses [play]:`. A click, a tap, the Enter key, a remote button, and a voice command all count as choosing. The accessibility term is activate. Hover, long-press, and swipe are not core. They are coined words bound by an adapter, as in `When the viewer [swipes past] a [title]:`. Sentences under the event run from top to bottom. SPEC §5.6 pattern 5 still says `When clicked, action.` (`SPEC.md`). This row records the replacement. The spec line is not edited here. Not drafted. |
 | 0014 | PR #56. One pattern list. Proposed on its own branch. |
 | 0015 | Strict prose, authored action names, and the vocabulary package. |
 | 0016 | Was a call with more than one argument. The book rule says that form is technical. The small-core rule says it is not a core phrase. Held. The recommendation is to reword the sentence. The home of the word is JCP-0025. |
