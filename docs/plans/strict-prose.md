@@ -10,7 +10,7 @@ The core vocabulary stays small. A new word is coined and bound to an adapter ex
 
 A `.jb` file is domain language and business logic written as English sentences from the closed vocabulary. The host owns UI and event wiring. The parser and type checker reject code syntax in a source file and name the English sentence to write instead. Core syntax stays internal text that the English lowerer reprints. IR and codegen stay as they are. Host ABI 2.0 stays as it is for the action rule in JCP-0015.
 
-This plan is the checklist. It does not change the compiler. JCP-0015 is **Proposed**. June has not accepted it, and this branch does not fold it into `SPEC.md` or `spec/SPEC.src.md`.
+This plan is the checklist. It does not change the compiler. JCP-0015 is **Accepted**. Provenance quotes her `yes, I accept JCP-0015 and sign off on the plan` at 5:02 PM CT, direct from June. This branch does not fold it into `SPEC.md` or `spec/SPEC.src.md`.
 
 Ground truth is `main` at `a3bff097`. `changes/` on that commit stops at JCP-0012. Reserved numbers are listed in `changes/RESERVED.md`. JCP-0013 is the event verb chooses, and the order of those sentences. Provenance quotes her on the verb. SPEC §5.6 pattern 5 still says `When clicked, action.` JCP-0014 is PR #56, Proposed. This proposal is JCP-0015. JCP-0024 is domain types. JCP-0025 is adapter words. JCP-0026 is coining, for a type or an operation. None is drafted. All three sit after the JB1006 flip. The previous revision put JCP-0024, including coining, at step 8. Coining stays its own JCP. Provenance quotes her on that split. Coining is JCP-0026 at step 13. Domain types stay JCP-0024 at step 15. Pattern numbers below are JCP-0010's. JCP-0014 would copy them into SPEC §5.6. This plan does not require that acceptance.
 
@@ -248,7 +248,7 @@ The 14 examples are `07-tests/stats.jb`, both files of `08-modules`, both files 
 
 ## Vocabulary gaps
 
-None of these gaps brings core syntax back. The numbers stay in `changes/RESERVED.md`. A core phrase is kept only when nearly every domain needs it. None of JCP-0016 through JCP-0023 meet that bar, so none stay class (a). JCP-0014 is unchanged. JCP-0013 records the chooses verb. Provenance quotes her. Provenance quotes her `your pick` at 4:46 PM CT, direct from June. Examples 07 through 10 stay domain fixtures through the flip. None become core phrases.
+None of these gaps brings core syntax back. The numbers stay in `changes/RESERVED.md`. A core phrase is kept only when nearly every domain needs it. None of JCP-0016 through JCP-0023 meet that bar, so none stay class (a). JCP-0014 is unchanged. JCP-0013 records the chooses verb. Provenance quotes her. Provenance quotes her `your pick` at 4:46 PM CT, direct from June. Examples 07 through 10 stay domain fixtures through the flip. None become core phrases. Provenance quotes her `no that's okay go ahead` at 5:01 PM CT, direct from June. They stay waiting.
 
 Former (a) rows, and why they are not core:
 
@@ -278,7 +278,7 @@ On merge, keep all three CHANGELOG headings, newest first. `## 2026-12-14: JCP-0
 
 This branch is the plan, JCP-0015, the reservation list, the CHANGELOG note, and one shared ignore list. `jb-docs` treats `docs/plans/` as hand-written, the same way it treats `docs/adr/`. The list lives in `tools/docs/src/check.rs`. `tools/docs/src/site.rs` calls that function, so `jb-docs generate` does not delete the plan. Its gates are `python3 tools/build_spec.py --check`, `jb-docs check`, and `cargo test -p jb-docs` because the ignore list is Rust. The docs check should show the 8 known problems and no new one.
 
-After June accepts JCP-0015, each implementation PR ends green on `cargo test --manifest-path tools/Cargo.toml`, `jb-conformance`, `hosts/verify-all.sh`, `tools/fuzz/run-soak.sh`, and `jb-docs check`. Strict is the default. Provenance quotes her `1. yes`. There is no opt-in flag. JB1006 is the last commit. She has not accepted JCP-0015.
+June accepted JCP-0015. Provenance quotes her `yes, I accept JCP-0015 and sign off on the plan` at 5:02 PM CT, direct from June. Each implementation PR ends green on `cargo test --manifest-path tools/Cargo.toml`, `jb-conformance`, `hosts/verify-all.sh`, `tools/fuzz/run-soak.sh`, and `jb-docs check`. Strict is the default. Provenance quotes her `1. yes`. There is no opt-in flag. JB1006 is the last commit.
 
 The small-core rule keeps no new phrase from JCP-0016 through JCP-0023. Archy's sequence left a step for those phrases. That step is empty, so migrate is step 8.
 
@@ -582,6 +582,8 @@ Direct chat with Lang.
 Direct from June.
 
 - Open list, 4:46 PM. "your pick" She was answering 0020, 0023, question 3, question 4, and the hash-drift issue.
+- Examples 07 through 10, 5:01 PM. "no that's okay go ahead" They stay waiting. Go ahead.
+- Acceptance and plan sign-off, 5:02 PM. "yes, I accept JCP-0015 and sign off on the plan"
 
 Relayed by Team Runner from June's approval card.
 
@@ -638,7 +640,7 @@ PR #55 prints `true` for a Bool on the screen. After this plan settles, that dis
 
 The hyphen spelling is her `great` at 3:54 PM CT. Digit-leading keys are her `yes` at 4:21 PM CT. `[Covid-19]`, `[F-16]`, and `[R2-D2]` are valid. Their keys are `covid 19`, `f 16`, and `r2 d2`.
 
-The richer-entry cap, the example check, the lock pair, the digits-only rejection, the letter-digit squeeze, the digit-edit exclusion, the letter-first action name, and the `To` collision are Lang and Archy's rulings. They are not her decisions. SPEC §12.3 names sha-256. Shipped `jb-pkg` writes `blake3` and `sha3-256`. That drift is tracked in issue #59 (https://github.com/dudenamedjune/junebug/issues/59). This plan does not edit SPEC. Acceptance of JCP-0015 is open. Plan sign-off is open. Both need June's explicit yes.
+The richer-entry cap, the example check, the lock pair, the digits-only rejection, the letter-digit squeeze, the digit-edit exclusion, the letter-first action name, and the `To` collision are Lang and Archy's rulings. They are not her decisions. SPEC §12.3 names sha-256. Shipped `jb-pkg` writes `blake3` and `sha3-256`. That drift is tracked in issue #59 (https://github.com/dudenamedjune/junebug/issues/59). This plan does not edit SPEC. June accepted JCP-0015 and signed off on the plan. Provenance quotes her `no that's okay go ahead` at 5:01 PM CT and her `yes, I accept JCP-0015 and sign off on the plan` at 5:02 PM CT, direct from June. The fold into SPEC is a later step.
 
 ## Token cost
 

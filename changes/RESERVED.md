@@ -1,6 +1,6 @@
 # Reserved JCP numbers
 
-JCP-0015 is **Proposed**. The numbers below are named there and in `docs/plans/strict-prose.md`. They are not accepted proposals. A later proposal takes the next free number after 0026, or it reuses a row here only after June rejects that row.
+JCP-0015 is **Accepted**. It is not folded. The numbers below are named there and in `docs/plans/strict-prose.md`. They are not accepted proposals. A later proposal takes the next free number after 0026, or it reuses a row here only after June rejects that row.
 
 Rows 0016 through 0023 were reserved to port examples 07 through 10. The plan's Provenance quotes her `12. none` at 3:27 PM CT, direct chat with Lang. That coins 0016, 0018, 0019, and 0021. Her `your pick` at 4:46 PM CT, direct from June, accepts Lang's picks on 0020 and 0023. The old purpose stays in the cell. No number is freed, and none is deleted.
 
