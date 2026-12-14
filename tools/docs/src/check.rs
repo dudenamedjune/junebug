@@ -314,6 +314,8 @@ fn ignored(rel: &str) -> bool {
         || rel.starts_with("docs/study/")
         || rel == "docs/adr"
         || rel.starts_with("docs/adr/")
+        || rel == "docs/plans"
+        || rel.starts_with("docs/plans/")
         || rel == "docs/prototype/last-run.txt"
         || rel.starts_with("site-prototype/mdbook/book")
 }

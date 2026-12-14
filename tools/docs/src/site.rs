@@ -1753,6 +1753,8 @@ fn remove_extra(root: &Path, dir: &Path, files: &BTreeMap<String, String>) -> Re
             || rel.starts_with("docs/study/")
             || rel == "docs/adr"
             || rel.starts_with("docs/adr/")
+            || rel == "docs/plans"
+            || rel.starts_with("docs/plans/")
             || rel == "docs/prototype/last-run.txt"
             || rel.starts_with("site-prototype/mdbook/book")
         {
