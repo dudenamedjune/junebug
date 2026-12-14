@@ -309,7 +309,7 @@ June, 2026-12-14: "I want a way for the agent or human to bind a word to a expor
 
 June, the same day: "Could be engineering terms to that non engineers vibe coding don't know."
 
-A coined word is business language. June's example is a customer who needs the total views of a product. `cache` and `retry` are not vocabulary words. They live in the adapter that makes the business phrase work. An implementation word is coined only when an engineer must build an adapter export for it. Every entry carries a plain-English `meaning` and one runnable example.
+A coined word is business language. June's example is a customer who needs the total views of a product. `cache` and `retry` are not vocabulary words. They live in the adapter that makes the business phrase work. An implementation word is coined only when an engineer must build an adapter export for it. Every entry carries a plain-English `meaning`. `explanation` and `example` are optional. The richer-entries paragraphs state them.
 
 The vocabulary package is the one source of truth. `Define` is not a program sentence. A human or an agent passes it to `jb words add`, or writes it in a words-request file that `jb check` never reads as a program.
 
@@ -331,9 +331,45 @@ JB1007: the meaning of "total views" is longer than 140 characters.
 JB1007: the meaning of "total views" only repeats the word.
 ```
 
-While the status is `coined`, `jb words add` may replace `meaning` on that key. `jb words bind <key> <symbol>` sets the symbol and sets the status to `bound`.
+### Richer word entries
 
-A package version is published when a `junebug.lock` pins its sha-256. Those bytes do not change. Immutability holds for that version, not for the word forever. Once the word is `bound`, a meaning change bumps the package version and appends the old meaning to `meanings` on the same key. That list only grows. `jb words rename <old key> <new english>` copies the meaning and the example onto the new key, sets the old status to `deprecated`, and sets `deprecated` to the new key. The old key stays. The field name `replaced_by` stays held for the JCP-0026 draft. Hover, `jb words find`, and `jb fmt` show the new key.
+June, 2026-12-14: "Yes so when the engineer is implementing the adapter they can have more information on the what and why."
+
+June approved richer entries that day. `meaning` stays required. It stays capped at 140 characters. Two fields sit beside it. Both are optional.
+
+`explanation` is longer plain English. It says what the word means in the business, and why the author needs it.
+
+`example` is one sentence of Junebug. The sentence uses the word in brackets.
+
+`jb words add` can supply both. The words-request file can supply both.
+
+When the engineer runs `jb words bind`, the screen shows `meaning`, `explanation`, and `example`. The request the engineer receives shows those same three.
+
+While the status is `coined`, `explanation` and `example` may be edited. Once the word is `bound`, a change to either field bumps the package version and appends the old text. That list only grows. `meaning` already follows this rule.
+
+Hover still shows `meaning`. `jb words find` still scores `meaning` only. Neither field is required. This plan adds no implementation code.
+
+Lang's proposed defaults, pending Archy. June has not decided these three.
+
+The cap on `explanation` is 1000 characters. The text is plain. It has no markup. That length holds one what and one why, and the entry stays a word entry.
+
+An `example` must pass `jb check` against the vocabulary it belongs to. A failing example is JB1007 on that entry. An unchecked sentence would rot, and the skill file would teach it.
+
+Both fields are part of the entry bytes hashed into `junebug.lock`, the same as `meaning`. A change to a bound word's documented intent shows up as a lock change.
+
+Worked entry. The coined word is `[watch time]`.
+
+```text
+meaning: how long a customer has kept a title playing
+explanation: Watch time is the minutes a customer actually played, and the author needs that count so a shelf can rank what people finish.
+example: Say the [watch time] of the title.
+```
+
+`jb words bind` shows the engineer that same block. The request they receive is that same block.
+
+While the status is `coined`, `jb words add` may replace `meaning` on that key. `jb words bind <key> <symbol>` sets the symbol and sets the status to `bound`. The screen for that command is the block above.
+
+A package version is published when a `junebug.lock` pins its sha-256. Those bytes do not change. Immutability holds for that version, not for the word forever. Once the word is `bound`, a meaning change bumps the package version and appends the old meaning to `meanings` on the same key. That list only grows. A change to `explanation` or `example` uses that same bump. `jb words rename <old key> <new english>` copies the meaning and the example onto the new key, sets the old status to `deprecated`, and sets `deprecated` to the new key. The old key stays. The field name `replaced_by` stays held for the JCP-0026 draft. Hover, `jb words find`, and `jb fmt` show the new key.
 
 `jb check` keeps going when it meets a `coined` word. The word is an opaque placeholder, and the rest of the file is still checked. One diagnostic per coined word.
 
@@ -353,7 +389,7 @@ On coining, the diagnostic makes one suggestion. A key at Levenshtein distance a
 
 LSP hover shows `english` and `meaning`. No model is called. A model suggestion is outside the compiler.
 
-June decided on 2026-12-14 that a coined word needs human signatures before the shared package. The engineer signs. A stakeholder signs. An agent never signs alone. `CODEOWNERS` on the package file enforces it. Both confirm the `meaning` and the runnable example.
+June decided on 2026-12-14 that a coined word needs human signatures before the shared package. The engineer signs. A stakeholder signs. An agent never signs alone. `CODEOWNERS` on the package file enforces it. Both confirm the `meaning`. When `explanation` or `example` is present, they confirm those too.
 
 ## Adapter words
 
@@ -410,13 +446,12 @@ Say the tasks that are not done or late.
 
 This fails. The two readings, smaller first, are `the tasks that are not done, or late` and `the tasks that are not (done or late)`. The message quotes both and does not choose. The author writes one reading as its own sentence.
 
-### One example on every coined word
+### The example sentence
 
-Each package entry has `example`, one `.jb` fragment that uses the word. The engineer and a stakeholder both confirm the `meaning` and the example before the word is `bound`. An agent may draft them. An agent does not sign. While the word is `coined`, `jb check` still reports `waiting on an engineer` and `jb build` still refuses the file. Once the word is `bound`, `jb check` accepts that fragment, and CI runs every example. A bound entry with no example is JB1007.
+`example` is optional. The coining section states the field. When it is present, the engineer and a stakeholder both confirm it with the `meaning` before the word is `bound`. An agent may draft it. An agent does not sign. While the word is `coined`, `jb check` still reports `waiting on an engineer` and `jb build` still refuses the file. Lang's default, pending Archy, is that a present example must pass `jb check`. A missing example is allowed.
 
 ```text
 Remember the views as the [total views] of the product.
-Say the views.
 ```
 
 That fragment is the example for `[total views]`. The stakeholder confirms that the count is how many times customers have looked. The adapter stores the number. The vocabulary does not.
