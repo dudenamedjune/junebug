@@ -77,6 +77,8 @@ The keys are `incremint` and `increment`. The distance is 1. `Navier Stokes` and
 
 One code for both messages. A missing action name and an unknown export are the same missing export. The check runs when `jb check` reads the vocabulary package, not at link time. The link trap `unknown action` (`docs/abi/v1-freeze.md:83`) stays for a host that sends a symbol the module does not declare.
 
+**JB1008** is a warning. A sentence that appears three or more times in one project gets it. The hint suggests an action or a coined word. The check still passes. The rule is in Saying it once. JB1xxx is the syntax range in SPEC §11.5. This is the next code after JB1007. JB3002 stays the profile prefer-rule.
+
 A near miss is one suggestion. The distance is Levenshtein at most 1 on the key. That is JCP-0010's cap for a name (`changes/JCP-0010.md:225`, `changes/JCP-0010.md:258`). The sentence-frame cap of 2 does not apply. A tie goes to the lesser key in unsigned byte order. The message quotes the export's `english` field, not the key.
 
 ## Where the check sits
@@ -256,7 +258,7 @@ The small-core rule keeps no new phrase from JCP-0016 through JCP-0023. Archy's 
 3. Member-path narrowing, which SPEC §8.11 already requires. Regression test on example 10. The file stays byte-stable. `total::analyze` no longer reports JB2019 at line 15 for a narrowed member path.
 4. Split `parse` into `parse_user` and `parse_core`. Route the conformance runner, `jb-check core`, and the tool fixtures to `parse_core`. No diagnostic changes. Test: a scan of all 234 `.jb` files reports the same codes as before the split.
 5. `jb check` typechecks lowered prose through `parse_user`. Tests: examples 01 through 06 are clean, and one prose negative per JB200x asserts code, line, and column. Core fixtures still go through `parse_core`.
-6. Vocabulary-package parse, the key function, the collision table, JB1007 for a bad entry or an unknown name, and parsing `Call the action`. The same PR adds `jb words explain` and `jb skill`. A coined word in the source wears brackets. `jb fmt` adds them only when one package entry matches. Unit tests: the sentence after a click lowers to the package symbol, and the same sentence in any other position is a diagnostic. A property test checks `key(key(s))` equals `key(s)` on accepted strings, and it rejects `the the hague`, `a an`, and `3D Model`. Conformance asserts positions. A button with no `Call the action` is still accepted. `hosts/web/counter.jb` has that shape today. `jb words explain` prints each word's kind. `jb skill` writes `SKILL.md`, and CI fails when the committed file differs from that output.
+6. Vocabulary-package parse, the key function, the collision table, JB1007 for a bad entry or an unknown name, and parsing `Call the action`. The same PR adds `jb words explain` and `jb skill`. A coined word in the source wears brackets. `jb fmt` adds them only when one package entry matches. Unit tests: the sentence after a click lowers to the package symbol, and the same sentence in any other position is a diagnostic. A property test checks `key(key(s))` equals `key(s)` on accepted strings, and it rejects `the the hague`, `a an`, and `3D Model`. Conformance asserts positions. A button with no `Call the action` is still accepted. `hosts/web/counter.jb` has that shape today. `jb words explain` prints each word's kind. `jb skill` writes `SKILL.md`, and CI fails when the committed file differs from that output. The same check reports JB1008 when one sentence appears three or more times. That report is a warning.
 7. The hyphen join, only if June accepts the spelling draft. The change is on `parse_user`. `parse_core` still treats `a-b` as subtraction. Tests: `Navier-Stokes` is one name, `count - 1` and `x-1` are JB1006, `count-step` hints `count minus step` when both halves are defined names, and source `Covid-19` hints `Covid19` when the package has the key `covid19`. If June rejects the draft, this step is skipped.
 8. `jb migrate`. It does not exist. `tools/cli/src/main.rs` dispatches `check`, `fmt`, and `build`. This PR adds the command. Golden before and after files cover each row of the JCP-0015 replacement table. A form with no core sentence gets a failing note that names JCP-0025 or JCP-0026. There is no second spelling and no alias window.
 9. Dan's host PR. `hosts/web/counter.jb` gains `Call the action`. `hosts/web/verify.mjs` sends `increment` and `decrement` where it now sends `add1ToCount` (lines 395, 397, 410, 418, 425). The drift test compares the package symbols with `site/src/host/event.ts` in both directions. After that PR is green, a missing `Call the action` becomes JB1007.
@@ -465,6 +467,32 @@ The model runs each strict task twice, once with `SKILL.md` and once without it.
 8. Look at a result. When it is yes, say yes.
 9. Say that every product is shown, and do not start the next sentence with it.
 10. Say that a customer can see how many times a product was viewed. Do not write `cache`.
+
+## Saying it once
+
+Reuse has three levels. The smallest comes first.
+
+1. Name a value inside one action. The core naming sentence is `Remember name as value.` SPEC §5.6 pattern 10 (`SPEC.md`). It lowers to `let`.
+
+```text
+Remember the shelf as the [titles] in the [catalog] that are in the [genre].
+```
+
+2. An action, reused across one program. The core sentence is `To name, given parameters, answer with type:` SPEC §5.6 pattern 16. It lowers to `to`. Pattern 16 also names the answer type.
+
+```text
+To show a shelf for a [genre]:
+```
+
+3. A coined word, reused across programs. The vocabulary package holds `[new releases]`. The meaning, the example test, and the engineer binding are the coining section.
+
+`jb check` warns when one sentence appears three or more times in a project. Words outside quotes are compared by `key()`. A literal is compared byte for byte. The hint suggests an action or a coined word.
+
+```text
+JB1008: this sentence appears 3 times. Name an action, or coin a word.
+```
+
+JB1008 is a warning. The check still passes. A book sometimes repeats for clarity.
 
 ## Open questions
 
