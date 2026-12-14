@@ -256,7 +256,7 @@ The small-core rule keeps no new phrase from JCP-0016 through JCP-0023. Archy's 
 3. Member-path narrowing, which SPEC §8.11 already requires. Regression test on example 10. The file stays byte-stable. `total::analyze` no longer reports JB2019 at line 15 for a narrowed member path.
 4. Split `parse` into `parse_user` and `parse_core`. Route the conformance runner, `jb-check core`, and the tool fixtures to `parse_core`. No diagnostic changes. Test: a scan of all 234 `.jb` files reports the same codes as before the split.
 5. `jb check` typechecks lowered prose through `parse_user`. Tests: examples 01 through 06 are clean, and one prose negative per JB200x asserts code, line, and column. Core fixtures still go through `parse_core`.
-6. Vocabulary-package parse, the key function, the collision table, JB1007 for a bad entry or an unknown name, and parsing `Call the action`. Unit tests: the sentence after a click lowers to the package symbol, and the same sentence in any other position is a diagnostic. A property test checks `key(key(s))` equals `key(s)` on accepted strings, and it rejects `the the hague`, `a an`, and `3D Model`. Conformance asserts positions. A button with no `Call the action` is still accepted. `hosts/web/counter.jb` has that shape today.
+6. Vocabulary-package parse, the key function, the collision table, JB1007 for a bad entry or an unknown name, and parsing `Call the action`. The same PR adds `jb words explain` and `jb skill`. Unit tests: the sentence after a click lowers to the package symbol, and the same sentence in any other position is a diagnostic. A property test checks `key(key(s))` equals `key(s)` on accepted strings, and it rejects `the the hague`, `a an`, and `3D Model`. Conformance asserts positions. A button with no `Call the action` is still accepted. `hosts/web/counter.jb` has that shape today. `jb words explain` prints each word's kind. `jb skill` writes `SKILL.md`, and CI fails when the committed file differs from that output.
 7. The hyphen join, only if June accepts the spelling draft. The change is on `parse_user`. `parse_core` still treats `a-b` as subtraction. Tests: `Navier-Stokes` is one name, `count - 1` and `x-1` are JB1006, `count-step` hints `count minus step` when both halves are defined names, and source `Covid-19` hints `Covid19` when the package has the key `covid19`. If June rejects the draft, this step is skipped.
 8. `jb migrate`. It does not exist. `tools/cli/src/main.rs` dispatches `check`, `fmt`, and `build`. This PR adds the command. Golden before and after files cover each row of the JCP-0015 replacement table. A form with no core sentence gets a failing note that names JCP-0025 or JCP-0026. There is no second spelling and no alias window.
 9. Dan's host PR. `hosts/web/counter.jb` gains `Call the action`. `hosts/web/verify.mjs` sends `increment` and `decrement` where it now sends `add1ToCount` (lines 395, 397, 410, 418, 425). The drift test compares the package symbols with `site/src/host/event.ts` in both directions. After that PR is green, a missing `Call the action` becomes JB1007.
@@ -266,7 +266,7 @@ The small-core rule keeps no new phrase from JCP-0016 through JCP-0023. Archy's 
 Nothing before the flip needs a type or a coined word. `f69a3a4` still put coining inside JCP-0024, after the rewrites. The rewrites need those words first, so coining leaves 0024. June has not confirmed that split.
 
 12. JCP-0025, adapter words, after June accepts it. This plan does not draft it, and it does not pick option A or option B. See the adapter-words section. Examples 01 through 06 stay byte-stable. Examples 07 through 10 stay core. JB1006 is already on. Test: one word from the chosen option typechecks, and the suite stays green.
-13. JCP-0026, coining, after June accepts it. This plan does not draft that JCP. The design is the next section. The same PR commits the package-hash writer as a test. Test: one request round-trips into the package, a duplicate key is JB1007, `jb check` reports `waiting on an engineer` and continues, and `jb build` refuses the file.
+13. JCP-0026, coining, after June accepts it. This plan does not draft that JCP. The design is the next section. The same PR commits the package-hash writer as a test. `jb words add` rejects a term whose words are a prefix of another term, or that has another term as a prefix. The same write regenerates `SKILL.md`. Test: one request round-trips into the package, a duplicate key is JB1007, a prefix clash is JB1007, `jb check` reports `waiting on an engineer` and continues, and `jb build` refuses the file.
 14. Rewrite examples 07 through 10 at book level, using words from steps 12 and 13. The old core text stays on `parse_core`. Test: the rewritten example typechecks, and the core form still parses.
 15. JCP-0024, domain types only, after June accepts it. This plan does not draft that JCP. The runtime form is decided there. Test: an English name binds to that form, and the suite stays green.
 
@@ -415,13 +415,33 @@ The source uses the left key. The right key is the other package's word. Both ke
 
 A runtime failure quotes the sentence that failed, the file, and the line. A trap that names only the lowered core expression is not enough. The lowerer already has the sentence span. This adds no wasm export. It is required.
 
+### Three kinds of text
+
+Outside double quotes, every word is one of two things. It is a core word, from one fixed published list, or it is a coined word that resolves to the vocabulary package. A word that is neither is JB1007. Inside double quotes, the text is a literal. It is not keyed and it is not looked up, even when the letters spell a coined word. A heading `"Continue watching"` stays a literal.
+
+June's line:
+
+```text
+Say "Welcome back, " followed by the viewer's name.
+```
+
+`Say` and `followed by` are core. `"Welcome back, "` is a literal. `viewer` and `name` are a coined word, or a field of an adapter export. A field resolves through the package. It is not a fourth kind.
+
+A coined term is matched by the longest run of words in the package. `jb words add` rejects a term whose words are a prefix of another term, or that has another term as a prefix. The error is JB1007. `total` and `total views` cannot both be entries. The boundary is never ambiguous. This rule is part of the plan.
+
+No marker in the source is the recommendation, and it is open question 14. The LSP colors the three kinds. `jb words explain <file>` prints each word's kind. The other option is to mark a coined word, as in `[continue watching]`. A marker shows up in a plain diff. It reads less like a book, and an agent forgets the brackets. The cost of no marker is that a plain GitHub diff does not show the kind.
+
+### The skill file
+
+`jb skill` writes one `SKILL.md` beside `junebug.toml`. The file is generated. It is never hand-written. The spec supplies the core word list, the three kinds of text, the scope rules, and each error code with its fix. The project's vocabulary package supplies each coined word, its `meaning`, and its example. The file also says to run `jb check` and follow the hint. It is what a model needs to write a valid sentence on the first try. It is not the whole spec. CI fails when the committed file differs from what `jb skill` generates, the same way a lock drift fails.
+
 ### The writing test
 
 This PR defines the test and does not run it. Agents are expected to be the main writers and to get it right. The test is the proof of that claim. An agent learns Junebug from the spec in context, not from training.
 
 Ten tasks. One model. One person who has not written Junebug. Each subject sees the spec and the vocabulary package, and nothing else. Each task is written twice, strict English first, then core syntax. The first try is the first `jb check` of that file. If it fails, the subject may read the hint and submit once more, with no other help. The second count is how many failures the hint alone fixed.
 
-The pass bar is set now. The model passes at least 8 of the 10 strict tasks on the first try, and that count is not lower than its first-try core count. The person passes at least 6 of the 10 strict tasks on the first try. The hint count is reported and is not part of the bar.
+The model runs each strict task twice, once with `SKILL.md` and once without it. The pass bar is set now. With the skill file, the model passes at least 8 of the 10 strict tasks on the first try, and that count is not lower than its first-try core count. The run without the skill file is reported and is not part of the bar. The person passes at least 6 of the 10 strict tasks on the first try. The hint count is reported and is not part of the bar.
 
 1. Say hello.
 2. Remember a count as 0, then add 1.
@@ -457,6 +477,7 @@ The pass bar is set now. The model passes at least 8 of the 10 strict tasks on t
     - 0021. Coin the word the domain needs. A filter phrase in the core is June's call.
     - 0023. Keep the history in the program. A store phrase in the core is June's call.
 13. **Open. Two vocabulary packages coin the same key.** Recommendation: JB1007 when the lock is written, no silent winner, and an explicit alias in `junebug.toml`. Question 8 still stands. One package is the decision. This question is only the collision.
+14. **Open. Does a coined word wear a marker in the source?** Recommendation: no marker. The text reads like a book. The LSP colors core words, coined words, and literals. `jb words explain <file>` prints each word's kind. The other option is a marker such as `[continue watching]`. A marker is visible in a plain diff. It reads less like prose, and an agent forgets the brackets. The cost of no marker is that a plain GitHub diff does not show the kind. The three kinds of text, and the prefix rule, are not this question.
 
 ## Token cost
 
