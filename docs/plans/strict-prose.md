@@ -10,7 +10,7 @@ The core vocabulary stays small. A new word is coined and bound to an adapter ex
 
 A `.jb` file is domain language and business logic written as English sentences from the closed vocabulary. The host owns UI and event wiring. The parser and type checker reject code syntax in a source file and name the English sentence to write instead. Core syntax stays internal text that the English lowerer reprints. IR and codegen stay as they are. Host ABI 2.0 stays as it is for the action rule in JCP-0015.
 
-This plan is the checklist. It does not change the compiler. JCP-0015 is **Accepted**. Provenance quotes her `yes, I accept JCP-0015 and sign off on the plan` at 5:02 PM CT, direct from June. This branch does not fold it into `SPEC.md` or `spec/SPEC.src.md`.
+This plan is the checklist. It does not change the compiler. JCP-0015 is **Accepted**. Provenance quotes her card answer `yes, accept and sign off` at 5:02 PM CT, on Lang's question. This branch does not fold it into `SPEC.md` or `spec/SPEC.src.md`.
 
 Ground truth is `main` at `a3bff097`. `changes/` on that commit stops at JCP-0012. Reserved numbers are listed in `changes/RESERVED.md`. JCP-0013 is the event verb chooses, and the order of those sentences. Provenance quotes her on the verb. SPEC §5.6 pattern 5 still says `When clicked, action.` JCP-0014 is PR #56, Proposed. This proposal is JCP-0015. JCP-0024 is domain types. JCP-0025 is adapter words. JCP-0026 is coining, for a type or an operation. None is drafted. All three sit after the JB1006 flip. The previous revision put JCP-0024, including coining, at step 8. Coining stays its own JCP. Provenance quotes her on that split. Coining is JCP-0026 at step 13. Domain types stay JCP-0024 at step 15. Pattern numbers below are JCP-0010's. JCP-0014 would copy them into SPEC §5.6. This plan does not require that acceptance.
 
@@ -248,7 +248,7 @@ The 14 examples are `07-tests/stats.jb`, both files of `08-modules`, both files 
 
 ## Vocabulary gaps
 
-None of these gaps brings core syntax back. The numbers stay in `changes/RESERVED.md`. A core phrase is kept only when nearly every domain needs it. None of JCP-0016 through JCP-0023 meet that bar, so none stay class (a). JCP-0014 is unchanged. JCP-0013 records the chooses verb. Provenance quotes her. Provenance quotes her `your pick` at 4:46 PM CT, direct from June. Examples 07 through 10 stay domain fixtures through the flip. None become core phrases. Provenance quotes her `no that's okay go ahead` at 5:01 PM CT, direct from June. They stay waiting.
+None of these gaps brings core syntax back. The numbers stay in `changes/RESERVED.md`. A core phrase is kept only when nearly every domain needs it. None of JCP-0016 through JCP-0023 meet that bar, so none stay class (a). JCP-0014 is unchanged. JCP-0013 records the chooses verb. Provenance quotes her. Provenance quotes her `your pick` at 4:46 PM CT, direct from June. Examples 07 through 10 stay domain fixtures through the flip. None become core phrases. Provenance quotes her `no that's okay go ahead` at 5:01 PM CT, direct from June. Lang read this as: examples 07 through 10 stay waiting. He then asked what "go ahead" covered. The 5:02 PM card answer is the acceptance.
 
 Former (a) rows, and why they are not core:
 
@@ -266,7 +266,7 @@ Former (a) rows, and why they are not core:
 | 0020, modules | 08 `use`, `export`, `geometry.Point`. | Not core. | One file, plus the vocabulary package. | Her words at 4:46 PM CT were `your pick`, direct from June. Lang's pick is one file, plus the vocabulary package. A coined word cannot be `use`. A package export is not another source file. |
 | 0021, lists | 07 `mean([])`. 09 `[]`, append, `filter`, `map`. | Not core. Was (a) for empty, added, and `the tasks that are not done`. | Do not add those phrases. Coin the word the domain needs. | Her words were `12. none`. Coin the word. |
 | 0022, square root | 08 `.squareRoot` inside `distance`. | Not core. | Name the distance. The home of that word is JCP-0025. | Not in her list. The recommendation stands. |
-| 0023, a generic store | 09 `Store of S and A`, `where`, `rewound`. | Not core. | The program keeps its own history as ordinary plain state. The history is a list in state, written in plain sentences. There is no adapter word. | Her words at 4:46 PM CT were `your pick`, direct from June. Lang's pick is ordinary plain state. `[go back one step]` is rejected for now. Revisit it if undo becomes common. |
+| 0023, a generic store | 09 `Store of S and A`, `where`, `rewound`. | Not core. | The program keeps its own history as ordinary plain state. The history is a list in state, written in plain sentences. There is no adapter word. | Her words at 4:46 PM CT were `your pick`, direct from June. Lang's pick is ordinary plain state. `[go back one step]` is not used. Revisiting it if undo becomes common is Lang's recommendation, not her decision. |
 
 `a group of` is in the phrase list (`english.rs:93`) and `parse_type_atom` does not match it. It is not a new core phrase, and it is not required by examples 07 through 10.
 
@@ -274,11 +274,11 @@ Former (a) rows, and why they are not core:
 
 #55 and #56 land first, in either order. #55 is the English lowering fix for `To` answer types, `Say` of a non-text value, and loud failures for a screen, a title, and a click used in the wrong place. The task records it as approved and waiting on June to merge. GitHub still showed it as a draft, and the review list was empty, when the first draft of this plan was written. #56 is JCP-0014, Proposed. This plan does not redo either PR. This branch does not edit those branches. Provenance quotes her `your pick` on question 6. Lang's pick was that `Say yes.` displays `yes` and `Say no.` displays `no`. The English lowering in #55 prints `true` for a Bool. After this plan settles, that display changes to `yes` and `no`. The change is the #55 follow-up. This branch does not edit #55.
 
-On merge, keep all three CHANGELOG headings, newest first. `## 2026-12-14: JCP-0015 proposed`, then `## 2026-12-13: JCP-0014 proposed`, then `## 2026-12-13: English lowering`, then `## 2026-12-13: JCP-0012`.
+On merge, keep all three CHANGELOG headings, newest first. `## 2026-12-14: JCP-0015 accepted`, then `## 2026-12-13: JCP-0014 proposed`, then `## 2026-12-13: English lowering`, then `## 2026-12-13: JCP-0012`.
 
 This branch is the plan, JCP-0015, the reservation list, the CHANGELOG note, and one shared ignore list. `jb-docs` treats `docs/plans/` as hand-written, the same way it treats `docs/adr/`. The list lives in `tools/docs/src/check.rs`. `tools/docs/src/site.rs` calls that function, so `jb-docs generate` does not delete the plan. Its gates are `python3 tools/build_spec.py --check`, `jb-docs check`, and `cargo test -p jb-docs` because the ignore list is Rust. The docs check should show the 8 known problems and no new one.
 
-June accepted JCP-0015. Provenance quotes her `yes, I accept JCP-0015 and sign off on the plan` at 5:02 PM CT, direct from June. Each implementation PR ends green on `cargo test --manifest-path tools/Cargo.toml`, `jb-conformance`, `hosts/verify-all.sh`, `tools/fuzz/run-soak.sh`, and `jb-docs check`. Strict is the default. Provenance quotes her `1. yes`. There is no opt-in flag. JB1006 is the last commit.
+June accepted JCP-0015. Provenance quotes her card answer `yes, accept and sign off` at 5:02 PM CT, on Lang's question. Each implementation PR ends green on `cargo test --manifest-path tools/Cargo.toml`, `jb-conformance`, `hosts/verify-all.sh`, `tools/fuzz/run-soak.sh`, and `jb-docs check`. Strict is the default. Provenance quotes her `1. yes`. There is no opt-in flag. JB1006 is the last commit.
 
 The small-core rule keeps no new phrase from JCP-0016 through JCP-0023. Archy's sequence left a step for those phrases. That step is empty, so migrate is step 8.
 
@@ -582,8 +582,8 @@ Direct chat with Lang.
 Direct from June.
 
 - Open list, 4:46 PM. "your pick" She was answering 0020, 0023, question 3, question 4, and the hash-drift issue.
-- Examples 07 through 10, 5:01 PM. "no that's okay go ahead" They stay waiting. Go ahead.
-- Acceptance and plan sign-off, 5:02 PM. "yes, I accept JCP-0015 and sign off on the plan"
+- 5:01 PM CT. "no that's okay go ahead" Lang read this as: examples 07 through 10 stay waiting. He then asked what "go ahead" covered. The 5:02 PM card answer is the acceptance.
+- Acceptance and plan sign-off, 5:02 PM CT. "yes, accept and sign off" Card answer to Lang's question whether "go ahead" meant accepting JCP-0015 and signing off on the plan.
 
 Relayed by Team Runner from June's approval card.
 
@@ -633,14 +633,14 @@ PR #55 prints `true` for a Bool on the screen. After this plan settles, that dis
 9. **Her words, Provenance, 3:27 PM CT.** "9. yes never an agent alone" A coined word needs human signatures before the shared package. The engineer signs. A stakeholder signs. An agent never signs alone. `CODEOWNERS` on the package file enforces it. The 1:54 PM line confirms the `meaning` and the example.
 10. **Her words, Provenance, 3:27 PM CT.** "10. A" An adapter word is option A. It is a word library in the vocabulary package, written in core. There is no ABI change. Coining stays in JCP-0026. Question 15 records that split.
 11. **Her words, Provenance, 3:27 PM CT.** "11. yes" `Define` stays out of programs. It goes only to `jb words add`. A `.jb` that contains `Define` is JB1006. The hint is `run jb words add`.
-12. **Her words, Provenance, 3:27 PM CT.** "12. none" 0016, 0018, 0019, and 0021 stay out of the core and are coined words. Her `your pick` at 4:46 PM CT, direct from June, accepts Lang's picks on 0020 and 0023. 0020 is one file, plus the vocabulary package. A coined word cannot be `use`, because a package export is not another source file. 0023 is ordinary plain state. The program keeps its own history as a list in state, written in plain sentences. There is no adapter word. `[go back one step]` is rejected for now. Revisit it if undo becomes common. A coined word cannot be `Store of S and A`, because a bracketed word has no type parameter and ABI 2.0 has no restore.
+12. **Her words, Provenance, 3:27 PM CT.** "12. none" 0016, 0018, 0019, and 0021 stay out of the core and are coined words. Her `your pick` at 4:46 PM CT, direct from June, accepts Lang's picks on 0020 and 0023. 0020 is one file, plus the vocabulary package. A coined word cannot be `use`, because a package export is not another source file. 0023 is ordinary plain state. The program keeps its own history as a list in state, written in plain sentences. There is no adapter word. `[go back one step]` is not used. Revisiting it if undo becomes common is Lang's recommendation, not her decision. A coined word cannot be `Store of S and A`, because a bracketed word has no type parameter and ABI 2.0 has no restore.
 13. **Her words, Provenance, 3:27 PM CT.** "13. yes error" That approves the error. Coining a key that already exists in the one package is JB1007 at `jb words add` and at package write time. The alias is gone.
 14. **Her words, Provenance, 2:38 PM CT.** "lets do the []" A coined word wears brackets in the source, as in `Say "Welcome back, " followed by the [viewer]'s [name].` The source form of a heading word is `[continue watching]`. Brackets read less like prose. They show the kind in a plain diff. The LSP still colors the four kinds. `jb words explain <file>` still prints each word's kind.
 15. **Her words, Provenance, 3:35 PM CT.** "15.okay coining on it's own JCP" Coining stays its own JCP. That JCP is JCP-0026. It stays separate from JCP-0024. Coining is step 13. Domain types are step 15.
 
 The hyphen spelling is her `great` at 3:54 PM CT. Digit-leading keys are her `yes` at 4:21 PM CT. `[Covid-19]`, `[F-16]`, and `[R2-D2]` are valid. Their keys are `covid 19`, `f 16`, and `r2 d2`.
 
-The richer-entry cap, the example check, the lock pair, the digits-only rejection, the letter-digit squeeze, the digit-edit exclusion, the letter-first action name, and the `To` collision are Lang and Archy's rulings. They are not her decisions. SPEC §12.3 names sha-256. Shipped `jb-pkg` writes `blake3` and `sha3-256`. That drift is tracked in issue #59 (https://github.com/dudenamedjune/junebug/issues/59). This plan does not edit SPEC. June accepted JCP-0015 and signed off on the plan. Provenance quotes her `no that's okay go ahead` at 5:01 PM CT and her `yes, I accept JCP-0015 and sign off on the plan` at 5:02 PM CT, direct from June. The fold into SPEC is a later step.
+The richer-entry cap, the example check, the lock pair, the digits-only rejection, the letter-digit squeeze, the digit-edit exclusion, the letter-first action name, and the `To` collision are Lang and Archy's rulings. They are not her decisions. SPEC §12.3 names sha-256. Shipped `jb-pkg` writes `blake3` and `sha3-256`. That drift is tracked in issue #59 (https://github.com/dudenamedjune/junebug/issues/59). This plan does not edit SPEC. June accepted JCP-0015 and signed off on the plan. Provenance quotes her `no that's okay go ahead` at 5:01 PM CT and her card answer `yes, accept and sign off` at 5:02 PM CT, on Lang's question. The fold into SPEC is a later step.
 
 ## Token cost
 

@@ -2,9 +2,9 @@
 
 0.1.2 was approved on 2026-12-09 (SPEC §16.1). 0.3.0 folds JCP-0005 through JCP-0010. JCP-0012 retires `std.ui` inside that document and moves the host ABI to 2.0. further changes go through numbered JCP proposals only.
 
-## 2026-12-14: JCP-0015 proposed
+## 2026-12-14: JCP-0015 accepted
 
-JCP-0015 is proposed, not folded. SPEC stays as it is until June accepts it. The host ABI stays 2.0.
+JCP-0015 is accepted, not folded. June picked "yes, accept and sign off" at 5:02 PM CT. SPEC stays as it is until the fold. The host ABI stays 2.0.
 
 ## 2026-12-13: JCP-0012, host ABI 2.0
 
