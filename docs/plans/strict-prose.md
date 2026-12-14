@@ -73,7 +73,7 @@ JB1007: the vocabulary package does not declare "incremint". The nearest name is
 JB1007: this button has no English action name. Write `Call the action increment`.
 ```
 
-The keys are `incremint` and `increment`. The distance is 1. `Navier Stokes` and `Navier-Stokes` are one key, so that pair is a hit when the two spellings are compared.
+The keys are `incremint` and `increment`. The distance is 1. `[Navier Stokes]`, `[Navier-Stokes]`, and `[navier stokes]` are one key, `navier stokes`. Coining two of them is JB1007. `jb fmt` rewrites the others to the spelling in the vocabulary entry.
 
 One code for both messages. A missing action name and an unknown export are the same missing export. The check runs when `jb check` reads the vocabulary package, not at link time. The link trap `unknown action` (`docs/abi/v1-freeze.md:83`) stays for a host that sends a symbol the module does not declare.
 
@@ -93,23 +93,49 @@ The implementation sequence splits `parse` into `parse_user` and `parse_core` be
 
 ## Spelling in a source file
 
-This spelling is a working draft, pending June. Archy's review of #58 recommended it. June has not accepted it.
+**Decided by June on 2026-12-14.** The hyphen-join draft is dropped. A hyphen with a letter on each side does not join words in the lexer. There is no lexer change and no EBNF change. `parse_core` keeps `a-b` as subtraction (`syntax.ebnf:67`).
 
-A name is one or more ASCII words (`lexical.ebnf:6-10`). A hyphen U+002D with an ASCII letter on each side, and no space on either side, joins those words into one name. `Navier-Stokes` is one name. The join is on `parse_user` only. `parse_core` still treats `a-b` as subtraction (`syntax.ebnf:67`).
+Inside brackets, a hyphen is part of the coined word. Bracket contents are not lexed as code. `[Navier-Stokes]`, `[Covid-19]`, `[F-16]`, and `[R2-D2]` are valid spellings. They are not minus tokens. `key()` still rejects a word that starts with a digit, so a package entry `Covid-19` is JB1007. `[Navier-Stokes]` passes that check.
 
-`count - 1` keeps the minus token (`lexical.ebnf:30`) and is JB1006, with the hint `count minus 1`. `x-1` has a digit beside the hyphen, so it stays minus and is JB1006. A token that is only digits is an `INT` (`lexical.ebnf:12`), so it is not a name word. Digits may follow a letter inside one word, as in `area51` and `Covid19`. A hyphen beside a digit stays minus, so `Covid-19`, `F-16`, and `R2-D2` are not one source name. When the vocabulary package has the key `covid19`, the JB1006 hint for source `Covid-19` suggests `Covid19`. The display field uses that same spelling. A display name the source cannot spell is rejected by the key function below. That rejection does not depend on this draft.
+Outside brackets, `-` stays the minus token (`lexical.ebnf:30`). In strict prose that token is JB1006. The hint is to write `minus`.
 
-`count-step`, when `count` and `step` are names already defined, joins into one unknown name. The hint is `count minus step`.
+The key function is unchanged. The pinned dash set maps to a space, then the case fold runs. `[Navier Stokes]`, `[Navier-Stokes]`, and `[navier stokes]` produce the key `navier stokes`. They are the same coined word.
+
+The spelling in the vocabulary entry is the display name. `jb fmt` rewrites every other spelling of that key to the coined spelling. A file does not mix them.
+
+Coining two words whose keys collide is JB1007. `[Navier Stokes]` and `[Navier-Stokes]` are that collision.
+
+The vocabulary entry is coined as `Navier-Stokes`.
+
+```text
+Say the [navier stokes] result.
+```
+
+`jb fmt` writes:
+
+```text
+Say the [Navier-Stokes] result.
+```
+
+Outside brackets, minus stays code.
+
+```text
+Remember total as count - step.
+```
+
+```text
+JB1006: `count - step` is code syntax. Write `count minus step`.
+```
 
 An accent, an apostrophe, or any other non-ASCII letter in the source stays JB0001. The lexer has no token for them today. The display spelling, including accents, lives only in the package `english` field. The source writes `Naive`. The field may say `Naïve`.
 
-Full Unicode in the source is a separate lexer proposal. It is not this draft.
+Full Unicode in the source is a separate lexer proposal. It is not this decision.
 
 ## The match key
 
 The key is specified as one function in JCP-0015. It is Unicode 16.0.0 NFKC, then full case fold (statuses C and F), then NFD, then drop category Mn, then the punctuation rules there. A combining accent matches the base letter. `ø`, `ł`, `æ`, `đ`, and dotless `ı` do not decompose, so they are rejected. On every accepted string, `key(key(s))` equals `key(s)`. An accepted word matches `[a-z][a-z0-9]*`, and the first word is not an article, so those checks leave the string unchanged. An empty result is JB1007.
 
-Digits `0-9` may follow a letter inside a word. After the words are split, any word that does not match `[a-z][a-z0-9]*` is rejected. `area51` stays `area51`. `3D Model` is rejected, because `3d` starts with a digit. `Covid-19` is rejected the same way, because its words are `covid` and `19`. This check is part of the key function, so it holds even if June rejects the spelling draft. A period, comma, slash, or parenthesis is rejected earlier. The package entry that contains it is JB1007. The compiler does not delete it and does not turn it into a space.
+Digits `0-9` may follow a letter inside a word. After the words are split, any word that does not match `[a-z][a-z0-9]*` is rejected. `area51` stays `area51`. `3D Model` is rejected, because `3d` starts with a digit. `Covid-19` is rejected the same way, because the dash becomes a space and the words are `covid` and `19`. June dropped the hyphen join. This check stays, because it is the key function. A period, comma, slash, or parenthesis is rejected earlier. The package entry that contains it is JB1007. The compiler does not delete it and does not turn it into a space. Brackets keep the hyphen out of the lexer. They do not change `key()`.
 
 Only a leading article is dropped, once. That matches JCP-0010 (`changes/JCP-0010.md:27`). `the count` becomes `count`. `count the` stays `count the`. If the first remaining word is still `a`, `an`, or `the`, the key is rejected. `the the hague` and `a an` are JB1007. `The A-Team` is rejected too, because the remaining first word is `a`. That is a known limit. `The` alone is an empty key and is JB1007. An accepted key does not start with an article, so the drop does not fire again. A name in the `.jb` whose key is rejected is JB1007 at that name. `Call the action the the hague.` is JB1007 on `the the hague`.
 
@@ -262,7 +288,7 @@ The small-core rule keeps no new phrase from JCP-0016 through JCP-0023. Archy's 
 4. Split `parse` into `parse_user` and `parse_core`. Route the conformance runner, `jb-check core`, and the tool fixtures to `parse_core`. No diagnostic changes. Test: a scan of all 234 `.jb` files reports the same codes as before the split.
 5. `jb check` typechecks lowered prose through `parse_user`. Tests: examples 01 through 06 are clean, and one prose negative per JB200x asserts code, line, and column. The JB2004 negative is a `To` that declares an answer type and has no `Answer` on a path. The message names the action and contains `Answer with`. That action does not return `nothing`. Core fixtures still go through `parse_core`.
 6. Vocabulary-package parse, the key function, the collision table, JB1007 for a bad entry or an unknown name, and parsing `Call the action`. The same PR adds `jb words explain` and `jb skill`. A coined word in the source wears brackets. `jb fmt` adds them only when one package entry matches. Unit tests: the sentence after a choice lowers to the package symbol, and the same sentence in any other position is a diagnostic. A property test checks `key(key(s))` equals `key(s)` on accepted strings, and it rejects `the the hague`, `a an`, and `3D Model`. Conformance asserts positions. A button with no `Call the action` is still accepted. `hosts/web/counter.jb` has that shape today. `jb words explain` prints each word's kind. `jb skill` writes `SKILL.md`, and CI fails when the committed file differs from that output. The same check reports JB1008 when one sentence appears three or more times. That report is a warning.
-7. The hyphen join, only if June accepts the spelling draft. The change is on `parse_user`. `parse_core` still treats `a-b` as subtraction. Tests: `Navier-Stokes` is one name, `count - 1` and `x-1` are JB1006, `count-step` hints `count minus step` when both halves are defined names, and source `Covid-19` hints `Covid19` when the package has the key `covid19`. If June rejects the draft, this step is skipped.
+7. Skipped. June dropped the hyphen join on 2026-12-14. There is no lexer change and no EBNF change. `parse_core` keeps `a-b` as subtraction. Outside brackets, `-` is JB1006 and the hint is `minus`. Inside brackets, `[navier stokes]` formats back to the coined spelling `[Navier-Stokes]`.
 8. `jb migrate`. It does not exist. `tools/cli/src/main.rs` dispatches `check`, `fmt`, and `build`. This PR adds the command. Golden before and after files cover each row of the JCP-0015 replacement table. A form with no core sentence gets a failing note that names JCP-0025 or JCP-0026. There is no second spelling and no alias window.
 9. Dan's host PR. `hosts/web/counter.jb` gains `Call the action`. `hosts/web/verify.mjs` sends `increment` and `decrement` where it now sends `add1ToCount` (lines 395, 397, 410, 418, 425). The drift test compares the package symbols with `site/src/host/event.ts` in both directions. After that PR is green, a missing `Call the action` becomes JB1007.
 10. Move `examples/violations/` and the other core fixtures onto `parse_core`. Examples 07 through 10 stay core for now. A checked-in scan lists every `.jb` file, its entry (`parse_user` or `parse_core`), and the expected outcome. CI fails when the list drifts from the tree. The 202-file table above is the baseline.
@@ -341,7 +367,7 @@ Option B was a host-implemented function. The guest would call a new wasm import
 
 June asked for this section before she signs JCP-0015. It adds no sentence frame. The scope words below are rules on words the language already uses.
 
-The source is English. That is a decision. There is no second dialect. Cook records that AppleScript shipped English, Japanese, and French, and that later versions dropped the dialects (Cook, "AppleScript", HOPL III, 2007, draft of 29 September 2006, `https://www.cs.utexas.edu/~wcook/Drafts/2006/ashopl.pdf`). Display spelling may still carry an accent in the package `english` field. The source stays the ASCII form already in the spelling draft.
+The source is English. That is a decision. There is no second dialect. Cook records that AppleScript shipped English, Japanese, and French, and that later versions dropped the dialects (Cook, "AppleScript", HOPL III, 2007, draft of 29 September 2006, `https://www.cs.utexas.edu/~wcook/Drafts/2006/ashopl.pdf`). Display spelling may still carry an accent in the package `english` field. Inside brackets, the coined spelling is the display name, and `jb fmt` restores it.
 
 ### What the sources got wrong
 
@@ -540,7 +566,9 @@ PR #55 prints `true` for a Bool on the screen. After this plan settles, that dis
 14. **Decided by June on 2026-12-14.** A coined word wears brackets in the source, as in `Say "Welcome back, " followed by the [viewer]'s [name].` The source form of a heading word is `[continue watching]`. Brackets read less like prose. They show the kind in a plain diff. The LSP still colors the three kinds. `jb words explain <file>` still prints each word's kind.
 15. **Decided by June on 2026-12-14.** Coining stays its own JCP. That JCP is JCP-0026. It stays separate from JCP-0024. Coining is step 13. Domain types are step 15.
 
-Still open. The hyphen spelling draft. Acceptance of JCP-0015. Plan sign-off.
+The hyphen spelling is decided. June dropped the join on 2026-12-14. The spelling section records it.
+
+Still open. Acceptance of JCP-0015. Plan sign-off.
 
 ## Token cost
 
