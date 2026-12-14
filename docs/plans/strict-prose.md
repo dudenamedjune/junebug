@@ -246,7 +246,7 @@ Former (a) rows, and why they are not core:
 
 ## PR sequence
 
-#55 and #56 land first, in either order. #55 is the English lowering fix for `To` answer types, `Say` of a non-text value, and loud failures for a screen, a title, and a click used in the wrong place. The task records it as approved and waiting on June to merge. GitHub still showed it as a draft, and the review list was empty, when the first draft of this plan was written. #56 is JCP-0014, Proposed. This plan does not redo either PR. This branch does not edit those branches.
+#55 and #56 land first, in either order. #55 is the English lowering fix for `To` answer types, `Say` of a non-text value, and loud failures for a screen, a title, and a click used in the wrong place. The task records it as approved and waiting on June to merge. GitHub still showed it as a draft, and the review list was empty, when the first draft of this plan was written. #56 is JCP-0014, Proposed. This plan does not redo either PR. This branch does not edit those branches. June decided on 2026-12-14 that `Say yes.` displays `yes` and `Say no.` displays `no`. The English lowering in #55 prints `true` for a Bool. After this plan settles, that display changes to `yes` and `no`. The change is the #55 follow-up. This branch does not edit #55.
 
 On merge, keep all three CHANGELOG headings, newest first. `## 2026-12-14: JCP-0015 proposed`, then `## 2026-12-13: JCP-0014 proposed`, then `## 2026-12-13: English lowering`, then `## 2026-12-13: JCP-0012`.
 
@@ -260,7 +260,7 @@ The small-core rule keeps no new phrase from JCP-0016 through JCP-0023. Archy's 
 2. Derived-field sibling scope, so a `let` in the same record sees its sibling. Regression tests on examples 03 and 04. After this PR, `total::analyze` reports no JB2005 on `radius` or `width`, and no JB2018 on example 04. The files stay byte-stable.
 3. Member-path narrowing, which SPEC §8.11 already requires. Regression test on example 10. The file stays byte-stable. `total::analyze` no longer reports JB2019 at line 15 for a narrowed member path.
 4. Split `parse` into `parse_user` and `parse_core`. Route the conformance runner, `jb-check core`, and the tool fixtures to `parse_core`. No diagnostic changes. Test: a scan of all 234 `.jb` files reports the same codes as before the split.
-5. `jb check` typechecks lowered prose through `parse_user`. Tests: examples 01 through 06 are clean, and one prose negative per JB200x asserts code, line, and column. Core fixtures still go through `parse_core`.
+5. `jb check` typechecks lowered prose through `parse_user`. Tests: examples 01 through 06 are clean, and one prose negative per JB200x asserts code, line, and column. The JB2004 negative is a `To` that declares an answer type and has no `Answer` on a path. The message names the action and contains `Answer with`. That action does not return `nothing`. Core fixtures still go through `parse_core`.
 6. Vocabulary-package parse, the key function, the collision table, JB1007 for a bad entry or an unknown name, and parsing `Call the action`. The same PR adds `jb words explain` and `jb skill`. A coined word in the source wears brackets. `jb fmt` adds them only when one package entry matches. Unit tests: the sentence after a choice lowers to the package symbol, and the same sentence in any other position is a diagnostic. A property test checks `key(key(s))` equals `key(s)` on accepted strings, and it rejects `the the hague`, `a an`, and `3D Model`. Conformance asserts positions. A button with no `Call the action` is still accepted. `hosts/web/counter.jb` has that shape today. `jb words explain` prints each word's kind. `jb skill` writes `SKILL.md`, and CI fails when the committed file differs from that output. The same check reports JB1008 when one sentence appears three or more times. That report is a warning.
 7. The hyphen join, only if June accepts the spelling draft. The change is on `parse_user`. `parse_core` still treats `a-b` as subtraction. Tests: `Navier-Stokes` is one name, `count - 1` and `x-1` are JB1006, `count-step` hints `count minus step` when both halves are defined names, and source `Covid-19` hints `Covid19` when the package has the key `covid19`. If June rejects the draft, this step is skipped.
 8. `jb migrate`. It does not exist. `tools/cli/src/main.rs` dispatches `check`, `fmt`, and `build`. This PR adds the command. Golden before and after files cover each row of the JCP-0015 replacement table. A form with no core sentence gets a failing note that names JCP-0025 or JCP-0026. There is no second spelling and no alias window.
@@ -502,9 +502,34 @@ JB1008 is a warning. The check still passes. A book sometimes repeats for clarit
 3. **Settled by June on 2026-12-14.** The author writes the English action name. The vocabulary package supplies the symbol. See the English names section. This branch does not change JCP-0012 or the spec.
 4. **Matched to the small-core rule.** Examples 07 through 10 stay domain logic and stay core fixtures through the flip. No row from 0016 through 0023 becomes a core phrase. A later rewrite uses a coined word or an adapter word. Hiding the files is not the recommendation.
 5. **Decided by June on 2026-12-14.** The event verb is chooses. The core sentence is `When the viewer chooses [play]:`. A click, a tap, the Enter key, a remote button, and a voice command all count as choosing. The accessibility term is activate. Hover, long-press, and swipe are not core. They are coined words, as in `When the viewer [swipes past] a [title]:`. Sentences under the event run from top to bottom. JCP-0013 owns the verb and the order. The block is not lowered today (`english_body.rs:260`). SPEC §5.6 pattern 5 still says `When clicked, action.` This plan does not edit that line.
-6. **Open. June has not answered the two questions carried from the #55 review.** PR #55 implements one side of each. That implementation is not a decision.
-   - A `To` with effects and no `Answer`. Recommendation: the function returns `nothing`, so a procedure is a legal sentence. The other option is to keep JB2004, which is what the checker does today and what #55 implements. Returning `nothing` admits the screen's effect-only actions without a dummy answer. Keeping JB2004 forces every `To` to name a result, which matches the current spec and rejects a procedure that only mutates.
-   - `Say yes.` Recommendation: print `true`. Bool description is already `true` or `false` (CHANGELOG, 0.3.0). The other option is to print `yes`. Printing `true` keeps one description for every bool. Printing `yes` matches the source word and makes the printed text differ from the description.
+6. **Decided by June on 2026-12-14.** She took the recommendation. Both parts are the decision.
+   - A `To` that declares an answer type and has no `Answer` sentence on some path stays an error. The code is JB2004. This is the existing rule, kept. JCP-0010 says a body that does not determine a type is JB2004, and the checker does not invent `or nothing`. The action does not return `nothing` on that path. The message names the action and suggests adding `Answer with ...`.
+
+```text
+To show a shelf, answer with a yes or no:
+    Say "looking".
+```
+
+```text
+JB2004: show shelf declares an answer and this path has no Answer. Add `Answer with ...`.
+```
+
+   - Text shown to people uses `yes` and `no`. `Say yes.` displays `yes`. `Say no.` displays `no`. JSON output, a wasm host, a JS host, a Swift host, a Kotlin host, and any value serialized for another program keep `true` and `false`. One rule covers that split. The same value has two faces.
+
+```text
+Say yes.
+```
+
+A person sees `yes`. The same value in JSON is `true`.
+
+```text
+Say no.
+```
+
+A person sees `no`. The same value in JSON is `false`.
+
+PR #55 prints `true` for a Bool on the screen. After this plan settles, that display changes to `yes` and `no`. The change is the #55 follow-up. This branch does not edit #55.
+
 7. **Decided by June on 2026-12-14.** Domain types get their own JCP. JCP-0015 exports are `kind: action` only. The runtime form is decided in JCP-0024. This plan does not draft it. Coining stays in JCP-0026. Question 15 records that split.
 8. **Decided by June on 2026-12-14.** There is one vocabulary package. `junebug.toml` names it under `[vocabulary]`. `junebug.lock` pins its sha-256. Every host implements that package, so the same `.jb` checks the same way on web, Swift, and Kotlin. That keeps SPEC §14.8 (`spec/SPEC.src.md:892`).
 9. **Decided by June on 2026-12-14.** A coined word needs human signatures before the shared package. The engineer signs. A stakeholder signs. An agent never signs alone. `CODEOWNERS` on the package file enforces it.
@@ -514,6 +539,8 @@ JB1008 is a warning. The check still passes. A book sometimes repeats for clarit
 13. **Decided by June on 2026-12-14.** Two packages that coin the same key are JB1007 when the lock is written. The resolution is an alias in `junebug.toml`. Neither package wins by silence.
 14. **Decided by June on 2026-12-14.** A coined word wears brackets in the source, as in `Say "Welcome back, " followed by the [viewer]'s [name].` The source form of a heading word is `[continue watching]`. Brackets read less like prose. They show the kind in a plain diff. The LSP still colors the three kinds. `jb words explain <file>` still prints each word's kind.
 15. **Decided by June on 2026-12-14.** Coining stays its own JCP. That JCP is JCP-0026. It stays separate from JCP-0024. Coining is step 13. Domain types are step 15.
+
+Still open. The hyphen spelling draft. Acceptance of JCP-0015. Plan sign-off.
 
 ## Token cost
 
