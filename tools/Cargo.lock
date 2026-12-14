@@ -723,6 +723,7 @@ dependencies = [
  "jb-check",
  "jb-docs",
  "regex",
+ "serde",
  "serde_json",
 ]
 

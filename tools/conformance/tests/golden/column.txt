@@ -1,0 +1,3 @@
+FAIL  §4/11.5  negative wrong-column.jb fails with JB1003 3:1  -- got JB1003 at 3:3
+PASS  §4/11.5  negative wrong-column.jb fails with JB1003 3:3
+PASS  §4/11.5  negative wrong-column.jb fails with JB1003
