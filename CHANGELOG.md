@@ -6,6 +6,8 @@
 
 JCP-0015 is proposed, not folded. SPEC stays as it is until June accepts it. The host ABI stays 2.0.
 
+A merge that also contains #55 and #56 keeps three headings, newest first. This section, then `## 2026-12-13: JCP-0014 proposed`, then `## 2026-12-13: English lowering`, then the JCP-0012 section below.
+
 ## 2026-12-13: JCP-0012, host ABI 2.0
 
 - `std.ui` is retired. `Role`, `Axis`, `Row`, and `Node` are not built in. `jb_paint` is gone.

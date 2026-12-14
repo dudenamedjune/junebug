@@ -1749,15 +1749,7 @@ fn remove_extra(root: &Path, dir: &Path, files: &BTreeMap<String, String>) -> Re
             .unwrap_or(&path)
             .to_string_lossy()
             .replace('\\', "/");
-        if rel == "docs/study"
-            || rel.starts_with("docs/study/")
-            || rel == "docs/adr"
-            || rel.starts_with("docs/adr/")
-            || rel == "docs/plans"
-            || rel.starts_with("docs/plans/")
-            || rel == "docs/prototype/last-run.txt"
-            || rel.starts_with("site-prototype/mdbook/book")
-        {
+        if crate::check::ignored(&rel) {
             continue;
         }
         if path.is_dir() {

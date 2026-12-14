@@ -309,7 +309,7 @@ fn sweep_extra(
     }
 }
 
-fn ignored(rel: &str) -> bool {
+pub(crate) fn ignored(rel: &str) -> bool {
     rel == "docs/study"
         || rel.starts_with("docs/study/")
         || rel == "docs/adr"
