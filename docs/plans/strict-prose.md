@@ -87,7 +87,7 @@ This spelling is a working draft, pending June. Archy's review of #58 recommende
 
 A name is one or more ASCII words (`lexical.ebnf:6-10`). A hyphen U+002D with an ASCII letter on each side, and no space on either side, joins those words into one name. `Navier-Stokes` is one name. The join is on `parse_user` only. `parse_core` still treats `a-b` as subtraction (`syntax.ebnf:67`).
 
-`count - 1` keeps the minus token (`lexical.ebnf:30`) and is JB1006, with the hint `count minus 1`. `x-1` has a digit beside the hyphen, so it stays minus and is JB1006. A digit is an `INT` (`lexical.ebnf:12`), not a name word. `Covid-19`, `F-16`, and `R2-D2` are not one source name. The display field may say `Covid-19`. The source writes `Covid 19`.
+`count - 1` keeps the minus token (`lexical.ebnf:30`) and is JB1006, with the hint `count minus 1`. `x-1` has a digit beside the hyphen, so it stays minus and is JB1006. A token that is only digits is an `INT` (`lexical.ebnf:12`), so it is not a name word. Digits may follow a letter inside one word, as in `area51` and `Covid19`. A hyphen beside a digit stays minus, so `Covid-19`, `F-16`, and `R2-D2` are not one source name. The display `Covid-19` keys to `covid 19`. That key has a digit-only word, the source cannot spell it, and the binding entry is JB1007. The source name is the one word `Covid19`, and the display field uses that same spelling.
 
 `count-step`, when `count` and `step` are names already defined, joins into one unknown name. The hint is `count minus step`.
 
@@ -101,7 +101,7 @@ The key is specified as one function in JCP-0015. It is Unicode 16.0.0 NFKC, the
 
 Digits `0-9` stay inside a word. `area51` stays `area51`. A period, comma, slash, or parenthesis is rejected. The binding entry that contains it is JB1007. The compiler does not delete it and does not turn it into a space.
 
-Only a leading article is dropped, once. That matches JCP-0010 (`changes/JCP-0010.md:27`). `the count` becomes `count`. `count the` stays `count the`. If the first remaining word is still `a`, `an`, or `the`, the key is rejected. `the the hague` and `a an` are JB1007. `The` alone is an empty key and is JB1007. An accepted key does not start with an article, so the drop does not fire again.
+Only a leading article is dropped, once. That matches JCP-0010 (`changes/JCP-0010.md:27`). `the count` becomes `count`. `count the` stays `count the`. If the first remaining word is still `a`, `an`, or `the`, the key is rejected. `the the hague` and `a an` are JB1007. `The A-Team` is rejected too, because the remaining first word is `a`. That is a known limit. `The` alone is an empty key and is JB1007. An accepted key does not start with an article, so the drop does not fire again. A name in the `.jb` whose key is rejected is JB1007 at that name. `Call the action the the hague.` is JB1007 on `the the hague`.
 
 The compiler does not derive `symbol` from the key. Deriving it would recreate `addStepToCount`.
 
@@ -120,7 +120,7 @@ The compiler does not derive `symbol` from the key. Deriving it would recreate `
 }
 ```
 
-`schema` is 1. Any other schema is JB1007 on the file. `name` and `version` name the adapter, or the vocabulary package if June picks that option. An action `symbol` is an `LNAME` (`lexical.ebnf:6`). Any other symbol is JB1007 on that entry.
+`schema` is 1. Any other schema is JB1007 on the file. `name` and `version` identify the package or the adapter. An action `symbol` is an `LNAME` (`lexical.ebnf:6`). Any other symbol is JB1007 on that entry.
 
 No entry in `junebug.toml` means the export list is empty. A program that defines every name, as examples 01 through 06 do, checks against that empty list. This sentence is the only statement of that default.
 
@@ -139,10 +139,10 @@ JB1007 reports both locations. The checker does not pick a winner. Type and acti
 | The key equals a name the file defines | the export and the definition. Both sides use `key()`. The file does not silently win. Shadowing stays forbidden (`conformance/shadow/`). |
 | The key equals a sentence stem | the export, when the name can appear outside `Call the action`. Stems are `STEMS` in `english.rs:544`. |
 | The key equals a keyword or a phrase | the export, on that same limit. Keywords and phrases are `lexical.ebnf:25-29`. |
-| The key equals a prelude name | the export. Prelude names are SPEC §14.2, including `print`, `panic`, and `expect`. |
+| The key equals a prelude name | the export, when the name can appear outside `Call the action`. Prelude names are SPEC §14.2, including `print`, `panic`, and `expect`. |
 | A `type` export and an `action` export share a key | both exports |
 
-An action name appears only after `Call the action`, so the stem, keyword, and phrase rows do not apply to `kind: action`. `start`, `stop`, `load`, `change`, and `test` stay legal action names. Those rows apply to a `kind: type` export only if question 7 keeps type exports. Duplicate keys and names the file defines are checked for every kind, using `key()`.
+An action name appears only after `Call the action`, so the stem, keyword, phrase, and prelude rows do not apply to `kind: action`. `start`, `stop`, `load`, `change`, `test`, `print`, `panic`, and `expect` stay legal action names. Those rows apply to a `kind: type` export only if question 7 keeps type exports. Duplicate keys and names the file defines are checked for every kind, using `key()`.
 
 Word order matters. `stokes navier` does not match `navier stokes`. The function does not stem and does not singularize.
 
