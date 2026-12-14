@@ -233,14 +233,14 @@ Former (a) rows, and why they are not core:
 
 | Gap | What 07 through 10 need now | Class | Recommendation | June's call |
 |---|---|---|---|---|
-| 0016, several arguments | 07 `clamp(value, low, high)`. 08 `distance(start, end)`. | Not core. An adapter word. | Reword the sentence. Do not add a second argument. The home of the word is JCP-0025. | Yes. Where that word lives. |
+| 0016, several arguments | 07 `clamp(value, low, high)`. 08 `distance(start, end)`. | Not core. An adapter word. | Reword the sentence. Do not add a second argument. The home of the word is JCP-0025. | Decided 2026-12-14. Coin the word. Option A. |
 | 0017, a sum | 07 `values.reduce` with a lambda. | Not core. Was (a). | Coin `total`. Do not add `reduce` or a lambda. | No |
-| 0018, a conversion | 07 `values.count.asFloat`. 08 `.fixed(1)`. | Not core. Was (a) for the decimal. | Coin the word. Do not add a conversion phrase. | Yes, on one decimal place, and on JCP-0025. |
-| 0019, tests | 07 `test` and `expect`. | Not core. Was (a). | Example 07 stays a core fixture. | Yes. A business test sentence would override the small-core rule. |
-| 0020, modules | 08 `use`, `export`, `geometry.Point`. | Not core. | One file. Shared words live in the vocabulary package. | Yes, on a chapter sentence later. |
-| 0021, lists | 07 `mean([])`. 09 `[]`, append, `filter`, `map`. | Not core. Was (a) for empty, added, and `the tasks that are not done`. | Do not add those phrases. Coin the word the domain needs. | Yes, if June wants a general filter after all. |
-| 0022, square root | 08 `.squareRoot` inside `distance`. | Not core. | Name the distance. The home of that word is JCP-0025. | Yes. Where that word lives. |
-| 0023, a generic store | 09 `Store of S and A`, `where`, `rewound`. | Not core. | Do not add a generic store. ABI 2.0 has no restore (`docs/abi/v1-freeze.md`). The host cannot put an old state back. If the example still undoes, the program remembers its own past. | Yes, on whether example 09 keeps undo. |
+| 0018, a conversion | 07 `values.count.asFloat`. 08 `.fixed(1)`. | Not core. Was (a) for the decimal. | Coin the word. Do not add a conversion phrase. | Decided 2026-12-14. Coin the word. |
+| 0019, tests | 07 `test` and `expect`. | Not core. Was (a). | Example 07 stays a core fixture until the rewrite. | Decided 2026-12-14. Coin the word. |
+| 0020, modules | 08 `use`, `export`, `geometry.Point`. | Not core. | One file. Shared words live in the vocabulary package. | Decided 2026-12-14. Coin the word. |
+| 0021, lists | 07 `mean([])`. 09 `[]`, append, `filter`, `map`. | Not core. Was (a) for empty, added, and `the tasks that are not done`. | Do not add those phrases. Coin the word the domain needs. | Decided 2026-12-14. Coin the word. |
+| 0022, square root | 08 `.squareRoot` inside `distance`. | Not core. | Name the distance. The home of that word is JCP-0025. | Decided 2026-12-14. The word lives in the option A library. |
+| 0023, a generic store | 09 `Store of S and A`, `where`, `rewound`. | Not core. | Do not add a generic store. ABI 2.0 has no restore (`docs/abi/v1-freeze.md`). The host cannot put an old state back. If the example still undoes, the program remembers its own past. | Decided 2026-12-14. Coin the word. |
 
 `a group of` is in the phrase list (`english.rs:93`) and `parse_type_atom` does not match it. It is not a new core phrase, and it is not required by examples 07 through 10.
 
@@ -252,7 +252,7 @@ On merge, keep all three CHANGELOG headings, newest first. `## 2026-12-14: JCP-0
 
 This branch is the plan, JCP-0015, the reservation list, the CHANGELOG note, and one shared ignore list. `jb-docs` treats `docs/plans/` as hand-written, the same way it treats `docs/adr/`. The list lives in `tools/docs/src/check.rs`. `tools/docs/src/site.rs` calls that function, so `jb-docs generate` does not delete the plan. Its gates are `python3 tools/build_spec.py --check`, `jb-docs check`, and `cargo test -p jb-docs` because the ignore list is Rust. The docs check should show the 8 known problems and no new one.
 
-After June accepts JCP-0015, each implementation PR ends green on `cargo test --manifest-path tools/Cargo.toml`, `jb-conformance`, `hosts/verify-all.sh`, `tools/fuzz/run-soak.sh`, and `jb-docs check`. Question 1 is open. The recommendation is no opt-in flag, with JB1006 as the last commit.
+After June accepts JCP-0015, each implementation PR ends green on `cargo test --manifest-path tools/Cargo.toml`, `jb-conformance`, `hosts/verify-all.sh`, `tools/fuzz/run-soak.sh`, and `jb-docs check`. June decided on 2026-12-14 that strict is the default. There is no opt-in flag. JB1006 is the last commit. She has not accepted JCP-0015.
 
 The small-core rule keeps no new phrase from JCP-0016 through JCP-0023. Archy's sequence left a step for those phrases. That step is empty, so migrate is step 8.
 
@@ -268,9 +268,9 @@ The small-core rule keeps no new phrase from JCP-0016 through JCP-0023. Archy's 
 10. Move `examples/violations/` and the other core fixtures onto `parse_core`. Examples 07 through 10 stay core for now. A checked-in scan lists every `.jb` file, its entry (`parse_user` or `parse_core`), and the expected outcome. CI fails when the list drifts from the tree. The 202-file table above is the baseline.
 11. JB1006, alone, in one revertible commit. The scan shows zero JB1006 outside the `parse_core` corpus. `hosts/verify-all.sh` is already green from step 9, so this commit does not edit `counter.jb` or `verify.mjs`.
 
-Nothing before the flip needs a type or a coined word. `f69a3a4` still put coining inside JCP-0024, after the rewrites. The rewrites need those words first, so coining leaves 0024. June has not confirmed that split.
+Nothing before the flip needs a type or a coined word. `f69a3a4` still put coining inside JCP-0024, after the rewrites. The rewrites need those words first, so coining leaves 0024. Whether that split stays is open question 15.
 
-12. JCP-0025, adapter words, after June accepts it. This plan does not draft it, and it does not pick option A or option B. See the adapter-words section. Examples 01 through 06 stay byte-stable. Examples 07 through 10 stay core. JB1006 is already on. Test: one word from the chosen option typechecks, and the suite stays green.
+12. JCP-0025, adapter words, after June accepts that JCP. June picked option A on 2026-12-14. This plan does not draft the JCP. See the adapter-words section. Examples 01 through 06 stay byte-stable. Examples 07 through 10 stay core. JB1006 is already on. Test: one word from the library typechecks, and the suite stays green.
 13. JCP-0026, coining, after June accepts it. This plan does not draft that JCP. The design is the next section. The same PR commits the package-hash writer as a test. The same write regenerates `SKILL.md`. `[total]` and `[total views]` may both be entries. Test: one request round-trips into the package, a duplicate key is JB1007, both of those entries are accepted, `jb check` reports `waiting on an engineer` and continues, and `jb build` refuses the file.
 14. Rewrite examples 07 through 10 at book level, using words from steps 12 and 13. The old core text stays on `parse_core`. Test: the rewritten example typechecks, and the core form still parses.
 15. JCP-0024, domain types only, after June accepts it. This plan does not draft that JCP. The runtime form is decided there. Test: an English name binds to that form, and the suite stays green.
@@ -291,7 +291,7 @@ The vocabulary package is the one source of truth. `Define` is not a program sen
 Define total views as "how many times customers have looked at the product"
 ```
 
-The word after `Define` is `english`. The quoted text is `meaning`. A `.jb` that contains `Define` is JB1006. The hint is `run jb words add`. The core gains zero sentences. June pictured this as a sentence in the program. That change is open question 11.
+The word after `Define` is `english`. The quoted text is `meaning`. A `.jb` that contains `Define` is JB1006. The hint is `run jb words add`. The core gains zero sentences. June decided on 2026-12-14 that `Define` stays out of programs and goes only to `jb words add`.
 
 `jb words add` and `jb words bind <key> <symbol>` are the writers. `jb words add` runs `key()` on `english` and refuses a key the active collision rows reject. Each write sorts object keys, sorts exports by key, and uses separators comma and colon, UTF-8, with no trailing newline. The write is a package diff, and `junebug.lock` stores the new sha-256. The code-phase PR for step 13 commits that writer as a test. Two writes of one request hash equal. An earlier throwaway, with the meaning `a store that keeps a recent answer` and status `coined`, hashed to `dd5bffbdab26987221227b73ada4a6edbbcfab73d6ba376d9011fecd78c95ad3`. That meaning is not the business example above. This docs PR does not add the test.
 
@@ -317,7 +317,7 @@ JB1007: "total views" is waiting on an engineer.
 
 `jb build` refuses that file. CI refuses it too.
 
-A `bound` word is checked against the JCP-0025 option June picks. Under option A, `parse_core` of the package library defines the symbol. Under option B, the adapter exports it, and the drift test checks both directions. A missing definition is JB1007. A `coined` entry has no symbol, so neither check applies to it yet.
+A `bound` word is defined by the option A library. `parse_core` of that library defines the symbol. A missing definition is JB1007. A `coined` entry has no symbol, so that check does not apply to it yet.
 
 `Define` is not in the `.jb`, so the coined word is not a name the file defines. A duplicate key is still JB1007.
 
@@ -327,17 +327,15 @@ On coining, the diagnostic makes one suggestion. A key at Levenshtein distance a
 
 LSP hover shows `english` and `meaning`. No model is called. A model suggestion is outside the compiler.
 
-Whether a coined word needs review before the shared package is open question 9. The recommendation is that an owner signs, an agent never signs alone, and `CODEOWNERS` on the package file enforces it. The engineer and a stakeholder both confirm the `meaning` and the runnable example. Q9 stays open.
+June decided on 2026-12-14 that a coined word needs human signatures before the shared package. The engineer signs. A stakeholder signs. An agent never signs alone. `CODEOWNERS` on the package file enforces it. Both confirm the `meaning` and the runnable example.
 
 ## Adapter words
 
-JCP-0025 is how a `.jb` calls a word the core does not define, such as `the distance from the start to the end`. This plan does not draft it and does not pick. June decides.
+JCP-0025 is how a `.jb` calls a word the core does not define, such as `the distance from the start to the end`. This plan does not draft it. June picked option A on 2026-12-14.
 
 Option A. A word library inside the vocabulary package. Engineers write it in core, and `parse_core` checks it. It is the same on every host. It needs no ABI change, and it keeps SPEC §14.8. The cost is that a host cannot supply a private behavior for that word.
 
-Option B. A host-implemented function. The guest calls a new wasm import. That is an ABI change. Each host must match, or the same `.jb` can fail on one host and pass on another. That breaks SPEC §14.8 (`spec/SPEC.src.md:892`). The cost is the ABI bump. The gain is a word whose work truly belongs to the host, such as a screen or a device.
-
-Calculations such as distance are a natural fit for option A. Things the host owns are a natural fit for option B. That split is a recommendation, not a decision.
+Option B was a host-implemented function. The guest would call a new wasm import. June did not pick it.
 
 ## Writability
 
@@ -399,7 +397,7 @@ That fragment is the example for `[total views]`. The stakeholder confirms that 
 
 ### Two packages, one key
 
-June decided on one vocabulary package. If a program names two, and both coin the same key, the recommendation is JB1007 when the lock is written. Neither package wins by silence. The only resolution is an explicit alias in `junebug.toml`.
+June decided on one vocabulary package. She decided on 2026-12-14 that if a program names two, and both coin the same key, that is JB1007 when the lock is written. Neither package wins by silence. The resolution is an alias in `junebug.toml`.
 
 ```text
 JB1007: "total views" is in shop and in catalog. Name one alias in junebug.toml.
@@ -410,7 +408,7 @@ JB1007: "total views" is in shop and in catalog. Name one alias in junebug.toml.
 "total views" = "product views"
 ```
 
-The source writes `[total views]`. The right key is the other package's word. Both keys already exist. This is a recommendation, and it is open question 13.
+The source writes `[total views]`. The right key is the other package's word. Both keys already exist.
 
 ### One written form
 
@@ -499,7 +497,7 @@ JB1008 is a warning. The check still passes. A book sometimes repeats for clarit
 
 ## Open questions
 
-1. **Open. Is strict the default?** Recommendation: yes. Step 11 removes core syntax from user files, and there is no opt-in flag. The other option is a flag that leaves core syntax legal in a user file. That flag would keep the dialect this proposal closes.
+1. **Decided by June on 2026-12-14.** Strict is the default. There is no opt-in flag. Step 11 removes core syntax from user files.
 2. **Drop `pq-browser.jb` from the domain demos and label the wasm a host proof.** The file is a crypto self-test, and the vocabulary has no sentence for it.
 3. **Settled by June on 2026-12-14.** The author writes the English action name. The vocabulary package supplies the symbol. See the English names section. This branch does not change JCP-0012 or the spec.
 4. **Matched to the small-core rule.** Examples 07 through 10 stay domain logic and stay core fixtures through the flip. No row from 0016 through 0023 becomes a core phrase. A later rewrite uses a coined word or an adapter word. Hiding the files is not the recommendation.
@@ -507,20 +505,15 @@ JB1008 is a warning. The check still passes. A book sometimes repeats for clarit
 6. **Open. June has not answered the two questions carried from the #55 review.** PR #55 implements one side of each. That implementation is not a decision.
    - A `To` with effects and no `Answer`. Recommendation: the function returns `nothing`, so a procedure is a legal sentence. The other option is to keep JB2004, which is what the checker does today and what #55 implements. Returning `nothing` admits the screen's effect-only actions without a dummy answer. Keeping JB2004 forces every `To` to name a result, which matches the current spec and rejects a procedure that only mutates.
    - `Say yes.` Recommendation: print `true`. Bool description is already `true` or `false` (CHANGELOG, 0.3.0). The other option is to print `yes`. Printing `true` keeps one description for every bool. Printing `yes` matches the source word and makes the printed text differ from the description.
-7. **Decided by June on 2026-12-14.** Domain types get their own JCP. JCP-0015 exports are `kind: action` only. The runtime form is decided in JCP-0024. This plan does not draft it. Its place after the flip is open question 10.
+7. **Decided by June on 2026-12-14.** Domain types get their own JCP. JCP-0015 exports are `kind: action` only. The runtime form is decided in JCP-0024. This plan does not draft it. Whether coining stays in JCP-0026 is open question 15.
 8. **Decided by June on 2026-12-14.** There is one vocabulary package. `junebug.toml` names it under `[vocabulary]`. `junebug.lock` pins its sha-256. Every host implements that package, so the same `.jb` checks the same way on web, Swift, and Kotlin. That keeps SPEC §14.8 (`spec/SPEC.src.md:892`).
-9. **Open. Does a coined word need review before the shared package, and by whom?** Recommendation: an owner signs. An agent never signs alone. `CODEOWNERS` on the package file enforces it. The engineer and a stakeholder both confirm the `meaning` and the runnable example. One shared package is the point of question 8. This question stays open.
-10. **Open. Two placements.** Where an adapter word lives is JCP-0025, with option A and option B and no pick. JCP-0024, JCP-0025, and JCP-0026 stay after the flip. June has not confirmed taking coining out of JCP-0024.
-11. **Open. `Define` is not a program sentence.** June pictured a sentence in the `.jb`. This plan passes `Define total views as "how many times customers have looked at the product"` to `jb words add`. A `.jb` that contains `Define` is JB1006, and the hint is `run jb words add`. The core gains zero sentences. Recommendation: yes.
-12. **Open. Six gaps stay out of the core unless June says otherwise.** The plan coins the word, or leaves the example as it is. Keeping any of these in the core is June's call.
-    - 0016. Coin the word and put it in JCP-0025. A counted phrase in the core is June's call.
-    - 0018. Coin the word. A decimal phrase in the core is June's call.
-    - 0019. Leave example 07 a core fixture. A test sentence in the core is June's call.
-    - 0020. Keep one file and the vocabulary package. A chapter sentence in the core is June's call.
-    - 0021. Coin the word the domain needs. A filter phrase in the core is June's call.
-    - 0023. Keep the history in the program. A store phrase in the core is June's call.
-13. **Open. Two vocabulary packages coin the same key.** Recommendation: JB1007 when the lock is written, no silent winner, and an explicit alias in `junebug.toml`. Question 8 still stands. One package is the decision. This question is only the collision.
+9. **Decided by June on 2026-12-14.** A coined word needs human signatures before the shared package. The engineer signs. A stakeholder signs. An agent never signs alone. `CODEOWNERS` on the package file enforces it.
+10. **Decided by June on 2026-12-14.** An adapter word is option A. It is a word library in the vocabulary package, written in core. There is no ABI change. The split of coining into JCP-0026 is open question 15.
+11. **Decided by June on 2026-12-14.** `Define` stays out of programs. It goes only to `jb words add`. A `.jb` that contains `Define` is JB1006. The hint is `run jb words add`.
+12. **Decided by June on 2026-12-14.** None of the six gaps enter the core. 0016, 0018, 0019, 0020, 0021, and 0023 become coined words.
+13. **Decided by June on 2026-12-14.** Two packages that coin the same key are JB1007 when the lock is written. The resolution is an alias in `junebug.toml`. Neither package wins by silence.
 14. **Decided by June on 2026-12-14.** A coined word wears brackets in the source, as in `Say "Welcome back, " followed by the [viewer]'s [name].` The source form of a heading word is `[continue watching]`. Brackets read less like prose. They show the kind in a plain diff. The LSP still colors the three kinds. `jb words explain <file>` still prints each word's kind.
+15. **Open. Does coining stay split into JCP-0026?** June has not said. The plan keeps coining at step 13 and domain types at step 15.
 
 ## Token cost
 
