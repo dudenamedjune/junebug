@@ -61,11 +61,11 @@ One code, one hint per construct. The failure is one fact. The file used core sy
 **JB1007** is the one code for an English name that is not bound, and for a binding entry the key function rejects. The hint quotes the nearest export, or the sentence that would bind the name.
 
 ```text
-JB1007: no adapter exports "navier stoks". The nearest name is "Navier-Stokes".
+JB1007: no binding declares "incremint". The nearest name is "increment".
 JB1007: this button has no English action name. Write `Call the action increment`.
 ```
 
-The keys are `navier stoks` and `navier stokes`. The distance is 1. The old pair `Navier Stokes` and `Navier-Stokes` is one key, so it is a hit, not a hint.
+The keys are `incremint` and `increment`. The distance is 1. `Navier Stokes` and `Navier-Stokes` are one key, so that pair is a hit when the two spellings are compared.
 
 One code for both messages. A missing action name and an unknown export are the same missing binding. The check runs when `jb check` reads the binding file, not at link time. The link trap `unknown action` (`docs/abi/v1-freeze.md:83`) stays for a host that sends a symbol the module does not declare.
 
@@ -85,7 +85,11 @@ The implementation sequence splits `parse` into `parse_user` and `parse_core` be
 
 This spelling is a working draft, pending June. Archy's review of #58 recommended it. June has not accepted it.
 
-A name is one or more ASCII words (`lexical.ebnf:6-10`). A hyphen U+002D with an ASCII letter on each side, and no space on either side, joins those words into one name. `Navier-Stokes` is one name. `count - 1` keeps the minus token (`lexical.ebnf:30`) and is JB1006, with the hint `count minus 1`.
+A name is one or more ASCII words (`lexical.ebnf:6-10`). A hyphen U+002D with an ASCII letter on each side, and no space on either side, joins those words into one name. `Navier-Stokes` is one name. The join is on `parse_user` only. `parse_core` still treats `a-b` as subtraction (`syntax.ebnf:67`).
+
+`count - 1` keeps the minus token (`lexical.ebnf:30`) and is JB1006, with the hint `count minus 1`. `x-1` has a digit beside the hyphen, so it stays minus and is JB1006. A digit is an `INT` (`lexical.ebnf:12`), not a name word. `Covid-19`, `F-16`, and `R2-D2` are not one source name. The display field may say `Covid-19`. The source writes `Covid 19`.
+
+`count-step`, when `count` and `step` are names already defined, joins into one unknown name. The hint is `count minus step`.
 
 An accent, an apostrophe, or any other non-ASCII letter in the source stays JB0001. The lexer has no token for them today. The display spelling, including accents, lives only in the binding `english` field. The source writes `Naive`. The field may say `Naïve`.
 
@@ -93,17 +97,17 @@ Full Unicode in the source is a separate lexer proposal. It is not this draft.
 
 ## The match key
 
-The key is specified as one function in JCP-0015. It is Unicode 16.0.0 NFKC, then full case fold (statuses C and F), then NFD, then drop category Mn, then the punctuation rules below. It is idempotent on every accepted string. `key(key(s))` equals `key(s)`. An empty result is JB1007.
+The key is specified as one function in JCP-0015. It is Unicode 16.0.0 NFKC, then full case fold (statuses C and F), then NFD, then drop category Mn, then the punctuation rules there. A combining accent matches the base letter. `ø`, `ł`, `æ`, `đ`, and dotless `ı` do not decompose, so they are rejected. On every accepted string, `key(key(s))` equals `key(s)`. An empty result is JB1007.
 
 Digits `0-9` stay inside a word. `area51` stays `area51`. A period, comma, slash, or parenthesis is rejected. The binding entry that contains it is JB1007. The compiler does not delete it and does not turn it into a space.
 
-Only a leading article is dropped, once. That matches JCP-0010 (`changes/JCP-0010.md:27`). `the count` becomes `count`. `count the` stays `count the`. `The` alone is an empty key and is JB1007.
+Only a leading article is dropped, once. That matches JCP-0010 (`changes/JCP-0010.md:27`). `the count` becomes `count`. `count the` stays `count the`. If the first remaining word is still `a`, `an`, or `the`, the key is rejected. `the the hague` and `a an` are JB1007. `The` alone is an empty key and is JB1007. An accepted key does not start with an article, so the drop does not fire again.
 
 The compiler does not derive `symbol` from the key. Deriving it would recreate `addStepToCount`.
 
 ## The binding file
 
-`jb check`, `jb fmt`, `jb build`, and `jb-lsp` read one JSON file. `junebug.toml` names its path and version. `junebug.lock` stores the sha-256 of the file bytes, the same way §12.3 already records a sha-256 per dependency (`spec/SPEC.src.md:583`). A lock that disagrees is JB4005, the code §12.3 already uses for an out-of-date lock.
+`jb check`, `jb fmt`, `jb build`, and `jb-lsp` read the binding files that `junebug.toml` names. The tools find that file by walking parent directories from the source file. An LSP document uses the same walk from the document path. `junebug.lock` stores the sha-256 of each file's bytes, the same way §12.3 already records a sha-256 per dependency (`spec/SPEC.src.md:583`). A hash that disagrees is JB4005 in ci mode, the mode §12.3 already names. This proposal does not add a second code for a mismatch outside ci mode.
 
 ```json
 {
@@ -122,7 +126,7 @@ No entry in `junebug.toml` means the export list is empty. A program that define
 
 The toml table name is open question 8. The rest of this section is the same for both options.
 
-A host test, one per adapter, asserts that every action `symbol` is a key in that adapter's dispatch table. The site table is `site/src/host/event.ts`. The preferred form generates the binding file from the table and fails CI on a diff. That test is step 9. Three copies of an action name exist until then. The dispatch table, the binding file, and the lowered `Action` case. The lowerer prints `symbol`, so the case matches the file by construction. The test matches the file to the table.
+A host test checks both directions against each dispatch table the host ships. Every action `symbol` in the binding files is a dispatch entry, and every dispatch entry is an action `symbol`. The site table is `site/src/host/event.ts`. The test generates the symbols from the table and fails CI when either side has a name the other lacks. That test is step 10. Three copies of an action name exist until then. The dispatch table, the binding file, and the lowered `Action` case. The lowerer prints `symbol`, so the case matches the file by construction. The test matches the file to the table in both directions.
 
 ## Collisions
 
@@ -132,11 +136,13 @@ JB1007 reports both locations. The checker does not pick a winner. Type and acti
 |---|---|
 | The same key twice in one file | both exports |
 | The same key in two binding files | both files. One vocabulary package makes this the same as the row above. |
-| The key equals a name the file defines | the export and the definition. The file does not silently win. Shadowing stays forbidden (`conformance/shadow/`). |
-| The key equals a sentence stem | the export. Stems are `STEMS` in `english.rs:544`. |
-| The key equals a keyword or a phrase | the export. Keywords and phrases are `lexical.ebnf:25-29`. |
+| The key equals a name the file defines | the export and the definition. Both sides use `key()`. The file does not silently win. Shadowing stays forbidden (`conformance/shadow/`). |
+| The key equals a sentence stem | the export, when the name can appear outside `Call the action`. Stems are `STEMS` in `english.rs:544`. |
+| The key equals a keyword or a phrase | the export, on that same limit. Keywords and phrases are `lexical.ebnf:25-29`. |
 | The key equals a prelude name | the export. Prelude names are SPEC §14.2, including `print`, `panic`, and `expect`. |
 | A `type` export and an `action` export share a key | both exports |
+
+An action name appears only after `Call the action`, so the stem, keyword, and phrase rows do not apply to `kind: action`. `start`, `stop`, `load`, `change`, and `test` stay legal action names. Those rows apply to a `kind: type` export only if question 7 keeps type exports. Duplicate keys and names the file defines are checked for every kind, using `key()`.
 
 Word order matters. `stokes navier` does not match `navier stokes`. The function does not stem and does not singularize.
 
@@ -232,23 +238,24 @@ On merge, keep all three CHANGELOG headings, newest first. `## 2026-12-14: JCP-0
 
 This branch is the plan, JCP-0015, the reservation list, the CHANGELOG note, and one shared ignore list. `jb-docs` treats `docs/plans/` as hand-written, the same way it treats `docs/adr/`. The list lives in `tools/docs/src/check.rs`. `tools/docs/src/site.rs` calls that function, so `jb-docs generate` does not delete the plan. Its gates are `python3 tools/build_spec.py --check`, `jb-docs check`, and `cargo test -p jb-docs` because the ignore list is Rust. The docs check should show the 8 known problems and no new one.
 
-After June accepts JCP-0015, each implementation PR ends green on `cargo test --manifest-path tools/Cargo.toml`, `jb-conformance`, `hosts/verify-all.sh`, `tools/fuzz/run-soak.sh`, and `jb-docs check`. There is no opt-in flag. JB1006 is the last commit, and it is the only commit that rejects core syntax in a user file.
+After June accepts JCP-0015, each implementation PR ends green on `cargo test --manifest-path tools/Cargo.toml`, `jb-conformance`, `hosts/verify-all.sh`, `tools/fuzz/run-soak.sh`, and `jb-docs check`. Question 1 is open. The recommendation is no opt-in flag, with JB1006 as the last commit.
 
 1. Issue #57. The conformance runner asserts code, line, and column. Today it reads only `-- expect: CODE` (`tools/conformance/src/main.rs`). The same PR adds a sidecar for a binding file next to a fixture. Test: an existing negative still passes, and one fixture fails when the column is wrong.
 2. Derived-field sibling scope, so a `let` in the same record sees its sibling. Regression tests on examples 03 and 04. After this PR, `total::analyze` reports no JB2005 on `radius` or `width`, and no JB2018 on example 04. The files stay byte-stable.
 3. Member-path narrowing, which SPEC §8.11 already requires. Regression test on example 10. The file stays byte-stable. `total::analyze` no longer reports JB2019 at line 15 for a narrowed member path.
 4. Split `parse` into `parse_user` and `parse_core`. Route the conformance runner, `jb-check core`, and the tool fixtures to `parse_core`. No diagnostic changes. Test: a scan of all 234 `.jb` files reports the same codes as before the split.
 5. `jb check` typechecks lowered prose through `parse_user`. Tests: examples 01 through 06 are clean, and one prose negative per JB200x asserts code, line, and column. Core fixtures still go through `parse_core`.
-6. Binding-file parse, the key function, the collision table, and JB1007 for a bad entry or an unknown name inside a sentence that already parsed. Unit tests per collision row, a property test that `key(key(s))` equals `key(s)` on accepted strings, and conformance with positions. A button with no `Call the action` is still accepted. `hosts/web/counter.jb` has that shape today.
-7. One PR per vocabulary JCP from 0016 through 0023, each after June accepts that JCP, with its example rewritten in the same PR. 01 through 06 stay byte-stable.
-8. `jb migrate`. It does not exist. `tools/cli/src/main.rs` dispatches `check`, `fmt`, and `build`. This PR adds the command. Golden before and after files cover each row of the JCP-0015 replacement table. A gap gets a failing note that names the JCP. There is no second spelling and no alias window.
-9. Dan's host PR. `hosts/web/counter.jb` gains `Call the action`. `hosts/web/verify.mjs` sends `increment` and `decrement` where it now sends `add1ToCount` (lines 395, 397, 410, 418, 425). The drift test compares the binding file with `site/src/host/event.ts`. After that PR is green, a missing `Call the action` becomes JB1007.
-10. Move `examples/violations/` and the other core fixtures onto `parse_core`. A checked-in scan lists every `.jb` file, its entry (`parse_user` or `parse_core`), and the expected outcome. CI fails when the list drifts from the tree. The 202-file table above is the baseline.
-11. JB1006, alone, in one revertible commit. The scan shows zero JB1006 outside the `parse_core` corpus. `hosts/verify-all.sh` is already green from step 9, so this commit does not edit `counter.jb` or `verify.mjs`.
+6. Binding-file parse, the key function, the collision table, JB1007 for a bad entry or an unknown name, and parsing `Call the action`. Unit tests: the sentence after a click lowers to the binding symbol, and the same sentence in any other position is a diagnostic. A property test checks `key(key(s))` equals `key(s)` on accepted strings, and it rejects `the the hague` and `a an`. Conformance asserts positions. A button with no `Call the action` is still accepted. `hosts/web/counter.jb` has that shape today.
+7. The hyphen join, only if June accepts the spelling draft. The change is on `parse_user`. `parse_core` still treats `a-b` as subtraction. Tests: `Navier-Stokes` is one name, `count - 1` and `x-1` are JB1006, and `count-step` hints `count minus step` when both halves are defined names. If June rejects the draft, this step is skipped.
+8. One PR per vocabulary JCP from 0016 through 0023, each after June accepts that JCP. Test: the example file for that sentence typechecks, and the core form it replaces still parses on `parse_core`. 01 through 06 stay byte-stable. JB1006 on that core form waits for step 12.
+9. `jb migrate`. It does not exist. `tools/cli/src/main.rs` dispatches `check`, `fmt`, and `build`. This PR adds the command. Golden before and after files cover each row of the JCP-0015 replacement table. A gap gets a failing note that names the JCP. There is no second spelling and no alias window.
+10. Dan's host PR. `hosts/web/counter.jb` gains `Call the action`. `hosts/web/verify.mjs` sends `increment` and `decrement` where it now sends `add1ToCount` (lines 395, 397, 410, 418, 425). The drift test compares the binding symbols with `site/src/host/event.ts` in both directions. After that PR is green, a missing `Call the action` becomes JB1007.
+11. Move `examples/violations/` and the other core fixtures onto `parse_core`. A checked-in scan lists every `.jb` file, its entry (`parse_user` or `parse_core`), and the expected outcome. CI fails when the list drifts from the tree. The 202-file table above is the baseline.
+12. JB1006, alone, in one revertible commit. The scan shows zero JB1006 outside the `parse_core` corpus. `hosts/verify-all.sh` is already green from step 10, so this commit does not edit `counter.jb` or `verify.mjs`.
 
 ## Open questions
 
-1. **Strict is the default.** The last commit removes core syntax from user files. No opt-in flag. An opt-in flag would keep the dialect this proposal closes.
+1. **Open. Is strict the default?** Recommendation: yes. Step 12 removes core syntax from user files, and there is no opt-in flag. The other option is a flag that leaves core syntax legal in a user file. That flag would keep the dialect this proposal closes.
 2. **Drop `pq-browser.jb` from the domain demos and label the wasm a host proof.** The file is a crypto self-test, and the vocabulary has no sentence for it.
 3. **Settled by June on 2026-12-14.** The author writes the English action name. The binding file supplies the symbol. See the English names section. This branch does not change JCP-0012 or the spec.
 4. **Grow the vocabulary until 07 through 10 are English.** Those files are domain logic. Hiding them leaves the gaps in place.

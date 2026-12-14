@@ -320,6 +320,35 @@ pub(crate) fn ignored(rel: &str) -> bool {
         || rel.starts_with("site-prototype/mdbook/book")
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn plans_are_hand_written() {
+        assert!(ignored("docs/plans"));
+        assert!(ignored("docs/plans/strict-prose.md"));
+        assert!(ignored("docs/adr/x.md"));
+        assert!(!ignored("docs/reference/errors.md"));
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let err = check(&root).expect_err("the tree has the known docs problems");
+        assert!(!err.contains("docs/plans"), "{err}");
+    }
+
+    #[test]
+    fn generate_keeps_a_plan_and_drops_a_stray_file() {
+        let tmp = std::env::temp_dir().join(format!("jb-docs-plans-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&tmp);
+        std::fs::create_dir_all(tmp.join("docs/plans")).unwrap();
+        std::fs::write(tmp.join("docs/plans/note.md"), "plan\n").unwrap();
+        std::fs::write(tmp.join("docs/stray.md"), "stray\n").unwrap();
+        crate::site::write(&tmp, &std::collections::BTreeMap::new()).unwrap();
+        assert!(tmp.join("docs/plans/note.md").is_file());
+        assert!(!tmp.join("docs/stray.md").exists());
+        std::fs::remove_dir_all(&tmp).unwrap();
+    }
+}
+
 fn load_spec(root: &Path) -> Result<spec::Spec, String> {
     let text = std::fs::read_to_string(root.join("SPEC.md")).map_err(|e| e.to_string())?;
     spec::load(&text)
