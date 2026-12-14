@@ -1,20 +1,21 @@
 # Reserved JCP numbers
 
-JCP-0015 is **Proposed**. The numbers below are named there and in `docs/plans/strict-prose.md`. They are not accepted proposals. A later proposal takes the next free number after 0024, or it reuses a row here only after June rejects that row.
+JCP-0015 is **Proposed**. The numbers below are named there and in `docs/plans/strict-prose.md`. They are not accepted proposals. A later proposal takes the next free number after 0025, or it reuses a row here only after June rejects that row.
 
-Rows 0016 through 0023 were reserved to port examples 07 through 10. June's book rule on 2026-12-14 redirects some of those rows. The old purpose stays in the cell. No number is freed, and none is deleted.
+Rows 0016 through 0023 were reserved to port examples 07 through 10. June's book rule on 2026-12-14 redirected some of them. June's small-core rule the same day keeps none of them as a new core phrase. The old purpose stays in the cell. No number is freed, and none is deleted.
 
 | Number | Held for |
 |---|---|
 | 0013 | Click order. Sentences under `When clicked:` run from top to bottom. |
 | 0014 | PR #56. One pattern list. Proposed on its own branch. |
-| 0015 | Strict prose, authored action names, and the binding file. |
-| 0016 | Was a call with more than one argument. The book rule says that form is technical. Held for June's call. The recommendation is to rewrite the call, not to add the form. |
-| 0017 | A total. The phrase is `the total of the values`. The `reduce` in example 07 is not this sentence. |
-| 0018 | A written conversion. `the decimal of the count`. Display rounding is June's call. |
-| 0019 | Tests, as book sentences. June's call whether example 07 stays a core fixture instead. |
-| 0020 | Was modules (`use`, `export`, a dotted path). The book rule says that form is technical. Held, not a planned `use` sentence. A chapter sentence is June's call. |
-| 0021 | List phrases a person would write. An empty list, a list with an item added, and the items that match. `map`, `filter`, and `reduce` are not this sentence. `a group of` stays here. |
-| 0022 | Was square root. The book rule says example 08 names the distance, and the adapter implements it. The number stays so it is not reused. It is not a planned sentence. |
-| 0023 | Was a generic store (`Store of S and A`, a `where` bound). The book rule says example 09 is a todo list, and the adapter keeps the history. The number stays. It is not a planned store sentence. Undo wording is June's call. |
-| 0024 | Domain types. An opaque host handle, and the ABI version that handle needs. On the plan's main path, step 8. June reserved this on 2026-12-14. Not drafted. |
+| 0015 | Strict prose, authored action names, and the vocabulary package. |
+| 0016 | Was a call with more than one argument. The book rule says that form is technical. The small-core rule says it is not a core phrase. Held. The recommendation is to reword the sentence. The home of the word is JCP-0025. |
+| 0017 | Was a core phrase, `the total of the values`. The small-core rule says a total is not in every domain, so this is not a core phrase. The number stays. Coin the word under JCP-0024. The `reduce` in example 07 is not a sentence. |
+| 0018 | Was a core phrase, `the decimal of the count`. The small-core rule says a conversion is not in every domain, so this is not a core phrase. The number stays. Coin the word. Display rounding is June's call. |
+| 0019 | Was tests as book sentences. The small-core rule says a test is not in every domain, so this is not a core phrase. Example 07 stays a core fixture. June's call if a business test sentence should override that. |
+| 0020 | Was modules (`use`, `export`, a dotted path). The book rule says that form is technical. The small-core rule agrees. Held, not a planned `use` sentence. One file, plus the vocabulary package. A chapter sentence is June's call. |
+| 0021 | Was list phrases, including an empty list, an added item, and `the tasks that are not done`. The small-core rule says a filter is not in every domain, so those phrases are not core. `the list of` already exists and stays. `map`, `filter`, and `reduce` were already not this sentence. `a group of` is not a new core phrase. The number stays. |
+| 0022 | Was square root. The book rule says example 08 names the distance. The small-core rule agrees. The number stays so it is not reused. It is not a planned sentence. The home of the distance word is JCP-0025. |
+| 0023 | Was a generic store (`Store of S and A`, a `where` bound). The small-core rule says that is not a core phrase. ABI 2.0 has no restore, so the host cannot keep history or put an old state back. If example 09 still undoes, the program remembers its own past. The number stays. It is not a planned store sentence. Undo wording is June's call. |
+| 0024 | Domain types, and coining a word onto an exported type. A coined word may be an engineering term such as `cache` or `retry`, and every entry needs a plain-English `meaning` besides the display name `english`. The runtime form is decided in this JCP. An opaque host handle is Archy's recommendation, not a decision. Off the main path, after the JB1006 flip. The previous revision put this at step 8. June has not confirmed the move. June reserved this on 2026-12-14. Not drafted. |
+| 0025 | Adapter words. How a `.jb` calls a word the core does not define, such as `the distance from the start to the end`. Not drafted. June's call. Option A is a word library inside the vocabulary package, written by engineers in core. Option B is a host function, which needs a new ABI export and breaks SPEC §14.8. No commitment. Off the main path, after the JB1006 flip. |

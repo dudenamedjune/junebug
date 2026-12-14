@@ -4,11 +4,15 @@ June, 2026-12-14: "It's more about being able to describe everything like a book
 
 A `.jb` reads like a book. Whenever something technical is needed, the author uses the highest-level English word for it, and the adapter implements it.
 
+June, the same day: "We don't want every possible thing in the language."
+
+The core vocabulary stays small. A new word is coined and bound to an adapter type. The core does not gain a phrase for it.
+
 A `.jb` file is domain language and business logic written as English sentences from the closed vocabulary. The host owns UI and event wiring. The parser and type checker reject code syntax in a source file and name the English sentence to write instead. Core syntax stays internal text that the English lowerer reprints. IR and codegen stay as they are. Host ABI 2.0 stays as it is for the action rule in JCP-0015.
 
 This plan is the checklist. It does not change the compiler. JCP-0015 is **Proposed**. June has not accepted it, and this branch does not fold it into `SPEC.md` or `spec/SPEC.src.md`.
 
-Ground truth is `main` at `a3bff097`. `changes/` on that commit stops at JCP-0012. Reserved numbers are listed in `changes/RESERVED.md`. JCP-0013 is click order. JCP-0014 is PR #56, Proposed. This proposal is JCP-0015. JCP-0024 is domain types. It is step 8 on this path, and it is not drafted. Pattern numbers below are JCP-0010's. JCP-0014 would copy them into SPEC §5.6. This plan does not require that acceptance.
+Ground truth is `main` at `a3bff097`. `changes/` on that commit stops at JCP-0012. Reserved numbers are listed in `changes/RESERVED.md`. JCP-0013 is click order. JCP-0014 is PR #56, Proposed. This proposal is JCP-0015. JCP-0024 is domain types and coining. JCP-0025 is adapter words. Neither is drafted. Both sit after the JB1006 flip. The previous revision put JCP-0024 at step 8. This revision moves it off the main path, and June has not confirmed that move. Pattern numbers below are JCP-0010's. JCP-0014 would copy them into SPEC §5.6. This plan does not require that acceptance.
 
 ## What the core parser accepts today
 
@@ -21,7 +25,7 @@ The fold checks every sentence. A sentence whose first word is not a stem in `ST
 | `let name be expr` and `let name: Type be expr` | `syntax.ebnf:16`, `parse.rs:350` | `Remember name as expr.` (JCP-0010 pattern 10). The value supplies the type. |
 | `to name(params) gives Type` and `where` | `syntax.ebnf:20`, `parse.rs:365` | `To verb, given name as type, answer with type:` (JCP-0010 pattern 13). `parse_params` already takes `and` for a second parameter (`english_body.rs:448`). A second argument at the call is not a planned sentence. See the gap table, JCP-0016. A `where` bound is not a planned sentence. See JCP-0023. |
 | `type Name has`, `type Name is one of`, `protocol` | `syntax.ebnf:26`, `syntax.ebnf:37`, `parse.rs:450`, `parse.rs:500` | JCP-0010 patterns 14, 15, and 16. |
-| `use path`, `export`, `test "…"` | `syntax.ebnf:13`, `syntax.ebnf:41`, `parse.rs:306`, `parse.rs:334`, `parse.rs:581` | `use` and `export` are not a planned sentence. See the gap table, JCP-0020. A test sentence is JCP-0019, and June has not decided it. |
+| `use path`, `export`, `test "…"` | `syntax.ebnf:13`, `syntax.ebnf:41`, `parse.rs:306`, `parse.rs:334`, `parse.rs:581` | `use` and `export` are not a planned sentence. See the gap table, JCP-0020. A test sentence is not a core phrase. Example 07 stays a core fixture. |
 | `if`, `else`, `if then else` | `syntax.ebnf:48`, `syntax.ebnf:59`, `parse.rs:630` | `If condition, sentence.` and `Otherwise`. A value is `expr when condition, and expr otherwise`. |
 | `match` and `pattern =>` | `syntax.ebnf:51`, `parse.rs:714` | `Look at expr.` then `When it is case, sentence.` |
 | `for each` | `syntax.ebnf:47`, `parse.rs:668` | `For each name in expr:` (JCP-0010 pattern 11). |
@@ -34,8 +38,8 @@ The fold checks every sentence. A sentence whose first word is not a stem in `ST
 | `x with (f: e)` | `parse.rs:1183` | `expr with the field changed to expr`. |
 | `+` `-` `*` `/` and unary `-` | `syntax.ebnf:67`, `parse.rs:1076`, `parse.rs:1114` | `plus`, `minus`, `times`, `divided by`, and a leading `minus`. |
 | `<` `<=` `>` `>=` | `syntax.ebnf:65`, `parse.rs:1057` | `is less than`, `is at most`, `is more than`, `is at least`. |
-| `x => e` and `(x, y) => e` | `syntax.ebnf:75`, `parse.rs:1249` | A `From` step (`Write each`, `Keep each`) or `applied one by one`. A sum is `the total of the values` (JCP-0017), not a lambda. |
-| `[1, 2]` and `[]` | `syntax.ebnf:82`, `parse.rs:1333` | `the list of 1, and 2`. An empty list is a gap, JCP-0021. The phrase `an empty list of` is listed (`english.rs:83`) and has no parse arm. `an empty table` does (`english_body.rs:1060`). |
+| `x => e` and `(x, y) => e` | `syntax.ebnf:75`, `parse.rs:1249` | A `From` step (`Write each`, `Keep each`) or `applied one by one`. A total is a coined word, not a new core phrase. |
+| `[1, 2]` and `[]` | `syntax.ebnf:82`, `parse.rs:1333` | `the list of 1, and 2` already exists. An empty list is not a new core phrase. The phrase `an empty list of` is listed (`english.rs:83`) and has no parse arm. `an empty table` does (`english_body.rs:1060`). |
 | `true` and `false` | `parse.rs:1307` | `yes` and `no`. |
 | `(expr)` grouping | `syntax.ebnf:80` | Phrase order. The longer phrase wins. No grouping sentence. |
 
@@ -62,16 +66,16 @@ JB1006: `count + 1` is code syntax. Write `count plus 1`.
 
 One code, one hint per construct. The failure is one fact. The file used core syntax. A code per construct would add a dozen numbers for that one fact. JB0002 and JB1005 stay on the internal core parser, where they still hint core spellings. A user file hits JB1006 first.
 
-**JB1007** is the one code for an English name that is not bound, and for a binding entry the key function rejects. The hint quotes the nearest export, or the sentence that would bind the name.
+**JB1007** is the one code for an English name that is not bound, and for a package entry the key function rejects. The hint quotes the nearest export, or the sentence that would bind the name.
 
 ```text
-JB1007: no binding declares "incremint". The nearest name is "increment".
+JB1007: the vocabulary package does not declare "incremint". The nearest name is "increment".
 JB1007: this button has no English action name. Write `Call the action increment`.
 ```
 
 The keys are `incremint` and `increment`. The distance is 1. `Navier Stokes` and `Navier-Stokes` are one key, so that pair is a hit when the two spellings are compared.
 
-One code for both messages. A missing action name and an unknown export are the same missing binding. The check runs when `jb check` reads the binding file, not at link time. The link trap `unknown action` (`docs/abi/v1-freeze.md:83`) stays for a host that sends a symbol the module does not declare.
+One code for both messages. A missing action name and an unknown export are the same missing export. The check runs when `jb check` reads the vocabulary package, not at link time. The link trap `unknown action` (`docs/abi/v1-freeze.md:83`) stays for a host that sends a symbol the module does not declare.
 
 A near miss is one suggestion. The distance is Levenshtein at most 1 on the key. That is JCP-0010's cap for a name (`changes/JCP-0010.md:225`, `changes/JCP-0010.md:258`). The sentence-frame cap of 2 does not apply. A tie goes to the lesser key in unsigned byte order. The message quotes the export's `english` field, not the key.
 
@@ -95,7 +99,7 @@ A name is one or more ASCII words (`lexical.ebnf:6-10`). A hyphen U+002D with an
 
 `count-step`, when `count` and `step` are names already defined, joins into one unknown name. The hint is `count minus step`.
 
-An accent, an apostrophe, or any other non-ASCII letter in the source stays JB0001. The lexer has no token for them today. The display spelling, including accents, lives only in the binding `english` field. The source writes `Naive`. The field may say `Naïve`.
+An accent, an apostrophe, or any other non-ASCII letter in the source stays JB0001. The lexer has no token for them today. The display spelling, including accents, lives only in the package `english` field. The source writes `Naive`. The field may say `Naïve`.
 
 Full Unicode in the source is a separate lexer proposal. It is not this draft.
 
@@ -103,13 +107,13 @@ Full Unicode in the source is a separate lexer proposal. It is not this draft.
 
 The key is specified as one function in JCP-0015. It is Unicode 16.0.0 NFKC, then full case fold (statuses C and F), then NFD, then drop category Mn, then the punctuation rules there. A combining accent matches the base letter. `ø`, `ł`, `æ`, `đ`, and dotless `ı` do not decompose, so they are rejected. On every accepted string, `key(key(s))` equals `key(s)`. An accepted word matches `[a-z][a-z0-9]*`, and the first word is not an article, so those checks leave the string unchanged. An empty result is JB1007.
 
-Digits `0-9` may follow a letter inside a word. After the words are split, any word that does not match `[a-z][a-z0-9]*` is rejected. `area51` stays `area51`. `3D Model` is rejected, because `3d` starts with a digit. `Covid-19` is rejected the same way, because its words are `covid` and `19`. This check is part of the key function, so it holds even if June rejects the spelling draft. A period, comma, slash, or parenthesis is rejected earlier. The binding entry that contains it is JB1007. The compiler does not delete it and does not turn it into a space.
+Digits `0-9` may follow a letter inside a word. After the words are split, any word that does not match `[a-z][a-z0-9]*` is rejected. `area51` stays `area51`. `3D Model` is rejected, because `3d` starts with a digit. `Covid-19` is rejected the same way, because its words are `covid` and `19`. This check is part of the key function, so it holds even if June rejects the spelling draft. A period, comma, slash, or parenthesis is rejected earlier. The package entry that contains it is JB1007. The compiler does not delete it and does not turn it into a space.
 
 Only a leading article is dropped, once. That matches JCP-0010 (`changes/JCP-0010.md:27`). `the count` becomes `count`. `count the` stays `count the`. If the first remaining word is still `a`, `an`, or `the`, the key is rejected. `the the hague` and `a an` are JB1007. `The A-Team` is rejected too, because the remaining first word is `a`. That is a known limit. `The` alone is an empty key and is JB1007. An accepted key does not start with an article, so the drop does not fire again. A name in the `.jb` whose key is rejected is JB1007 at that name. `Call the action the the hague.` is JB1007 on `the the hague`.
 
 The compiler does not derive `symbol` from the key. Deriving it would recreate `addStepToCount`.
 
-## The binding file
+## The vocabulary package
 
 `jb check`, `jb fmt`, `jb build`, and `jb-lsp` read one vocabulary package. `junebug.toml` names it under `[vocabulary]`. The tools find `junebug.toml` by walking parent directories from the source file. An LSP document uses the same walk from the document path. `junebug.lock` stores the sha-256 of that package, the same way §12.3 already records a sha-256 per dependency (`spec/SPEC.src.md:583`). A hash that disagrees is JB4005 in ci mode, the mode §12.3 already names. This proposal does not add a second code for a mismatch outside ci mode.
 
@@ -128,7 +132,7 @@ The compiler does not derive `symbol` from the key. Deriving it would recreate `
 
 No `[vocabulary]` entry in `junebug.toml` means the export list is empty. A program that defines every name, as examples 01 through 06 do, checks against that empty list. This sentence is the only statement of that default.
 
-A host test checks both directions against each dispatch table the host ships. Every action `symbol` in the vocabulary package is a dispatch entry, and every dispatch entry is an action `symbol`. The site table is `site/src/host/event.ts`. The test generates the symbols from the table and fails CI when either side has a name the other lacks. That test is step 11. Three copies of an action name exist until then. The dispatch table, the vocabulary package, and the lowered `Action` case. The lowerer prints `symbol`, so the case matches the package by construction. The test matches the package to the table in both directions.
+A host test checks both directions against each dispatch table the host ships. Every action `symbol` in the vocabulary package is a dispatch entry, and every dispatch entry is an action `symbol`. The site table is `site/src/host/event.ts`. The test generates the symbols from the table and fails CI when either side has a name the other lacks. That test is step 9. Three copies of an action name exist until then. The dispatch table, the vocabulary package, and the lowered `Action` case. The lowerer prints `symbol`, so the case matches the package by construction. The test matches the package to the table in both directions.
 
 ## Collisions
 
@@ -138,11 +142,11 @@ JB1007 reports both locations. The checker does not pick a winner. This JCP's ex
 |---|---|
 | The same key twice in the package | both exports |
 | The key equals a name the file defines | the export and the definition. Both sides use `key()`. The file does not silently win. Shadowing stays forbidden (`conformance/shadow/`). |
-| The key equals a sentence stem | the export, when the name can appear outside `Call the action`. Stems are `STEMS` in `english.rs:544`. |
-| The key equals a keyword or a phrase | the export, on that same limit. Keywords and phrases are `lexical.ebnf:25-29`. |
-| The key equals a prelude name | the export, when the name can appear outside `Call the action`. Prelude names are SPEC §14.2, including `print`, `panic`, and `expect`. |
+| The key equals a sentence stem | Dormant until JCP-0024. Stems are `STEMS` in `english.rs:544`. |
+| The key equals a keyword or a phrase | Dormant until JCP-0024. Keywords and phrases are `lexical.ebnf:25-29`. |
+| The key equals a prelude name | Dormant until JCP-0024. Prelude names are SPEC §14.2, including `print`, `panic`, and `expect`. |
 
-The package is one file. A second path is not read. An action name appears only after `Call the action`, so the stem, keyword, phrase, and prelude rows do not fire on an action. `start`, `stop`, `load`, `change`, `test`, `print`, `panic`, and `expect` stay legal action names. Those rows return with JCP-0024. This JCP checks duplicate keys and names the file defines, using `key()`.
+The package is one file. A second path is not read. Actions are the only kind in this JCP, and an action name appears only after `Call the action`, so the stem, keyword, phrase, and prelude rows cannot fire. They stay in the table as dormant. `start`, `stop`, `load`, `change`, `test`, `print`, `panic`, and `expect` stay legal action names. This JCP checks duplicate keys and names the file defines, using `key()`.
 
 Word order matters. `stokes navier` does not match `navier stokes`. The function does not stem and does not singularize.
 
@@ -152,7 +156,7 @@ June, 2026-12-14: "Use the actual english name for things like say navier stoks 
 
 That settles action names. The author writes the English name. The lowerer does not invent `addStepToCount`. The generated scheme is `click_name` (`english_body.rs:1788`) and, in JCP-0010's desugar, action words joined by `_`. Both are superseded when this JCP is accepted. This branch does not edit the accepted spec.
 
-A domain type such as Navier-Stokes is not an export in this JCP. June decided that on 2026-12-14. JCP-0024 is reserved for an opaque host handle and the ABI version that handle needs. This plan does not draft it. The action sentence below is in this JCP.
+A domain type such as Navier-Stokes is not an export in this JCP. June decided that on 2026-12-14. The runtime form is decided in JCP-0024. An opaque host handle is Archy's recommendation, not June's decision. This plan does not draft that JCP. The action sentence below is in this JCP.
 
 `Call the action` does not parse today.
 
@@ -171,11 +175,11 @@ Show a "minus" button. When clicked, subtract the step from the count. Call the 
 Show a "reset" button. When clicked, change the count to 0. Call the action reset.
 ```
 
-The other sentences match forms the lowerer already accepts, including `the` before a field name (`english_body.rs:512`). The binding symbols are `increment`, `decrement`, and `reset`. Those are the strings `site/src/host/event.ts` already sends. Dan does not rename them for this rewrite. Reset restores `count` only. `step` stays 1 on every reachable state. Restoring both fields waits on the click block, JCP-0013.
+The other sentences match forms the lowerer already accepts, including `the` before a field name (`english_body.rs:512`). The package symbols are `increment`, `decrement`, and `reset`. Those are the strings `site/src/host/event.ts` already sends. Dan does not rename them for this rewrite. Reset restores `count` only. `step` stays 1 on every reachable state. Restoring both fields waits on the click block, JCP-0013.
 
 A type the file defines still lowers through `pascal` (`english.rs:347`, `english_body.rs:824`). That name is internal.
 
-`jb_event` still carries the raw case name (`docs/abi/v1-freeze.md:77`). For an action, that name is the binding `symbol`. `jb_state` is unchanged. This action rule adds no wasm import and no wasm export.
+`jb_event` still carries the raw case name (`docs/abi/v1-freeze.md:77`). For an action, that name is the package `symbol`. `jb_state` is unchanged. This action rule adds no wasm import and no wasm export.
 
 ## Migration
 
@@ -183,7 +187,7 @@ Read on `a3bff097`, then typechecked with `jb_check::total::analyze`.
 
 Examples 01 through 06 are already English. The first code word of each file is `Say`, `A`, `An`, or `Remember`. `lower_source` reprints 03 to core text with `let area be 3.14159 * radius * radius`. Analyze reports no errors for 01, 02, 05, and 06. It reports JB2005 on `radius` and `width` in 03, and JB2018 plus JB2005 in 04, because that pass does not treat a derived field's sibling as in scope. The prior audit on this commit reported codegen IR for all six. This docs change did not re-run codegen. Step 2 below fixes that scope before any claim that 01 through 06 typecheck in `jb check`.
 
-Examples 07 through 10 are core syntax. Three of them fail this type pass as core text. 07 reports JB2003 at line 9, `these operands do not have this operator`, on the `reduce` and `asFloat` line. 08 typechecks per file and has no loaded module, so `use shapes.geometry` cannot see `geometry`. 09 `main.jb` reports JB2005 at line 35, `unknown name todo`. `store.jb` reports no errors. 10 reports JB2019 at line 15, `` `or else` needs an or-type on the left ``. `If the email is not nothing` is JCP-0010 pattern 12. SPEC §8.11 (`spec/SPEC.src.md:421`) already requires narrowing on a member path, and this pass has none. That is a checker fix against the current spec, not a new sentence. The book rule does not port these files form by form. The gap table says which needs become phrases and which examples are rewritten.
+Examples 07 through 10 are core syntax. Three of them fail this type pass as core text. 07 reports JB2003 at line 9, `these operands do not have this operator`, on the `reduce` and `asFloat` line. 08 typechecks per file and has no loaded module, so `use shapes.geometry` cannot see `geometry`. 09 `main.jb` reports JB2005 at line 35, `unknown name todo`. `store.jb` reports no errors. 10 reports JB2019 at line 15, `` `or else` needs an or-type on the left ``. `If the email is not nothing` is JCP-0010 pattern 12. SPEC §8.11 (`spec/SPEC.src.md:421`) already requires narrowing on a member path, and this pass has none. That is a checker fix against the current spec, not a new sentence. The small-core rule does not port these files form by form. They stay core through the flip. Later rewrites use a coined word or an adapter word.
 
 `site/demos/counter-store.jb` is the core store the site shows. The rewrite is the screen above. `site/demos/pq-browser.jb` is `cryptoProve()` and `print`. It is a host self-test. It leaves the domain demos. See open question 2.
 
@@ -213,20 +217,27 @@ The 14 examples are `07-tests/stats.jb`, both files of `08-modules`, both files 
 
 ## Vocabulary gaps
 
-None of these gaps brings core syntax back. The numbers stay in `changes/RESERVED.md`. A row marked (a) is a phrase a non-engineer would write, and it can grow the closed vocabulary. A row marked (b) is technical. The author uses a higher-level English word, and the adapter implements it. The example may be rewritten instead of ported. JCP-0013 and JCP-0014 are unchanged. JCP-0024 is the domain-type path in step 8. It is not drafted here.
+None of these gaps brings core syntax back. The numbers stay in `changes/RESERVED.md`. A core phrase is kept only when nearly every domain needs it. None of JCP-0016 through JCP-0023 meet that bar, so none stay class (a). JCP-0013 and JCP-0014 are unchanged. Examples 07 through 10 stay core fixtures until after the JB1006 flip.
+
+Former (a) rows, and why they are not core:
+
+- 0017, a total. A hello, a screen, and a contact do not sum a list. Coin the word.
+- 0018, a decimal. Not every domain converts a count. Coin the word.
+- 0019, tests. Not every domain writes a check. Example 07 stays a core fixture.
+- 0021, lists, including `the tasks that are not done`. Not every domain filters a list. `the list of` already exists and stays. The filter phrase is a coined word, not a core phrase.
 
 | Gap | What 07 through 10 need now | Class | Recommendation | June's call |
 |---|---|---|---|---|
-| 0016, several arguments | 07 `clamp(value, low, high)` and `expect(clamp(5, 0, 10), 5)`. 08 `distance(start, end)`. | (b) | Do not add a second argument. Write `Keep the value between the low and the high.` Write `the distance from the start to the end.` | Yes. A counted phrase could be (a). |
-| 0017, a sum | 07 `values.reduce(0.0, (sum, value) => sum + value)`. | (a) | The phrase is `the total of the values`. Do not add `reduce` or a lambda. | No |
-| 0018, a conversion | 07 `values.count.asFloat`. 08 `.fixed(1)`. | (a) for the decimal. (b) for `.fixed`. | The phrase is `the decimal of the count`. | Yes, on showing one decimal place. |
-| 0019, tests | 07 `test` and `expect(call, value)`. | (a) | `Test that the clamp keeps the value.` `Expect keeping 5 between 0 and 10 gives 5.` | Yes. Example 07 can stay a core fixture. |
-| 0020, modules | 08 `use shapes.geometry`, `export`, `geometry.Point`, `geometry.distance`. | (b) | One file, or the package names the distance. Do not add `use`, `export`, or a dotted path. | Yes. A chapter sentence is the only book form. |
-| 0021, lists | 07 `mean([])`. 09 `[]`, `items + [task]`, `filter`, `map`, `count`. | (a) for an empty list and an added item. (b) for `map`, `filter`, and `reduce`. | `an empty list of tasks`, `the tasks with the task added`, `the tasks that are not done`. | Yes, on how general `that are not done` is. |
-| 0022, square root | 08 `(...).squareRoot` inside `distance`. | (b) | Do not add `the square root of`. The example names the distance. The adapter implements it. | No |
-| 0023, a generic store | 09 `Store of S and A`, `where S: Plain`, `send`, `reduce`, `rewound`. | (b) | Rewrite the todo list in English. The adapter keeps the history. Do not add a generic store or a `where` bound. | Yes, on `Go back two steps.` |
+| 0016, several arguments | 07 `clamp(value, low, high)`. 08 `distance(start, end)`. | Not core. An adapter word. | Reword the sentence. Do not add a second argument. The home of the word is JCP-0025. | Yes. Where that word lives. |
+| 0017, a sum | 07 `values.reduce` with a lambda. | Not core. Was (a). | Coin `total`. Do not add `reduce` or a lambda. | No |
+| 0018, a conversion | 07 `values.count.asFloat`. 08 `.fixed(1)`. | Not core. Was (a) for the decimal. | Coin the word. Do not add a conversion phrase. | Yes, on one decimal place, and on JCP-0025. |
+| 0019, tests | 07 `test` and `expect`. | Not core. Was (a). | Example 07 stays a core fixture. | Yes. A business test sentence would override the small-core rule. |
+| 0020, modules | 08 `use`, `export`, `geometry.Point`. | Not core. | One file. Shared words live in the vocabulary package. | Yes, on a chapter sentence later. |
+| 0021, lists | 07 `mean([])`. 09 `[]`, append, `filter`, `map`. | Not core. Was (a) for empty, added, and `the tasks that are not done`. | Do not add those phrases. Coin the word the domain needs. | Yes, if June wants a general filter after all. |
+| 0022, square root | 08 `.squareRoot` inside `distance`. | Not core. | Name the distance. The home of that word is JCP-0025. | Yes. Where that word lives. |
+| 0023, a generic store | 09 `Store of S and A`, `where`, `rewound`. | Not core. | Do not add a generic store. ABI 2.0 has no restore (`docs/abi/v1-freeze.md`). The host cannot put an old state back. If the example still undoes, the program remembers its own past. | Yes, on whether example 09 keeps undo. |
 
-`a group of` is in the phrase list (`english.rs:93`) and `parse_type_atom` does not match it. It stays with JCP-0021. It is not required by examples 07 through 10.
+`a group of` is in the phrase list (`english.rs:93`) and `parse_type_atom` does not match it. It is not a new core phrase, and it is not required by examples 07 through 10.
 
 ## PR sequence
 
@@ -238,32 +249,102 @@ This branch is the plan, JCP-0015, the reservation list, the CHANGELOG note, and
 
 After June accepts JCP-0015, each implementation PR ends green on `cargo test --manifest-path tools/Cargo.toml`, `jb-conformance`, `hosts/verify-all.sh`, `tools/fuzz/run-soak.sh`, and `jb-docs check`. Question 1 is open. The recommendation is no opt-in flag, with JB1006 as the last commit.
 
-1. Issue #57. The conformance runner asserts code, line, and column. Today it reads only `-- expect: CODE` (`tools/conformance/src/main.rs`). The same PR adds a sidecar for a binding file next to a fixture. Test: an existing negative still passes, and one fixture fails when the column is wrong.
+The small-core rule keeps no new phrase from JCP-0016 through JCP-0023. Archy's sequence left a step for those phrases. That step is empty, so migrate is step 8.
+
+1. Issue #57. The conformance runner asserts code, line, and column. Today it reads only `-- expect: CODE` (`tools/conformance/src/main.rs`). The same PR adds a sidecar for a vocabulary package next to a fixture. Test: an existing negative still passes, and one fixture fails when the column is wrong.
 2. Derived-field sibling scope, so a `let` in the same record sees its sibling. Regression tests on examples 03 and 04. After this PR, `total::analyze` reports no JB2005 on `radius` or `width`, and no JB2018 on example 04. The files stay byte-stable.
 3. Member-path narrowing, which SPEC §8.11 already requires. Regression test on example 10. The file stays byte-stable. `total::analyze` no longer reports JB2019 at line 15 for a narrowed member path.
 4. Split `parse` into `parse_user` and `parse_core`. Route the conformance runner, `jb-check core`, and the tool fixtures to `parse_core`. No diagnostic changes. Test: a scan of all 234 `.jb` files reports the same codes as before the split.
 5. `jb check` typechecks lowered prose through `parse_user`. Tests: examples 01 through 06 are clean, and one prose negative per JB200x asserts code, line, and column. Core fixtures still go through `parse_core`.
-6. Binding-file parse, the key function, the collision table, JB1007 for a bad entry or an unknown name, and parsing `Call the action`. Unit tests: the sentence after a click lowers to the binding symbol, and the same sentence in any other position is a diagnostic. A property test checks `key(key(s))` equals `key(s)` on accepted strings, and it rejects `the the hague`, `a an`, and `3D Model`. Conformance asserts positions. A button with no `Call the action` is still accepted. `hosts/web/counter.jb` has that shape today.
+6. Vocabulary-package parse, the key function, the collision table, JB1007 for a bad entry or an unknown name, and parsing `Call the action`. Unit tests: the sentence after a click lowers to the package symbol, and the same sentence in any other position is a diagnostic. A property test checks `key(key(s))` equals `key(s)` on accepted strings, and it rejects `the the hague`, `a an`, and `3D Model`. Conformance asserts positions. A button with no `Call the action` is still accepted. `hosts/web/counter.jb` has that shape today.
 7. The hyphen join, only if June accepts the spelling draft. The change is on `parse_user`. `parse_core` still treats `a-b` as subtraction. Tests: `Navier-Stokes` is one name, `count - 1` and `x-1` are JB1006, `count-step` hints `count minus step` when both halves are defined names, and source `Covid-19` hints `Covid19` when the package has the key `covid19`. If June rejects the draft, this step is skipped.
-8. JCP-0024, on this path, after June accepts it. This plan does not draft that JCP. It picks the opaque host handle and the ABI version. The PR adds the handle and one binding fixture. Examples 01 through 06 stay byte-stable. Examples 07 through 10 stay core. The 202 core files stay on `parse_core`. JB1006 stays off. Test: an English name binds to a handle, and `cargo test`, `jb-conformance`, `hosts/verify-all.sh`, the soak, and `jb-docs check` are green.
-9. Book phrases, one PR each, only the rows the gap table marks (a), and only after June accepts that row. 0017, 0018, and 0021 are the recommendations. 0019 is included only if June keeps tests. 0016, 0020, 0022, and 0023 are not sentence PRs. An example that used one of those forms is rewritten in this step, after step 8 can bind the adapter word. The old core text stays on `parse_core`. Test: the rewritten example typechecks, and the core form still parses. 01 through 06 stay byte-stable. JB1006 waits for step 13.
-10. `jb migrate`. It does not exist. `tools/cli/src/main.rs` dispatches `check`, `fmt`, and `build`. This PR adds the command. Golden before and after files cover each row of the JCP-0015 replacement table. A form with no book sentence gets a failing note that names the rewrite, not a low-level JCP. There is no second spelling and no alias window.
-11. Dan's host PR. `hosts/web/counter.jb` gains `Call the action`. `hosts/web/verify.mjs` sends `increment` and `decrement` where it now sends `add1ToCount` (lines 395, 397, 410, 418, 425). The drift test compares the binding symbols with `site/src/host/event.ts` in both directions. After that PR is green, a missing `Call the action` becomes JB1007.
-12. Move `examples/violations/` and the other core fixtures onto `parse_core`. A checked-in scan lists every `.jb` file, its entry (`parse_user` or `parse_core`), and the expected outcome. CI fails when the list drifts from the tree. The 202-file table above is the baseline.
-13. JB1006, alone, in one revertible commit. The scan shows zero JB1006 outside the `parse_core` corpus. `hosts/verify-all.sh` is already green from step 11, so this commit does not edit `counter.jb` or `verify.mjs`.
+8. `jb migrate`. It does not exist. `tools/cli/src/main.rs` dispatches `check`, `fmt`, and `build`. This PR adds the command. Golden before and after files cover each row of the JCP-0015 replacement table. A form with no core sentence gets a failing note that names JCP-0024 or JCP-0025. There is no second spelling and no alias window.
+9. Dan's host PR. `hosts/web/counter.jb` gains `Call the action`. `hosts/web/verify.mjs` sends `increment` and `decrement` where it now sends `add1ToCount` (lines 395, 397, 410, 418, 425). The drift test compares the package symbols with `site/src/host/event.ts` in both directions. After that PR is green, a missing `Call the action` becomes JB1007.
+10. Move `examples/violations/` and the other core fixtures onto `parse_core`. Examples 07 through 10 stay core for now. A checked-in scan lists every `.jb` file, its entry (`parse_user` or `parse_core`), and the expected outcome. CI fails when the list drifts from the tree. The 202-file table above is the baseline.
+11. JB1006, alone, in one revertible commit. The scan shows zero JB1006 outside the `parse_core` corpus. `hosts/verify-all.sh` is already green from step 9, so this commit does not edit `counter.jb` or `verify.mjs`.
+
+The previous revision put JCP-0024 at step 8, on the book-principle path. This revision moves it off the main path, after the flip, because nothing before the flip needs a type or a coined word. June has not confirmed that move.
+
+12. JCP-0025, adapter words, after June accepts it. This plan does not draft it, and it does not pick option A or option B. See the adapter-words section. Examples 01 through 06 stay byte-stable. Examples 07 through 10 stay core. JB1006 is already on. Test: one word from the chosen option typechecks, and the suite stays green.
+13. Rewrite examples 07 through 10 at book level, using words from step 12. The old core text stays on `parse_core`. Test: the rewritten example typechecks, and the core form still parses.
+14. JCP-0024, domain types and coining, after June accepts it. This plan does not draft that JCP. The runtime form is decided there. The design for coining is the next section. Test: a coined word round-trips into the vocabulary package, a duplicate key is JB1007, and a word with no export yet fails `jb check` with the coined-word message.
+
+## Coining a word
+
+This is the design for step 14, JCP-0024. That JCP is not drafted. The runtime form is decided there.
+
+June, 2026-12-14: "I want a way for the agent or human to bind a word to a exported type, say they create a new thing and the dictionary has no way to describe it."
+
+June, the same day: "Could be engineering terms to that non engineers vibe coding don't know."
+
+A coined word may be an engineering term such as `cache` or `retry`. The display name can be that term. Every entry also carries a plain-English `meaning` a non-engineer can read.
+
+The sentence in the `.jb` is the source of truth. A human and an agent write the same sentence.
+
+```text
+Define cache as a store that keeps a recent answer.
+```
+
+`Define` is one mechanism sentence, the way `Call the action` is. It is not a domain phrase. It is the only new core sentence this rule adds.
+
+`jb words add` reads that sentence and writes the vocabulary package. The word after `Define` is `english`. The text after `as` is `meaning`. The command does not accept a meaning the sentence does not contain. It runs `key()` on `english`. It refuses a key the collision table rejects. It writes JSON with object keys sorted, exports sorted by key, separators comma and colon, UTF-8, and no trailing newline. `junebug.lock` stores the sha256 of those bytes. Two runs of one sentence write one hash. The command is the only writer, so the hash does not depend on who ran it.
+
+A throwaway script, not committed, checked that writer on the ASCII case of `key()`. `cache`, `Cache`, and `the cache` all keyed to `cache`. Both writes of `Define cache as a store that keeps a recent answer.` hashed to `dd5bffbdab26987221227b73ada4a6edbbcfab73d6ba376d9011fecd78c95ad3`. `retry` hashed differently. `key("a cache")` is `cache`, so a meaning that only repeats the word is rejected before the write.
+
+`english` is the display name. The near-miss text is that field. A definition is a different fact, so `meaning` is a second required field. A meaning is valid when the trimmed text is not empty, it is at most 140 characters, and `key(meaning)` is not only the coined key. `cache`, `the cache`, `a cache`, and `cache cache` fail that last check. `a store that keeps a recent answer` passes. A bad meaning is JB1007 on the entry.
+
+```text
+JB1007: "cache" needs a plain-English meaning.
+JB1007: the meaning of "cache" is longer than 140 characters.
+JB1007: the meaning of "cache" only repeats the word.
+```
+
+The new key uses the same `key()` and the same JB1007 collision rows that are active for this package. Duplicate keys and names the file defines are refused. The dormant stem, keyword, and prelude rows apply to a coined type when JCP-0024 gives that type a position outside `Call the action`. The entry is written into the one vocabulary package. The lock hash updates. The drift test still checks both directions on symbols. A coined entry has no symbol yet, so it is not a dispatch name. When a symbol is present and the adapter does not export that type, the drift test fails. When the adapter exports a type the package does not name, the drift test fails.
+
+A word may be coined before the adapter exports it. The entry has `"status": "coined"` and no symbol. `jb check` fails, and the file does not build.
+
+```text
+JB1007: "cache" is a coined word, and no adapter exports it yet.
+```
+
+The sentence can stay in the `.jb`. CI does not ship a coined entry.
+
+An agent cannot replace a published word. The same key is JB1007 at both entries, and `jb words add` refuses the write. A published `english` and a published `meaning` are not edited. A meaning change is a new word. The old entry stays, and its meaning bytes stay. The old entry may name the new display word in `deprecated`. Check still passes on the old word. Hover and `jb words find` show the preferred word.
+
+Discovery uses three checks, all deterministic. No model is called. A model suggestion is outside the compiler.
+
+`jb words find` tokenizes the query with `key()`, and tokenizes each `meaning` with `key()`. The score is the count of distinct query words that appear in the meaning. Score 0 is dropped. The order is the score descending, then the lesser key in unsigned byte order. The command prints the first 5. That order is total, so the five names are fixed.
+
+On coining, the diagnostic makes one suggestion. A key at Levenshtein distance at most 1 wins, and a tie takes the lesser key. If there is no key miss, and a meaning overlap scores at least 2, the highest score wins, with the same tie-break.
+
+LSP hover shows `english` and `meaning`.
+
+Whether a coined word needs review before the shared package, and by whom, is open question 9.
+
+## Adapter words
+
+JCP-0025 is how a `.jb` calls a word the core does not define, such as `the distance from the start to the end`. This plan does not draft it and does not pick. June decides.
+
+Option A. A word library inside the vocabulary package. Engineers write it in core, and `parse_core` checks it. It is the same on every host. It needs no ABI change, and it keeps SPEC §14.8. The cost is that a host cannot supply a private behavior for that word.
+
+Option B. A host-implemented function. The guest calls a new wasm import. That is an ABI change. Each host must match, or the same `.jb` can fail on one host and pass on another. That breaks SPEC §14.8 (`spec/SPEC.src.md:892`). The cost is the ABI bump. The gain is a word whose work truly belongs to the host, such as a screen or a device.
+
+Calculations such as distance are a natural fit for option A. Things the host owns are a natural fit for option B. That split is a recommendation, not a decision.
 
 ## Open questions
 
-1. **Open. Is strict the default?** Recommendation: yes. Step 13 removes core syntax from user files, and there is no opt-in flag. The other option is a flag that leaves core syntax legal in a user file. That flag would keep the dialect this proposal closes.
+1. **Open. Is strict the default?** Recommendation: yes. Step 11 removes core syntax from user files, and there is no opt-in flag. The other option is a flag that leaves core syntax legal in a user file. That flag would keep the dialect this proposal closes.
 2. **Drop `pq-browser.jb` from the domain demos and label the wasm a host proof.** The file is a crypto self-test, and the vocabulary has no sentence for it.
-3. **Settled by June on 2026-12-14.** The author writes the English action name. The binding file supplies the symbol. See the English names section. This branch does not change JCP-0012 or the spec.
-4. **Matched to the book rule.** Examples 07 through 10 stay domain logic. They are rewritten at book level. Only a gap marked (a) grows the vocabulary. A gap marked (b) becomes a high-level word, or the example changes. Hiding the files is not the recommendation.
+3. **Settled by June on 2026-12-14.** The author writes the English action name. The vocabulary package supplies the symbol. See the English names section. This branch does not change JCP-0012 or the spec.
+4. **Matched to the small-core rule.** Examples 07 through 10 stay domain logic and stay core fixtures through the flip. No row from 0016 through 0023 becomes a core phrase. A later rewrite uses a coined word or an adapter word. Hiding the files is not the recommendation.
 5. **Click sentences run from top to bottom.** That is the order the lines are written. JCP-0013 owns the rule. The block is not lowered today (`english_body.rs:260`).
 6. **Open. June has not answered the two questions carried from the #55 review.** PR #55 implements one side of each. That implementation is not a decision.
    - A `To` with effects and no `Answer`. Recommendation: the function returns `nothing`, so a procedure is a legal sentence. The other option is to keep JB2004, which is what the checker does today and what #55 implements. Returning `nothing` admits the screen's effect-only actions without a dummy answer. Keeping JB2004 forces every `To` to name a result, which matches the current spec and rejects a procedure that only mutates.
    - `Say yes.` Recommendation: print `true`. Bool description is already `true` or `false` (CHANGELOG, 0.3.0). The other option is to print `yes`. Printing `true` keeps one description for every bool. Printing `yes` matches the source word and makes the printed text differ from the description.
-7. **Decided by June on 2026-12-14.** Domain types get their own JCP. JCP-0015 exports are `kind: action` only. JCP-0024 is reserved for an opaque host handle and the ABI version that handle needs. This plan does not draft it.
-8. **Decided by June on 2026-12-14.** Bindings are one vocabulary package. `junebug.toml` names it under `[vocabulary]`. `junebug.lock` pins its sha-256. Every host implements that package, so the same `.jb` checks the same way on web, Swift, and Kotlin. That keeps SPEC §14.8 (`spec/SPEC.src.md:892`).
+7. **Decided by June on 2026-12-14.** Domain types get their own JCP. JCP-0015 exports are `kind: action` only. The runtime form is decided in JCP-0024. This plan does not draft it. Its place after the flip is open question 10.
+8. **Decided by June on 2026-12-14.** There is one vocabulary package. `junebug.toml` names it under `[vocabulary]`. `junebug.lock` pins its sha-256. Every host implements that package, so the same `.jb` checks the same way on web, Swift, and Kotlin. That keeps SPEC §14.8 (`spec/SPEC.src.md:892`).
+9. **Open. Does a coined word need review before the shared package, and by whom?** Recommendation: a person who owns the package accepts the `meaning`. An agent may write the sentence and the diff. It may not be the only signer. One shared package is the point of question 8.
+10. **Open. Two placements.** Where an adapter word lives is JCP-0025, with option A and option B and no pick. Whether JCP-0024 and JCP-0025 stay after the flip is the move this revision made, and June has not confirmed it.
 
 ## Token cost
 
