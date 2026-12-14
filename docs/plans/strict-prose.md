@@ -6,13 +6,13 @@ A `.jb` reads like a book. Whenever something technical is needed, the author us
 
 June, the same day: "We don't want every possible thing in the language."
 
-The core vocabulary stays small. A new word is coined and bound to an adapter type. The core does not gain a phrase for it.
+The core vocabulary stays small. A new word is coined and bound to an adapter export. The core does not gain a phrase for it.
 
 A `.jb` file is domain language and business logic written as English sentences from the closed vocabulary. The host owns UI and event wiring. The parser and type checker reject code syntax in a source file and name the English sentence to write instead. Core syntax stays internal text that the English lowerer reprints. IR and codegen stay as they are. Host ABI 2.0 stays as it is for the action rule in JCP-0015.
 
 This plan is the checklist. It does not change the compiler. JCP-0015 is **Proposed**. June has not accepted it, and this branch does not fold it into `SPEC.md` or `spec/SPEC.src.md`.
 
-Ground truth is `main` at `a3bff097`. `changes/` on that commit stops at JCP-0012. Reserved numbers are listed in `changes/RESERVED.md`. JCP-0013 is click order. JCP-0014 is PR #56, Proposed. This proposal is JCP-0015. JCP-0024 is domain types and coining. JCP-0025 is adapter words. Neither is drafted. Both sit after the JB1006 flip. The previous revision put JCP-0024 at step 8. This revision moves it off the main path, and June has not confirmed that move. Pattern numbers below are JCP-0010's. JCP-0014 would copy them into SPEC §5.6. This plan does not require that acceptance.
+Ground truth is `main` at `a3bff097`. `changes/` on that commit stops at JCP-0012. Reserved numbers are listed in `changes/RESERVED.md`. JCP-0013 is click order. JCP-0014 is PR #56, Proposed. This proposal is JCP-0015. JCP-0024 is domain types. JCP-0025 is adapter words. JCP-0026 is coining, for a type or an operation. None is drafted. All three sit after the JB1006 flip. The previous revision put JCP-0024, including coining, at step 8. Coining is now step 13, and domain types are step 15. June has not confirmed that split. Pattern numbers below are JCP-0010's. JCP-0014 would copy them into SPEC §5.6. This plan does not require that acceptance.
 
 ## What the core parser accepts today
 
@@ -136,15 +136,15 @@ A host test checks both directions against each dispatch table the host ships. E
 
 ## Collisions
 
-JB1007 reports both locations. The checker does not pick a winner. This JCP's exports are actions. JCP-0024 is reserved for a domain type and is not drafted here.
+JB1007 reports both locations. The checker does not pick a winner. This JCP's exports are actions. JCP-0024 is a domain type. JCP-0026 is coining. Neither is drafted here.
 
 | Collision | Where JB1007 points |
 |---|---|
 | The same key twice in the package | both exports |
 | The key equals a name the file defines | the export and the definition. Both sides use `key()`. The file does not silently win. Shadowing stays forbidden (`conformance/shadow/`). |
-| The key equals a sentence stem | Dormant until JCP-0024. Stems are `STEMS` in `english.rs:544`. |
-| The key equals a keyword or a phrase | Dormant until JCP-0024. Keywords and phrases are `lexical.ebnf:25-29`. |
-| The key equals a prelude name | Dormant until JCP-0024. Prelude names are SPEC §14.2, including `print`, `panic`, and `expect`. |
+| The key equals a sentence stem | Dormant until JCP-0024 or JCP-0026. Stems are `STEMS` in `english.rs:544`. |
+| The key equals a keyword or a phrase | Dormant until JCP-0024 or JCP-0026. Keywords and phrases are `lexical.ebnf:25-29`. |
+| The key equals a prelude name | Dormant until JCP-0024 or JCP-0026. Prelude names are SPEC §14.2, including `print`, `panic`, and `expect`. |
 
 The package is one file. A second path is not read. Actions are the only kind in this JCP, and an action name appears only after `Call the action`, so the stem, keyword, phrase, and prelude rows cannot fire. They stay in the table as dormant. `start`, `stop`, `load`, `change`, `test`, `print`, `panic`, and `expect` stay legal action names. This JCP checks duplicate keys and names the file defines, using `key()`.
 
@@ -258,40 +258,41 @@ The small-core rule keeps no new phrase from JCP-0016 through JCP-0023. Archy's 
 5. `jb check` typechecks lowered prose through `parse_user`. Tests: examples 01 through 06 are clean, and one prose negative per JB200x asserts code, line, and column. Core fixtures still go through `parse_core`.
 6. Vocabulary-package parse, the key function, the collision table, JB1007 for a bad entry or an unknown name, and parsing `Call the action`. Unit tests: the sentence after a click lowers to the package symbol, and the same sentence in any other position is a diagnostic. A property test checks `key(key(s))` equals `key(s)` on accepted strings, and it rejects `the the hague`, `a an`, and `3D Model`. Conformance asserts positions. A button with no `Call the action` is still accepted. `hosts/web/counter.jb` has that shape today.
 7. The hyphen join, only if June accepts the spelling draft. The change is on `parse_user`. `parse_core` still treats `a-b` as subtraction. Tests: `Navier-Stokes` is one name, `count - 1` and `x-1` are JB1006, `count-step` hints `count minus step` when both halves are defined names, and source `Covid-19` hints `Covid19` when the package has the key `covid19`. If June rejects the draft, this step is skipped.
-8. `jb migrate`. It does not exist. `tools/cli/src/main.rs` dispatches `check`, `fmt`, and `build`. This PR adds the command. Golden before and after files cover each row of the JCP-0015 replacement table. A form with no core sentence gets a failing note that names JCP-0024 or JCP-0025. There is no second spelling and no alias window.
+8. `jb migrate`. It does not exist. `tools/cli/src/main.rs` dispatches `check`, `fmt`, and `build`. This PR adds the command. Golden before and after files cover each row of the JCP-0015 replacement table. A form with no core sentence gets a failing note that names JCP-0025 or JCP-0026. There is no second spelling and no alias window.
 9. Dan's host PR. `hosts/web/counter.jb` gains `Call the action`. `hosts/web/verify.mjs` sends `increment` and `decrement` where it now sends `add1ToCount` (lines 395, 397, 410, 418, 425). The drift test compares the package symbols with `site/src/host/event.ts` in both directions. After that PR is green, a missing `Call the action` becomes JB1007.
 10. Move `examples/violations/` and the other core fixtures onto `parse_core`. Examples 07 through 10 stay core for now. A checked-in scan lists every `.jb` file, its entry (`parse_user` or `parse_core`), and the expected outcome. CI fails when the list drifts from the tree. The 202-file table above is the baseline.
 11. JB1006, alone, in one revertible commit. The scan shows zero JB1006 outside the `parse_core` corpus. `hosts/verify-all.sh` is already green from step 9, so this commit does not edit `counter.jb` or `verify.mjs`.
 
-The previous revision put JCP-0024 at step 8, on the book-principle path. This revision moves it off the main path, after the flip, because nothing before the flip needs a type or a coined word. June has not confirmed that move.
+Nothing before the flip needs a type or a coined word. `f69a3a4` still put coining inside JCP-0024, after the rewrites. The rewrites need those words first, so coining leaves 0024. June has not confirmed that split.
 
 12. JCP-0025, adapter words, after June accepts it. This plan does not draft it, and it does not pick option A or option B. See the adapter-words section. Examples 01 through 06 stay byte-stable. Examples 07 through 10 stay core. JB1006 is already on. Test: one word from the chosen option typechecks, and the suite stays green.
-13. Rewrite examples 07 through 10 at book level, using words from step 12. The old core text stays on `parse_core`. Test: the rewritten example typechecks, and the core form still parses.
-14. JCP-0024, domain types and coining, after June accepts it. This plan does not draft that JCP. The runtime form is decided there. The design for coining is the next section. Test: a coined word round-trips into the vocabulary package, a duplicate key is JB1007, and a word with no export yet fails `jb check` with the coined-word message.
+13. JCP-0026, coining, after June accepts it. This plan does not draft that JCP. The design is the next section. The same PR commits the package-hash writer as a test. Test: one request round-trips into the package, a duplicate key is JB1007, `jb check` reports `waiting on an engineer` and continues, and `jb build` refuses the file.
+14. Rewrite examples 07 through 10 at book level, using words from steps 12 and 13. The old core text stays on `parse_core`. Test: the rewritten example typechecks, and the core form still parses.
+15. JCP-0024, domain types only, after June accepts it. This plan does not draft that JCP. The runtime form is decided there. Test: an English name binds to that form, and the suite stays green.
 
 ## Coining a word
 
-This is the design for step 14, JCP-0024. That JCP is not drafted. The runtime form is decided there.
+This is the design for step 13, JCP-0026. That JCP is not drafted. It covers an operation such as `total` and a type such as `cache`. JCP-0024 decides only the runtime form of a domain type.
 
 June, 2026-12-14: "I want a way for the agent or human to bind a word to a exported type, say they create a new thing and the dictionary has no way to describe it."
 
 June, the same day: "Could be engineering terms to that non engineers vibe coding don't know."
 
-A coined word may be an engineering term such as `cache` or `retry`. The display name can be that term. Every entry also carries a plain-English `meaning` a non-engineer can read.
+A coined word may be an engineering term such as `cache` or `retry`. The display name can be that term. Every entry carries a plain-English `meaning`.
 
-The sentence in the `.jb` is the source of truth. A human and an agent write the same sentence.
+The vocabulary package is the one source of truth. `Define` is not a program sentence. A human or an agent passes it to `jb words add`, or writes it in a words-request file that `jb check` never reads as a program.
 
 ```text
-Define cache as a store that keeps a recent answer.
+Define cache as "a store that keeps a recent answer"
 ```
 
-`Define` is one mechanism sentence, the way `Call the action` is. It is not a domain phrase. It is the only new core sentence this rule adds.
+The word after `Define` is `english`. The quoted text is `meaning`. A `.jb` that contains `Define` is JB1006. The hint is `run jb words add`. The core gains zero sentences. June pictured this as a sentence in the program. That change is open question 11.
 
-`jb words add` reads that sentence and writes the vocabulary package. The word after `Define` is `english`. The text after `as` is `meaning`. The command does not accept a meaning the sentence does not contain. It runs `key()` on `english`. It refuses a key the collision table rejects. It writes JSON with object keys sorted, exports sorted by key, separators comma and colon, UTF-8, and no trailing newline. `junebug.lock` stores the sha256 of those bytes. Two runs of one sentence write one hash. The command is the only writer, so the hash does not depend on who ran it.
+`jb words add` and `jb words bind <key> <symbol>` are the writers. `jb words add` runs `key()` on `english` and refuses a key the active collision rows reject. Each write sorts object keys, sorts exports by key, and uses separators comma and colon, UTF-8, with no trailing newline. The write is a package diff, and `junebug.lock` stores the new sha-256. The code-phase PR for step 13 commits that writer as a test. Two writes of one request hash equal. An earlier throwaway of one package, with that meaning and status `coined`, hashed to `dd5bffbdab26987221227b73ada4a6edbbcfab73d6ba376d9011fecd78c95ad3`. This docs PR does not add the test.
 
-A throwaway script, not committed, checked that writer on the ASCII case of `key()`. `cache`, `Cache`, and `the cache` all keyed to `cache`. Both writes of `Define cache as a store that keeps a recent answer.` hashed to `dd5bffbdab26987221227b73ada4a6edbbcfab73d6ba376d9011fecd78c95ad3`. `retry` hashed differently. `key("a cache")` is `cache`, so a meaning that only repeats the word is rejected before the write.
+Status is `coined`, `bound`, or `deprecated`. Any other value is JB1007 on the entry.
 
-`english` is the display name. The near-miss text is that field. A definition is a different fact, so `meaning` is a second required field. A meaning is valid when the trimmed text is not empty, it is at most 140 characters, and `key(meaning)` is not only the coined key. `cache`, `the cache`, `a cache`, and `cache cache` fail that last check. `a store that keeps a recent answer` passes. A bad meaning is JB1007 on the entry.
+`english` is the display name. `meaning` is required. It is valid when the trimmed text is not empty, it is at most 140 characters, and `tokens(meaning)` is not only the words of the key. `cache`, `the cache`, and `cache cache` fail that last check. `a store that keeps a recent answer` passes. A bad meaning is JB1007 on the entry.
 
 ```text
 JB1007: "cache" needs a plain-English meaning.
@@ -299,27 +300,29 @@ JB1007: the meaning of "cache" is longer than 140 characters.
 JB1007: the meaning of "cache" only repeats the word.
 ```
 
-The new key uses the same `key()` and the same JB1007 collision rows that are active for this package. Duplicate keys and names the file defines are refused. The dormant stem, keyword, and prelude rows apply to a coined type when JCP-0024 gives that type a position outside `Call the action`. The entry is written into the one vocabulary package. The lock hash updates. The drift test still checks both directions on symbols. A coined entry has no symbol yet, so it is not a dispatch name. When a symbol is present and the adapter does not export that type, the drift test fails. When the adapter exports a type the package does not name, the drift test fails.
+While the status is `coined`, `jb words add` may replace `meaning` on that key. `jb words bind <key> <symbol>` sets the symbol and sets the status to `bound`.
 
-A word may be coined before the adapter exports it. The entry has `"status": "coined"` and no symbol. `jb check` fails, and the file does not build.
+A package version is published when a `junebug.lock` pins its sha-256. Those bytes do not change. Immutability holds for that version, not for the word forever. Once the word is `bound`, a meaning change bumps the package version and appends the old meaning to `meanings` on the same key. That list only grows. A rename sets the old status to `deprecated` and sets `deprecated` to the new key. The old key stays. Hover and `jb words find` show the new key.
+
+`jb check` keeps going when it meets a `coined` word. The word is an opaque placeholder, and the rest of the file is still checked. One diagnostic per coined word.
 
 ```text
-JB1007: "cache" is a coined word, and no adapter exports it yet.
+JB1007: "cache" is waiting on an engineer.
 ```
 
-The sentence can stay in the `.jb`. CI does not ship a coined entry.
+`jb build` refuses that file. CI refuses it too.
 
-An agent cannot replace a published word. The same key is JB1007 at both entries, and `jb words add` refuses the write. A published `english` and a published `meaning` are not edited. A meaning change is a new word. The old entry stays, and its meaning bytes stay. The old entry may name the new display word in `deprecated`. Check still passes on the old word. Hover and `jb words find` show the preferred word.
+A `bound` word is checked against the JCP-0025 option June picks. Under option A, `parse_core` of the package library defines the symbol. Under option B, the adapter exports it, and the drift test checks both directions. A missing definition is JB1007. A `coined` entry has no symbol, so neither check applies to it yet.
 
-Discovery uses three checks, all deterministic. No model is called. A model suggestion is outside the compiler.
+`Define` is not in the `.jb`, so the coined word is not a name the file defines. A duplicate key is still JB1007.
 
-`jb words find` tokenizes the query with `key()`, and tokenizes each `meaning` with `key()`. The score is the count of distinct query words that appear in the meaning. Score 0 is dropped. The order is the score descending, then the lesser key in unsigned byte order. The command prints the first 5. That order is total, so the five names are fixed.
+`jb words find` does not call `key()`. `key()` rejects punctuation, a digit-led word, and a doubled article, and a search query may contain all three. `tokens(s)` uses Unicode 16.0.0. It applies NFKC, then the full case fold, then NFD, then drops `Mn`. It splits on every character outside `[a-z0-9]`. It drops empty pieces. It drops these words and no others: `a`, `an`, `the`, `and`, `or`, `of`, `to`, `for`, `from`, `in`, `on`, `with`, `as`, `is`, `are`, `be`, `that`, `this`, `it`. It never rejects. The score is the count of distinct query tokens that appear in the meaning tokens. Score 0 is dropped. The order is the score descending, then the lesser key in unsigned byte order. The command prints the first 5.
 
-On coining, the diagnostic makes one suggestion. A key at Levenshtein distance at most 1 wins, and a tie takes the lesser key. If there is no key miss, and a meaning overlap scores at least 2, the highest score wins, with the same tie-break.
+On coining, the diagnostic makes one suggestion. A key at Levenshtein distance at most 1 wins, and a tie takes the lesser key. If there is no key miss, and a `tokens()` overlap scores at least 2, the highest score wins, with the same tie-break.
 
-LSP hover shows `english` and `meaning`.
+LSP hover shows `english` and `meaning`. No model is called. A model suggestion is outside the compiler.
 
-Whether a coined word needs review before the shared package, and by whom, is open question 9.
+Whether a coined word needs review before the shared package is open question 9. The recommendation is that an owner signs, an agent never signs alone, and `CODEOWNERS` on the package file enforces it.
 
 ## Adapter words
 
@@ -343,8 +346,9 @@ Calculations such as distance are a natural fit for option A. Things the host ow
    - `Say yes.` Recommendation: print `true`. Bool description is already `true` or `false` (CHANGELOG, 0.3.0). The other option is to print `yes`. Printing `true` keeps one description for every bool. Printing `yes` matches the source word and makes the printed text differ from the description.
 7. **Decided by June on 2026-12-14.** Domain types get their own JCP. JCP-0015 exports are `kind: action` only. The runtime form is decided in JCP-0024. This plan does not draft it. Its place after the flip is open question 10.
 8. **Decided by June on 2026-12-14.** There is one vocabulary package. `junebug.toml` names it under `[vocabulary]`. `junebug.lock` pins its sha-256. Every host implements that package, so the same `.jb` checks the same way on web, Swift, and Kotlin. That keeps SPEC §14.8 (`spec/SPEC.src.md:892`).
-9. **Open. Does a coined word need review before the shared package, and by whom?** Recommendation: a person who owns the package accepts the `meaning`. An agent may write the sentence and the diff. It may not be the only signer. One shared package is the point of question 8.
-10. **Open. Two placements.** Where an adapter word lives is JCP-0025, with option A and option B and no pick. Whether JCP-0024 and JCP-0025 stay after the flip is the move this revision made, and June has not confirmed it.
+9. **Open. Does a coined word need review before the shared package, and by whom?** Recommendation: an owner signs. An agent never signs alone. `CODEOWNERS` on the package file enforces it. One shared package is the point of question 8.
+10. **Open. Two placements.** Where an adapter word lives is JCP-0025, with option A and option B and no pick. JCP-0024, JCP-0025, and JCP-0026 stay after the flip. June has not confirmed taking coining out of JCP-0024.
+11. **Open. `Define` is not a program sentence.** June pictured a sentence in the `.jb`. This plan passes `Define cache as "a store that keeps a recent answer"` to `jb words add`. A `.jb` that contains `Define` is JB1006, and the hint is `run jb words add`. The core gains zero sentences. Recommendation: yes.
 
 ## Token cost
 
