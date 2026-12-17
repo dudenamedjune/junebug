@@ -7,7 +7,7 @@
 //! same ABI version.
 
 pub const HOST_ABI_MAJOR: u32 = 2;
-pub const HOST_ABI_MINOR: u32 = 0;
+pub const HOST_ABI_MINOR: u32 = 1;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HostLang {
@@ -73,7 +73,8 @@ pub fn host_c_header() -> String {
     out.push_str(" * exported linear memory on wasm32. Lengths are int32.\n");
     out.push_str(" *\n");
     out.push_str(" * The host implements imports. The module implements exports.\n");
-    out.push_str(" * Optional functions are present only when the program references them.\n");
+    out.push_str(" * Optional functions are present only when the program supports them:\n");
+    out.push_str(" * jb_state, jb_schema, jb_effects, jb_random, jb_event, and jb_restore.\n");
     out.push_str(" *\n");
     out.push_str(" * jb_host_abi_check returns 0 when major matches and minor is not newer\n");
     out.push_str(" * than this contract. Nonzero means stop: the ABI does not match.\n");
@@ -112,11 +113,12 @@ pub fn host_dts() -> String {
     out.push_str("/**\n");
     out.push_str(" * Generated from the junebug host boundary.\n");
     out.push_str(" *\n");
-    out.push_str(" * The module imports from the `jb` namespace. `jb_state` is absent unless\n");
-    out.push_str(" * the program is a state module. `jb_random` is absent unless the program\n");
-    out.push_str(" * uses crypto. `jb_event` is exported only by a state module.\n");
-    out.push_str(" * That module also exports `jb_event_buf_ptr` and `jb_event_buf_cap`.\n");
-    out.push_str(" * There are no WASI imports.\n");
+    out.push_str(" * The module imports from the `jb` namespace. `jb_state` and `jb_schema`\n");
+    out.push_str(" * are absent unless the program is a state module. `jb_effects` is absent\n");
+    out.push_str(" * unless the module defines `request`. `jb_random` is absent unless the\n");
+    out.push_str(" * program uses crypto. `jb_event` is exported only by a state module.\n");
+    out.push_str(" * That module also exports `jb_event_buf_ptr`, `jb_event_buf_cap`, and\n");
+    out.push_str(" * `jb_restore`. There are no WASI imports.\n");
     out.push_str(" *\n");
     out.push_str(" * Pointers are indexes into the exported linear memory. Lengths are int32.\n");
     out.push_str(" *\n");
@@ -160,7 +162,8 @@ pub fn host_py() -> String {
     out.push_str("Pointers are host pointers on native targets and indexes into the exported\n");
     out.push_str("linear memory on wasm32. Lengths are int32.\n\n");
     out.push_str("The host implements imports. The module implements exports. Optional\n");
-    out.push_str("functions are present only when the program references them.\n\n");
+    out.push_str("functions are present only when the program supports them: jb_state,\n");
+    out.push_str("jb_schema, jb_effects, jb_random, jb_event, and jb_restore.\n\n");
     out.push_str("Importing this module uses only the Python standard library. wasmtime is\n");
     out.push_str("imported inside load_wasm when a Wasm host is constructed.\n");
     out.push_str("\"\"\"\n\n");
@@ -301,7 +304,8 @@ pub fn host_swift() -> String {
     out.push_str("// exported linear memory on wasm32. Lengths are int32.\n");
     out.push_str("//\n");
     out.push_str("// The host implements imports. The module implements exports.\n");
-    out.push_str("// Optional functions are present only when the program references them.\n\n");
+    out.push_str("// Optional functions are present only when the program supports them:\n");
+    out.push_str("// jb_state, jb_schema, jb_effects, jb_random, jb_event, and jb_restore.\n\n");
     out.push_str("import Foundation\n\n");
     out.push_str(&format!(
         "public let JB_HOST_ABI_MAJOR: Int32 = {HOST_ABI_MAJOR}\n"
@@ -413,7 +417,8 @@ pub fn host_kotlin() -> String {
     out.push_str("// exported linear memory on wasm32. Lengths are int32.\n");
     out.push_str("//\n");
     out.push_str("// The host implements imports. The module implements exports.\n");
-    out.push_str("// Optional functions are present only when the program references them.\n\n");
+    out.push_str("// Optional functions are present only when the program supports them:\n");
+    out.push_str("// jb_state, jb_schema, jb_effects, jb_random, jb_event, and jb_restore.\n\n");
     out.push_str(&format!(
         "const val JB_HOST_ABI_MAJOR: Int = {HOST_ABI_MAJOR}\n"
     ));
@@ -1010,6 +1015,24 @@ const FUNCS: &[Func] = &[
         doc: "Present only for a state module. Byte 0 is format version 1. The rest is compact UTF-8 JSON of the typed State. Copy the bytes before this call returns.",
     },
     Func {
+        name: "jb_schema",
+        side: Side::Import,
+        optional: true,
+        params: PTR_LEN,
+        ret: Ty::Void,
+        kind: Kind::Bytes,
+        doc: "Present for state modules. Byte 0 is format version 1. The rest is the compact UTF-8 JSON contract for the module types.",
+    },
+    Func {
+        name: "jb_effects",
+        side: Side::Import,
+        optional: true,
+        params: PTR_LEN,
+        ret: Ty::Void,
+        kind: Kind::Bytes,
+        doc: "Present when the module defines request. Byte 0 is format version 1. The rest is a compact UTF-8 JSON array of effects.",
+    },
+    Func {
         name: "jb_random",
         side: Side::Import,
         optional: true,
@@ -1062,6 +1085,15 @@ const FUNCS: &[Func] = &[
         ret: Ty::Void,
         kind: Kind::Bytes,
         doc: "Present only when the module lowers an event. The bytes are one self-describing action. The module copies every byte or traps. It does not truncate.",
+    },
+    Func {
+        name: "jb_restore",
+        side: Side::Export,
+        optional: true,
+        params: PTR_LEN,
+        ret: Ty::Void,
+        kind: Kind::Bytes,
+        doc: "Present for state modules. Input bytes are [0x01, state JSON]. Replaces retained state and emits jb_state (and jb_effects when present).",
     },
     Func {
         name: "jb_event_buf_ptr",

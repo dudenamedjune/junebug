@@ -78,12 +78,13 @@ pub fn emit_llvm(module: &Module, target: Target) -> Result<String, CodegenError
     )
 }
 
-struct StoreShape {
-    state: Ty,
-    action: Ty,
+pub(crate) struct StoreShape {
+    pub(crate) state: Ty,
+    pub(crate) action: Ty,
+    pub(crate) request: Option<Ty>,
 }
 
-fn store_shape(module: &Module) -> Result<Option<StoreShape>, CodegenError> {
+pub(crate) fn store_shape(module: &Module) -> Result<Option<StoreShape>, CodegenError> {
     let has = |name: &str| module.funcs.iter().any(|f| f.name == name);
     if has("main") || (!has("init") && !has("update")) {
         return Ok(None);
@@ -107,9 +108,25 @@ fn store_shape(module: &Module) -> Result<Option<StoreShape>, CodegenError> {
     if update.params[0].1 != init.ret || update.ret != init.ret {
         return Err(err("update must take the init state and give it back"));
     }
+    let request = match module.funcs.iter().find(|f| f.name == "request") {
+        Some(func) => {
+            if func.params.len() != 1 {
+                return Err(err("request takes the state"));
+            }
+            if func.params[0].1 != init.ret {
+                return Err(err("request must take the init state"));
+            }
+            if !matches!(func.ret, Ty::List(_)) {
+                return Err(err("request must give a list of effects"));
+            }
+            Some(func.ret.clone())
+        }
+        None => None,
+    };
     Ok(Some(StoreShape {
         state: init.ret.clone(),
         action: update.params[1].1.clone(),
+        request,
     }))
 }
 
@@ -380,6 +397,15 @@ const DECLARES: &[(&str, &str)] = &[
         "jb_rt_emit_state",
         "declare void @jb_rt_emit_state(ptr, i32)",
     ),
+    (
+        "jb_rt_emit_effects",
+        "declare void @jb_rt_emit_effects(ptr, i32)",
+    ),
+    (
+        "jb_rt_contract",
+        "declare void @jb_rt_contract(i32, i32, i32)",
+    ),
+    ("jb_schema_name", "declare void @jb_schema_name(i32, ptr)"),
     ("jb_schema_reset", "declare void @jb_schema_reset()"),
     ("jb_schema_prim", "declare void @jb_schema_prim(i32, i32)"),
     ("jb_schema_list", "declare void @jb_schema_list(i32, i32)"),
@@ -1645,11 +1671,17 @@ impl<'a> Cg<'a> {
         self.need("jb_rt_emit_state");
         self.need("jb_rt_action_name_set");
         self.need("jb_rt_action_from_name");
+        self.need("jb_rt_contract");
         self.need("jb_schema_reset");
         let mut ids = BTreeMap::new();
         let mut next = 0i32;
         let mut schema = String::new();
         let root = self.schema_id(&shape.state, &mut ids, &mut next, &mut schema)?;
+        let action_root = self.schema_id(&shape.action, &mut ids, &mut next, &mut schema)?;
+        let request_root = match &shape.request {
+            Some(request) => self.schema_id(request, &mut ids, &mut next, &mut schema)?,
+            None => -1,
+        };
         let cases = action_cases(self.module, &shape.action)?;
         let mut names = String::new();
         for (i, (name, nfields)) in cases.iter().enumerate() {
@@ -1660,12 +1692,29 @@ impl<'a> Cg<'a> {
         }
         let init = llvm_fn("init")?;
         let update = llvm_fn("update")?;
+        let effects = match &shape.request {
+            Some(_) => {
+                self.need("jb_rt_emit_effects");
+                let request = llvm_fn("request")?;
+                format!(
+                    "  %req_args = alloca [1 x %jb.val], align 8\n\
+  %req_a0 = getelementptr inbounds %jb.val, ptr %req_args, i64 0\n\
+  %req_s0 = load %jb.val, ptr %state, align 8\n\
+  store %jb.val %req_s0, ptr %req_a0, align 8\n\
+  %req_out = alloca %jb.val, align 8\n\
+  call void {request}(ptr %req_out, ptr %req_args, i32 1)\n\
+  call void @jb_rt_emit_effects(ptr %req_out, i32 {request_root})\n"
+                )
+            }
+            None => String::new(),
+        };
         Ok(format!(
             "define i32 @jb_entry() {{\n\
 entry:\n\
   call void @jb_schema_reset()\n\
 {schema}\
 {names}\
+  call void @jb_rt_contract(i32 {root}, i32 {action_root}, i32 {request_root})\n\
   %init = alloca %jb.val, align 8\n\
   call void {init}(ptr %init, ptr null, i32 0)\n\
   call void @jb_rt_store_retain(ptr %init)\n\
@@ -1701,6 +1750,7 @@ entry:\n\
   %state = alloca %jb.val, align 8\n\
   call void @jb_rt_store_load(ptr %state)\n\
   call void @jb_rt_emit_state(ptr %state, i32 {root})\n\
+{effects}\
   ret void\n\
 }}\n"
         ))
@@ -1786,6 +1836,11 @@ entry:\n\
                         })?;
                     (def.params.clone(), def.body.clone())
                 };
+                self.need("jb_schema_name");
+                let type_name = self.cstr(name);
+                calls.push_str(&format!(
+                    "  call void @jb_schema_name(i32 {id}, ptr {type_name})\n"
+                ));
                 match body {
                     TypeBody::Record { fields } => {
                         if fields.len() > 256 {

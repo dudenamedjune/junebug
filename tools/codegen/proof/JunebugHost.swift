@@ -3,12 +3,13 @@
 // exported linear memory on wasm32. Lengths are int32.
 //
 // The host implements imports. The module implements exports.
-// Optional functions are present only when the program references them.
+// Optional functions are present only when the program supports them:
+// jb_state, jb_schema, jb_effects, jb_random, jb_event, and jb_restore.
 
 import Foundation
 
 public let JB_HOST_ABI_MAJOR: Int32 = 2
-public let JB_HOST_ABI_MINOR: Int32 = 0
+public let JB_HOST_ABI_MINOR: Int32 = 1
 
 public struct JunebugAbiError: Error, CustomStringConvertible {
     public let major: Int32
@@ -45,12 +46,18 @@ public protocol JunebugHost: AnyObject {
     func jb_panic(_ text: String)
     /// Present only for a state module. Byte 0 is format version 1. The rest is compact UTF-8 JSON of the typed State. Copy the bytes before this call returns.
     func jb_state(_ bytes: Data)
+    /// Present for state modules. Byte 0 is format version 1. The rest is the compact UTF-8 JSON contract for the module types.
+    func jb_schema(_ bytes: Data)
+    /// Present when the module defines request. Byte 0 is format version 1. The rest is a compact UTF-8 JSON array of effects.
+    func jb_effects(_ bytes: Data)
     /// Present only when the module uses crypto. Fill len bytes at ptr. Return 0, or nonzero if the host has no bytes.
     func jb_random(_ bytes: UnsafeMutableRawBufferPointer) -> Int32
 }
 
 public extension JunebugHost {
     func jb_state(_ bytes: Data) { }
+    func jb_schema(_ bytes: Data) { }
+    func jb_effects(_ bytes: Data) { }
     func jb_random(_ bytes: UnsafeMutableRawBufferPointer) -> Int32 { 1 }
 }
 
@@ -78,6 +85,16 @@ public func jb_state(_ bytes: UnsafePointer<UInt8>?, _ len: Int32) {
     JunebugHostBox.current?.jb_state(JunebugBytes.data(bytes, len))
 }
 
+@_cdecl("jb_schema")
+public func jb_schema(_ bytes: UnsafePointer<UInt8>?, _ len: Int32) {
+    JunebugHostBox.current?.jb_schema(JunebugBytes.data(bytes, len))
+}
+
+@_cdecl("jb_effects")
+public func jb_effects(_ bytes: UnsafePointer<UInt8>?, _ len: Int32) {
+    JunebugHostBox.current?.jb_effects(JunebugBytes.data(bytes, len))
+}
+
 @_cdecl("jb_random")
 public func jb_random(_ bytes: UnsafeMutablePointer<UInt8>?, _ len: Int32) -> Int32 {
     guard let host = JunebugHostBox.current else { return 1 }
@@ -98,6 +115,8 @@ private func c_jb_fail_len() -> Int32
 private func c_jb_halt_code_get() -> Int32
 @_silgen_name("jb_event")
 private func c_jb_event(_ bytes: UnsafePointer<UInt8>?, _ len: Int32)
+@_silgen_name("jb_restore")
+private func c_jb_restore(_ bytes: UnsafePointer<UInt8>?, _ len: Int32)
 @_silgen_name("jb_event_buf_ptr")
 private func c_jb_event_buf_ptr() -> UnsafePointer<UInt8>?
 @_silgen_name("jb_event_buf_cap")

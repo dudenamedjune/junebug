@@ -1,11 +1,12 @@
 /**
  * Generated from the junebug host boundary.
  *
- * The module imports from the `jb` namespace. `jb_state` is absent unless
- * the program is a state module. `jb_random` is absent unless the program
- * uses crypto. `jb_event` is exported only by a state module.
- * That module also exports `jb_event_buf_ptr` and `jb_event_buf_cap`.
- * There are no WASI imports.
+ * The module imports from the `jb` namespace. `jb_state` and `jb_schema`
+ * are absent unless the program is a state module. `jb_effects` is absent
+ * unless the module defines `request`. `jb_random` is absent unless the
+ * program uses crypto. `jb_event` is exported only by a state module.
+ * That module also exports `jb_event_buf_ptr`, `jb_event_buf_cap`, and
+ * `jb_restore`. There are no WASI imports.
  *
  * Pointers are indexes into the exported linear memory. Lengths are int32.
  *
@@ -15,7 +16,7 @@
  */
 
 export const JB_HOST_ABI_MAJOR: 2;
-export const JB_HOST_ABI_MINOR: 0;
+export const JB_HOST_ABI_MINOR: 1;
 
 /**
  * Fail fast. Throw when `major` is not JB_HOST_ABI_MAJOR or `minor` is
@@ -31,6 +32,10 @@ export interface JunebugImports {
     jb_panic(ptr: number, len: number): void;
     /** Present only for a state module. Byte 0 is format version 1. The rest is compact UTF-8 JSON of the typed State. Copy the bytes before this call returns. */
     jb_state?(ptr: number, len: number): void;
+    /** Present for state modules. Byte 0 is format version 1. The rest is the compact UTF-8 JSON contract for the module types. */
+    jb_schema?(ptr: number, len: number): void;
+    /** Present when the module defines request. Byte 0 is format version 1. The rest is a compact UTF-8 JSON array of effects. */
+    jb_effects?(ptr: number, len: number): void;
     /** Present only when the module uses crypto. Fill len bytes at ptr. Return 0, or nonzero if the host has no bytes. */
     jb_random?(ptr: number, len: number): number;
   };
@@ -48,6 +53,8 @@ export interface JunebugExports {
   jb_halt_code_get(): number;
   /** Present only when the module lowers an event. The bytes are one self-describing action. The module copies every byte or traps. It does not truncate. */
   jb_event?(ptr: number, len: number): void;
+  /** Present for state modules. Input bytes are [0x01, state JSON]. Replaces retained state and emits jb_state (and jb_effects when present). */
+  jb_restore?(ptr: number, len: number): void;
   /** Present only beside jb_event. Guest pointer where the host writes the event envelope. */
   jb_event_buf_ptr?(): number;
   /** Present only beside jb_event. Exact capacity in bytes. A longer jb_event traps. The module does not truncate. */

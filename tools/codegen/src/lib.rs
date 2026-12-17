@@ -19,6 +19,7 @@
 
 #![forbid(unsafe_code)]
 
+mod bindings;
 mod dbg_ir;
 mod driver;
 mod emit;
@@ -26,6 +27,7 @@ mod host;
 mod source_lines;
 mod wasm_map;
 
+pub use bindings::program_bindings_ts;
 pub use driver::{build_source, host_target, run_program, Artifact, BuildOpts, Run};
 pub use emit::{emit_llvm, emit_llvm_with, CodegenError, EmitOpts, Target};
 pub use host::{
@@ -33,3 +35,9 @@ pub use host::{
     HOST_ABI_MINOR,
 };
 pub use source_lines::debug_source_line;
+
+/// TypeScript bindings for a source file, compiled with `jb-ir`.
+pub fn bindings_ts(source: &str, file_name: &str) -> Result<String, String> {
+    let compiled = jb_ir::compile(source, file_name).map_err(|e| e.to_string())?;
+    program_bindings_ts(&compiled.module).map_err(|e| e.to_string())
+}

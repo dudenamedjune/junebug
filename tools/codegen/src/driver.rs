@@ -216,7 +216,7 @@ fn apply_store_event_flags(cmd: &mut Command, ll: &str, browser: bool) {
     }
     if ll.contains("@jb_store_dispatch") {
         cmd.arg("-DJB_HAS_STORE");
-        if browser {
+        if browser && ll.contains("@jb_rt_contract") {
             cmd.arg("-Wl,--export=jb_restore");
         }
     }

@@ -3,10 +3,11 @@
 // exported linear memory on wasm32. Lengths are int32.
 //
 // The host implements imports. The module implements exports.
-// Optional functions are present only when the program references them.
+// Optional functions are present only when the program supports them:
+// jb_state, jb_schema, jb_effects, jb_random, jb_event, and jb_restore.
 
 const val JB_HOST_ABI_MAJOR: Int = 2
-const val JB_HOST_ABI_MINOR: Int = 0
+const val JB_HOST_ABI_MINOR: Int = 1
 
 class JunebugAbiException(message: String) : IllegalStateException(message)
 
@@ -29,6 +30,10 @@ interface JunebugHost {
     fun jb_panic(text: String)
     /** Present only for a state module. Byte 0 is format version 1. The rest is compact UTF-8 JSON of the typed State. Copy the bytes before this call returns. */
     fun jb_state(bytes: ByteArray) {}
+    /** Present for state modules. Byte 0 is format version 1. The rest is the compact UTF-8 JSON contract for the module types. */
+    fun jb_schema(bytes: ByteArray) {}
+    /** Present when the module defines request. Byte 0 is format version 1. The rest is a compact UTF-8 JSON array of effects. */
+    fun jb_effects(bytes: ByteArray) {}
     /** Present only when the module uses crypto. Fill len bytes at ptr. Return 0, or nonzero if the host has no bytes. */
     fun jb_random(bytes: ByteArray): Int = 1
 }
@@ -79,6 +84,18 @@ object JunebugJni {
         bound().jb_state(copy(bytes, len))
     }
 
+    /** JNI: Java_JunebugJni_jb_1schema */
+    @JvmStatic
+    fun jb_schema(bytes: ByteArray, len: Int) {
+        bound().jb_schema(copy(bytes, len))
+    }
+
+    /** JNI: Java_JunebugJni_jb_1effects */
+    @JvmStatic
+    fun jb_effects(bytes: ByteArray, len: Int) {
+        bound().jb_effects(copy(bytes, len))
+    }
+
     /** JNI: Java_JunebugJni_jb_1random */
     @JvmStatic
     fun jb_random(bytes: ByteArray, len: Int): Int {
@@ -100,6 +117,9 @@ object JunebugJni {
     /** JNI: Java_JunebugJni_jb_1event */
     @JvmStatic
     external fun jb_event(bytes: ByteArray, len: Int)
+    /** JNI: Java_JunebugJni_jb_1restore */
+    @JvmStatic
+    external fun jb_restore(bytes: ByteArray, len: Int)
     /** JNI: Java_JunebugJni_jb_1event_1buf_1ptr */
     @JvmStatic
     external fun jb_event_buf_ptr(): Long

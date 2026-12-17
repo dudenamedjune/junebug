@@ -7,7 +7,7 @@
 
 #![forbid(unsafe_code)]
 
-use jb_codegen::{build_source, host_target, BuildOpts, HostLang, Target};
+use jb_codegen::{bindings_ts, build_source, host_target, BuildOpts, HostLang, Target};
 use jb_fmt::{analyze, format_source, Diagnostic};
 use serde::Serialize;
 use std::env;
@@ -173,6 +173,8 @@ fn cmd_build(args: &[String]) -> Result<u8, CliError> {
     let mut out = None;
     let mut emit = None;
     let mut host_out = None;
+    let mut emit_bindings = false;
+    let mut bindings_out = None;
     let mut file = None;
     let mut index = 0;
     while index < args.len() {
@@ -196,6 +198,19 @@ fn cmd_build(args: &[String]) -> Result<u8, CliError> {
             "--host-out" => {
                 host_out = Some(PathBuf::from(need(args, &mut index, "--host-out")?));
             }
+            "--emit-bindings" => {
+                let name = need(args, &mut index, "--emit-bindings")?;
+                if name != "ts" {
+                    return Err(usage_err("--emit-bindings is ts"));
+                }
+                if emit_bindings {
+                    return Err(usage_err("--emit-bindings was given twice"));
+                }
+                emit_bindings = true;
+            }
+            "--bindings-out" => {
+                bindings_out = Some(PathBuf::from(need(args, &mut index, "--bindings-out")?));
+            }
             "-h" | "--help" => {
                 print!("{}", usage());
                 return Ok(0);
@@ -214,6 +229,9 @@ fn cmd_build(args: &[String]) -> Result<u8, CliError> {
     }
     if host_out.is_some() && emit.is_none() {
         return Err(usage_err("--host-out needs --emit-host"));
+    }
+    if bindings_out.is_some() && !emit_bindings {
+        return Err(usage_err("--bindings-out needs --emit-bindings"));
     }
     let file = file.ok_or_else(|| usage_err("jb build needs a path"))?;
     let target_name =
@@ -249,6 +267,19 @@ fn cmd_build(args: &[String]) -> Result<u8, CliError> {
         fs::write(&path, lang.emit())
             .map_err(|err| failed(&format!("{}: {err}", path.display())))?;
         eprintln!("jb: host {} -> {}", lang.label(), path.display());
+    }
+    if emit_bindings {
+        let src = fs::read_to_string(&source)
+            .map_err(|err| failed(&format!("{}: {err}", source.display())))?;
+        let body = bindings_ts(&src, &source.display().to_string()).map_err(|err| failed(&err))?;
+        let path = bindings_out.unwrap_or_else(|| out.with_extension("bindings.ts"));
+        if let Some(parent) = path.parent() {
+            if !parent.as_os_str().is_empty() {
+                fs::create_dir_all(parent).map_err(|err| failed(&err.to_string()))?;
+            }
+        }
+        fs::write(&path, body).map_err(|err| failed(&format!("{}: {err}", path.display())))?;
+        eprintln!("jb: bindings ts -> {}", path.display());
     }
     Ok(0)
 }
@@ -392,7 +423,7 @@ jb {version}
 usage:
   jb check <path> [--json]
   jb fmt <path> [--check]
-  jb build <path> --target native|wasi|browser [-o <out>] [--emit-host ts|c|py|swift|kt] [--host-out <path>]
+  jb build <path> --target native|wasi|browser [-o <out>] [--emit-host ts|c|py|swift|kt] [--host-out <path>] [--emit-bindings ts] [--bindings-out <path>]
   jb pkg <args>
   jb lsp
   jb --version

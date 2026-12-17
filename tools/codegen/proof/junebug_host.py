@@ -4,7 +4,8 @@ Pointers are host pointers on native targets and indexes into the exported
 linear memory on wasm32. Lengths are int32.
 
 The host implements imports. The module implements exports. Optional
-functions are present only when the program references them.
+functions are present only when the program supports them: jb_state,
+jb_schema, jb_effects, jb_random, jb_event, and jb_restore.
 
 Importing this module uses only the Python standard library. wasmtime is
 imported inside load_wasm when a Wasm host is constructed.
@@ -16,7 +17,7 @@ import ctypes
 from typing import Protocol
 
 JB_HOST_ABI_MAJOR = 2
-JB_HOST_ABI_MINOR = 0
+JB_HOST_ABI_MINOR = 1
 
 class JunebugAbiError(RuntimeError):
     """The module ABI is not supported by this contract."""
@@ -58,6 +59,14 @@ class JunebugImports(Protocol):
         """Present only for a state module. Byte 0 is format version 1. The rest is compact UTF-8 JSON of the typed State. Copy the bytes before this call returns."""
         ...
 
+    def jb_schema(self, ptr: int, length: int) -> None:
+        """Present for state modules. Byte 0 is format version 1. The rest is the compact UTF-8 JSON contract for the module types."""
+        ...
+
+    def jb_effects(self, ptr: int, length: int) -> None:
+        """Present when the module defines request. Byte 0 is format version 1. The rest is a compact UTF-8 JSON array of effects."""
+        ...
+
     def jb_random(self, ptr: int, length: int) -> int:
         """Present only when the module uses crypto. Fill len bytes at ptr. Return 0, or nonzero if the host has no bytes."""
         ...
@@ -85,6 +94,10 @@ class JunebugExports(Protocol):
         """Present only when the module lowers an event. The bytes are one self-describing action. The module copies every byte or traps. It does not truncate."""
         ...
 
+    def jb_restore(self, ptr: int, length: int) -> None:
+        """Present for state modules. Input bytes are [0x01, state JSON]. Replaces retained state and emits jb_state (and jb_effects when present)."""
+        ...
+
     def jb_event_buf_ptr(self) -> int:
         """Present only beside jb_event. Guest pointer where the host writes the event envelope."""
         ...
@@ -99,12 +112,15 @@ _c_bytes = ctypes.POINTER(ctypes.c_uint8)
 jb_print_fn = ctypes.CFUNCTYPE(None, _c_bytes, _c_i32)
 jb_panic_fn = ctypes.CFUNCTYPE(None, _c_bytes, _c_i32)
 jb_state_fn = ctypes.CFUNCTYPE(None, _c_bytes, _c_i32)
+jb_schema_fn = ctypes.CFUNCTYPE(None, _c_bytes, _c_i32)
+jb_effects_fn = ctypes.CFUNCTYPE(None, _c_bytes, _c_i32)
 jb_random_fn = ctypes.CFUNCTYPE(_c_i32, _c_bytes, _c_i32)
 jb_entry_fn = ctypes.CFUNCTYPE(_c_i32)
 jb_fail_ptr_fn = ctypes.CFUNCTYPE(_c_bytes)
 jb_fail_len_fn = ctypes.CFUNCTYPE(_c_i32)
 jb_halt_code_get_fn = ctypes.CFUNCTYPE(_c_i32)
 jb_event_fn = ctypes.CFUNCTYPE(None, _c_bytes, _c_i32)
+jb_restore_fn = ctypes.CFUNCTYPE(None, _c_bytes, _c_i32)
 jb_event_buf_ptr_fn = ctypes.CFUNCTYPE(_c_bytes)
 jb_event_buf_cap_fn = ctypes.CFUNCTYPE(_c_i32)
 
@@ -140,6 +156,9 @@ def bind_native(
     if hasattr(lib, "jb_event"):
         lib.jb_event.argtypes = [_c_bytes, _c_i32]
         lib.jb_event.restype = None
+    if hasattr(lib, "jb_restore"):
+        lib.jb_restore.argtypes = [_c_bytes, _c_i32]
+        lib.jb_restore.restype = None
     if hasattr(lib, "jb_event_buf_ptr"):
         lib.jb_event_buf_ptr.argtypes = []
         lib.jb_event_buf_ptr.restype = _c_bytes
@@ -187,6 +206,15 @@ class WasmModule:
             fn = self._exports["jb_event"]
         except (KeyError, AttributeError, TypeError):
             raise JunebugAbiError("jb_event is not exported") from None
+        result = fn(self._store, int(ptr), int(length))
+        del result
+
+    def jb_restore(self, ptr: int, length: int) -> None:
+        """Present for state modules. Input bytes are [0x01, state JSON]. Replaces retained state and emits jb_state (and jb_effects when present)."""
+        try:
+            fn = self._exports["jb_restore"]
+        except (KeyError, AttributeError, TypeError):
+            raise JunebugAbiError("jb_restore is not exported") from None
         result = fn(self._store, int(ptr), int(length))
         del result
 
@@ -270,6 +298,32 @@ def load_wasm(
                 store,
                 wasmtime.FuncType([wasmtime.ValType.i32(), wasmtime.ValType.i32()], []),
                 _jb_state,
+            ),
+        )
+    if callable(getattr(imports, "jb_schema", None)):
+        def _jb_schema(_caller: object, ptr: int, length: int) -> None:
+            imports.jb_schema(int(ptr), int(length))
+        linker.define(
+            store,
+            "jb",
+            "jb_schema",
+            wasmtime.Func(
+                store,
+                wasmtime.FuncType([wasmtime.ValType.i32(), wasmtime.ValType.i32()], []),
+                _jb_schema,
+            ),
+        )
+    if callable(getattr(imports, "jb_effects", None)):
+        def _jb_effects(_caller: object, ptr: int, length: int) -> None:
+            imports.jb_effects(int(ptr), int(length))
+        linker.define(
+            store,
+            "jb",
+            "jb_effects",
+            wasmtime.Func(
+                store,
+                wasmtime.FuncType([wasmtime.ValType.i32(), wasmtime.ValType.i32()], []),
+                _jb_effects,
             ),
         )
     if callable(getattr(imports, "jb_random", None)):

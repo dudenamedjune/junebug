@@ -44,7 +44,27 @@ fn version_help_and_usage_codes() {
     let text = String::from_utf8(help.stdout).unwrap();
     assert!(text.contains("jb check <path> [--json]"), "{text}");
     assert!(text.contains("--emit-host ts|c|py|swift|kt"), "{text}");
+    assert!(text.contains("--emit-bindings ts"), "{text}");
+    assert!(text.contains("--bindings-out <path>"), "{text}");
     assert!(text.contains("jb lsp"), "{text}");
+    let bad_bindings = jb(&[
+        "build",
+        "x.jb",
+        "--target",
+        "native",
+        "--emit-bindings",
+        "js",
+    ]);
+    assert_eq!(bad_bindings.status.code(), Some(2));
+    let orphan_bindings = jb(&[
+        "build",
+        "x.jb",
+        "--target",
+        "native",
+        "--bindings-out",
+        "/tmp/out.bindings.ts",
+    ]);
+    assert_eq!(orphan_bindings.status.code(), Some(2));
 
     let bare = jb(&[]);
     assert_eq!(bare.status.code(), Some(2));
