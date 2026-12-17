@@ -1,0 +1,37 @@
+-- raw state module: payload actions, nested records, maps, maybes, enums, restore
+type Note has
+  title: Text
+  stars: Int
+
+type Mood is one of
+  calm
+  reading(title: Text)
+
+type State has
+  count: Int
+  text: Text
+  items: List of Text
+  tags: Map of Text and Int
+  mood: Mood
+  note: Note or nothing
+
+type Action is one of
+  add(amount: Int)
+  say(text: Text)
+  reset
+  setNote(note: Note)
+  setMood(mood: Mood)
+
+to init gives State
+  let tags be Map.empty.set("a", 1)
+  State(count: 0, text: "", items: ["a"], tags: tags, mood: Mood.calm, note: nothing)
+
+to update(state: State, action: Action) gives State
+  match action
+    add(amount) => state with (count: state.count + amount)
+    say(text) => state with (text: state.text + text)
+    reset =>
+      let tags be Map.empty.set("a", 1)
+      State(count: 0, text: "", items: ["a"], tags: tags, mood: Mood.calm, note: nothing)
+    setNote(note) => state with (note: note)
+    setMood(mood) => state with (mood: mood)

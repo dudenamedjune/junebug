@@ -1,0 +1,30 @@
+-- request(state) publishes one load effect while loading. hearing applies a receipt.
+type Reply is one of
+  loaded
+
+type State has
+  loading: Bool
+  value: Text
+
+type Action is one of
+  start
+  reset
+  hearing(receipt: Receipt of Reply)
+
+to init gives State
+  State(loading: false, value: "")
+
+to request(state: State) gives List of (Effect of Reply)
+  if state.loading
+    [Effect.load(key: "k", reply: Reply.loaded)]
+  else
+    []
+
+to update(state: State, action: Action) gives State
+  match action
+    start => state with (loading: true, value: "")
+    reset => state with (loading: false, value: "")
+    hearing(receipt) =>
+      match receipt
+        ok(reply, value) => state with (loading: false, value: value)
+        failed(reply, detail) => state with (loading: false, value: detail)
