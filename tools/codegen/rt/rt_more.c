@@ -393,14 +393,36 @@ void jb_event(const uint8_t *bytes, int32_t len) {
   if (bytes != (const uint8_t *)jb_ev_buf) {
     memmove(jb_ev_buf, bytes, (size_t)len);
   }
-  if (len < 5 || jb_ev_buf[0] != 1) {
+  if (jb_ev_buf[0] == 1) {
+    if (len < 5) {
+      bad("event layout");
+    }
+    n = jb_u32le(jb_ev_buf + 1);
+    if (n != (uint32_t)(len - 5)) {
+      bad("event layout");
+    }
+    if (n > 0 && jb_ev_buf[5] == '{') {
+      bad("action payload");
+    }
+  } else if (jb_ev_buf[0] == 2) {
+    uint32_t m;
+    int64_t off;
+    if (len < 9) {
+      bad("event layout");
+    }
+    n = jb_u32le(jb_ev_buf + 1);
+    if ((int64_t)n > (int64_t)len - 9) {
+      bad("event layout");
+    }
+    off = 5 + (int64_t)n;
+    m = jb_u32le(jb_ev_buf + off);
+    if ((int64_t)9 + (int64_t)n + (int64_t)m != (int64_t)len) {
+      bad("event layout");
+    }
+  } else {
     bad("event layout");
   }
-  n = jb_u32le(jb_ev_buf + 1);
-  if (n != (uint32_t)(len - 5)) {
-    bad("event layout");
-  }
-  jb_store_dispatch(jb_ev_buf + 5, (int32_t)n);
+  jb_store_dispatch(jb_ev_buf, len);
 }
 
 const uint8_t *jb_event_buf_ptr(void) { return jb_ev_buf; }

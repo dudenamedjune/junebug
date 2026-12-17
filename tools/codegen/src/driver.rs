@@ -199,7 +199,10 @@ fn compile_ll(ll: &str, opts: &BuildOpts, out: &Path) -> Result<(), String> {
 }
 
 fn apply_store_event_flags(cmd: &mut Command, ll: &str, browser: bool) {
-    if ll.contains("@jb_rt_emit_state") {
+    if ll.contains("@jb_rt_emit_state")
+        || ll.contains("@jb_rt_emit_effects")
+        || ll.contains("@jb_rt_contract")
+    {
         cmd.arg("-DJB_LINK_STATE");
     }
     let event = ll.contains("@jb_rt_event") || ll.contains("@jb_store_dispatch");
@@ -213,6 +216,9 @@ fn apply_store_event_flags(cmd: &mut Command, ll: &str, browser: bool) {
     }
     if ll.contains("@jb_store_dispatch") {
         cmd.arg("-DJB_HAS_STORE");
+        if browser {
+            cmd.arg("-Wl,--export=jb_restore");
+        }
     }
 }
 
