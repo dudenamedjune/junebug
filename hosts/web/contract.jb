@@ -15,6 +15,12 @@ type State has
   mood: Mood
   note: Note or nothing
 
+to noNote gives Note or nothing
+  nothing
+
+to someNote(note: Note) gives Note or nothing
+  note
+
 type Action is one of
   add(amount: Int)
   say(text: Text)
@@ -24,7 +30,7 @@ type Action is one of
 
 to init gives State
   let tags be Map.empty.set("a", 1)
-  State(count: 0, text: "", items: ["a"], tags: tags, mood: Mood.calm, note: nothing)
+  State(count: 0, text: "", items: ["a"], tags: tags, mood: Mood.calm, note: noNote())
 
 to update(state: State, action: Action) gives State
   match action
@@ -32,6 +38,6 @@ to update(state: State, action: Action) gives State
     say(text) => state with (text: state.text + text)
     reset =>
       let tags be Map.empty.set("a", 1)
-      State(count: 0, text: "", items: ["a"], tags: tags, mood: Mood.calm, note: nothing)
-    setNote(note) => state with (note: note)
+      State(count: 0, text: "", items: ["a"], tags: tags, mood: Mood.calm, note: noNote())
+    setNote(note) => state with (note: someNote(note))
     setMood(mood) => state with (mood: mood)

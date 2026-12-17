@@ -79,7 +79,7 @@ A state module may import `jb_schema(ptr, len)`. The runtime calls it once durin
 - `version` is `1`.
 - `state` is the type id of `S`, the `State` type.
 - `action` is the type id of `A`, the full `Action` enum, with every case name and the name and type of every field.
-- `request` is the type id of the request list element type when the module defines `to request`, otherwise `null`.
+- `request` is the type id of the request list, the return type of `to request`, when the module defines it; otherwise `null`.
 - `types` is indexed by type id from 0 through 63. An unused id is `null`. The example omits the trailing unused slots.
 
 Each type entry is an object with a `kind`:
@@ -89,7 +89,7 @@ Each type entry is an object with a `kind`:
 | `Int`, `Float`, `Bool`, `Text`, `Nothing` | none |
 | `List`, `Set` | `of`: a type id |
 | `Map` | `key`: a type id, `value`: a type id |
-| `Or` | `ok`: a type id or `null`, `failed`: a type id or `null` |
+| `Or` | `ok`: a type id, `failed`: a type id or `null` |
 | `Record` | `name` optional, `fields`: array of `{name, type}` |
 | `Enum` | `name` optional, `cases`: array of `{name, fields}`, where each field is `{name, type}` |
 
@@ -105,7 +105,7 @@ Version 1 carries a nullary action:
 [0x01, u32 little-endian N, N UTF-8 bytes]
 ```
 
-`len` must be `5 + N`. The N bytes are the raw case name of a nullary `Action`, not a JSON string. `add1ToCount` is the twelve bytes of that name.
+`len` must be `5 + N`. The N bytes are the raw case name of a nullary `Action`, not a JSON string. `add1ToCount` is the eleven bytes of that name.
 
 Version 2 carries an action with named fields:
 

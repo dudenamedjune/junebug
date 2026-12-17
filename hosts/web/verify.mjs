@@ -975,7 +975,7 @@ function assertContractModule(bytes) {
   if (oldEvent.version !== 1 || oldEvent.name !== "add1ToCount" || oldEvent.payload !== null) {
     fail("encodeEvent old v1 " + JSON.stringify(oldEvent));
   }
-  if (Buffer.compare(Buffer.from(encodeEvent("add1ToCount")), Buffer.from([1, 12, 0, 0, 0, ...Buffer.from("add1ToCount")])) !== 0) {
+  if (Buffer.compare(Buffer.from(encodeEvent("add1ToCount")), Buffer.from([1, 11, 0, 0, 0, ...Buffer.from("add1ToCount")])) !== 0) {
     fail("encodeEvent v1 bytes changed");
   }
   const newEvent = parseEnvelope(encodeEvent("say", "{\"text\":\"hi\"}"));

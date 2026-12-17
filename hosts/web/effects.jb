@@ -2,6 +2,16 @@
 type Reply is one of
   loaded
 
+type Effect of Reply is one of
+  get(url: Text, reply: Reply)
+  wait(millis: Int, reply: Reply)
+  save(key: Text, value: Text, reply: Reply)
+  load(key: Text, reply: Reply)
+
+type Receipt of Reply is one of
+  ok(reply: Reply, value: Text)
+  failed(reply: Reply, detail: Text)
+
 type State has
   loading: Bool
   value: Text

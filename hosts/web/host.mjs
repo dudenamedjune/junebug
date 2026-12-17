@@ -645,7 +645,17 @@ export function decodeContract(schema) {
   if (raw.action === undefined || raw.action === null) {
     throw new Error("schema has no action type");
   }
-  const stateType = typeEntry(raw, raw.state, "schema.state");
+  const baseStateType = typeEntry(raw, raw.state, "schema.state");
+  const stateType = baseStateType.kind === "Record"
+    ? Object.assign({}, baseStateType, {
+        fields: (baseStateType.fields || []).map(function (field) {
+          return {
+            name: field.name,
+            type: typeEntry(raw, field.type, "schema.state." + field.name),
+          };
+        }),
+      })
+    : baseStateType;
   const actionType = typeEntry(raw, raw.action, "schema.action");
   if (actionType.kind !== "Enum") {
     throw new Error("schema action type is not an Enum");
