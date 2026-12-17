@@ -844,38 +844,16 @@ no randomness, threads, or time zones. randomness and time make programs nondete
 - one-way flow: state goes down as the argument of a function, and events come back as actions passed to `send`. the function may give `Text`, as the counter does. a state module gives its state back from `update` (§14.6). §15.9 is the worked program. the store is unchanged.
 - prototype: parses (`examples/09-store/store.jb`). `Plain` and the generic `where` aren't checked, because there is no type checker.
 
-§14.6 state modules. a module with no `main`, a function `init` that takes nothing and gives `S`, and `update(state: S, action: A) gives S`, is a state module. `S` and `A` are the program's types. an optional `view(state: S) gives V` publishes the presentation the program wants without naming a widget. `V` is the program's type. an English screen lowers to the names `State`, `Action`, `ActionRef`, `ViewItem`, `View`, `init`, `update`, and `view`. `init`, `update`, and `view` are pure positions (§9.7). an effect in any of them is JB2011.
+§14.6 state modules. a module with no `main`, a function `init` that takes nothing and gives `S`, and `update(state: S, action: A) gives S`, is a state module. `S` and `A` are the program's types. an optional `view(state: S) gives V` publishes the presentation the program wants without naming a widget. `V` is the program's type. `init`, `update`, and `view` are pure positions (§9.7). an effect in any of them is JB2011.
+
+a controlled English screen is the readable source for a state module. it lowers to `State`, `Action`, `init`, `update`, and a typed view. a title sentence lowers to a `title` item with a stable id and the title text. a button sentence lowers to an `Action` case and a `button` item with a stable id, the label, that action token, and `enabled`.
 
 ```junebug
-type State has
-  count: Int
-
-type Action is one of
-  add1ToCount
-  subtract1FromCount
-
-type ActionRef is one of
-  unavailable
-  available(token: Text)
-
-type ViewItem is one of
-  title(id: Text, text: Text)
-  button(id: Text, label: Text, action: ActionRef, enabled: Bool)
-
-type View has
-  items: List of ViewItem
-
-to init gives State
-  State(count: 0)
-
-to update(state: State, action: Action) gives State
-  match action
-    add1ToCount => state with (count: state.count + 1)
-    subtract1FromCount => state with (count: state.count - 1)
-
-to view(state: State) gives View
-  let count be state.count
-  View(items: [ViewItem.title(id: "title", text: (count).description), ViewItem.button(id: "add1ToCount", label: "+", action: ActionRef.available(token: "add1ToCount"), enabled: true), ViewItem.button(id: "subtract1FromCount", label: "-", action: ActionRef.available(token: "subtract1FromCount"), enabled: true)])
+Counter screen.
+Start with count at 0.
+Show the count as the title.
+Show a "+" button. When clicked, add 1 to count.
+Show a "-" button. When clicked, subtract 1 from count.
 ```
 
 - `std.ui` is retired. `Role`, `Axis`, `Row`, and `Node` are not in the language. a host owns every widget.

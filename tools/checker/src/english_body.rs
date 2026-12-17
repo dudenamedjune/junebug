@@ -1780,6 +1780,10 @@ fn emit_screen(s: &Screen) -> String {
             out.push_str(&format!("  let {n} be state.{n}\n"));
         }
     }
+    let mut prefix = String::from("viewItem");
+    while s.fields.iter().any(|(n, _)| n.starts_with(&prefix)) {
+        prefix.push('x');
+    }
     let mut items = Vec::new();
     let mut title_n = 0usize;
     let mut button_n = 0usize;
@@ -1813,7 +1817,13 @@ fn emit_screen(s: &Screen) -> String {
             }
         }
     }
-    out.push_str(&format!("  View(items: [{}])\n", items.join(", ")));
+    let mut refs = Vec::new();
+    for (i, item) in items.iter().enumerate() {
+        let name = format!("{prefix}{}", i + 1);
+        out.push_str(&format!("  let {name} be {item}\n"));
+        refs.push(name);
+    }
+    out.push_str(&format!("  View(items: [{}])\n", refs.join(", ")));
     out
 }
 

@@ -2,7 +2,7 @@
 
 ## 2026-12-16: JCP-0027, typed guest view projection (host ABI 2.1)
 
-- a state module may define a pure `view(state: S) gives V`. english screens lower to `ActionRef`, `ViewItem`, `View`, and `view`, keeping title expressions and button labels instead of discarding them.
+- a state module may define a pure `view(state: S) gives V`. english screens keep reading like a book and lower to a typed view and `view`, keeping title expressions and button labels instead of discarding them.
 - `jb_view` publishes the declared view schema and the typed view value. format byte `0x01`, a `u32le` schema length, schema JSON, and view JSON. the host copies the bytes before return.
 - the schema is derived from the declared types reachable from `V`: roles are enum cases, fields have names and type ids. the host maps declared roles to widgets and does not reconstruct domain meaning from state.
 - `jb_view` is an optional additive import. the host contract is 2.1, accepting 2.0 and 2.1. a module that imports `jb_view` presents 2.1; modules without a view present 2.0.
