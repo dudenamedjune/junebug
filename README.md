@@ -1,6 +1,6 @@
 # junebug v0.3.0 (2026-12-12)
 
-one syntax: the `.jb` text is the program. one formatter. goals, ranked: it reads like a book, then an ai agent can move quickly in it (SPEC §1.2). the release path is native code through llvm, and wasm. a host owns presentation (SPEC §2.6, §14.8). the host ABI is 2.0 (`docs/abi/v1-freeze.md`).
+one syntax: the `.jb` text is the program. one formatter. goals, ranked: it reads like a book, then an ai agent can move quickly in it (SPEC §1.2). the release path is native code through llvm, and wasm. a host owns presentation (SPEC §2.6, §14.8). the host ABI is 2.1 (`docs/abi/v1-freeze.md`).
 
 this tree is spec 0.3.0, commit `9001c14`. `jb --version` prints `0.3.0`. the crates `jb`, `jb-fmt`, and `jb-lsp` are 0.3.0. `jb-codegen`, `jb-pkg`, and `jb-rt-crypto` still say 0.2.0 in their `Cargo.toml`.
 
@@ -18,7 +18,7 @@ verified runs: linux native (`x86_64-pc-linux-gnu`), WASI (`wasm32-wasip1` under
 | CONFORMANCE.md, conformance/ | section-to-test map, negative and core tests, last run |
 | tools/checker | the parser and type checker (`jb-check`) |
 | tools/cli | the `jb` command |
-| tools/codegen | LLVM codegen, and the five ABI 2.0 host emitters |
+| tools/codegen | LLVM codegen, the five ABI 2.1 host emitters, and per-program TypeScript bindings |
 | tools/fmt, tools/lsp | formatter and language server |
 | tools/pkg | package manager (`jb-pkg`) |
 | tools/rt-crypto | post-quantum runtime (`jb-rt-crypto`), linked only when a program calls `crypto` |
@@ -36,7 +36,7 @@ verified runs: linux native (`x86_64-pc-linux-gnu`), WASI (`wasm32-wasip1` under
 ```text
 jb check <path> [--json]
 jb fmt <path> [--check]
-jb build <path> --target native|wasi|browser [-o <out>] [--emit-host ts|c|py|swift|kt] [--host-out <path>]
+jb build <path> --target native|wasi|browser [-o <out>] [--emit-host ts|c|py|swift|kt] [--host-out <path>] [--emit-bindings ts] [--bindings-out <path>]
 jb pkg <args>
 jb lsp
 ```
@@ -59,7 +59,9 @@ exit 0 is ok. exit 1 is a compile, check, or format failure. exit 2 is a usage e
 | `swift` | `JunebugHost.swift` |
 | `kt` | `JunebugHost.kt` |
 
-the five files describe the same functions and ABI 1.0. ios (swift), android (kotlin), and a C host include those contracts. they are not runs on those devices.
+the five files describe the same functions and ABI 2.1. ios (swift), android (kotlin), and a C host include those contracts. they are not runs on those devices.
+
+`--emit-bindings ts` writes one TypeScript file for the program's own `State`, `Action`, request and effects types, and an `encodeAction(action)` helper that returns `{name, fields}`. The default path sits beside the artifact with `.bindings.ts` in its name, or use `--bindings-out <path>`. A 2.1 state module also publishes the same contract at runtime through `jb_schema`.
 
 `jb pkg` is `jb-pkg`:
 

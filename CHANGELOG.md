@@ -1,5 +1,15 @@
 # changelog
 
+## 2026-12-16: JCP-0028, host ABI 2.1
+
+- host ABI 2.1, major stays 2 and minor becomes 1. a 2.1 host accepts 2.0 and 2.1 modules. a module importing `jb_schema` presents 2.1; compute modules such as hello still present 2.0.
+- `jb_schema(ptr, len)`: optional import called once by a state module during `jb_entry`, before `init` and state emission. payload `[0x01, compact JSON]` with `version`, `state`, `action`, `request`, and `types` ids 0 through 63. publishes the `State` shape, the full `Action` enum, and the request type when present.
+- payload actions: `jb_event` keeps the version 1 envelope `[0x01, u32le N, name]` for nullary actions and adds version 2 `[0x02, u32le N, name, u32le M, JSON]` for named action fields. missing, extra, or mistyped fields trap `action payload`; unknown action traps `unknown action`. buffer cap 65536, `len == 0` no-op, and pre-entry trap stay the same.
+- `jb build ... --emit-bindings ts [--bindings-out <path>]` writes a per-program TypeScript file with `State`, `Action` with `kind`, request and effects types, and `encodeAction(action)` returning `{name, fields}`. default is beside the artifact with `.bindings.ts`. separate from the five generic `--emit-host` contracts.
+- `jb_restore(ptr, len)`: optional state-module export. input is the `jb_state` snapshot bytes `[0x01, compact JSON of State]`. replaces retained state and emits fresh `jb_state` (and `jb_effects` when present) before returning. traps `restore before entry`, `restore too long`, `restore layout`, and `state type`.
+- effects: optional pure `to request(state: S) gives List of (Effect of Reply)`. after each `jb_state` the runtime calls optional import `jb_effects(ptr, len)` with `[0x01, compact JSON]` of the request list. the host compares lists by structural equality, performs new effects through its capability bag or adapter world, and sends `hearing(receipt)` through event v2 if the effect is still in the latest request list. operations `get(url)`, `wait(millis)`, `save(key, value)`, `load(key)`; success `ok(reply, value)`, failure `failed(reply, detail)`. `Action` must contain `hearing(receipt: Receipt of Reply)`. no network capability added to 0.3.0.
+- no grammar change, no token-cost change, language version stays 0.3.0.
+
 ## 2026-12-16: JCP-0027, presentation stays in the adapter
 
 - junebug stays a domain language: `State`, `Action`, `init`, and `update`.
