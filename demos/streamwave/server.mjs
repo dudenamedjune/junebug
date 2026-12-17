@@ -186,10 +186,6 @@ export function ensureGuest({ build = true } = {}) {
     guestSource,
     "-o",
     guestWasm,
-    "--emit-bindings",
-    "ts",
-    "--bindings-out",
-    guestBindings,
   ];
   const result = spawnSync(codegen, args, {
     cwd: repoRoot,

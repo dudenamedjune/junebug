@@ -18,3 +18,5 @@ site-prototype/mdbook/book/
 test-results/
 playwright-report/
 blob-report/
+
+demos/streamwave/web/streamwave.wasm
