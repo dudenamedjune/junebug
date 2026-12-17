@@ -1,0 +1,166 @@
+-- Streamwave guest domain: a pure state module for a streaming catalog UI.
+-- The host calls init, renders State, dispatches Actions through update,
+-- collects Effects from to request, and feeds receipts back through hearing.
+
+type Title has
+  id: Text
+  title: Text
+  year: Int
+  rating: Text
+  duration: Text
+  genres: List of Text
+  description: Text
+  shelf: Text
+  hero: Bool
+
+type Route is one of
+  home
+  search
+  myList
+
+type Selection is one of
+  noneSelected
+  selected(id: Text)
+
+type Playback is one of
+  idle
+  playing(id: Text)
+  paused(id: Text)
+
+type Reply is one of
+  profile
+  profileSaved
+  myList
+  myListSaved
+
+type Effect of Reply is one of
+  get(url: Text, reply: Reply)
+  wait(millis: Int, reply: Reply)
+  save(key: Text, value: Text, reply: Reply)
+  load(key: Text, reply: Reply)
+
+type Receipt of Reply is one of
+  ok(reply: Reply, value: Text)
+  failed(reply: Reply, detail: Text)
+
+type State has
+  route: Route
+  catalog: List of Title
+  query: Text
+  selected: Selection
+  myList: List of Text
+  playback: Playback
+  progress: Map of Text and Int
+  profile: Text
+  profileLoaded: Bool
+  saveProfile: Bool
+  myListLoaded: Bool
+  saveMyList: Bool
+  loading: Bool
+  error: Text
+
+type Action is one of
+  catalogLoaded(titles: List of Title)
+  catalogFailed(detail: Text)
+  openHome
+  openSearch
+  openMyList
+  openDetail(id: Text)
+  closeDetail
+  search(query: Text)
+  play(id: Text)
+  pause
+  resume
+  stop
+  tick(id: Text, seconds: Int)
+  toggleMyList(id: Text)
+  renameProfile(name: Text)
+  hearing(receipt: Receipt of Reply)
+
+to init gives State
+  State(route: Route.home, catalog: [], query: "", selected: Selection.noneSelected, myList: [], playback: Playback.idle, progress: Map.empty, profile: "Guest", profileLoaded: false, saveProfile: false, myListLoaded: false, saveMyList: false, loading: true, error: "")
+
+-- Remove one id by rebuilding the list, so no closure has to capture the id.
+to removeId(items: List of Text, index: Int, kept: List of Text, id: Text) gives List of Text
+  if index >= items.count
+    kept
+  else
+    let current be items.at(index) or else ""
+    if current is id
+      removeId(items, index + 1, kept, id)
+    else
+      removeId(items, index + 1, kept + [current], id)
+
+to toggleItem(items: List of Text, id: Text) gives List of Text
+  if items.contains(id)
+    removeId(items, 0, [], id)
+  else
+    items + [id]
+
+to splitList(value: Text) gives List of Text
+  if value is ""
+    []
+  else
+    value.split(",")
+
+to pausePlayback(playback: Playback) gives Playback
+  match playback
+    playing(id) => Playback.paused(id: id)
+    paused(id) => Playback.paused(id: id)
+    idle => Playback.idle
+
+to resumePlayback(playback: Playback) gives Playback
+  match playback
+    playing(id) => Playback.playing(id: id)
+    paused(id) => Playback.playing(id: id)
+    idle => Playback.idle
+
+to applyOk(state: State, reply: Reply, value: Text) gives State
+  match reply
+    profile => state with (profile: value, profileLoaded: true)
+    profileSaved => state with (saveProfile: false)
+    myList => state with (myListLoaded: true, myList: splitList(value))
+    myListSaved => state with (saveMyList: false)
+
+to applyFailed(state: State, reply: Reply, detail: Text) gives State
+  match reply
+    profile => state with (profileLoaded: true)
+    profileSaved => state with (saveProfile: false)
+    myList => state with (myListLoaded: true)
+    myListSaved => state with (saveMyList: false)
+
+to applyReceipt(state: State, receipt: Receipt of Reply) gives State
+  match receipt
+    ok(reply, value) => applyOk(state, reply, value)
+    failed(reply, detail) => applyFailed(state, reply, detail)
+
+to update(state: State, action: Action) gives State
+  match action
+    catalogLoaded(titles) => state with (catalog: titles, loading: false, error: "")
+    catalogFailed(detail) => state with (loading: false, error: detail)
+    openHome => state with (route: Route.home)
+    openSearch => state with (route: Route.search)
+    openMyList => state with (route: Route.myList)
+    openDetail(id) => state with (selected: Selection.selected(id: id))
+    closeDetail => state with (selected: Selection.noneSelected)
+    search(query) => state with (query: query)
+    play(id) => state with (playback: Playback.playing(id: id), selected: Selection.selected(id: id))
+    pause => state with (playback: pausePlayback(state.playback))
+    resume => state with (playback: resumePlayback(state.playback))
+    stop => state with (playback: Playback.idle)
+    tick(id, seconds) => state with (progress: state.progress.set(id, seconds))
+    toggleMyList(id) => state with (myList: toggleItem(state.myList, id), saveMyList: true, myListLoaded: true)
+    renameProfile(name) => state with (profile: name, saveProfile: true)
+    hearing(receipt) => applyReceipt(state, receipt)
+
+to request(state: State) gives List of (Effect of Reply)
+  if not state.profileLoaded
+    [Effect.load(key: "streamwave/profile", reply: Reply.profile)]
+  else if state.saveProfile
+    [Effect.save(key: "streamwave/profile", value: state.profile, reply: Reply.profileSaved)]
+  else if not state.myListLoaded
+    [Effect.load(key: "streamwave/my-list", reply: Reply.myList)]
+  else if state.saveMyList
+    [Effect.save(key: "streamwave/my-list", value: state.myList.join(","), reply: Reply.myListSaved)]
+  else
+    []
