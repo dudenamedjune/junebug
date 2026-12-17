@@ -548,6 +548,8 @@ export function mount(bytes, parent, opts) {
   };
 }
 
+/* Adapter-owned presentation. junebug knows nothing about this view; the
+ * adapter reads State and sends Action. */
 function renderState(parent, value, send) {
   while (parent.firstChild) {
     parent.removeChild(parent.firstChild);
