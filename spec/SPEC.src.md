@@ -55,7 +55,7 @@ how to read this: normative text uses **must**, **must not**, **may**. code bloc
 - no exceptions means no unwinding tables on wasm and native.
 - ints are 64-bit with checked overflow (§8.1). js needs bigint or a checked double path for this. that cost is accepted and noted for the target adr.
 
-§2.6 the release path. a release build is native code through llvm, and wasm. both must implement this spec. a host owns presentation. it reads a typed `State` and sends a typed `Action` (§14.6). it sits at the boundary, and a program does not target it. the host **must not** add syntax. cranelift did not run and is not part of 0.2.0. the semantics stay cheap on the other targets of §2.3, and those targets are not the release path.
+§2.6 the release path. a release build is native code through llvm, and wasm. both must implement this spec. a host owns presentation. it reads the published `State` and typed `View` and sends a typed `Action` (§14.6). it sits at the boundary, and a program does not target it. the host **must not** add syntax. cranelift did not run and is not part of 0.2.0. the semantics stay cheap on the other targets of §2.3, and those targets are not the release path.
 
 §2.4 who it is for: engineers who read more code than they write, the agents that write code with them, and teams that want their conventions enforced by the build, not by review comments.
 
@@ -258,10 +258,10 @@ note `amount if amount > 0 => …`: a lowercase name with no parens on a non-enu
 
 | # | sentence | lowers to |
 |---|---|---|
-| 1 | `Name screen.` | `State`, `Action`, `update`, and `init` |
+| 1 | `Name screen.` | `State`, `Action`, `ActionRef`, `ViewItem`, `View`, `update`, `init`, and `view` |
 | 2 | `Start with name at value.` | a field of `State`, and the `init` value |
-| 3 | `Show value as the title.` | the field stays on `State`. the host reads it. no node is built |
-| 4 | `Show a "label" button.` | one `Action` case |
+| 3 | `Show value as the title.` | the field stays on `State`. `view` puts its description in a `title` item. the host paints the item. no node is built |
+| 4 | `Show a "label" button.` | one `Action` case, and one `button` item in `view` with the label and that action token |
 | 5 | `When clicked, action.` | the body of that `Action` case in `update` |
 | 6 | `Add amount to name.` | `with` adding to the field |
 | 7 | `Subtract amount from name.` | `with` subtracting from the field |
@@ -844,7 +844,7 @@ no randomness, threads, or time zones. randomness and time make programs nondete
 - one-way flow: state goes down as the argument of a function, and events come back as actions passed to `send`. the function may give `Text`, as the counter does. a state module gives its state back from `update` (§14.6). §15.9 is the worked program. the store is unchanged.
 - prototype: parses (`examples/09-store/store.jb`). `Plain` and the generic `where` aren't checked, because there is no type checker.
 
-§14.6 state modules. a module with no `main`, a function `init` that takes nothing and gives `S`, and `update(state: S, action: A) gives S`, is a state module. `S` and `A` are the program's types. an English screen lowers to the names `State` and `Action`. `init` and `update` are pure positions (§9.7). an effect in either is JB2011.
+§14.6 state modules. a module with no `main`, a function `init` that takes nothing and gives `S`, and `update(state: S, action: A) gives S`, is a state module. `S` and `A` are the program's types. an optional `view(state: S) gives V` publishes the presentation the program wants without naming a widget. `V` is the program's type. an English screen lowers to the names `State`, `Action`, `ActionRef`, `ViewItem`, `View`, `init`, `update`, and `view`. `init`, `update`, and `view` are pure positions (§9.7). an effect in any of them is JB2011.
 
 ```junebug
 type State has
@@ -854,6 +854,17 @@ type Action is one of
   add1ToCount
   subtract1FromCount
 
+type ActionRef is one of
+  unavailable
+  available(token: Text)
+
+type ViewItem is one of
+  title(id: Text, text: Text)
+  button(id: Text, label: Text, action: ActionRef, enabled: Bool)
+
+type View has
+  items: List of ViewItem
+
 to init gives State
   State(count: 0)
 
@@ -861,12 +872,17 @@ to update(state: State, action: Action) gives State
   match action
     add1ToCount => state with (count: state.count + 1)
     subtract1FromCount => state with (count: state.count - 1)
+
+to view(state: State) gives View
+  let count be state.count
+  View(items: [ViewItem.title(id: "title", text: (count).description), ViewItem.button(id: "add1ToCount", label: "+", action: ActionRef.available(token: "add1ToCount"), enabled: true), ViewItem.button(id: "subtract1FromCount", label: "-", action: ActionRef.available(token: "subtract1FromCount"), enabled: true)])
 ```
 
 - `std.ui` is retired. `Role`, `Axis`, `Row`, and `Node` are not in the language. a host owns every widget.
 - the runtime calls `jb_state` with the current `S`. byte 0 is format version `0x01`. the rest is compact UTF-8 JSON of that value: numbers, `true` and `false`, text, arrays, objects with the record's field names, a nullary enum as its case name, and an enum with fields as one object `{"case":{...}}`. `nothing` is `null`. the byte rules are `docs/abi/v1-freeze.md`.
+- when a state module defines `view`, the runtime also calls `jb_view` with format version `0x01`, a schema JSON document, and the typed `V` value in the same JSON table. the schema is derived from the declared types reachable from `V`. the host maps declared roles and fields to its own widgets. it does not parse text for domain meaning and does not reconstruct state it was not given.
 - the host calls `jb_event` with one action. a nullary case is its name. the envelope is the same document.
-- a program that has `main` is not a state module, even if it also defines `update`. hello and words do not import `jb_state`.
+- a program that has `main` is not a state module, even if it also defines `update`. hello and words do not import `jb_state` or `jb_view`. a state module without `view` does not import `jb_view`.
 - prototype: built. `hosts/web/counter.jb` is the English screen. `hosts/web/shapes.jb` is the record snapshot.
 
 §14.7 `std.effect`. work the program wants done, as data. the runtime is the only thing that performs it. `Reply` is the type parameter. a screen's own reply enum is also called `Reply`. case distinguishes the value `reply` from the type `Reply` (§4.2).
@@ -889,9 +905,9 @@ after each state, the runtime computes `request(state)` and compares it to the p
 
 `get`, `wait`, `save` and `load` are the whole set. values carried through a receipt are `Text`. there is no `delay` and no `host(receipt)`. concurrency is still open (§17 q9). this section does not check a `net`, `storage` or `timer` capability (§12.4).
 
-§14.8 hosts. the release path is native code through llvm, and wasm (§2.6). a host owns presentation. it reads `State` and sends `Action` (§14.6). it sits at the boundary, and the language is not the host. it **must not** add syntax, and jsx stays rejected (§3.2 r15). another host may paint the same state. the program cannot tell which host ran, because the state and the actions are the language and the widgets are not.
+§14.8 hosts. the release path is native code through llvm, and wasm (§2.6). a host owns presentation. it reads `State` and, when the module publishes one, the typed `View` and its schema, and it sends `Action` (§14.6). it sits at the boundary, and the language is not the host. it **must not** add syntax, and jsx stays rejected (§3.2 r15). another host may paint the same view with different widgets. the program cannot tell which host ran, because the state, the view roles, and the actions are the language and the widgets are not.
 
-the host is not a junebug function. the runtime calls `jb_state`. the host calls `jb_event`. both take a byte pointer and a 32-bit length. on wasm32, `jb_state` is an import from module `jb` and `jb_event` is an export. a program that is not a state module does not link `jb_state`. hello and words do not.
+the host is not a junebug function. the runtime calls `jb_state`, and `jb_view` when the module defines `view`. the host calls `jb_event`. each takes a byte pointer and a 32-bit length. on wasm32, `jb_state` and `jb_view` are imports from module `jb`, and `jb_event` is an export. a program that is not a state module does not link `jb_state` or `jb_view`. hello and words do not.
 
 §14.9 secrets. the `crypto` module is post-quantum only. the default KEM is `ML-KEM-768`. the default signature is `ML-DSA-65`. the cipher is `XChaCha20-Poly1305`. RustCrypto is the crate named `jb-rt-crypto`. this version specifies that crate and does not link it. hello and words do not link it.
 
@@ -955,12 +971,12 @@ an accepted jcp bumps the version: patch for clarifications with no behavior cha
 | d14 | enums are the discriminated union, exhaustive by check, and a missing-case diagnostic lists the arms | typescript's `never` trick, built in and with the answer attached |
 | d15 | `T or nothing` narrows by `is nothing` and `is not nothing` on names and member paths | removes nested unwrapping, sound without exceptions because nothing mutates (§8.11) |
 | d16 | foreign spellings are recognized and answered, not accepted | an agent's likeliest mistakes cost at most one retry, with the fix attached (§7.4) |
-| d17 | the release path is native code through llvm, and wasm. a host owns presentation | JCP-0003 measured both. JCP-0012 retires the node tree. the host paints. it is not the language (§2.6, §14.8) |
+| d17 | the release path is native code through llvm, and wasm. a host owns presentation | JCP-0003 measured both. JCP-0012 retires the node tree. JCP-0027 adds a typed view projection. the host paints by declared role. it is not the language (§2.6, §14.8) |
 | d18 | operators are total where ieee is total, and every other corner is a named code | no truthiness (JB2016). no float keys (JB2017). `try` and `or else` have exact types (JB2018, JB2019, JB2020, JB2007). integer overflow and divide by zero stay panics (JB5001, JB5003). float arithmetic does not panic (§8.1) |
 | d19 | `Int.min` is the only spelling of the minimum `Int` | the token `9223372036854775808` does not fit. unary minus of it is JB0004 and the fix writes `Int.min` (§8.1) |
 | d20 | float and bool descriptions are fixed text | `inf`, `-inf`, `nan`, `-0.0`, `0.0`, `true`, `false`. a finite float is the shortest decimal with a point and no exponent (§8.1) |
 | d21 | a panic is one json object on stderr and exit 70 | stdout stays `print` output. a failure from `main` stays exit 1 (§9.8.1) |
-| d22 | the host boundary is `jb_state` and `jb_event` | one signature for native and wasm32. hello and words do not link `jb_state` (§14.8) |
+| d22 | the host boundary is `jb_state`, `jb_view`, and `jb_event` | one signature for native and wasm32. hello and words do not link `jb_state` or `jb_view` (§14.8) |
 | d23 | secrets are category 3 and cannot be printed | defaults are `ML-KEM-768` and `ML-DSA-65`. the cipher is `XChaCha20-Poly1305`. `JB2021` blocks text of a secret. `JB4101` blocks a quoted secret literal (§14.9) |
 
 §17.2 experiment results. regenerate with `.venv/bin/python experiments/tokens.py`. full tables are in `experiments/RESULTS.md`. these are the ablations behind d7. each row changes one thing on the same programs.

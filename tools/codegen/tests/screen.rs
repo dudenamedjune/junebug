@@ -52,6 +52,7 @@ fn screen_exports_event_buffer_and_hello_does_not() {
         "jb_event_buf_ptr",
         "jb_event_buf_cap",
         "jb_state",
+        "jb_view",
     ] {
         assert!(text.contains(name), "{name} missing\n{text}");
     }
@@ -64,6 +65,7 @@ fn screen_exports_event_buffer_and_hello_does_not() {
         "jb_event_buf_ptr",
         "jb_event_buf_cap",
         "jb_state",
+        "jb_view",
         "jb_paint",
     ] {
         assert!(
@@ -73,6 +75,87 @@ fn screen_exports_event_buffer_and_hello_does_not() {
     }
     let _ = fs::remove_file(screen);
     let _ = fs::remove_file(hello);
+}
+
+#[test]
+fn screen_publishes_a_typed_view_and_schema() {
+    let wasm = build(&repo().join("hosts/web/counter.jb"));
+    let host = repo().join("hosts/web/host.mjs");
+    let script = std::env::temp_dir().join(format!("jb-view-{}.mjs", std::process::id()));
+    fs::write(
+        &script,
+        format!(
+            "import {{ readFileSync }} from 'node:fs';\n\
+             import {{ mount, decodeView }} from '{}';\n\
+             const session = mount(readFileSync('{}'));\n\
+             if (session.status !== 0) {{\n\
+               console.error(session.stderr);\n\
+               process.exit(2);\n\
+             }}\n\
+             let view = decodeView(session.views[session.views.length - 1]);\n\
+             const roles = view.items.map((item) => item.role).join(' ');\n\
+             if (roles !== 'title button button') process.exit(3);\n\
+             if (view.items[0].id !== 'title' || view.items[0].text !== '0') process.exit(4);\n\
+             if (view.items[1].id !== 'add1ToCount' || view.items[1].label !== '+' || view.items[1].action.role !== 'available' || view.items[1].action.token !== 'add1ToCount') process.exit(5);\n\
+             session.sendEvent('add1ToCount');\n\
+             view = decodeView(session.views[session.views.length - 1]);\n\
+             if (view.items[0].text !== '1') process.exit(6);\n\
+             console.log(JSON.stringify(view.schema));\n",
+            host.display(),
+            wasm.display()
+        ),
+    )
+    .unwrap();
+    let out = Command::new("node").arg(&script).output().expect("node");
+    assert!(
+        out.status.success(),
+        "stdout {}\nstderr {}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.contains("\"version\":1"), "{text}");
+    assert!(text.contains("\"name\":\"button\""), "{text}");
+    assert!(text.contains("\"name\":\"available\""), "{text}");
+    let _ = fs::remove_file(&script);
+    let _ = fs::remove_file(wasm);
+}
+
+#[test]
+fn view_enabled_predicate_is_derived_by_the_guest() {
+    let src = "type State has\n  count: Int\n\ntype Action is one of\n  inc\n\ntype ActionRef is one of\n  unavailable\n  available(token: Text)\n\ntype ViewItem is one of\n  button(id: Text, label: Text, action: ActionRef, enabled: Bool)\n\ntype View has\n  items: List of ViewItem\n\nto init gives State\n  State(count: 0)\n\nto update(state: State, action: Action) gives State\n  match action\n    inc => state with (count: state.count + 1)\n\nto view(state: State) gives View\n  View(items: [ViewItem.button(id: \"inc\", label: \"go\", action: ActionRef.available(token: \"inc\"), enabled: state.count < 1)])\n";
+    let file = std::env::temp_dir().join(format!("jb-derived-{}.jb", std::process::id()));
+    fs::write(&file, src).unwrap();
+    let wasm = build(&file);
+    let host = repo().join("hosts/web/host.mjs");
+    let script = std::env::temp_dir().join(format!("jb-derived-{}.mjs", std::process::id()));
+    fs::write(
+        &script,
+        format!(
+            "import {{ readFileSync }} from 'node:fs';\n\
+             import {{ mount, decodeView }} from '{}';\n\
+             const session = mount(readFileSync('{}'));\n\
+             if (session.status !== 0) process.exit(2);\n\
+             let view = decodeView(session.views[session.views.length - 1]);\n\
+             if (view.items[0].enabled !== true) process.exit(3);\n\
+             session.sendEvent('inc');\n\
+             view = decodeView(session.views[session.views.length - 1]);\n\
+             if (view.items[0].enabled !== false) process.exit(4);\n",
+            host.display(),
+            wasm.display()
+        ),
+    )
+    .unwrap();
+    let out = Command::new("node").arg(&script).output().expect("node");
+    assert!(
+        out.status.success(),
+        "stdout {}\nstderr {}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let _ = fs::remove_file(&script);
+    let _ = fs::remove_file(&wasm);
+    let _ = fs::remove_file(&file);
 }
 
 #[test]

@@ -42,6 +42,7 @@ fn every_contract_lists_the_same_functions_and_abi() {
             "jb_print",
             "jb_panic",
             "jb_state",
+            "jb_view",
             "jb_random",
             "jb_entry",
             "jb_fail_ptr",
@@ -75,11 +76,12 @@ fn c_header_compiles_and_rejects_a_newer_abi() {
         r#"
 #include "junebug-host.h"
 int main(void) {
-    if (JB_HOST_ABI_MAJOR != 2 || JB_HOST_ABI_MINOR != 0) return 2;
+    if (JB_HOST_ABI_MAJOR != 2 || JB_HOST_ABI_MINOR != 1) return 2;
     if (jb_host_abi_check(JB_HOST_ABI_MAJOR, JB_HOST_ABI_MINOR) != 0) return 3;
+    if (jb_host_abi_check(JB_HOST_ABI_MAJOR, 0) != 0) return 7;
     if (jb_host_abi_check(1, 0) == 0) return 6;
     if (jb_host_abi_check(3, 0) == 0) return 4;
-    if (jb_host_abi_check(2, 1) == 0) return 5;
+    if (jb_host_abi_check(2, 2) == 0) return 5;
     return 0;
 }
 "#,
@@ -113,15 +115,16 @@ fn python_contract_imports_without_wasmtime() {
     let script = r#"
 import junebug_host
 junebug_host.jb_host_abi_check(2, 0)
+junebug_host.jb_host_abi_check(2, 1)
 try:
     junebug_host.jb_host_abi_check(1, 0)
 except junebug_host.JunebugAbiError as err:
     text = str(err)
-    assert "1.0" in text and "2.0" in text
+    assert "1.0" in text and "2.1" in text
 else:
     raise SystemExit("old major was accepted")
 try:
-    junebug_host.jb_host_abi_check(2, 1)
+    junebug_host.jb_host_abi_check(2, 2)
 except junebug_host.JunebugAbiError:
     pass
 else:

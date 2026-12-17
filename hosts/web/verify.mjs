@@ -14,6 +14,7 @@ import {
   boundaryShape,
   capabilityBag,
   decodeState,
+  decodeView,
   execute,
   hostAccepts,
   jb_host_abi_check,
@@ -300,7 +301,7 @@ function runChrome(chrome, program, bytes) {
 
 function assertBoundaryFile() {
   const dts = readFileSync(join(root, "tools/codegen/proof/junebug-host.d.ts"), "utf8");
-  for (const name of ["jb_print", "jb_panic", "jb_state", "jb_random", "jb_entry", "JunebugImports"]) {
+  for (const name of ["jb_print", "jb_panic", "jb_state", "jb_view", "jb_random", "jb_entry", "JunebugImports"]) {
     if (!dts.includes(name)) {
       fail("junebug-host.d.ts is missing " + name);
     }
@@ -348,11 +349,13 @@ function assertHelloSurface(bytes) {
 }
 
 function assertAbiPredicate() {
-  if (!hostAccepts(2, 0, 2, 0) || hostAccepts(2, 0, 2, 1) || hostAccepts(2, 0, 1, 0)) {
-    fail("a 2.0 host must accept 2.0 and reject 2.1 and 1.0");
+  if (!hostAccepts(2, 1, 2, 0) || !hostAccepts(2, 1, 2, 1) ||
+      hostAccepts(2, 1, 2, 2) || hostAccepts(2, 1, 1, 0)) {
+    fail("a 2.1 host must accept 2.0 and 2.1, and reject 2.2 and 1.0");
   }
   jb_host_abi_check(2, 0);
-  for (const pair of [[2, 1], [1, 0], [1, 1], [3, 0]]) {
+  jb_host_abi_check(2, 1);
+  for (const pair of [[2, 2], [1, 0], [1, 1], [3, 0]]) {
     let threw = false;
     try {
       jb_host_abi_check(pair[0], pair[1]);
@@ -363,7 +366,23 @@ function assertAbiPredicate() {
       fail("jb_host_abi_check accepted " + pair.join("."));
     }
   }
-  process.stdout.write("web node abi-2.0: accepts 2.0, rejects 2.1, 1.0, 1.1, and 3.0\n");
+  process.stdout.write("web node abi-2.1: accepts 2.0 and 2.1, rejects 2.2, 1.0, 1.1, and 3.0\n");
+}
+
+function viewOf(session) {
+  const decoded = decodeView(session.views[session.views.length - 1]);
+  if (!decoded.schema || decoded.schema.version !== 1) {
+    fail("view schema version");
+  }
+  const root = decoded.schema.types[decoded.schema.root];
+  if (!root || root.kind !== "Record") {
+    fail("view schema root " + JSON.stringify(root));
+  }
+  const roles = decoded.items.map(function (item) { return item.role; });
+  if (roles.join(" ") !== "title button button") {
+    fail("view roles " + roles.join(" "));
+  }
+  return decoded;
 }
 
 function assertScreen(bytes) {
@@ -380,6 +399,9 @@ function assertScreen(bytes) {
   if (!shape.imports.includes("jb.jb_state")) {
     fail("screen does not import jb_state");
   }
+  if (!shape.imports.includes("jb.jb_view")) {
+    fail("screen does not import jb_view");
+  }
   if (shape.imports.includes("jb.jb_paint")) {
     fail("screen still imports jb_paint");
   }
@@ -391,24 +413,42 @@ function assertScreen(bytes) {
   if (JSON.stringify(first) !== JSON.stringify(INITIAL_STATE)) {
     fail("initial state\n" + JSON.stringify(first));
   }
-  const titles = [countOf(session.states[0])];
+  function titleOf(s) {
+    const decoded = viewOf(s);
+    const title = decoded.items[0];
+    if (title.id !== "title" || typeof title.text !== "string") {
+      fail("title item " + JSON.stringify(title));
+    }
+    const plus = decoded.items[1];
+    const minus = decoded.items[2];
+    if (plus.id !== "add1ToCount" || plus.label !== "+" || plus.enabled !== true ||
+        !plus.action || plus.action.role !== "available" || plus.action.token !== "add1ToCount") {
+      fail("plus item " + JSON.stringify(plus));
+    }
+    if (minus.id !== "subtract1FromCount" || minus.label !== "-" || minus.enabled !== true ||
+        !minus.action || minus.action.role !== "available" || minus.action.token !== "subtract1FromCount") {
+      fail("minus item " + JSON.stringify(minus));
+    }
+    return title.text;
+  }
+  const titles = [titleOf(session)];
   session.sendEvent("add1ToCount");
-  titles.push(countOf(session.states[session.states.length - 1]));
+  titles.push(titleOf(session));
   session.sendEvent("add1ToCount");
-  titles.push(countOf(session.states[session.states.length - 1]));
+  titles.push(titleOf(session));
   session.sendEvent("subtract1FromCount");
-  titles.push(countOf(session.states[session.states.length - 1]));
+  titles.push(titleOf(session));
   if (titles.join(" ") !== "0 1 2 1") {
-    fail("screen counts " + titles.join(" "));
+    fail("screen titles " + titles.join(" "));
   }
   const quiet = mount(bytes, null);
   const before = quiet.states.length;
   quiet.instance.exports.jb_event(0, 0);
-  if (quiet.states.length !== before || countOf(quiet.states[0]) !== "0") {
+  if (quiet.states.length !== before || countOf(quiet.states[0]) !== "0" || titleOf(quiet) !== "0") {
     fail("empty jb_event changed the state");
   }
   quiet.sendEvent("add1ToCount");
-  if (countOf(quiet.states[quiet.states.length - 1]) !== "1") {
+  if (countOf(quiet.states[quiet.states.length - 1]) !== "1" || titleOf(quiet) !== "1") {
     fail("event after an empty call did not increment");
   }
 
@@ -418,7 +458,7 @@ function assertScreen(bytes) {
     soak.sendEvent("add1ToCount");
   }
   const mem10000 = soak.instance.exports.memory.buffer.byteLength;
-  if (countOf(soak.states[soak.states.length - 1]) !== "10000") {
+  if (countOf(soak.states[soak.states.length - 1]) !== "10000" || titleOf(soak) !== "10000") {
     fail("soak count " + countOf(soak.states[soak.states.length - 1]));
   }
   for (let i = 0; i < 100; i++) {
@@ -428,7 +468,7 @@ function assertScreen(bytes) {
   if (memFlat !== mem10000 || mem0 !== mem10000) {
     fail("memory grew " + mem0 + " -> " + mem10000 + " -> " + memFlat);
   }
-  if (countOf(soak.states[soak.states.length - 1]) !== "10100") {
+  if (countOf(soak.states[soak.states.length - 1]) !== "10100" || titleOf(soak) !== "10100") {
     fail("flat-region count " + countOf(soak.states[soak.states.length - 1]));
   }
   process.stdout.write(

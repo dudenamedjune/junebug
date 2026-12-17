@@ -18,7 +18,7 @@ verified runs: linux native (`x86_64-pc-linux-gnu`), WASI (`wasm32-wasip1` under
 | CONFORMANCE.md, conformance/ | section-to-test map, negative and core tests, last run |
 | tools/checker | the parser and type checker (`jb-check`) |
 | tools/cli | the `jb` command |
-| tools/codegen | LLVM codegen, and the five ABI 2.0 host emitters |
+| tools/codegen | LLVM codegen, and the five ABI 2.1 host emitters |
 | tools/fmt, tools/lsp | formatter and language server |
 | tools/pkg | package manager (`jb-pkg`) |
 | tools/rt-crypto | post-quantum runtime (`jb-rt-crypto`), linked only when a program calls `crypto` |

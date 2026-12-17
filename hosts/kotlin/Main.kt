@@ -1,7 +1,7 @@
 // Linux/JVM host for a native junebug artifact.
 //
 // Compiles against the Kotlin file from `jb build --emit-host kt`.
-// ABI 2.0 is checked before JunebugJni.jb_entry. Major 1 and major 3 are rejected first.
+// ABI 2.1 is checked before JunebugJni.jb_entry. Major 1 and major 3 are rejected first.
 // Diagnostics go to stderr. Program text stays on stdout.
 
 class RecordingHost : JunebugHost {
@@ -19,10 +19,11 @@ private fun die(message: String): Nothing {
 
 fun main(args: Array<String>) {
     val rejectOnly = args.contains("--reject-only")
-    if (JB_HOST_ABI_MAJOR != 2 || JB_HOST_ABI_MINOR != 0) {
-        die("JB_HOST_ABI_MAJOR.MINOR is $JB_HOST_ABI_MAJOR.$JB_HOST_ABI_MINOR, want 2.0")
+    if (JB_HOST_ABI_MAJOR != 2 || JB_HOST_ABI_MINOR != 1) {
+        die("JB_HOST_ABI_MAJOR.MINOR is $JB_HOST_ABI_MAJOR.$JB_HOST_ABI_MINOR, want 2.1")
     }
     jb_host_abi_check(2, 0)
+    jb_host_abi_check(2, 1)
 
     var rejectedOld = false
     try {
@@ -46,7 +47,7 @@ fun main(args: Array<String>) {
 
     var rejectedMinor = false
     try {
-        jb_host_abi_check(2, 1)
+        jb_host_abi_check(2, 2)
     } catch (e: JunebugAbiException) {
         rejectedMinor = true
     }

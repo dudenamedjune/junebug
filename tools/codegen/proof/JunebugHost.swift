@@ -8,7 +8,7 @@
 import Foundation
 
 public let JB_HOST_ABI_MAJOR: Int32 = 2
-public let JB_HOST_ABI_MINOR: Int32 = 0
+public let JB_HOST_ABI_MINOR: Int32 = 1
 
 public struct JunebugAbiError: Error, CustomStringConvertible {
     public let major: Int32
@@ -47,11 +47,14 @@ public protocol JunebugHost: AnyObject {
     func jb_state(_ bytes: Data)
     /// Present only when the module uses crypto. Fill len bytes at ptr. Return 0, or nonzero if the host has no bytes.
     func jb_random(_ bytes: UnsafeMutableRawBufferPointer) -> Int32
+    /// Present only when a state module lowers a view. Byte 0 is format version 1. Bytes 1..5 are the little-endian schema byte length. The schema JSON and the typed view JSON follow. Copy the bytes before this call returns.
+    func jb_view(_ bytes: Data)
 }
 
 public extension JunebugHost {
     func jb_state(_ bytes: Data) { }
     func jb_random(_ bytes: UnsafeMutableRawBufferPointer) -> Int32 { 1 }
+    func jb_view(_ bytes: Data) { }
 }
 
 public final class JunebugHostBox {
@@ -86,6 +89,11 @@ public func jb_random(_ bytes: UnsafeMutablePointer<UInt8>?, _ len: Int32) -> In
     }
     let buf = UnsafeMutableRawBufferPointer(start: bytes, count: Int(len))
     return host.jb_random(buf)
+}
+
+@_cdecl("jb_view")
+public func jb_view(_ bytes: UnsafePointer<UInt8>?, _ len: Int32) {
+    JunebugHostBox.current?.jb_view(JunebugBytes.data(bytes, len))
 }
 
 @_silgen_name("jb_entry")

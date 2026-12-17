@@ -1,7 +1,7 @@
 // Linux host for a native junebug artifact.
 //
 // Compiles against the Swift file from `jb build --emit-host swift`.
-// ABI 2.0 is checked before JunebugModule.entry. Major 1 and major 3 are rejected first.
+// ABI 2.1 is checked before JunebugModule.entry. Major 1 and major 3 are rejected first.
 // Diagnostics go to stderr. Program text stays on stdout.
 
 import Foundation
@@ -26,14 +26,15 @@ func die(_ message: String) -> Never {
 
 let rejectOnly = CommandLine.arguments.contains("--reject-only")
 
-guard JB_HOST_ABI_MAJOR == 2, JB_HOST_ABI_MINOR == 0 else {
-    die("JB_HOST_ABI_MAJOR.MINOR is \(JB_HOST_ABI_MAJOR).\(JB_HOST_ABI_MINOR), want 2.0")
+guard JB_HOST_ABI_MAJOR == 2, JB_HOST_ABI_MINOR == 1 else {
+    die("JB_HOST_ABI_MAJOR.MINOR is \(JB_HOST_ABI_MAJOR).\(JB_HOST_ABI_MINOR), want 2.1")
 }
 
 do {
     try jb_host_abi_check(major: 2, minor: 0)
+    try jb_host_abi_check(major: 2, minor: 1)
 } catch {
-    die("ABI 2.0 check threw \(error)")
+    die("ABI 2.1 check threw \(error)")
 }
 
 var rejectedOld = false
@@ -62,7 +63,7 @@ if !rejectedMajor {
 
 var rejectedMinor = false
 do {
-    try jb_host_abi_check(major: 2, minor: 1)
+    try jb_host_abi_check(major: 2, minor: 2)
 } catch is JunebugAbiError {
     rejectedMinor = true
 } catch {
@@ -90,7 +91,7 @@ if rejectOnly {
 do {
     _ = try JunebugHostBox(RecordingHost(), major: JB_HOST_ABI_MAJOR, minor: JB_HOST_ABI_MINOR)
 } catch {
-    die("ABI 2.0 attach threw \(error)")
+    die("ABI 2.1 attach threw \(error)")
 }
 
 let status = JunebugModule.entry()

@@ -7,7 +7,7 @@
 //! same ABI version.
 
 pub const HOST_ABI_MAJOR: u32 = 2;
-pub const HOST_ABI_MINOR: u32 = 0;
+pub const HOST_ABI_MINOR: u32 = 1;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HostLang {
@@ -113,8 +113,9 @@ pub fn host_dts() -> String {
     out.push_str(" * Generated from the junebug host boundary.\n");
     out.push_str(" *\n");
     out.push_str(" * The module imports from the `jb` namespace. `jb_state` is absent unless\n");
-    out.push_str(" * the program is a state module. `jb_random` is absent unless the program\n");
-    out.push_str(" * uses crypto. `jb_event` is exported only by a state module.\n");
+    out.push_str(" * the program is a state module. `jb_view` is absent unless the program\n");
+    out.push_str(" * has a view. `jb_random` is absent unless the program uses crypto.\n");
+    out.push_str(" * `jb_event` is exported only by a state module.\n");
     out.push_str(" * That module also exports `jb_event_buf_ptr` and `jb_event_buf_cap`.\n");
     out.push_str(" * There are no WASI imports.\n");
     out.push_str(" *\n");
@@ -1017,6 +1018,15 @@ const FUNCS: &[Func] = &[
         ret: Ty::I32,
         kind: Kind::Fill,
         doc: "Present only when the module uses crypto. Fill len bytes at ptr. Return 0, or nonzero if the host has no bytes.",
+    },
+    Func {
+        name: "jb_view",
+        side: Side::Import,
+        optional: true,
+        params: PTR_LEN,
+        ret: Ty::Void,
+        kind: Kind::Bytes,
+        doc: "Present only when a state module lowers a view. Byte 0 is format version 1. Bytes 1..5 are the little-endian schema byte length. The schema JSON and the typed view JSON follow. Copy the bytes before this call returns.",
     },
     Func {
         name: "jb_entry",

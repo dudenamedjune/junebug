@@ -1,5 +1,14 @@
 # changelog
 
+## 2026-12-16: JCP-0027, typed guest view projection (host ABI 2.1)
+
+- a state module may define a pure `view(state: S) gives V`. english screens lower to `ActionRef`, `ViewItem`, `View`, and `view`, keeping title expressions and button labels instead of discarding them.
+- `jb_view` publishes the declared view schema and the typed view value. format byte `0x01`, a `u32le` schema length, schema JSON, and view JSON. the host copies the bytes before return.
+- the schema is derived from the declared types reachable from `V`: roles are enum cases, fields have names and type ids. the host maps declared roles to widgets and does not reconstruct domain meaning from state.
+- `jb_view` is an optional additive import. the host contract is 2.1, accepting 2.0 and 2.1. a module that imports `jb_view` presents 2.1; modules without a view present 2.0.
+- `hosts/web/host.mjs` renders through schema decoding: `title` to `h1`, `button` to `button`, with item ids, labels, action tokens, and enabled predicates. no `count`, `+`, `-`, or domain action name is hardcoded.
+- JCP-0012's rejection of `Node`/`jb_paint`/`jbScreenInit`/`jbScreenOn` stands. the new projection is typed guest data, not a widget tree.
+
 0.1.2 was approved on 2026-12-09 (SPEC §16.1). 0.3.0 folds JCP-0005 through JCP-0010. JCP-0012 retires `std.ui` inside that document and moves the host ABI to 2.0. further changes go through numbered JCP proposals only.
 
 ## 2026-12-13: JCP-0012, host ABI 2.0

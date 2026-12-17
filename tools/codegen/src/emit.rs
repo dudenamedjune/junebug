@@ -81,6 +81,7 @@ pub fn emit_llvm(module: &Module, target: Target) -> Result<String, CodegenError
 struct StoreShape {
     state: Ty,
     action: Ty,
+    view: Option<Ty>,
 }
 
 fn store_shape(module: &Module) -> Result<Option<StoreShape>, CodegenError> {
@@ -107,9 +108,25 @@ fn store_shape(module: &Module) -> Result<Option<StoreShape>, CodegenError> {
     if update.params[0].1 != init.ret || update.ret != init.ret {
         return Err(err("update must take the init state and give it back"));
     }
+    let view = match module.funcs.iter().find(|f| f.name == "view") {
+        Some(view) => {
+            if view.params.len() != 1 {
+                return Err(err("view takes the state"));
+            }
+            if view.params[0].1 != init.ret {
+                return Err(err("view must take the init state"));
+            }
+            if view.ret == Ty::Nothing {
+                return Err(err("view must give a view value"));
+            }
+            Some(view.ret.clone())
+        }
+        None => None,
+    };
     Ok(Some(StoreShape {
         state: init.ret.clone(),
         action: update.params[1].1.clone(),
+        view,
     }))
 }
 
@@ -379,6 +396,10 @@ const DECLARES: &[(&str, &str)] = &[
     (
         "jb_rt_emit_state",
         "declare void @jb_rt_emit_state(ptr, i32)",
+    ),
+    (
+        "jb_rt_emit_view",
+        "declare void @jb_rt_emit_view(ptr, i32)",
     ),
     ("jb_schema_reset", "declare void @jb_schema_reset()"),
     ("jb_schema_prim", "declare void @jb_schema_prim(i32, i32)"),
@@ -1650,6 +1671,13 @@ impl<'a> Cg<'a> {
         let mut next = 0i32;
         let mut schema = String::new();
         let root = self.schema_id(&shape.state, &mut ids, &mut next, &mut schema)?;
+        let view_root = match &shape.view {
+            Some(ty) => {
+                self.need("jb_rt_emit_view");
+                Some(self.schema_id(ty, &mut ids, &mut next, &mut schema)?)
+            }
+            None => None,
+        };
         let cases = action_cases(self.module, &shape.action)?;
         let mut names = String::new();
         for (i, (name, nfields)) in cases.iter().enumerate() {
@@ -1660,6 +1688,21 @@ impl<'a> Cg<'a> {
         }
         let init = llvm_fn("init")?;
         let update = llvm_fn("update")?;
+        let view_emit = match view_root {
+            Some(vr) => {
+                let view = llvm_fn("view")?;
+                format!(
+                    "  %vout = alloca %jb.val, align 8\n\
+  %vargs = alloca [1 x %jb.val], align 8\n\
+  %va0 = getelementptr inbounds %jb.val, ptr %vargs, i64 0\n\
+  %vs0 = load %jb.val, ptr %state, align 8\n\
+  store %jb.val %vs0, ptr %va0, align 8\n\
+  call void {view}(ptr %vout, ptr %vargs, i32 1)\n\
+  call void @jb_rt_emit_view(ptr %vout, i32 {vr})\n"
+                )
+            }
+            None => String::new(),
+        };
         Ok(format!(
             "define i32 @jb_entry() {{\n\
 entry:\n\
@@ -1701,6 +1744,7 @@ entry:\n\
   %state = alloca %jb.val, align 8\n\
   call void @jb_rt_store_load(ptr %state)\n\
   call void @jb_rt_emit_state(ptr %state, i32 {root})\n\
+{view_emit}\
   ret void\n\
 }}\n"
         ))

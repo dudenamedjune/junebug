@@ -13,6 +13,16 @@ __attribute__((weak)) void jb_state(const void *p, int32_t n) {
 }
 #endif
 
+#ifdef JB_FREESTANDING
+__attribute__((import_module("jb"), import_name("jb_view"))) void
+jb_view(const void *p, int32_t n);
+#else
+__attribute__((weak)) void jb_view(const void *p, int32_t n) {
+  (void)p;
+  (void)n;
+}
+#endif
+
 enum {
   JB_SJ_INT = 1,
   JB_SJ_FLOAT = 2,
@@ -511,4 +521,170 @@ void jb_rt_emit_state(jb_val *v, int32_t root) {
     memcpy(buf + 1, b.p, b.n);
   }
   jb_state(buf, (int32_t)(b.n + 1));
+}
+
+
+static void jb_view_i32(JbBuf *b, int32_t n) {
+  char num[32];
+  jb_fmt_i64(num, sizeof num, (int64_t)n);
+  jb_add_str(b, num);
+}
+
+static void jb_emit_schema_ty(JbBuf *b, int32_t id) {
+  JbSchema *s;
+  if (id < 0 || id >= JB_SCHEMA_MAX) {
+    bad("state type");
+  }
+  s = &jb_schemas[id];
+  switch (s->kind) {
+  case JB_SJ_INT:
+    jb_add_str(b, "{\"kind\":\"Int\"}");
+    return;
+  case JB_SJ_FLOAT:
+    jb_add_str(b, "{\"kind\":\"Float\"}");
+    return;
+  case JB_SJ_BOOL:
+    jb_add_str(b, "{\"kind\":\"Bool\"}");
+    return;
+  case JB_SJ_TEXT:
+    jb_add_str(b, "{\"kind\":\"Text\"}");
+    return;
+  case JB_SJ_NOTHING:
+    jb_add_str(b, "{\"kind\":\"Nothing\"}");
+    return;
+  case JB_SJ_LIST:
+  case JB_SJ_SET:
+    jb_add_str(b, s->kind == JB_SJ_LIST ? "{\"kind\":\"List\",\"of\":" : "{\"kind\":\"Set\",\"of\":");
+    jb_view_i32(b, s->a);
+    jb_add_str(b, "}");
+    return;
+  case JB_SJ_MAP:
+    jb_add_str(b, "{\"kind\":\"Map\",\"key\":");
+    jb_view_i32(b, s->a);
+    jb_add_str(b, ",\"value\":");
+    jb_view_i32(b, s->b);
+    jb_add_str(b, "}");
+    return;
+  case JB_SJ_OR:
+    jb_add_str(b, "{\"kind\":\"Or\",\"ok\":");
+    jb_view_i32(b, s->a);
+    jb_add_str(b, ",\"failed\":");
+    if (s->b < 0) {
+      jb_add_str(b, "null");
+    } else {
+      jb_view_i32(b, s->b);
+    }
+    jb_add_str(b, "}");
+    return;
+  case JB_SJ_RECORD: {
+    int32_t i;
+    jb_add_str(b, "{\"kind\":\"Record\",\"fields\":[");
+    for (i = 0; i < s->n; i++) {
+      JbSchemaField *f = &jb_sfields[s->at + i];
+      if (i) {
+        jb_add_str(b, ",");
+      }
+      if (!f->name) {
+        bad("state type");
+      }
+      jb_add_str(b, "{\"name\":");
+      json_quote(b, f->name, strlen(f->name));
+      jb_add_str(b, ",\"type\":");
+      jb_view_i32(b, f->ty);
+      jb_add_str(b, "}");
+    }
+    jb_add_str(b, "]}");
+    return;
+  }
+  case JB_SJ_ENUM: {
+    int32_t i;
+    jb_add_str(b, "{\"kind\":\"Enum\",\"cases\":[");
+    for (i = 0; i < s->n; i++) {
+      JbSchemaCase *c = &jb_scases[s->at + i];
+      int32_t j;
+      if (i) {
+        jb_add_str(b, ",");
+      }
+      if (!c->name) {
+        bad("state type");
+      }
+      jb_add_str(b, "{\"name\":");
+      json_quote(b, c->name, strlen(c->name));
+      jb_add_str(b, ",\"fields\":[");
+      for (j = 0; j < c->n; j++) {
+        JbSchemaField *f = &jb_sfields[c->at + j];
+        if (j) {
+          jb_add_str(b, ",");
+        }
+        if (!f->name) {
+          bad("state type");
+        }
+        jb_add_str(b, "{\"name\":");
+        json_quote(b, f->name, strlen(f->name));
+        jb_add_str(b, ",\"type\":");
+        jb_view_i32(b, f->ty);
+        jb_add_str(b, "}");
+      }
+      jb_add_str(b, "]}");
+    }
+    jb_add_str(b, "]}");
+    return;
+  }
+  default:
+    bad("state type");
+  }
+}
+
+/* Byte 0 is format version 1. Bytes 1..5 are the little-endian schema length.
+ * The schema JSON and the typed view JSON follow. The host copies the bytes
+ * before this call returns. */
+void jb_rt_emit_view(jb_val *v, int32_t root) {
+  JbBuf s;
+  JbBuf vb;
+  unsigned char *buf;
+  int32_t slen;
+  int32_t n;
+  int i;
+  if (root < 0 || root >= JB_SCHEMA_MAX) {
+    bad("state type");
+  }
+  s.p = 0;
+  s.n = 0;
+  s.cap = 0;
+  jb_add_str(&s, "{\"version\":1,\"root\":");
+  jb_view_i32(&s, root);
+  jb_add_str(&s, ",\"types\":[");
+  for (i = 0; i < JB_SCHEMA_MAX; i++) {
+    if (i) {
+      jb_add_str(&s, ",");
+    }
+    if (jb_schemas[i].kind == 0) {
+      jb_add_str(&s, "null");
+    } else {
+      jb_emit_schema_ty(&s, i);
+    }
+  }
+  jb_add_str(&s, "]}");
+  vb.p = 0;
+  vb.n = 0;
+  vb.cap = 0;
+  emit_json(&vb, *v, root, 0);
+  if (s.n > 0x7fffffff - 5 || vb.n > 0x7fffffff - 5 - s.n) {
+    bad("view too long");
+  }
+  slen = (int32_t)s.n;
+  n = (int32_t)(5 + s.n + vb.n);
+  buf = xalloc((size_t)n);
+  buf[0] = 1;
+  buf[1] = (unsigned char)(slen & 0xff);
+  buf[2] = (unsigned char)((slen >> 8) & 0xff);
+  buf[3] = (unsigned char)((slen >> 16) & 0xff);
+  buf[4] = (unsigned char)((slen >> 24) & 0xff);
+  if (s.n && s.p) {
+    memcpy(buf + 5, s.p, s.n);
+  }
+  if (vb.n && vb.p) {
+    memcpy(buf + 5 + s.n, vb.p, vb.n);
+  }
+  jb_view(buf, n);
 }

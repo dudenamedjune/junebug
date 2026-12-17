@@ -1719,21 +1719,19 @@ fn emit_func(f: &Func, known: &HashMap<String, Known>, ind: usize) -> String {
 }
 
 fn emit_screen(s: &Screen) -> String {
-    let mut actions = Vec::new();
+    let mut unique = Vec::new();
+    let mut per_show: Vec<Option<String>> = Vec::new();
+    let mut seen = HashMap::<String, usize>::new();
     for show in &s.shows {
         if let Show::Button { click: Some(c), .. } = show {
-            actions.push(click_name(c));
-        }
-    }
-    let mut seen = HashMap::<String, usize>::new();
-    let mut unique = Vec::new();
-    for a in actions {
-        let n = seen.entry(a.clone()).or_insert(0);
-        *n += 1;
-        if *n == 1 {
-            unique.push(a);
+            let base = click_name(c);
+            let n = seen.entry(base.clone()).or_insert(0);
+            *n += 1;
+            let name = if *n == 1 { base } else { format!("{base}{}", *n) };
+            unique.push(name.clone());
+            per_show.push(Some(name));
         } else {
-            unique.push(format!("{a}{}", *n));
+            per_show.push(None);
         }
     }
     let mut out = "type State has\n".to_string();
@@ -1750,13 +1748,18 @@ fn emit_screen(s: &Screen) -> String {
     for a in &unique {
         out.push_str(&format!("  {a}\n"));
     }
+    out.push_str("\ntype ActionRef is one of\n");
+    out.push_str("  unavailable\n");
+    out.push_str("  available(token: Text)\n");
+    out.push_str("\ntype ViewItem is one of\n");
+    out.push_str("  title(id: Text, text: Text)\n");
+    out.push_str("  button(id: Text, label: Text, action: ActionRef, enabled: Bool)\n");
+    out.push_str("\ntype View has\n");
+    out.push_str("  items: List of ViewItem\n");
     out.push_str("\nto update(state: State, action: Action) gives State\n");
     out.push_str("  match action\n");
-    let mut ai = 0;
-    for show in &s.shows {
-        if let Show::Button { click: Some(c), .. } = show {
-            let an = &unique[ai];
-            ai += 1;
+    for (idx, show) in s.shows.iter().enumerate() {
+        if let (Show::Button { click: Some(c), .. }, Some(an)) = (show, &per_show[idx]) {
             let body = match c {
                 Click::Add { amount, field } => format!("state with ({field}: state.{field} + {})", emit_expr(amount, &HashMap::new(), None, false)),
                 Click::Sub { amount, field } => format!("state with ({field}: state.{field} - {})", emit_expr(amount, &HashMap::new(), None, false)),
@@ -1769,6 +1772,48 @@ fn emit_screen(s: &Screen) -> String {
         out.push_str("    stay => state\n");
     }
     out.push_str(&screen_init(s));
+    out.push_str("\nto view(state: State) gives View\n");
+    if s.fields.is_empty() {
+        out.push_str("  let count be state.count\n");
+    } else {
+        for (n, _) in &s.fields {
+            out.push_str(&format!("  let {n} be state.{n}\n"));
+        }
+    }
+    let mut items = Vec::new();
+    let mut title_n = 0usize;
+    let mut button_n = 0usize;
+    for (idx, show) in s.shows.iter().enumerate() {
+        match show {
+            Show::Title(e) => {
+                title_n += 1;
+                let id = if title_n == 1 { "title".to_string() } else { format!("title{title_n}") };
+                let ex = emit_expr(e, &HashMap::new(), None, false);
+                items.push(format!(
+                    "ViewItem.title(id: {}, text: ({ex}).description)",
+                    quote(&id)
+                ));
+            }
+            Show::Button { label, .. } => {
+                button_n += 1;
+                if let Some(an) = &per_show[idx] {
+                    items.push(format!(
+                        "ViewItem.button(id: {}, label: {}, action: ActionRef.available(token: {}), enabled: true)",
+                        quote(an),
+                        quote(label),
+                        quote(an)
+                    ));
+                } else {
+                    items.push(format!(
+                        "ViewItem.button(id: {}, label: {}, action: ActionRef.unavailable, enabled: false)",
+                        quote(&format!("button{button_n}")),
+                        quote(label)
+                    ));
+                }
+            }
+        }
+    }
+    out.push_str(&format!("  View(items: [{}])\n", items.join(", ")));
     out
 }
 

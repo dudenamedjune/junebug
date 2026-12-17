@@ -2,8 +2,9 @@
  * Generated from the junebug host boundary.
  *
  * The module imports from the `jb` namespace. `jb_state` is absent unless
- * the program is a state module. `jb_random` is absent unless the program
- * uses crypto. `jb_event` is exported only by a state module.
+ * the program is a state module. `jb_view` is absent unless the program
+ * has a view. `jb_random` is absent unless the program uses crypto.
+ * `jb_event` is exported only by a state module.
  * That module also exports `jb_event_buf_ptr` and `jb_event_buf_cap`.
  * There are no WASI imports.
  *
@@ -15,7 +16,7 @@
  */
 
 export const JB_HOST_ABI_MAJOR: 2;
-export const JB_HOST_ABI_MINOR: 0;
+export const JB_HOST_ABI_MINOR: 1;
 
 /**
  * Fail fast. Throw when `major` is not JB_HOST_ABI_MAJOR or `minor` is
@@ -33,6 +34,8 @@ export interface JunebugImports {
     jb_state?(ptr: number, len: number): void;
     /** Present only when the module uses crypto. Fill len bytes at ptr. Return 0, or nonzero if the host has no bytes. */
     jb_random?(ptr: number, len: number): number;
+    /** Present only when a state module lowers a view. Byte 0 is format version 1. Bytes 1..5 are the little-endian schema byte length. The schema JSON and the typed view JSON follow. Copy the bytes before this call returns. */
+    jb_view?(ptr: number, len: number): void;
   };
 }
 

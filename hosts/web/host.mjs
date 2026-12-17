@@ -8,12 +8,12 @@
  *
  * No imports: verify.mjs inlines this file into a classic script for Chrome.
  *
- * Contract 2.0. Event-buffer exports do not raise the minor. A 2.0 host
- * accepts only 2.0.
+ * Contract 2.1. Event-buffer exports do not raise the minor. A 2.1 host
+ * accepts 2.0 and 2.1; a module that imports jb_view presents as 2.1.
  */
 
 export const ABI_MAJOR = 2;
-export const ABI_MINOR = 0;
+export const ABI_MINOR = 1;
 
 export function jb_host_abi_check(major, minor) {
   const gotMajor = major | 0;
@@ -32,7 +32,7 @@ export function hostAccepts(hostMajor, hostMinor, moduleMajor, moduleMinor) {
   return (moduleMajor | 0) === (hostMajor | 0) && (moduleMinor | 0) <= (hostMinor | 0);
 }
 
-const V1_IMPORTS = ["jb_print", "jb_panic", "jb_state", "jb_random"];
+const V1_IMPORTS = ["jb_print", "jb_panic", "jb_state", "jb_random", "jb_view"];
 const V1_EXPORTS = ["memory", "jb_entry", "jb_fail_ptr", "jb_fail_len", "jb_halt_code_get"];
 
 function scanModule(bytes) {
@@ -59,7 +59,15 @@ function scanModule(bytes) {
   return { ok: ok, tagged: tagged, imports: imports, exports: exports };
 }
 
-function exportMinor(_exports) {
+function importMinor(imports) {
+  if (!imports) {
+    return 0;
+  }
+  for (let i = 0; i < imports.length; i++) {
+    if (imports[i].module === "jb" && imports[i].name === "jb_view") {
+      return 1;
+    }
+  }
   return 0;
 }
 
@@ -68,7 +76,7 @@ export function moduleAbi(bytes) {
   if (!scan.ok) {
     return { major: 0, minor: 0 };
   }
-  const minor = exportMinor(scan.exports);
+  const minor = importMinor(scan.imports);
   if (scan.tagged !== null) {
     return { major: scan.tagged, minor: minor };
   }
@@ -135,13 +143,18 @@ export function appendAbiMajor(bytes, major) {
  * `random.fill` writes WebCrypto bytes into the guest view and returns 0.
  */
 export function capabilityBag() {
-  const state = { stdout: "", stderr: "", snapshots: 0, randomFills: 0 };
+  const state = { stdout: "", stderr: "", snapshots: 0, randomFills: 0, views: [] };
   return {
     state: state,
     store: {
       snapshot: function (bytes) {
         state.snapshots += 1;
         void bytes;
+      },
+    },
+    view: {
+      snapshot: function (bytes) {
+        state.views.push(bytes);
       },
     },
     log: {
@@ -201,6 +214,14 @@ export function execute(bytes, bag, opts) {
         const start = ptr >>> 0;
         return bag.random.fill(mem.subarray(start, start + n)) | 0;
       },
+      jb_view: function (ptr, len) {
+        const mem = memory();
+        const start = ptr >>> 0;
+        const n = len < 0 ? 0 : len >>> 0;
+        if (bag.view && bag.view.snapshot) {
+          bag.view.snapshot(mem.slice(start, start + n));
+        }
+      },
     },
   };
 
@@ -229,6 +250,7 @@ export function execute(bytes, bag, opts) {
     stderr: bag.state.stderr,
     randomFills: bag.state.randomFills,
     snapshots: bag.state.snapshots,
+    views: bag.state.views ? bag.state.views.length : 0,
   };
 }
 
@@ -448,6 +470,7 @@ export function mount(bytes, parent, opts) {
   jb_host_abi_check(major, minor);
   const bag = opts && opts.bag ? opts.bag : capabilityBag();
   const states = [];
+  const views = [];
   const api = {
     sendEvent: function () {
       throw new Error("store is not ready");
@@ -459,12 +482,21 @@ export function mount(bytes, parent, opts) {
       userSnapshot(payload);
     }
     states.push(payload);
-    if (parent) {
-      renderState(parent, decodeState(payload), function (action) {
-        api.sendEvent(action);
-      });
-    }
   };
+  if (bag.view) {
+    const userViewSnapshot = bag.view.snapshot;
+    bag.view.snapshot = function (payload) {
+      if (userViewSnapshot) {
+        userViewSnapshot(payload);
+      }
+      views.push(payload);
+      if (parent) {
+        renderView(parent, decodeView(payload), function (action) {
+          api.sendEvent(action);
+        });
+      }
+    };
+  }
 
   let instance;
   let panicked = false;
@@ -494,6 +526,14 @@ export function mount(bytes, parent, opts) {
         const mem = memory();
         const start = ptr >>> 0;
         return bag.random.fill(mem.subarray(start, start + n)) | 0;
+      },
+      jb_view: function (ptr, len) {
+        const mem = memory();
+        const start = ptr >>> 0;
+        const n = len < 0 ? 0 : len >>> 0;
+        if (bag.view && bag.view.snapshot) {
+          bag.view.snapshot(mem.slice(start, start + n));
+        }
       },
     },
   };
@@ -540,6 +580,7 @@ export function mount(bytes, parent, opts) {
     stdout: bag.state.stdout,
     stderr: bag.state.stderr,
     states: states,
+    views: views,
     bag: bag,
     instance: instance,
     sendEvent: function (action) {
@@ -548,27 +589,226 @@ export function mount(bytes, parent, opts) {
   };
 }
 
-function renderState(parent, value, send) {
+export function decodeView(bytes) {
+  const raw = toBytes(bytes);
+  if (raw.length < 5 || raw[0] !== 1) {
+    throw new Error("jb_view byte 0 is not format 1");
+  }
+  const schemaLen = (raw[1] | (raw[2] << 8) | (raw[3] << 16) | (raw[4] << 24)) >>> 0;
+  if (schemaLen > raw.length - 5) {
+    throw new Error("jb_view schema length exceeds the payload");
+  }
+  const decoder = new TextDecoder("utf-8");
+  const schema = JSON.parse(decoder.decode(raw.subarray(5, 5 + schemaLen)));
+  const view = JSON.parse(decoder.decode(raw.subarray(5 + schemaLen)));
+  if (!schema || typeof schema !== "object" || schema.version !== 1) {
+    throw new Error("jb_view schema version is not 1");
+  }
+  const root = typeAt(schema, schema.root);
+  if (root.kind !== "Record") {
+    throw new Error("jb_view root type must be a record");
+  }
+  const decoded = decodeType(schema, schema.root, view);
+  let listField = null;
+  for (let i = 0; i < root.fields.length; i++) {
+    const field = root.fields[i];
+    const fieldType = typeAt(schema, field.type);
+    if (fieldType.kind !== "List") {
+      continue;
+    }
+    const elemType = typeAt(schema, fieldType.of);
+    if (elemType.kind === "Enum") {
+      listField = field.name;
+      break;
+    }
+  }
+  if (listField === null) {
+    throw new Error("jb_view schema has no list of declared roles");
+  }
+  const items = decoded[listField];
+  if (!Array.isArray(items)) {
+    throw new Error("jb_view items must be a list");
+  }
+  return { schema: schema, view: view, items: items };
+}
+
+function typeAt(schema, id) {
+  if (typeof id !== "number" || id < 0 || id >= schema.types.length) {
+    throw new Error("jb_view schema type " + id + " is out of range");
+  }
+  const ty = schema.types[id];
+  if (!ty || typeof ty !== "object") {
+    throw new Error("jb_view schema type " + id + " is empty");
+  }
+  return ty;
+}
+
+function decodeType(schema, id, value) {
+  const ty = typeAt(schema, id);
+  switch (ty.kind) {
+    case "Int":
+      if (typeof value !== "number" || !Number.isInteger(value)) {
+        throw new Error("jb_view Int value " + JSON.stringify(value));
+      }
+      return value;
+    case "Float":
+      if (typeof value !== "number") {
+        throw new Error("jb_view Float value " + JSON.stringify(value));
+      }
+      return value;
+    case "Bool":
+      if (typeof value !== "boolean") {
+        throw new Error("jb_view Bool value " + JSON.stringify(value));
+      }
+      return value;
+    case "Text":
+      if (typeof value !== "string") {
+        throw new Error("jb_view Text value " + JSON.stringify(value));
+      }
+      return value;
+    case "Nothing":
+      if (value !== null) {
+        throw new Error("jb_view Nothing value " + JSON.stringify(value));
+      }
+      return null;
+    case "List":
+    case "Set":
+      if (!Array.isArray(value)) {
+        throw new Error("jb_view " + ty.kind + " value is not a list");
+      }
+      return value.map(function (item) { return decodeType(schema, ty.of, item); });
+    case "Map": {
+      if (!value || typeof value !== "object" || Array.isArray(value)) {
+        throw new Error("jb_view Map value is not a map");
+      }
+      const out = {};
+      for (const key of Object.keys(value)) {
+        out[key] = decodeType(schema, ty.value, value[key]);
+      }
+      return out;
+    }
+    case "Or":
+      if (value === null) {
+        return null;
+      }
+      if (value && typeof value === "object" && !Array.isArray(value)) {
+        if (Object.prototype.hasOwnProperty.call(value, "ok")) {
+          return decodeType(schema, ty.ok, value.ok);
+        }
+        if (Object.prototype.hasOwnProperty.call(value, "failed") && ty.failed !== null) {
+          return { failed: decodeType(schema, ty.failed, value.failed) };
+        }
+      }
+      throw new Error("jb_view Or value " + JSON.stringify(value));
+    case "Record": {
+      if (!value || typeof value !== "object" || Array.isArray(value)) {
+        throw new Error("jb_view Record value is not a record");
+      }
+      const out = {};
+      for (let i = 0; i < ty.fields.length; i++) {
+        const field = ty.fields[i];
+        if (!Object.prototype.hasOwnProperty.call(value, field.name)) {
+          throw new Error("jb_view record is missing " + field.name);
+        }
+        out[field.name] = decodeType(schema, field.type, value[field.name]);
+      }
+      return out;
+    }
+    case "Enum": {
+      let role = null;
+      let fields = {};
+      if (typeof value === "string") {
+        role = value;
+      } else if (value && typeof value === "object" && !Array.isArray(value)) {
+        const keys = Object.keys(value);
+        if (keys.length !== 1) {
+          throw new Error("jb_view role object must have one role");
+        }
+        role = keys[0];
+        fields = value[role];
+        if (!fields || typeof fields !== "object" || Array.isArray(fields)) {
+          throw new Error("jb_view role fields for " + role);
+        }
+      } else {
+        throw new Error("jb_view role value " + JSON.stringify(value));
+      }
+      let decl = null;
+      for (let i = 0; i < ty.cases.length; i++) {
+        if (ty.cases[i].name === role) {
+          decl = ty.cases[i];
+          break;
+        }
+      }
+      if (!decl) {
+        throw new Error("jb_view role " + role + " is not declared in the schema");
+      }
+      const out = { role: role };
+      for (let i = 0; i < decl.fields.length; i++) {
+        const field = decl.fields[i];
+        if (!Object.prototype.hasOwnProperty.call(fields, field.name)) {
+          throw new Error("jb_view role " + role + " is missing " + field.name);
+        }
+        out[field.name] = decodeType(schema, field.type, fields[field.name]);
+      }
+      return out;
+    }
+    default:
+      throw new Error("jb_view schema kind " + ty.kind);
+  }
+}
+
+function renderItem(item, send) {
+  const id = typeof item.id === "string" ? item.id : "";
+  if (item.role === "title") {
+    const heading = document.createElement("h1");
+    if (id) {
+      heading.dataset.jbId = id;
+    }
+    heading.textContent = typeof item.text === "string" ? item.text : "";
+    return heading;
+  }
+  if (item.role === "button") {
+    const button = document.createElement("button");
+    button.type = "button";
+    if (id) {
+      button.dataset.jbId = id;
+    }
+    button.textContent = typeof item.label === "string" ? item.label : "";
+    let action = null;
+    if (item.action && typeof item.action === "object" && item.action.role === "available" && typeof item.action.token === "string") {
+      action = item.action.token;
+    } else if (typeof item.action === "string") {
+      action = item.action;
+    }
+    const enabled = item.enabled !== false && action !== null;
+    if (!enabled) {
+      button.disabled = true;
+    }
+    button.addEventListener("click", function () {
+      if (enabled) {
+        send(action);
+      }
+    });
+    return button;
+  }
+  const section = document.createElement("section");
+  section.dataset.jbRole = item.role;
+  if (id) {
+    section.dataset.jbId = id;
+  }
+  if (typeof item.label === "string") {
+    section.setAttribute("aria-label", item.label);
+  } else if (typeof item.text === "string") {
+    section.setAttribute("aria-label", item.text);
+  }
+  return section;
+}
+
+function renderView(parent, decoded, send) {
   while (parent.firstChild) {
     parent.removeChild(parent.firstChild);
   }
-  if (!value || typeof value !== "object" || typeof value.count !== "number") {
-    const pre = document.createElement("pre");
-    pre.textContent = JSON.stringify(value);
-    parent.appendChild(pre);
-    return;
+  for (let i = 0; i < decoded.items.length; i++) {
+    parent.appendChild(renderItem(decoded.items[i], send));
   }
-  const heading = document.createElement("h1");
-  heading.textContent = String(value.count);
-  parent.appendChild(heading);
-  const plus = document.createElement("button");
-  plus.type = "button";
-  plus.textContent = "+";
-  plus.addEventListener("click", function () { send("add1ToCount"); });
-  const minus = document.createElement("button");
-  minus.type = "button";
-  minus.textContent = "-";
-  minus.addEventListener("click", function () { send("subtract1FromCount"); });
-  parent.appendChild(plus);
-  parent.appendChild(minus);
 }

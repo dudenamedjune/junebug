@@ -16,7 +16,7 @@ import ctypes
 from typing import Protocol
 
 JB_HOST_ABI_MAJOR = 2
-JB_HOST_ABI_MINOR = 0
+JB_HOST_ABI_MINOR = 1
 
 class JunebugAbiError(RuntimeError):
     """The module ABI is not supported by this contract."""
@@ -62,6 +62,10 @@ class JunebugImports(Protocol):
         """Present only when the module uses crypto. Fill len bytes at ptr. Return 0, or nonzero if the host has no bytes."""
         ...
 
+    def jb_view(self, ptr: int, length: int) -> None:
+        """Present only when a state module lowers a view. Byte 0 is format version 1. Bytes 1..5 are the little-endian schema byte length. The schema JSON and the typed view JSON follow. Copy the bytes before this call returns."""
+        ...
+
 class JunebugExports(Protocol):
     """Exports the module provides. Optional methods may be absent."""
 
@@ -100,6 +104,7 @@ jb_print_fn = ctypes.CFUNCTYPE(None, _c_bytes, _c_i32)
 jb_panic_fn = ctypes.CFUNCTYPE(None, _c_bytes, _c_i32)
 jb_state_fn = ctypes.CFUNCTYPE(None, _c_bytes, _c_i32)
 jb_random_fn = ctypes.CFUNCTYPE(_c_i32, _c_bytes, _c_i32)
+jb_view_fn = ctypes.CFUNCTYPE(None, _c_bytes, _c_i32)
 jb_entry_fn = ctypes.CFUNCTYPE(_c_i32)
 jb_fail_ptr_fn = ctypes.CFUNCTYPE(_c_bytes)
 jb_fail_len_fn = ctypes.CFUNCTYPE(_c_i32)
@@ -283,6 +288,19 @@ def load_wasm(
                 store,
                 wasmtime.FuncType([wasmtime.ValType.i32(), wasmtime.ValType.i32()], [wasmtime.ValType.i32()]),
                 _jb_random,
+            ),
+        )
+    if callable(getattr(imports, "jb_view", None)):
+        def _jb_view(_caller: object, ptr: int, length: int) -> None:
+            imports.jb_view(int(ptr), int(length))
+        linker.define(
+            store,
+            "jb",
+            "jb_view",
+            wasmtime.Func(
+                store,
+                wasmtime.FuncType([wasmtime.ValType.i32(), wasmtime.ValType.i32()], []),
+                _jb_view,
             ),
         )
     module = wasmtime.Module.from_file(engine, path)

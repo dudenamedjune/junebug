@@ -5,7 +5,7 @@
 #include <stdint.h>
 
 #define JB_HOST_ABI_MAJOR 2
-#define JB_HOST_ABI_MINOR 0
+#define JB_HOST_ABI_MINOR 1
 
 /*
  * Pointers are host pointers on native targets and indexes into the
@@ -36,6 +36,9 @@ void jb_state(const uint8_t *bytes, int32_t len);
 
 /* Present only when the module uses crypto. Fill len bytes at ptr. Return 0, or nonzero if the host has no bytes. */
 int32_t jb_random(uint8_t *bytes, int32_t len);
+
+/* Present only when a state module lowers a view. Byte 0 is format version 1. Bytes 1..5 are the little-endian schema byte length. The schema JSON and the typed view JSON follow. Copy the bytes before this call returns. */
+void jb_view(const uint8_t *bytes, int32_t len);
 
 /* Returns 0, 1 for a failure from main, or does not return on panic. */
 int32_t jb_entry(void);

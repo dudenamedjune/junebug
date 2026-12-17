@@ -6,7 +6,7 @@
 // Optional functions are present only when the program references them.
 
 const val JB_HOST_ABI_MAJOR: Int = 2
-const val JB_HOST_ABI_MINOR: Int = 0
+const val JB_HOST_ABI_MINOR: Int = 1
 
 class JunebugAbiException(message: String) : IllegalStateException(message)
 
@@ -31,6 +31,8 @@ interface JunebugHost {
     fun jb_state(bytes: ByteArray) {}
     /** Present only when the module uses crypto. Fill len bytes at ptr. Return 0, or nonzero if the host has no bytes. */
     fun jb_random(bytes: ByteArray): Int = 1
+    /** Present only when a state module lowers a view. Byte 0 is format version 1. Bytes 1..5 are the little-endian schema byte length. The schema JSON and the typed view JSON follow. Copy the bytes before this call returns. */
+    fun jb_view(bytes: ByteArray) {}
 }
 
 @JvmInline
@@ -83,6 +85,12 @@ object JunebugJni {
     @JvmStatic
     fun jb_random(bytes: ByteArray, len: Int): Int {
         return bound().jb_random(copy(bytes, len))
+    }
+
+    /** JNI: Java_JunebugJni_jb_1view */
+    @JvmStatic
+    fun jb_view(bytes: ByteArray, len: Int) {
+        bound().jb_view(copy(bytes, len))
     }
 
     /** JNI: Java_JunebugJni_jb_1entry */
