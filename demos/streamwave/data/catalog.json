@@ -1,0 +1,136 @@
+{
+  "titles": [
+    {
+      "id": "midnight-orbit",
+      "title": "Midnight Orbit",
+      "year": 2025,
+      "rating": "TV-14",
+      "duration": "2h 08m",
+      "genres": ["Sci-Fi", "Thriller"],
+      "description": "A relay engineer aboard a fading space station picks up a signal that seems to be coming from her own future. As the orbit decays, she has one pass around the planet to decide whether to trust it.",
+      "shelf": "Trending Now",
+      "hero": true
+    },
+    {
+      "id": "paper-lanterns",
+      "title": "Paper Lanterns",
+      "year": 2024,
+      "rating": "PG",
+      "duration": "1h 42m",
+      "genres": ["Drama", "Romance"],
+      "description": "Two childhood friends reunite to restore their grandmother's lantern workshop before the summer festival. Over one long week, they decide whether the lives they built elsewhere can make room for each other.",
+      "shelf": "New Releases",
+      "hero": false
+    },
+    {
+      "id": "glass-tide",
+      "title": "Glass Tide",
+      "year": 2025,
+      "rating": "TV-MA",
+      "duration": "8 episodes",
+      "genres": ["Mystery", "Drama"],
+      "description": "When a rare glass sculpture washes ashore on a quiet island, a marine biologist recognizes it as the work of her missing mentor. Her search for answers pulls the tight-knit harbor town into its own reflection.",
+      "shelf": "Trending Now",
+      "hero": false
+    },
+    {
+      "id": "the-last-arcade",
+      "title": "The Last Arcade",
+      "year": 2023,
+      "rating": "PG",
+      "duration": "1h 56m",
+      "genres": ["Adventure", "Family"],
+      "description": "A brother and sister discover that the battered arcade down the street is about to be demolished. To save it, they team up with its eccentric owner for one last citywide high-score challenge.",
+      "shelf": "Family Night",
+      "hero": false
+    },
+    {
+      "id": "signal-fires",
+      "title": "Signal Fires",
+      "year": 2026,
+      "rating": "TV-14",
+      "duration": "6 episodes",
+      "genres": ["Sci-Fi", "Adventure"],
+      "description": "Rangers on a remote ridge light beacons each night for reasons no one alive remembers. When the fires start answering back, a rookie ranger joins a small crew sent to map what lies beyond the last peak.",
+      "shelf": "Only on Streamwave",
+      "hero": false
+    },
+    {
+      "id": "brass-and-ivory",
+      "title": "Brass & Ivory",
+      "year": 2024,
+      "rating": "R",
+      "duration": "2h 14m",
+      "genres": ["Crime", "Drama"],
+      "description": "A piano tuner who hears every lie in a room is hired to repair an instrument in a fading hotel. What he finds inside the sounding board turns a simple job into a reckoning with the family that owns the place.",
+      "shelf": "Critics' Picks",
+      "hero": false
+    },
+    {
+      "id": "slow-mornings",
+      "title": "Slow Mornings",
+      "year": 2025,
+      "rating": "TV-PG",
+      "duration": "5 episodes",
+      "genres": ["Comedy", "Slice of Life"],
+      "description": "A burned-out pastry chef inherits a sleepy corner café that opens at noon and closes whenever it feels like it. Each episode follows one unhurried day, one odd regular, and one recipe that never quite goes to plan.",
+      "shelf": "Only on Streamwave",
+      "hero": false
+    },
+    {
+      "id": "deep-current",
+      "title": "Deep Current",
+      "year": 2023,
+      "rating": "TV-14",
+      "duration": "1h 48m",
+      "genres": ["Documentary", "Nature"],
+      "description": "Follows a single ocean current from tropical shallows to the polar deep, tracing the creatures and coastal communities that depend on it. Shot over four seasons, the film shows how a river in the sea shapes weather, migration, and daily life.",
+      "shelf": "Documentaries",
+      "hero": false
+    },
+    {
+      "id": "neon-harbor",
+      "title": "Neon Harbor",
+      "year": 2025,
+      "rating": "R",
+      "duration": "1h 59m",
+      "genres": ["Action", "Crime"],
+      "description": "A dockside courier with a talent for slipping past security cameras agrees to one final delivery. The package turns out to be a witness, and every syndicate in the port wants the same boat.",
+      "shelf": "Trending Now",
+      "hero": false
+    },
+    {
+      "id": "orchard-of-stars",
+      "title": "Orchard of Stars",
+      "year": 2024,
+      "rating": "TV-Y7",
+      "duration": "1h 31m",
+      "genres": ["Animation", "Fantasy"],
+      "description": "Every autumn, the old orchard grows lanterns of light instead of apples, and only one young caretaker can hear them sing. When the stars begin to dim, she sets out with a nervous scarecrow to replant the brightest one.",
+      "shelf": "Family Night",
+      "hero": false
+    },
+    {
+      "id": "quiet-engines",
+      "title": "Quiet Engines",
+      "year": 2026,
+      "rating": "TV-14",
+      "duration": "7 episodes",
+      "genres": ["Drama", "Mystery"],
+      "description": "After a decade away, a test pilot returns to the desert town that built her and finds its aircraft plant shut down overnight. The official story doesn't explain the sealed hangar at the edge of town, or the letters still arriving for her father.",
+      "shelf": "New Releases",
+      "hero": false
+    },
+    {
+      "id": "salt-and-static",
+      "title": "Salt & Static",
+      "year": 2024,
+      "rating": "R",
+      "duration": "2h 02m",
+      "genres": ["Thriller", "Mystery"],
+      "description": "A late-night radio host takes a call from a listener who describes the view from her lighthouse window with unsettling accuracy. When the line goes dead, she has until the next broadcast to work out who is listening to whom.",
+      "shelf": "Critics' Picks",
+      "hero": false
+    }
+  ]
+}
