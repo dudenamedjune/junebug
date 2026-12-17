@@ -218,7 +218,8 @@ fn apply_store_event_flags(cmd: &mut Command, ll: &str, browser: bool) {
 
 fn clang_for(target: Target) -> Result<PathBuf, String> {
     match target {
-        Target::X86_64PcLinuxGnu | Target::Wasm32Unknown => host_clang(),
+        Target::X86_64PcLinuxGnu => host_clang(),
+        Target::Wasm32Unknown => wasm_clang(),
         Target::Wasm32Wasip1 => {
             if let Ok(path) = std::env::var("JB_WASI_CLANG") {
                 return Ok(PathBuf::from(path));
@@ -254,6 +255,42 @@ fn host_clang() -> Result<PathBuf, String> {
     Err("no clang whose -dumpmachine is x86_64-pc-linux-gnu".into())
 }
 
+fn wasm_clang() -> Result<PathBuf, String> {
+    if let Ok(path) = std::env::var("JB_WASM_CLANG") {
+        let path = PathBuf::from(path);
+        if !path.is_file() {
+            return Err(format!("JB_WASM_CLANG is not a file: {}", path.display()));
+        }
+        return Ok(path);
+    }
+    let mut candidates = Vec::new();
+    if let Some(path) = which("clang") {
+        candidates.push(path);
+    }
+    candidates.push(PathBuf::from("/usr/bin/clang"));
+    let mut seen = Vec::new();
+    for path in candidates {
+        if seen.iter().any(|p: &PathBuf| p == &path) || !path.is_file() {
+            continue;
+        }
+        seen.push(path.clone());
+        if has_wasm_target(&path) {
+            return Ok(path);
+        }
+    }
+    Err("no clang with the wasm32 target was found (set JB_WASM_CLANG)".into())
+}
+
+fn has_wasm_target(clang: &Path) -> bool {
+    Command::new(clang)
+        .arg("--print-targets")
+        .output()
+        .map(|out| {
+            out.status.success() && String::from_utf8_lossy(&out.stdout).contains("wasm32")
+        })
+        .unwrap_or(false)
+}
+
 fn dumpmachine(clang: &Path) -> Result<String, String> {
     let out = Command::new(clang)
         .arg("-dumpmachine")
@@ -277,6 +314,9 @@ fn wasm_ld() -> Result<PathBuf, String> {
     }
     for path in [
         "/opt/wasi-sdk/bin/wasm-ld",
+        "/opt/homebrew/opt/lld/bin/wasm-ld",
+        "/opt/homebrew/opt/llvm/bin/wasm-ld",
+        "/usr/local/opt/lld/bin/wasm-ld",
         "/usr/lib/llvm-18/bin/wasm-ld",
         "/usr/bin/wasm-ld",
         "/usr/bin/wasm-ld-18",
