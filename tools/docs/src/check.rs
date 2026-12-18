@@ -309,13 +309,64 @@ fn sweep_extra(
     }
 }
 
-fn ignored(rel: &str) -> bool {
+pub(crate) fn ignored(rel: &str) -> bool {
     rel == "docs/study"
         || rel.starts_with("docs/study/")
         || rel == "docs/adr"
         || rel.starts_with("docs/adr/")
+        || rel == "docs/plans"
+        || rel.starts_with("docs/plans/")
         || rel == "docs/prototype/last-run.txt"
         || rel.starts_with("site-prototype/mdbook/book")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn plans_are_hand_written() {
+        assert!(ignored("docs/plans"));
+        assert!(ignored("docs/plans/strict-prose.md"));
+        assert!(ignored("docs/adr/x.md"));
+        assert!(!ignored("docs/reference/errors.md"));
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let flagged = check(&root).err().is_some_and(|e| e.contains("docs/plans"));
+        assert!(!flagged, "docs/plans was flagged");
+    }
+
+    struct TmpDir(std::path::PathBuf);
+
+    impl TmpDir {
+        fn new() -> Self {
+            let path = std::env::temp_dir().join(format!(
+                "jb-docs-plans-{}-{}",
+                std::process::id(),
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .expect("clock")
+                    .as_nanos()
+            ));
+            std::fs::create_dir_all(path.join("docs/plans")).unwrap();
+            Self(path)
+        }
+    }
+
+    impl Drop for TmpDir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn generate_keeps_a_plan_and_drops_a_stray_file() {
+        let tmp = TmpDir::new();
+        std::fs::write(tmp.0.join("docs/plans/note.md"), "plan\n").unwrap();
+        std::fs::write(tmp.0.join("docs/stray.md"), "stray\n").unwrap();
+        crate::site::write(&tmp.0, &std::collections::BTreeMap::new()).unwrap();
+        assert!(tmp.0.join("docs/plans/note.md").is_file());
+        assert!(!tmp.0.join("docs/stray.md").exists());
+    }
 }
 
 fn load_spec(root: &Path) -> Result<spec::Spec, String> {
