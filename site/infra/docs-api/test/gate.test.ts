@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { WIDGET_KINDS, type WidgetKind } from "../src/catalog/spec";
 import { validateDraft } from "../src/grounding/validator";
 import { openuiAdapter } from "../src/protocols/openui/adapter";
-import { encodeOpenui } from "../src/protocols/openui/encode";
+import { encodeOpenui, encodeStatement } from "../src/protocols/openui/encode";
 import { openGate, type GateRules, type GateStep } from "../src/server/gate";
 import { INTENTS } from "./fixtures/intents";
 
@@ -35,6 +35,18 @@ const SEEDED = INTENTS.filter((intent) => intent.attempts.length > 1);
 const CLEAN = INTENTS.map((intent) => ({ intent: intent.id, final: intent.attempts.length - 1, drafts: intent.attempts.at(-1) ?? [] }));
 
 describe("statement gate on clean answers", () => {
+  it("emits the original bytes of a benign body that NFKC would alter", () => {
+    const body = "Junebug checks a program before it emits a module. \uFF28\uFF45\uFF4C\uFF4C\uFF4F \u2460 \uFB01 \u2122 \u200B";
+    const draft = { id: "w1", kind: "Callout", props: { tone: "info", title: "t", body, cites: ["SPEC.md"] } };
+    const source = encodeOpenui([draft]);
+    const out = run(source, source.length);
+    expect(validateDraft(draft).ok).toBe(true);
+    expect(out.stop).toBeNull();
+    expect(out.complete).toBe(true);
+    expect(out.emitted.join("\n") + "\n").toBe(source);
+    expect(out.emitted[1]).toBe(encodeStatement(draft));
+  });
+
   it.each([1, 7, 64, 100000])("clears every clean answer fed %i chars at a time, as canonical statements", (size) => {
     const results = CLEAN.map(({ intent, final, drafts }) => {
       const out = run(oui(intent, final), size);
