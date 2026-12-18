@@ -1,10 +1,86 @@
-# junebug v0.3.0 (2026-12-12)
+# junebug
 
-one syntax: the `.jb` text is the program. one formatter. goals, ranked: it reads like a book, then an ai agent can move quickly in it (SPEC §1.2). the release path is native code through llvm, and wasm. a host owns presentation (SPEC §2.6, §14.8). the host ABI is 2.0 (`docs/abi/v1-freeze.md`).
+![The junebug site home page](assets/site-preview.png)
 
-this tree is spec 0.3.0, commit `9001c14`. `jb --version` prints `0.3.0`. the crates `jb`, `jb-fmt`, and `jb-lsp` are 0.3.0. `jb-codegen`, `jb-pkg`, and `jb-rt-crypto` still say 0.2.0 in their `Cargo.toml`.
+**A programming language for humans and agents.** Plain sentences that check like a strict compiler and build to native binaries and `.wasm` modules for any host.
 
-verified runs: linux native (`x86_64-pc-linux-gnu`), WASI (`wasm32-wasip1` under `wasmtime`), and headless Chrome for the browser module (`wasm32-unknown-unknown`). `hosts/web/verify.mjs` skips Chrome when the binary is absent and still runs the Node path. macos, windows, ios, and android are not yet verified on target hardware. the swift and kotlin files are ABI contracts.
+`spec 0.3.0` · `host ABI 2.0`
+
+## Why junebug exists
+
+Software is still built with languages and processes designed for a past workflow: a human types every line, a design document is agreed to, and the implementation drifts away from the document underneath. Agents make that gap obvious. A model can read a vault of Markdown, but prose is ambiguous and cannot hold a direction. A language can.
+
+junebug is an attempt to build the language and toolchain for that different workflow:
+
+- **A language for humans and agents, not another pile of prose.** The source reads like a book, but a strict grammar and checker decide what is valid. The program is the shared source of truth; compiler diagnostics are where disagreements get resolved.
+- **An explicit tool and trust boundary.** Tools are functions. What a program may touch is named at the boundary and granted deliberately, instead of being assumed by a prompt. Trust grows from inspected, checked capabilities rather than from the cheapest available prompt.
+- **The compiler and CI carry the agreement.** Instead of a design that is signed off and then quietly diverges in the code, the rules live in a language that can be checked on every change. CI and human review are explicit gates, not substitutes for a clear contract.
+- **Separate domain knowledge from platform engineering.** Domain experts should be able to write rules in their own vocabulary. Engineers should own runtimes, presentation, and system access. The adapter boundary is where the two sides talk to each other.
+- **One core, every host.** The same program should run in a browser, from a CLI, or on a server without being rewritten. Presentation and host access belong at the edge (SPEC §2.6, §14.8).
+- **Thin, fast feedback.** Time and token budget are design constraints. A small core, deterministic diagnostics, and tiny native and Wasm outputs keep iteration cheap.
+
+## The adapter pattern
+
+The compiler does not know how a program will be shown or where it will run. It lowers one syntax to a pure core of values, `State`, and `Action`. An adapter sits at the boundary and owns the host:
+
+```text
+domain author                    compiler                        adapter author
+Home screen .jb  ── check ──▶  pure core + typed contract  ──▶  browser / CLI / server
+domain words and rules          State, Action, effects           presentation + world
+                                         │
+                                    ABI 2.0
+```
+
+| role | owns | does not own |
+|---|---|---|
+| domain author | the sentences, state and action names, domain vocabulary, and rules | widgets, network, storage, or a particular runtime |
+| compiler | grammar, types, purity, lowering `State` and `Action`, and the ABI contract | presentation or host capabilities |
+| adapter author | how state is presented, how input becomes an action, and how host work is performed | domain rules, new syntax, or a second source of truth |
+
+Why this separation works:
+
+- **The contract is data, not widgets.** State leaves the program as data and actions enter it as named values. A DOM tree, a React component, or a JSX syntax tree cannot leak into the language (SPEC §3.2, §14.8).
+- **A domain author and a platform engineer can review the same boundary from different sides.** The domain author reads the sentences, state names, and action names. The adapter author reads the generated ABI contract and implements the host against it. When they disagree, the disagreement has a name and a place: a type, an action, or a capability.
+- **Domain vocabulary stays with the domain.** Coined words and their meanings live in a vocabulary package checked by the compiler, not hidden inside a host. The adapter receives the lowered symbol; it does not interpret the domain word.
+- **Side effects stay at the edge.** The program describes work it wants done as data; the adapter performs it and returns a receipt (SPEC §14.7). Network calls, storage, clocks, and UI events do not become hidden calls inside the core.
+- **A host can change without changing the domain.** The program cannot tell which host ran (SPEC §14.8). A web adapter and a backend adapter can share one program, and each one can be tested against the same state and action contract.
+
+Today the renderer half of this boundary is the part exercised end to end: state snapshots go out and nullary action names come in. Payload actions, schema publication, state restore, and the effect channel are the next pieces needed to make the backend side of the same adapter pattern real. See `docs/abi/v1-freeze.md` and SPEC §14.7–§14.8.
+
+## A target program
+
+This is the kind of program the language is aiming at: a domain author describes a home screen in domain words. It uses coined words (`[viewer]`, `[titles]`, `[genre]`, and others), so it is a target example, not yet a program the current tree builds end to end.
+
+```junebug
+Home screen.
+Say "Welcome back, " followed by the [viewer]'s [name].
+
+Say "Continue watching".
+Show the [titles] the [viewer] has started and not finished.
+
+To show a shelf, given a [genre]:
+Remember the shelf as the [titles] in the [catalog] that are in the [genre].
+Say the [genre]'s [name].
+Show the shelf.
+
+Show a shelf for [new releases].
+Show a shelf for [comedy].
+
+When the viewer chooses [play]:
+Call the action play.
+When the viewer [swipes past] a [title]:
+Call the action skip.
+```
+
+The program says what the screen means and which actions exist. The adapter decides what that looks like and how it is operated: a shelf can be a horizontal rail, a grid, or a spoken list; choosing `play` or swiping past a title can come from a touch screen, a remote, or a test. That is the communication the boundary is meant to create: the domain side owns meaning, the adapter side owns the world.
+
+## Current tree
+
+One syntax: the `.jb` text is the program. One formatter. Goals, ranked: it reads like a book, then an AI agent can move quickly in it (SPEC §1.2). The release path is native code through LLVM, and Wasm. A host owns presentation (SPEC §2.6, §14.8). The host ABI is 2.0 (`docs/abi/v1-freeze.md`).
+
+This tree is spec 0.3.0, commit `9001c14`. `jb --version` prints `0.3.0`. The crates `jb`, `jb-fmt`, and `jb-lsp` are 0.3.0. `jb-codegen`, `jb-pkg`, and `jb-rt-crypto` still say 0.2.0 in their `Cargo.toml`.
+
+Verified runs: Linux native (`x86_64-pc-linux-gnu`), WASI (`wasm32-wasip1` under `wasmtime`), and headless Chrome for the browser module (`wasm32-unknown-unknown`). `hosts/web/verify.mjs` skips Chrome when the binary is absent and still runs the Node path. macOS, Windows, iOS, and Android are not yet verified on target hardware. The Swift and Kotlin files are ABI contracts.
 
 | file | what |
 |---|---|
@@ -49,7 +125,7 @@ exit 0 is ok. exit 1 is a compile, check, or format failure. exit 2 is a usage e
 
 `build --target native` asks the host clang for its triple. this backend accepts `x86_64-pc-linux-gnu` and rejects any other host triple. `wasi` is `wasm32-wasip1`. `browser` is `wasm32-unknown-unknown`, with no WASI imports. the default output is the file stem for native, and the stem plus `.wasm` for the two wasm targets. `jb build` passes optimization level 0 and does not put the crypto archive on the link line unless the program calls `crypto`.
 
-`--emit-host` writes one ABI v1 contract beside the artifact, or at `--host-out`:
+`--emit-host` writes one ABI 2.0 contract beside the artifact, or at `--host-out`:
 
 | flag | file |
 |---|---|
@@ -59,7 +135,7 @@ exit 0 is ok. exit 1 is a compile, check, or format failure. exit 2 is a usage e
 | `swift` | `JunebugHost.swift` |
 | `kt` | `JunebugHost.kt` |
 
-the five files describe the same functions and ABI 1.0. ios (swift), android (kotlin), and a C host include those contracts. they are not runs on those devices.
+the five files describe the same functions and ABI 2.0. ios (swift), android (kotlin), and a C host include those contracts. they are not runs on those devices.
 
 `jb pkg` is `jb-pkg`:
 
