@@ -1,6 +1,7 @@
 //! The conformance suite. Language checks run in this crate. Grammar export,
 //! the Lark ambiguity scan, the TS twins, and the study materials stay where they are.
 use jb_check::{check, english, parse, print, shadow, total};
+use jb_conformance::{case_line, run_negative, Expectation};
 use regex::Regex;
 use serde_json::Value;
 use std::fs;
@@ -14,12 +15,10 @@ struct Suite {
 
 impl Suite {
     fn case(&mut self, sec: &str, name: &str, ok: bool, detail: &str) {
-        let mark = if ok { "PASS" } else { "FAIL" };
-        let mut line = format!("{mark}  §{sec:<7} {name}");
-        if !ok && !detail.is_empty() {
-            line.push_str("  -- ");
-            line.push_str(detail);
-        }
+        self.record(&case_line(ok, sec, name, detail), ok);
+    }
+
+    fn record(&mut self, line: &str, ok: bool) {
         println!("{line}");
         if ok {
             self.pass += 1;
@@ -318,18 +317,15 @@ fn main() {
     let rules = check::load_rules(&root.join("june.junebug-profile"));
     let mut neg_diags = Vec::new();
     for path in jb_files(&root.join("conformance/negative")) {
-        let src = read(&path);
-        let want = src.lines().next().unwrap().split("expect:").nth(1).unwrap().trim();
-        let name = path.file_name().unwrap().to_string_lossy();
-        match parse(&src) {
-            Ok(_) => s.case("4/11.5", &format!("negative {name} fails with {want}"), false, "got parsed"),
-            Err(e) => {
-                let file = rel(&root, &path);
-                let d = e.diagnostic(&file);
-                let got = d["code"].as_str().unwrap();
-                s.case("4/11.5", &format!("negative {name} fails with {want}"), got == want, &format!("got {got}"));
-                neg_diags.push(d);
+        let name = path.file_name().unwrap().to_string_lossy().to_string();
+        match run_negative(&path, &root) {
+            Ok(report) => {
+                s.record(&report.line, report.ok);
+                if let Some(d) = report.diagnostic {
+                    neg_diags.push(d);
+                }
             }
+            Err(e) => s.case("4/11.5", &format!("negative {name}"), false, &e),
         }
     }
 
@@ -374,8 +370,9 @@ fn main() {
     }
     for path in jb_files(&root.join("conformance/core")) {
         let src = read(&path);
-        let want = src.lines().next().unwrap().split("expect:").nth(1).unwrap().trim();
         let name = path.file_name().unwrap().to_string_lossy();
+        // Core rows name a code, including `clean`. Line and column are a parse-negative check.
+        let want = Expectation::parse(src.lines().next().unwrap_or("")).unwrap_or_else(|e| panic!("{name}: {e}")).code;
         let mut got: Vec<_> = check::core_check(&src, &name).unwrap().into_iter().map(|d| d["code"].as_str().unwrap().to_string()).collect();
         got.sort();
         got.dedup();

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "name": "counter",
+  "version": "0.1.0",
+  "exports": [
+    { "english": "increment", "kind": "action", "symbol": "increment" }
+  ]
+}

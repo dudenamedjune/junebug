@@ -8,7 +8,7 @@ every normative statement in SPEC.md maps to at least one test here. a conformin
 |---|---|---|
 | grammar | script over `grammar/*.ebnf` | no undefined, unused or duplicate rules, and SPEC.md embeds the files verbatim |
 | formatter | `.jb` examples and a messy variant of each | the formatter contract of SPEC §7.2: canonical, idempotent, comment-preserving, tree-preserving |
-| negative | `conformance/negative/*.jb`, first line `-- expect: CODE` | the build fails with exactly that code |
+| negative | `conformance/negative/*.jb`, first line `-- expect: CODE` or `-- expect: CODE LINE:COL`. `{stem}.vocabulary.json` beside the program is loaded and passed through | the build fails with exactly that code. a written line and column must match the diagnostic |
 | core | `conformance/core/*.jb`, first line `-- expect: CODE` or `clean` | the core checker reports exactly that code |
 | run | `examples/*/main.jb` plus `expected.txt` | stdout equals `expected.txt`. today this is checked through the ts twin |
 | profile | a program plus a profile | the expected rule fires with the expected severity. the fix applies, is canonical, and clears the finding |
