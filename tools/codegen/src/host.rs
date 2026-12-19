@@ -373,22 +373,24 @@ pub fn host_swift() -> String {
         push_swift_cdecl(&mut out, func);
     }
     for func in exports() {
-        if func.name == "jb_event" {
+        if func.optional {
             // Optional export. A strong @_silgen_name reference is an undefined
             // symbol, so a module that does not lower an event fails to link.
-            // Weak linkage resolves to the module's jb_event when it exists and
+            // Weak linkage resolves to the module's symbol when it exists and
             // to a null address when it does not. Darwin C symbols carry a
             // leading underscore; ELF symbols do not. The thin-function cast is
             // the symbol address. A C convention cast of the Swift declaration
             // would be a thunk, which stays non-null even when jb_event is absent.
             push_swift_weak_symbol(&mut out, func);
-            out.push('\n');
-            out.push_str("private typealias JunebugEventC = @convention(c) (UnsafePointer<UInt8>?, Int32) -> Void\n");
-            out.push_str("private typealias JunebugEventThin = @convention(thin) (UnsafePointer<UInt8>?, Int32) -> Void\n\n");
-            out.push_str("@_optimize(none)\n");
-            out.push_str("private func c_jb_event_address() -> UInt {\n");
-            out.push_str("    unsafeBitCast(c_jb_event as JunebugEventThin, to: UInt.self)\n");
-            out.push_str("}\n");
+            if func.name == "jb_event" {
+                out.push('\n');
+                out.push_str("private typealias JunebugEventC = @convention(c) (UnsafePointer<UInt8>?, Int32) -> Void\n");
+                out.push_str("private typealias JunebugEventThin = @convention(thin) (UnsafePointer<UInt8>?, Int32) -> Void\n\n");
+                out.push_str("@_optimize(none)\n");
+                out.push_str("private func c_jb_event_address() -> UInt {\n");
+                out.push_str("    unsafeBitCast(c_jb_event as JunebugEventThin, to: UInt.self)\n");
+                out.push_str("}\n");
+            }
             continue;
         }
         out.push_str("@_silgen_name(\"");

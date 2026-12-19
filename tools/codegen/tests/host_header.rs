@@ -64,6 +64,14 @@ fn every_contract_lists_the_same_functions_and_abi() {
     let swift = host_swift();
     assert!(swift.contains("@_weakLinked"), "{swift}");
     assert!(swift.contains("@_silgen_name(\"_jb_event\")"), "{swift}");
+    assert!(
+        swift.contains("@_silgen_name(\"_jb_event_buf_ptr\")"),
+        "{swift}"
+    );
+    assert!(
+        swift.contains("@_silgen_name(\"_jb_event_buf_cap\")"),
+        "{swift}"
+    );
     assert!(swift.contains("if addr == 0 { return }"), "{swift}");
     assert!(
         !swift.contains("c_jb_event(ptr, Int32(raw.count))"),

@@ -103,10 +103,6 @@ private func c_jb_halt_code_get() -> Int32
 #endif
 @_weakLinked
 private func c_jb_event(_ bytes: UnsafePointer<UInt8>?, _ len: Int32)
-@_silgen_name("jb_event_buf_ptr")
-private func c_jb_event_buf_ptr() -> UnsafePointer<UInt8>?
-@_silgen_name("jb_event_buf_cap")
-private func c_jb_event_buf_cap() -> Int32
 
 private typealias JunebugEventC = @convention(c) (UnsafePointer<UInt8>?, Int32) -> Void
 private typealias JunebugEventThin = @convention(thin) (UnsafePointer<UInt8>?, Int32) -> Void
@@ -115,6 +111,20 @@ private typealias JunebugEventThin = @convention(thin) (UnsafePointer<UInt8>?, I
 private func c_jb_event_address() -> UInt {
     unsafeBitCast(c_jb_event as JunebugEventThin, to: UInt.self)
 }
+#if canImport(Darwin)
+@_silgen_name("_jb_event_buf_ptr")
+#else
+@_silgen_name("jb_event_buf_ptr")
+#endif
+@_weakLinked
+private func c_jb_event_buf_ptr() -> UnsafePointer<UInt8>?
+#if canImport(Darwin)
+@_silgen_name("_jb_event_buf_cap")
+#else
+@_silgen_name("jb_event_buf_cap")
+#endif
+@_weakLinked
+private func c_jb_event_buf_cap() -> Int32
 
 public enum JunebugModule {
     public static func entry() -> Int32 { c_jb_entry() }
