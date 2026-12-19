@@ -117,5 +117,77 @@ run_one() {
 
 run_one hello "$ROOT/examples/01-hello/main.jb" "$ROOT/examples/01-hello/expected.txt"
 run_one words "$ROOT/examples/06-words/main.jb" "$ROOT/examples/06-words/expected.txt"
+
+# jb_random must write into the caller's buffer, including when len < size.
+cat > "$WORK/RandomProbe.kt" << 'EOF'
+class FillingHost : JunebugHost {
+    var seen: Int = -1
+
+    override fun jb_print(text: String) {}
+
+    override fun jb_panic(text: String) {}
+
+    override fun jb_random(bytes: ByteArray): Int {
+        seen = bytes.size
+        for (i in bytes.indices) {
+            bytes[i] = 0x5A.toByte()
+        }
+        return 0
+    }
+}
+
+class RefusingHost : JunebugHost {
+    override fun jb_print(text: String) {}
+
+    override fun jb_panic(text: String) {}
+
+    override fun jb_random(bytes: ByteArray): Int = 1
+}
+
+fun main() {
+    val filling = FillingHost()
+    JunebugJni.attach(filling, JB_HOST_ABI_MAJOR, JB_HOST_ABI_MINOR)
+
+    val short = ByteArray(8)
+    val status = JunebugJni.jb_random(short, 4)
+    if (status != 0) error("jb_random status $status")
+    if (filling.seen != 4) error("host saw ${filling.seen} bytes, want 4")
+    for (i in 0 until 4) {
+        if (short[i] == 0.toByte()) error("caller byte $i is zero")
+    }
+    for (i in 4 until short.size) {
+        if (short[i] != 0.toByte()) error("wrote past len at $i")
+    }
+
+    val exact = ByteArray(4)
+    if (JunebugJni.jb_random(exact, exact.size) != 0) error("exact status")
+    if (exact.any { it == 0.toByte() }) error("exact caller buffer stayed zero")
+
+    val wide = ByteArray(2)
+    if (JunebugJni.jb_random(wide, 5) != 0) error("wide status")
+    if (filling.seen != 5) error("host saw ${filling.seen} bytes, want 5")
+    if (wide.any { it == 0.toByte() }) error("wide caller buffer stayed zero")
+
+    JunebugJni.attach(RefusingHost(), JB_HOST_ABI_MAJOR, JB_HOST_ABI_MINOR)
+    val untouched = ByteArray(4) { 0x11 }
+    val refused = JunebugJni.jb_random(untouched, 2)
+    if (refused == 0) error("refusing host returned 0")
+    if (untouched.any { it != 0x11.toByte() }) error("nonzero status wrote the caller buffer")
+
+    println("kotlin random: caller buffer received non-zero bytes")
+}
+EOF
+if ! kotlinc "$WORK/hello-JunebugHost.kt" "$WORK/RandomProbe.kt" -d "$WORK/random-classes"; then
+  fail "kotlin random: kotlinc failed"
+fi
+if ! java -cp "$WORK/random-classes:$STDLIB" RandomProbeKt > "$WORK/random.out"; then
+  fail "kotlin random: probe failed"
+fi
+if ! grep -q "caller buffer received non-zero bytes" "$WORK/random.out"; then
+  cat "$WORK/random.out" >&2
+  fail "kotlin random: caller buffer was not filled"
+fi
+echo "$(cat "$WORK/random.out")"
+
 rm -rf "$WORK"
 echo "kotlin: ok"

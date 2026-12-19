@@ -61,6 +61,32 @@ fn every_contract_lists_the_same_functions_and_abi() {
     }
     assert!(host_swift().contains("protocol JunebugHost"));
     assert!(host_kotlin().contains("interface JunebugHost"));
+    let swift = host_swift();
+    assert!(swift.contains("@_weakLinked"), "{swift}");
+    assert!(swift.contains("@_silgen_name(\"_jb_event\")"), "{swift}");
+    assert!(
+        swift.contains("@_silgen_name(\"_jb_event_buf_ptr\")"),
+        "{swift}"
+    );
+    assert!(
+        swift.contains("@_silgen_name(\"_jb_event_buf_cap\")"),
+        "{swift}"
+    );
+    assert!(swift.contains("if addr == 0 { return }"), "{swift}");
+    assert!(
+        !swift.contains("c_jb_event(ptr, Int32(raw.count))"),
+        "send must not call jb_event unconditionally\n{swift}"
+    );
+    let kt = host_kotlin();
+    assert!(
+        kt.contains("val dest = if (len > 0) ByteArray(len) else ByteArray(0)"),
+        "{kt}"
+    );
+    assert!(kt.contains("dest.copyInto(bytes, endIndex = n)"), "{kt}");
+    assert!(
+        !kt.contains("return bound().jb_random(copy(bytes, len))"),
+        "jb_random must write the filled bytes back\n{kt}"
+    );
     assert!(host_py().contains("class JunebugImports(Protocol)"));
     assert!(host_dts().contains("export function jb_host_abi_check"));
 }

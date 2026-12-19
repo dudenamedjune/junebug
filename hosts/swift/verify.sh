@@ -51,7 +51,6 @@ fail() {
 
 echo "swiftc: $(swiftc --version | head -n 1)"
 cc -c -O2 -std=c99 -fPIC -o "$WORK/rt.o" "$ROOT/tools/codegen/rt/rt.c"
-cc -c -O2 -std=c99 -fPIC -o "$WORK/event_stub.o" "$ROOT/hosts/swift/event_stub.c"
 
 run_one() {
   name=$1
@@ -73,7 +72,6 @@ run_one() {
     "$ROOT/hosts/swift/main.swift" \
     "$WORK/$name.o" \
     "$WORK/rt.o" \
-    "$WORK/event_stub.o" \
     -Xlinker -lm
   then
     fail "swift $name: swiftc failed"
@@ -97,5 +95,63 @@ run_one() {
 
 run_one hello "$ROOT/examples/01-hello/main.jb" "$ROOT/examples/01-hello/expected.txt"
 run_one words "$ROOT/examples/06-words/main.jb" "$ROOT/examples/06-words/expected.txt"
+
+# send must link when jb_event is absent, and must deliver bytes when it is present.
+cat > "$WORK/SendMain.swift" << 'EOF'
+import Foundation
+@main
+struct SendMain {
+    static func main() {
+        JunebugModule.send(Data("event-ok".utf8))
+    }
+}
+EOF
+cat > "$WORK/event_strong.c" << 'EOF'
+#include <stdint.h>
+#include <stdio.h>
+void jb_event(const uint8_t *bytes, int32_t len) {
+    if (bytes && len > 0) {
+        fwrite(bytes, 1, (size_t)len, stdout);
+    }
+}
+EOF
+cc -c -O2 -std=c99 -fPIC -o "$WORK/event_strong.o" "$WORK/event_strong.c"
+
+if ! swiftc -parse-as-library -o "$WORK/send-absent" \
+  "$WORK/hello-JunebugHost.swift" \
+  "$WORK/SendMain.swift" \
+  "$WORK/hello.o" \
+  "$WORK/rt.o" \
+  -Xlinker -lm
+then
+  fail "swift send: link without jb_event failed"
+fi
+if ! "$WORK/send-absent" > "$WORK/send-absent.out"; then
+  fail "swift send: calling send without jb_event failed"
+fi
+if [ -s "$WORK/send-absent.out" ]; then
+  fail "swift send: absent jb_event wrote stdout"
+fi
+
+if ! swiftc -parse-as-library -o "$WORK/send-present" \
+  "$WORK/hello-JunebugHost.swift" \
+  "$WORK/SendMain.swift" \
+  "$WORK/hello.o" \
+  "$WORK/event_strong.o" \
+  "$WORK/rt.o" \
+  -Xlinker -lm
+then
+  fail "swift send: link with jb_event failed"
+fi
+if ! "$WORK/send-present" > "$WORK/send-present.out"; then
+  fail "swift send: calling send with jb_event failed"
+fi
+printf 'event-ok' > "$WORK/send-present.expected"
+if ! cmp -s "$WORK/send-present.out" "$WORK/send-present.expected"; then
+  diff -u "$WORK/send-present.expected" "$WORK/send-present.out" >&2 || true
+  fail "swift send: jb_event did not receive the caller's bytes"
+fi
+echo "swift send: absent symbol links; present symbol received event-ok"
+
 rm -rf "$WORK"
 echo "swift: ok"

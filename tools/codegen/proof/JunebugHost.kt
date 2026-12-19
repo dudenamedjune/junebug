@@ -82,7 +82,13 @@ object JunebugJni {
     /** JNI: Java_JunebugJni_jb_1random */
     @JvmStatic
     fun jb_random(bytes: ByteArray, len: Int): Int {
-        return bound().jb_random(copy(bytes, len))
+        val dest = if (len > 0) ByteArray(len) else ByteArray(0)
+        val status = bound().jb_random(dest)
+        if (status == 0 && len > 0 && bytes.isNotEmpty()) {
+            val n = if (len < bytes.size) len else bytes.size
+            dest.copyInto(bytes, endIndex = n)
+        }
+        return status
     }
 
     /** JNI: Java_JunebugJni_jb_1entry */
