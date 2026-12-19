@@ -17,7 +17,7 @@ pub const KNOWN_FACTS: &[&str] = &[
     "short-name",
     "untyped",
     "effectful",
-    "gives-node",
+    "store-fn",
 ];
 
 #[derive(Clone)]
@@ -93,8 +93,8 @@ fn walk(root: &Node) -> Vec<Hit> {
     out
 }
 
-fn gives_node(fn_node: &Node) -> bool {
-    fn_node.node("gives").is_some_and(|g| g.k() == "tname" && g.str("name").as_deref() == Some("Node"))
+fn store_fn(fn_node: &Node) -> bool {
+    matches!(fn_node.str("name").as_deref(), Some("init") | Some("update"))
 }
 
 fn is_literal(e: &Node) -> bool {
@@ -276,8 +276,8 @@ fn facts(module: &Node) -> HashMap<usize, HashSet<String>> {
         if kind == "lambda" && n.strs("params").iter().any(|p| p.chars().count() <= 2) {
             add(n, "short-name");
         }
-        if kind == "fn" && gives_node(n) {
-            add(n, "gives-node");
+        if kind == "fn" && store_fn(n) {
+            add(n, "store-fn");
         }
     }
     for id in scope_facts(module) {
@@ -595,7 +595,7 @@ pub fn core_check(src: &str, file: &str) -> Result<Vec<Value>, parse::ParseError
         ("lambda >> call:effectful", "a lambda"),
         ("struct > let >> call:effectful", "a derived `let`"),
         ("module > let >> call:effectful", "a top-level `let`"),
-        ("fn:gives-node >> call:effectful", "a function that gives `Node`"),
+        ("fn:store-fn >> call:effectful", "`init` or `update`"),
     ];
     let mut out = Vec::new();
     for (query, where_) in queries {

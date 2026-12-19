@@ -7,14 +7,17 @@
  * jb_val matches `%jb.val = type { i32, i64 }` in the emitted LLVM IR.
  *
  * -DJB_FREESTANDING is wasm32-unknown-unknown: no WASI, no libc.
- * Imports are jb.jb_print and jb.jb_panic. jb.jb_paint is imported only
- * with -DJB_LINK_PAINT. jb_event is exported only with -DJB_LINK_EVENT.
+ * Imports are jb.jb_print and jb.jb_panic. jb.jb_state is imported only
+ * with -DJB_LINK_STATE. jb_event, jb_event_buf_ptr, and jb_event_buf_cap
+ * are exported only with -DJB_LINK_EVENT. -DJB_HAS_STORE keeps store
+ * state outside the scratch bump.
  */
 
 #include <stddef.h>
 #include <stdint.h>
 #ifdef JB_FREESTANDING
 void *memcpy(void *dst, const void *src, size_t n);
+void *memmove(void *dst, const void *src, size_t n);
 void *memset(void *dst, int c, size_t n);
 int memcmp(const void *a, const void *b, size_t n);
 size_t strlen(const char *s);
@@ -85,6 +88,24 @@ void *memcpy(void *dst, const void *src, size_t n) {
   const unsigned char *s = src;
   for (size_t i = 0; i < n; i++) {
     d[i] = s[i];
+  }
+  return dst;
+}
+
+void *memmove(void *dst, const void *src, size_t n) {
+  unsigned char *d = dst;
+  const unsigned char *s = src;
+  if (d == s || n == 0) {
+    return dst;
+  }
+  if ((uintptr_t)d < (uintptr_t)s) {
+    for (size_t i = 0; i < n; i++) {
+      d[i] = s[i];
+    }
+  } else {
+    for (size_t i = n; i > 0; i--) {
+      d[i - 1] = s[i - 1];
+    }
   }
   return dst;
 }
@@ -220,16 +241,11 @@ static void *xrealloc(void *p, size_t n) {
   return q;
 }
 
-void jb_rt_shutdown(void) {
-#ifdef JB_FREESTANDING
-  /* The host always provides both imports. A module that never panics
-     still names jb_panic so the trap line has somewhere to go. */
-  static volatile int jb_keep;
-  if (jb_keep) {
-    jb_host_print("", 0);
-    jb_host_panic("", 0);
-  }
-#endif
+/* Set by jb_rt_store_retain. A state module keeps its State in
+ * side arenas, not in this bump. */
+static int jb_store_live;
+
+static void jb_scratch_reset(void) {
 #ifndef JB_FREESTANDING
   jb_hdr *c = jb_chunks;
   while (c) {
@@ -243,6 +259,26 @@ void jb_rt_shutdown(void) {
 #ifdef JB_FREESTANDING
   jb_bump = 0;
 #endif
+}
+
+void jb_rt_scratch_reset(void) { jb_scratch_reset(); }
+
+void jb_rt_shutdown(void) {
+#ifdef JB_FREESTANDING
+  /* The host always provides both imports. A module that never panics
+     still names jb_panic so the trap line has somewhere to go. */
+  static volatile int jb_keep;
+  if (jb_keep) {
+    jb_host_print("", 0);
+    jb_host_panic("", 0);
+  }
+#endif
+  if (jb_store_live) {
+    /* Drop per-event scratch only. The retained State stays. */
+    jb_scratch_reset();
+    return;
+  }
+  jb_scratch_reset();
 }
 
 static jb_text *text_ptr(jb_val v) {

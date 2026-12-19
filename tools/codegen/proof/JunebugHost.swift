@@ -7,7 +7,7 @@
 
 import Foundation
 
-public let JB_HOST_ABI_MAJOR: Int32 = 1
+public let JB_HOST_ABI_MAJOR: Int32 = 2
 public let JB_HOST_ABI_MINOR: Int32 = 0
 
 public struct JunebugAbiError: Error, CustomStringConvertible {
@@ -43,14 +43,14 @@ public protocol JunebugHost: AnyObject {
     func jb_print(_ text: String)
     /// One JSON panic line, including the trailing newline.
     func jb_panic(_ text: String)
-    /// Present only when the module paints. Byte 0 is layout version 1. The rest is the node's description.
-    func jb_paint(_ bytes: Data)
+    /// Present only for a state module. Byte 0 is format version 1. The rest is compact UTF-8 JSON of the typed State. Copy the bytes before this call returns.
+    func jb_state(_ bytes: Data)
     /// Present only when the module uses crypto. Fill len bytes at ptr. Return 0, or nonzero if the host has no bytes.
     func jb_random(_ bytes: UnsafeMutableRawBufferPointer) -> Int32
 }
 
 public extension JunebugHost {
-    func jb_paint(_ bytes: Data) { }
+    func jb_state(_ bytes: Data) { }
     func jb_random(_ bytes: UnsafeMutableRawBufferPointer) -> Int32 { 1 }
 }
 
@@ -73,9 +73,9 @@ public func jb_panic(_ bytes: UnsafePointer<UInt8>?, _ len: Int32) {
     JunebugHostBox.current?.jb_panic(JunebugBytes.string(bytes, len))
 }
 
-@_cdecl("jb_paint")
-public func jb_paint(_ bytes: UnsafePointer<UInt8>?, _ len: Int32) {
-    JunebugHostBox.current?.jb_paint(JunebugBytes.data(bytes, len))
+@_cdecl("jb_state")
+public func jb_state(_ bytes: UnsafePointer<UInt8>?, _ len: Int32) {
+    JunebugHostBox.current?.jb_state(JunebugBytes.data(bytes, len))
 }
 
 @_cdecl("jb_random")
@@ -103,6 +103,10 @@ private func c_jb_halt_code_get() -> Int32
 #endif
 @_weakLinked
 private func c_jb_event(_ bytes: UnsafePointer<UInt8>?, _ len: Int32)
+@_silgen_name("jb_event_buf_ptr")
+private func c_jb_event_buf_ptr() -> UnsafePointer<UInt8>?
+@_silgen_name("jb_event_buf_cap")
+private func c_jb_event_buf_cap() -> Int32
 
 private typealias JunebugEventC = @convention(c) (UnsafePointer<UInt8>?, Int32) -> Void
 private typealias JunebugEventThin = @convention(thin) (UnsafePointer<UInt8>?, Int32) -> Void

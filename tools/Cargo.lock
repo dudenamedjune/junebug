@@ -713,6 +713,7 @@ name = "jb-codegen"
 version = "0.2.0"
 dependencies = [
  "jb-ir",
+ "serde_json",
 ]
 
 [[package]]

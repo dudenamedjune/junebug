@@ -7,51 +7,18 @@ module tools/ir/tests/fixtures/node.jb
 ; Float is IEEE 754 binary64 with no fast-math flags
 ; float mod truncates toward zero and stores one quiet NaN
 ; Map and Set walk in insertion order. `is` ignores that order
-; jb_paint and jb_event are the adapter boundary, not language ffi
-; the painted value is List of (Node of A). a backend encodes the list
+; jb_state and jb_event are the host boundary, not language ffi
+; a state module sends typed State as compact JSON
 
-adapter jb_paint(nodes: List of (Node of A)) gives Nothing
-adapter jb_event(event: Text) gives Nothing
-
-type Role
-  title
-  body
-  label
-  error
-  smallPrint
-
-type Axis
-  down
-  beside
-
-type Row of A
-  key: Text
-  title: Text
-  subtitle: Text
-  action: A
-
-type Node of A
-  text(value: Text, role: Role)
-  stack(axis: Axis, children: List of (Node of A))
-  list(rows: List of (Row of A))
-  button(label: Text, enabled: Bool, action: A)
-  field(field: Text, value: Text, hint: Text)
-  picture(source: Text, description: Text)
-  gap(size: Int)
-  scrolling(child: Node of A)
-  waiting(text: Text)
-  switch(field: Text, value: Bool, label: Text)
-  link(label: Text, action: A)
-  rule
+type Click
+  go
+  stop
 
 fn main() gives Nothing {
 b0:
-  v0 = text "go" -> Text @2
-  v1 = bool true -> Bool @2
-  v2 = int 1 -> Int @2
-  v3 = enum.new Node.button(v0, v1, v2) -> Node of Int @2
-  v4 = show v3 -> Text @3
-  v5 = call.rt jb_print(v4) -> Nothing @3
-  return v5
+  v0 = enum.new Click.go -> Click @6
+  v1 = show v0 -> Text @7
+  v2 = call.rt jb_print(v1) -> Nothing @7
+  return v2
 }
 

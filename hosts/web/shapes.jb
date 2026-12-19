@@ -1,0 +1,23 @@
+type Mood is one of
+  calm
+  reading(title: Text)
+
+type State has
+  n: Int
+  ok: Bool
+  ratio: Float
+  line: Text
+  nums: List of Int
+  tags: Map of Text and Int
+  mood: Mood
+
+type Action is one of
+  stay
+
+to init gives State
+  let tags be Map.empty.set("a", 1).set("b", 2)
+  State(n: 2, ok: true, ratio: 1.5, line: "hi", nums: [1, 2], tags: tags, mood: Mood.reading(title: "x"))
+
+to update(state: State, action: Action) gives State
+  match action
+    stay => state

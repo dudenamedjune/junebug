@@ -1,175 +1,117 @@
-# Junebug host ABI v1 freeze
+# Junebug host ABI 2.0
 
-Frozen on 2026-12-12.
+2.0 replaces 1.1. `jb_paint` is gone. A symbol removal is a major bump. This document is the contract a host implements. The bytes below are what a 2.0 module produces.
 
-The constants live in `tools/codegen/src/host.rs` as `HOST_ABI_MAJOR = 1` and `HOST_ABI_MINOR = 0`. Every host emitter prints them as `JB_HOST_ABI_MAJOR` and `JB_HOST_ABI_MINOR`. C, TypeScript, Python, Swift, and Kotlin describe the same functions and the same version. This document records that contract. A change to the contract is a new freeze.
+`JB_HOST_ABI_MAJOR` is 2. `JB_HOST_ABI_MINOR` is 0. A host rejects a module whose major is not 2, and a module whose minor is greater than 0. Event-buffer exports do not raise the minor. A state module and a compute module both present 2.0.
 
-`jb build --emit-host ts|c|py|swift|kt` writes the contract next to the artifact, or at `--host-out`. The Swift file is `JunebugHost.swift`. The Kotlin file is `JunebugHost.kt`.
+The handshake runs before `WebAssembly.Module`, `WebAssembly.instantiate`, or the first import or export call. A mismatch throws `ABI_MISMATCH` and does not instantiate the module.
 
-## Version constants
+## Imports and exports
 
-| Name | Value | Meaning |
+Imports come from the module `jb`. A program that is not a state module does not import `jb_state`.
+
+| Symbol | Signature | Role |
 |---|---|---|
-| `JB_HOST_ABI_MAJOR` | 1 | Incompatible generation. A host accepts only this major. |
-| `JB_HOST_ABI_MINOR` | 0 | Compatible revision within major 1. A host accepts a minor less than or equal to its own. |
+| `jb_print` | `(const uint8_t *bytes, int32_t len) -> void` | Required. Printed text, including the trailing newline. |
+| `jb_panic` | `(const uint8_t *bytes, int32_t len) -> void` | Required. One JSON panic line. |
+| `jb_state` | `(const uint8_t *bytes, int32_t len) -> void` | Optional. Present only for a state module. |
+| `jb_random` | `(uint8_t *bytes, int32_t len) -> int32_t` | Optional. Present only when the program uses crypto. |
 
-## Handshake
+Exports that every module provides: `memory`, `jb_entry`, `jb_fail_ptr`, `jb_fail_len`, `jb_halt_code_get`.
 
-```text
-reject when major != JB_HOST_ABI_MAJOR or minor > JB_HOST_ABI_MINOR
-accept otherwise
+A state module also exports `jb_event`, `jb_event_buf_ptr`, and `jb_event_buf_cap`. `jb_event_buf_cap` is 65536. Compute modules such as hello, words, and `pq` export none of those three and do not import `jb_state`.
+
+There are no WASI imports on `wasm32-unknown-unknown`.
+
+## How a `.jb` file declares a state module
+
+A state module has no `main`. It defines `init`, which takes no arguments and gives `S`, and `update(state: S, action: A) gives S`. `S` and `A` are ordinary types. An English screen lowers to the names `State` and `Action`.
+
+`jb_entry` calls `init`, retains that value, and emits it. Each `jb_event` calls `update`, retains the new value, emits it, and resets scratch. `jb_rt_shutdown` does not wipe the retained value. The guard is `jb_store_live`. An event before `jb_entry` traps with `event before entry`.
+
+The retained value is copied into one of two arenas, one per side. Each side holds 64 KiB (65536 bytes). A copy that exceeds that side traps with halt code 71 and message `store state`.
+
+A module that has `main` is not a state module, even when it also defines a function named `update`.
+
+## `jb_state`
+
+Byte 0 is format version `0x01`. Bytes `1 .. len-1` are compact UTF-8 JSON with no whitespace. The host must copy those bytes before `jb_state` returns and before any re-entrant `jb_event`. The next snapshot reuses the guest buffer.
+
+| Value | JSON |
+|---|---|
+| `nothing` | `null` |
+| `Bool` | `true` or `false` |
+| `Int` | decimal digits |
+| `Float` | the shortest decimal with a point. `nan`, `inf`, and `-inf` are `null` |
+| `Text` | a JSON string. `\"`, `\\`, `\n`, and `\u00XX` for other bytes below `0x20` |
+| `List`, `Set` | a JSON array, insertion order |
+| `Map` | a JSON object, insertion order. Keys are `Text`, `Int`, `Bool`, or a nullary enum case, written as JSON strings |
+| record | a JSON object. Keys are the field names, in declaration order |
+| nullary enum | a JSON string, the case name |
+| enum with fields | `{"caseName":{"field":value}}` |
+| `T or nothing` | `null`, or `{"ok":value}` |
+| `T or E` | `{"ok":value}` or `{"failed":value}` |
+
+A function value, a key the table does not list, a depth past 64, a snapshot longer than an `int32` can express, or a retained value that exceeds the 64 KiB side arena traps with halt code 71. The messages are `state type`, `state key`, `state too long`, and `store state`.
+
+A record state looks like this. The leading `0x01` is not part of the JSON.
+
+```json
+{"count":0}
 ```
 
-The host passes the major and minor it is about to call. The native object does not export a version symbol. The web loader may read a `junebug-abi` custom section, or infer major 1 from the import and export shape, and then apply the same predicate.
+A record with text, a list, a map, and an enum payload:
 
-Call the handshake before the first import or export. A rejected handshake stops the host. The host does not call `jb_entry`.
+```json
+{"n":2,"ok":true,"ratio":1.5,"line":"hi","nums":[1,2],"tags":{"a":1,"b":2},"mood":{"reading":{"title":"x"}}}
+```
 
-| Binding | Function | On reject |
-|---|---|---|
-| C | `jb_host_abi_check` returns `int` | Nonzero. The header says stop. |
-| TypeScript | `jb_host_abi_check` | Throws. |
-| Python | `jb_host_abi_check` | Raises `JunebugAbiError`. |
-| Swift | `jb_host_abi_check` | Throws `JunebugAbiError`. `JunebugHostBox.init` checks before it stores the host. |
-| Kotlin | `jb_host_abi_check` | Throws `JunebugAbiException`. `JunebugJni.attach` checks before it stores the host. |
+## `jb_event`
 
-Major 2 is rejected. Minor 1 is rejected by a 1.0 contract. Minor 0 with major 1 is accepted.
+The export is `jb_event(ptr, len)`. The bytes are a framed envelope:
 
-## Symbols
+```text
+[0x01, u32 little-endian N, N UTF-8 bytes]
+```
 
-The host implements imports. The module implements exports. Lengths are `int32`. Pointers are host pointers on a native target and indexes into the exported linear memory on wasm32.
+`len` must be `5 + N`. The N bytes are the raw case name of a nullary `Action`, not a JSON string. `add1ToCount` is the twelve bytes of that name.
 
-Required imports:
+- `len == 0` after entry is a no-op. The state does not change and no new snapshot is emitted.
+- `len < 0` or `len > 65536` traps before the copy, halt 71, message `event too long`.
+- A null pointer with `len > 0`, `len < 5`, a first byte other than `0x01`, or an embedded `N` that is not `len - 5` traps with `event layout`.
+- The copy uses `memmove`, so the host pointer may overlap the event buffer.
+- An unknown name traps with `unknown action`. A case that has fields traps with `action payload`. A payload that starts with `{` is reserved and traps the same way. This version does not parse action payloads.
+- An empty name (`len == 5`) is an unknown action.
 
-| Symbol | Signature | Contract |
-|---|---|---|
-| `jb_print` | `(const uint8_t *bytes, int32_t len) -> void` | UTF-8 text, including the trailing newline. |
-| `jb_panic` | `(const uint8_t *bytes, int32_t len) -> void` | One JSON panic line, including the trailing newline. |
-
-Optional imports, present only when the program references them:
-
-| Symbol | Signature | Contract |
-|---|---|---|
-| `jb_paint` | `(const uint8_t *bytes, int32_t len) -> void` | Byte 0 is layout version 1. The rest is the node's description. |
-| `jb_random` | `(uint8_t *bytes, int32_t len) -> int32` | Fill `len` bytes at `bytes`. Return 0, or nonzero when the host has no bytes. |
-
-Required exports:
-
-| Symbol | Signature | Contract |
-|---|---|---|
-| `jb_entry` | `() -> int32` | 0 on success. 1 when main returns a failure. A panic does not return. |
-| `jb_fail_ptr` | `() -> const uint8_t *` | Failure text when `jb_entry` returns 1. |
-| `jb_fail_len` | `() -> int32` | Length of that text. |
-| `jb_halt_code_get` | `() -> int32` | 70 after a panic. 71 after an internal runtime fault. |
-
-Optional export, present only when the program lowers an event:
-
-| Symbol | Signature | Contract |
-|---|---|---|
-| `jb_event` | `(const uint8_t *bytes, int32_t len) -> void` | The host calls this. The module copies what it keeps. |
-
-A wasm32 module also exports `memory`. The browser target has no WASI imports. The `jb` namespace is the wasm import module.
-
-The emitted Swift and Kotlin files declare the optional symbols even when a given program does not reference them. That is a link hazard for Swift. See Known gaps.
-
-## Memory, strings, and bytes
-
-A pointer and length are borrowed for the duration of the call.
-
-- `jb_print` and `jb_panic`. The bytes are UTF-8. The trailing newline is part of the length. A null pointer or a length less than or equal to zero is empty. The host copies the bytes if it keeps them after the call returns.
-- `jb_paint`. Byte 0 is layout version 1. The host copies the buffer if it keeps the paint.
-- `jb_random`. The module owns the buffer. The host writes exactly `len` bytes into it and returns 0. A nonzero return means the host wrote nothing.
-- `jb_event`. The host owns the buffer it passes. The module copies any bytes it keeps before `jb_event` returns.
-- `jb_fail_ptr` and `jb_fail_len`. When `jb_entry` returns 1, they describe the failure text. The module owns that memory. The host copies it before the next call into the module.
-
-On the hosted native runtime, program text is written with `fwrite` to stdout, and a panic line is written to stderr. On `wasm32-unknown-unknown`, the same text is passed to `jb_print` and `jb_panic`. Both are the program's output.
+Each accepted event runs `update`, retains the new `State`, emits `jb_state`, and resets scratch so linear memory stays bounded.
 
 ## Capability bag
 
-The host injects capabilities. The module does not open them itself.
+The web host's bag slot for a snapshot is `store.snapshot`, backed by `jb_state`. The old slot was `ui.paint` / `jb_paint`.
 
-| Bag slot | Import | When |
-|---|---|---|
-| `log.print` | `jb_print` | Always. |
-| `log.panic` | `jb_panic` | Always. |
-| `ui.paint` | `jb_paint` | The program paints. |
-| `random.fill` | `jb_random` | The program uses crypto. `fill` writes bytes into the guest buffer and returns 0. |
-
-Injection points:
-
-- Web. `hosts/web/host.mjs` rejects a mismatched major before `WebAssembly.Module`, then mounts the bag as the `jb` import object.
-- Swift. `JunebugHostBox` stores a `JunebugHost` only after `jb_host_abi_check` returns. `@_cdecl` imports forward to that object.
-- Kotlin. `JunebugJni.attach` stores a `JunebugHost` only after `jb_host_abi_check` returns. The import methods forward to that object.
-- C. The host defines the import symbols at link time and calls `jb_host_abi_check` before `jb_entry`.
-- Python. `bind_native` and `load_wasm` call `jb_host_abi_check` before they use the library or instantiate the module.
-
-Vault secrets are not a bag slot. `SigningKey`, `DecapsulationKey`, and `SecretBytes` cross the boundary as handles. The secret bytes stay in the host.
-
-| C handle | Swift | Kotlin |
-|---|---|---|
-| `jb_signing_key_handle` | `SigningKeyHandle` | `SigningKeyHandle` |
-| `jb_decapsulation_key_handle` | `DecapsulationKeyHandle` | `DecapsulationKeyHandle` |
-| `jb_secret_bytes_handle` | `SecretBytesHandle` | `SecretBytesHandle` |
-
-## Errors and traps
-
-| Result | Meaning |
-|---|---|
-| `jb_entry` returns 0 | Success. Halt code stays 0. |
-| `jb_entry` returns 1 | Main produced a failure. Read `jb_fail_ptr` and `jb_fail_len`, then copy. |
-| Halt code 70 | Panic. The panic line is one JSON object and a trailing newline. On the wasm host path the module calls `jb_panic`. On the hosted native runtime the process then exits 70. |
-| Halt code 71 | Internal runtime fault. On the hosted native runtime the process exits 71. |
-
-A panic does not return from `jb_entry`.
-
-## Compatibility
-
-A contract `(M, N)` accepts a module that presents `(M, n)` when `n <= N`. Every other pair is rejected.
-
-A minor bump raises `JB_HOST_ABI_MINOR` and may:
-
-- add an optional import
-- add an optional export
-- add an optional capability-bag key
-- add a host-side helper that a 1.0 module does not call
-
-A minor bump keeps every existing symbol name, C type, return code, pointer meaning, `int32` length, UTF-8 rule, trailing-newline rule, and ownership rule. A 1.0 host still runs a module that presents minor 0. A module that presents a newer minor is rejected by an older contract, because that module needs the new revision.
-
-A major bump raises `JB_HOST_ABI_MAJOR`. It is required when any of these happen:
-
-- a symbol is removed, renamed, or given a different type
-- an optional symbol becomes required
-- a pointer stops meaning a host pointer on native or a wasm32 memory index, or a length stops being `int32`
-- the status codes 0, 1, 70, or 71 change meaning
-- print or panic text stops being UTF-8, or drops the trailing newline
-- the owner of a buffer changes
-- a vault handle starts carrying secret bytes across the boundary
-
-Hosts refuse the new major before the first call into the module.
+The stress harness envelope (`JBCB`) keeps its own major, 1. That number is not `JB_HOST_ABI_MAJOR`. Its wasm import is `jb_state`.
 
 ## Verified platforms
 
-Run on this VM: Linux x86_64, Ubuntu 24.04.5 LTS, kernel 6.12.115+. `jb` 0.3.0, built with rustc 1.100.1. Objects compiled with Ubuntu clang 18.1.3 (`cc`).
+Run on this machine (Linux, rustc 1.100.1, wasmtime 48.0.11, Node 22). A row that was not run stays open.
 
-Proven on a real runner means a harness executed a junebug artifact on that runner and checked the output during this freeze.
-
-| Runner | Result on this VM |
+| Runner | Result |
 |---|---|
-| Linux native | Proven. `jb build --target native` for `examples/01-hello` and `examples/06-words` matched `expected.txt` (13 bytes and 32 bytes). |
-| C99, Linux | Proven. `sh hosts/c/verify.sh`. Hello matched 13 bytes. `tools/codegen/proof/pq.jb` printed `pq ok`. |
-| Python 3, Linux | Proven. `python3 hosts/python/verify.py` with Python 3.12.3. Hello status 0, 13 bytes. |
-| Node and headless Chrome | Proven. `node hosts/web/verify.mjs` with Node v22.24.0 and Google Chrome 157.0.8103.50. Node and Chrome ran hello, counter, and `pq.jb`. Chrome hello was 13 bytes. ABI major 2 was rejected before instantiation. |
-| Swift on Linux | Proven. `sh hosts/swift/verify.sh` with Swift 6.4.3 (`swift-6.4.3-RELEASE`, `x86_64-unknown-linux-gnu`). Hello and words matched. The `--reject-only` probe accepted 1.0, rejected major 2 and minor 1, and wrote no stdout. |
-| Kotlin/JVM on Linux | Proven. `sh hosts/kotlin/verify.sh` with kotlinc-jvm 2.5.0 and OpenJDK 21.0.13. Hello and words matched. The same rejection probe wrote no stdout. |
-| WASI (`wasmtime`) | Not run here. This VM has no `wasmtime` and no `wasm32-wasip1-clang`. The in-tree gate is `wasm_hello_and_words` in `tools/codegen/tests/execute.rs`. |
-| macOS | Not run on macOS hardware. The Swift binding is emitted. Execution on macOS is still open. |
-| Windows | Not run on Windows hardware. Bindings are emitted. Execution on Windows is still open. |
-| iOS | Not run on iOS hardware. The Swift binding is the intended host. Execution on device is still open. |
-| Android | Not run on Android hardware. The Kotlin/JNI binding is the intended host. Execution on device is still open. |
+| Linux native | `cargo test --locked` in `tools/` passed. `sh hosts/c/verify.sh` and `python3 hosts/python/verify.py` passed. |
+| C99, Linux | `hosts/c/verify.sh`: hello writes 13 bytes, pq writes `pq ok\n`. |
+| Python 3, Linux | `hosts/python/verify.py`: ctypes hello status 0, 13 bytes. |
+| Node | `node hosts/web/verify.mjs`: counts `0 → 1 → 2 → 1`. 10,000 `add1ToCount` events then 100 more leave memory at 327680 bytes (327680 → 327680 → 327680). The note record's `Text` survived 10,100 `append` events at the same 327680 bytes. Oversize, truncated, and pre-entry events trap. |
+| Chromium | Playwright Chromium: clicks `0 → 1 → 2 → 1`, soak title `10001`, memory 327680 → 327680 → 327680. |
+| WebKit | Playwright WebKit: the same clicks, title, and memory. |
+| Swift on Linux | The host source checks contract 2.0, rejects major 1, major 3, and minor 1. Not executed here (no Swift toolchain). |
+| Kotlin/JVM on Linux | The host source checks contract 2.0, rejects major 1, major 3, and minor 1. Not executed here (no JDK used for this proof). |
+| WASI (`wasmtime`) | `wasm_hello_and_words` and the other WASI cases in `tools/codegen/tests/execute.rs` passed under wasmtime 48.0.11. |
+| macOS, Windows, iOS, Android | Not run on target hardware. |
 
 ## Known gaps
 
-These are defects in the current emitter or native runtime. This freeze does not change them. The Swift and Kotlin harnesses work around the ones that block hello and words, and record the rest.
+These defects stay. This version does not change them.
 
 1. Emitted Swift always references `jb_event` from `JunebugModule.send`. Linking a module that does not export `jb_event` fails with `undefined reference to 'jb_event'`. `hosts/swift/event_stub.c` supplies a weak definition. Detail: `hosts/swift/BUGS.md`.
 2. Emitted Kotlin `jb_random` fills a copy and returns only the status code, so entropy does not land in the caller's buffer when `copy` allocates. Hello and words do not call it. Detail: `hosts/kotlin/BUGS.md`.
-3. The native runtime in `tools/codegen/rt/rt.c` defines `jb_fail_ptr` as `int32_t` and truncates the address. The contract type is `const uint8_t *`. On the failure path, `jb_entry` writes the text to stderr, frees the arena in `jb_rt_shutdown`, and then returns 1, so the saved pointer does not address live bytes after the return. Hosts that need the failure text on today's native runtime read that stderr line. The Swift and Kotlin hello runs return 0 and do not read the pointer.
+3. The native runtime in `tools/codegen/rt/rt.c` defines `jb_fail_ptr` as `int32_t` and truncates the address. The contract type is `const uint8_t *`. On the failure path, `jb_entry` writes the text to stderr, frees the arena in `jb_rt_shutdown`, and then returns 1, so the saved pointer does not address live bytes after the return. Hosts that need the failure text on today's native runtime read that stderr line.

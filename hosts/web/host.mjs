@@ -2,24 +2,46 @@
  * Federated host adapter for a junebug wasm32-unknown-unknown module.
  *
  * The guest imports the `jb` namespace from tools/codegen/proof/junebug-host.d.ts.
- * This adapter mounts that namespace from a capability bag: `ui`, `log`, and
- * `random` (WebCrypto `getRandomValues`). ABI_MAJOR 1 is that boundary.
+ * This adapter mounts that namespace from a capability bag: `store`, `log`, and
+ * `random` (WebCrypto `getRandomValues`). ABI 2.0 is that boundary.
  * A different major is rejected before WebAssembly.Module / instantiate.
  *
  * No imports: verify.mjs inlines this file into a classic script for Chrome.
+ *
+ * Contract 2.0. Event-buffer exports do not raise the minor. A 2.0 host
+ * accepts only 2.0.
  */
 
-export const ABI_MAJOR = 1;
+export const ABI_MAJOR = 2;
+export const ABI_MINOR = 0;
 
-const V1_IMPORTS = ["jb_print", "jb_panic", "jb_paint", "jb_random"];
+export function jb_host_abi_check(major, minor) {
+  const gotMajor = major | 0;
+  const gotMinor = minor | 0;
+  if (gotMajor !== ABI_MAJOR || gotMinor > ABI_MINOR) {
+    const err = new Error(
+      "junebug host ABI " + gotMajor + "." + gotMinor +
+      " is not supported by contract " + ABI_MAJOR + "." + ABI_MINOR,
+    );
+    err.code = "ABI_MISMATCH";
+    throw err;
+  }
+}
+
+export function hostAccepts(hostMajor, hostMinor, moduleMajor, moduleMinor) {
+  return (moduleMajor | 0) === (hostMajor | 0) && (moduleMinor | 0) <= (hostMinor | 0);
+}
+
+const V1_IMPORTS = ["jb_print", "jb_panic", "jb_state", "jb_random"];
 const V1_EXPORTS = ["memory", "jb_entry", "jb_fail_ptr", "jb_fail_len", "jb_halt_code_get"];
 
-export function moduleAbiMajor(bytes) {
+function scanModule(bytes) {
+  let tagged = null;
+  let imports = null;
+  let exports = null;
+  let ok = false;
   try {
-    let tagged = null;
-    let imports = null;
-    let exports = null;
-    const ok = walk(bytes, function (id, body) {
+    ok = walk(bytes, function (id, body) {
       if (id === 0) {
         const payload = customPayload(body, "junebug-abi");
         if (payload && payload.length >= 4) {
@@ -31,19 +53,33 @@ export function moduleAbiMajor(bytes) {
         exports = parseExports(body);
       }
     });
-    if (!ok) {
-      return 0;
-    }
-    if (tagged !== null) {
-      return tagged;
-    }
-    if (imports && exports && isV1(imports, exports)) {
-      return ABI_MAJOR;
-    }
-    return 0;
   } catch (err) {
-    return 0;
+    ok = false;
   }
+  return { ok: ok, tagged: tagged, imports: imports, exports: exports };
+}
+
+function exportMinor(_exports) {
+  return 0;
+}
+
+export function moduleAbi(bytes) {
+  const scan = scanModule(bytes);
+  if (!scan.ok) {
+    return { major: 0, minor: 0 };
+  }
+  const minor = exportMinor(scan.exports);
+  if (scan.tagged !== null) {
+    return { major: scan.tagged, minor: minor };
+  }
+  if (scan.imports && scan.exports && isV1(scan.imports, scan.exports)) {
+    return { major: ABI_MAJOR, minor: minor };
+  }
+  return { major: 0, minor: 0 };
+}
+
+export function moduleAbiMajor(bytes) {
+  return moduleAbi(bytes).major;
 }
 
 export function boundaryShape(bytes) {
@@ -99,12 +135,12 @@ export function appendAbiMajor(bytes, major) {
  * `random.fill` writes WebCrypto bytes into the guest view and returns 0.
  */
 export function capabilityBag() {
-  const state = { stdout: "", stderr: "", paints: 0, randomFills: 0 };
+  const state = { stdout: "", stderr: "", snapshots: 0, randomFills: 0 };
   return {
     state: state,
-    ui: {
-      paint: function (bytes) {
-        state.paints += 1;
+    store: {
+      snapshot: function (bytes) {
+        state.snapshots += 1;
         void bytes;
       },
     },
@@ -127,14 +163,14 @@ export function capabilityBag() {
 }
 
 export function execute(bytes, bag, opts) {
+  const presented = moduleAbi(bytes);
   const major = opts && opts.abiMajor !== undefined && opts.abiMajor !== null
     ? opts.abiMajor >>> 0
-    : moduleAbiMajor(bytes);
-  if (major !== ABI_MAJOR) {
-    const err = new Error("ABI major mismatch: host " + ABI_MAJOR + ", module " + major);
-    err.code = "ABI_MISMATCH";
-    throw err;
-  }
+    : presented.major;
+  const minor = opts && opts.abiMinor !== undefined && opts.abiMinor !== null
+    ? opts.abiMinor >>> 0
+    : presented.minor;
+  jb_host_abi_check(major, minor);
 
   let instance;
   let panicked = false;
@@ -150,11 +186,11 @@ export function execute(bytes, bag, opts) {
         panicked = true;
         bag.log.panic(decode(memory(), ptr, len));
       },
-      jb_paint: function (ptr, len) {
+      jb_state: function (ptr, len) {
         const mem = memory();
         const start = ptr >>> 0;
         const n = len < 0 ? 0 : len >>> 0;
-        bag.ui.paint(mem.slice(start, start + n));
+        bag.store.snapshot(mem.slice(start, start + n));
       },
       jb_random: function (ptr, len) {
         const n = len < 0 ? 0 : len >>> 0;
@@ -192,7 +228,7 @@ export function execute(bytes, bag, opts) {
     stdout: bag.state.stdout,
     stderr: bag.state.stderr,
     randomFills: bag.state.randomFills,
-    paints: bag.state.paints,
+    snapshots: bag.state.snapshots,
   };
 }
 
@@ -248,6 +284,20 @@ function toBytes(bytes) {
     return bytes;
   }
   return new Uint8Array(bytes);
+}
+
+function uleb(n) {
+  const out = [];
+  let value = n >>> 0;
+  do {
+    let byte = value & 0x7f;
+    value = Math.floor(value / 128);
+    if (value !== 0) {
+      byte |= 0x80;
+    }
+    out.push(byte);
+  } while (value !== 0);
+  return Uint8Array.from(out);
 }
 
 function walk(bytes, onSection) {
@@ -365,16 +415,160 @@ function readUleb(bytes, at) {
   throw new Error("uleb truncated");
 }
 
-function uleb(n) {
-  const out = [];
-  let value = n >>> 0;
-  do {
-    let byte = value & 0x7f;
-    value = Math.floor(value / 128);
-    if (value !== 0) {
-      byte |= 0x80;
+export function encodeEvent(action) {
+  const id = new TextEncoder().encode(String(action));
+  const out = new Uint8Array(5 + id.length);
+  const n = id.length;
+  out[0] = 1;
+  out[1] = n & 255;
+  out[2] = (n >>> 8) & 255;
+  out[3] = (n >>> 16) & 255;
+  out[4] = (n >>> 24) & 255;
+  out.set(id, 5);
+  return out;
+}
+
+export function decodeState(bytes) {
+  const raw = toBytes(bytes);
+  if (raw.length < 1 || raw[0] !== 1) {
+    throw new Error("jb_state byte 0 is not format 1");
+  }
+  const json = new TextDecoder("utf-8").decode(raw.subarray(1));
+  return JSON.parse(json);
+}
+
+export function mount(bytes, parent, opts) {
+  const presented = moduleAbi(bytes);
+  const major = opts && opts.abiMajor !== undefined && opts.abiMajor !== null
+    ? opts.abiMajor >>> 0
+    : presented.major;
+  const minor = opts && opts.abiMinor !== undefined && opts.abiMinor !== null
+    ? opts.abiMinor >>> 0
+    : presented.minor;
+  jb_host_abi_check(major, minor);
+  const bag = opts && opts.bag ? opts.bag : capabilityBag();
+  const states = [];
+  const api = {
+    sendEvent: function () {
+      throw new Error("store is not ready");
+    },
+  };
+  const userSnapshot = bag.store.snapshot;
+  bag.store.snapshot = function (payload) {
+    if (userSnapshot) {
+      userSnapshot(payload);
     }
-    out.push(byte);
-  } while (value !== 0);
-  return Uint8Array.from(out);
+    states.push(payload);
+    if (parent) {
+      renderState(parent, decodeState(payload), function (action) {
+        api.sendEvent(action);
+      });
+    }
+  };
+
+  let instance;
+  let panicked = false;
+  function memory() {
+    return new Uint8Array(instance.exports.memory.buffer);
+  }
+  const imports = {
+    jb: {
+      jb_print: function (ptr, len) {
+        bag.log.print(decode(memory(), ptr, len));
+      },
+      jb_panic: function (ptr, len) {
+        panicked = true;
+        bag.log.panic(decode(memory(), ptr, len));
+      },
+      jb_state: function (ptr, len) {
+        const mem = memory();
+        const start = ptr >>> 0;
+        const n = len < 0 ? 0 : len >>> 0;
+        bag.store.snapshot(mem.slice(start, start + n));
+      },
+      jb_random: function (ptr, len) {
+        const n = len < 0 ? 0 : len >>> 0;
+        if (n === 0) {
+          return 0;
+        }
+        const mem = memory();
+        const start = ptr >>> 0;
+        return bag.random.fill(mem.subarray(start, start + n)) | 0;
+      },
+    },
+  };
+  const module = new WebAssembly.Module(bytes);
+  instance = new WebAssembly.Instance(module, imports);
+  let status = 0;
+  const skipEntry = opts && opts.entry === false;
+  if (!skipEntry) {
+    try {
+      status = instance.exports.jb_entry() | 0;
+    } catch (err) {
+      const code = instance.exports.jb_halt_code_get ? instance.exports.jb_halt_code_get() | 0 : 0;
+      status = panicked || code === 70 ? 70 : 71;
+      if (!panicked && bag.state.stderr.length === 0) {
+        bag.log.panic(String(err) + "\n");
+      }
+    }
+  }
+  api.sendEvent = function (action) {
+    const exp = instance.exports;
+    if (typeof exp.jb_event !== "function" || typeof exp.jb_event_buf_ptr !== "function") {
+      throw new Error("module does not export an event buffer");
+    }
+    const encoded = encodeEvent(action);
+    const cap = exp.jb_event_buf_cap() | 0;
+    if (encoded.length > cap) {
+      throw new Error("event exceeds jb_event_buf_cap " + cap);
+    }
+    const ptr = exp.jb_event_buf_ptr() >>> 0;
+    new Uint8Array(exp.memory.buffer).set(encoded, ptr);
+    try {
+      exp.jb_event(ptr, encoded.length);
+    } catch (err) {
+      if (!panicked && bag.state.stderr.length === 0) {
+        bag.log.panic(String(err) + "\n");
+      }
+      const error = new Error(bag.state.stderr || String(err));
+      error.code = "JB_TRAP";
+      throw error;
+    }
+  };
+  return {
+    status: status,
+    stdout: bag.state.stdout,
+    stderr: bag.state.stderr,
+    states: states,
+    bag: bag,
+    instance: instance,
+    sendEvent: function (action) {
+      return api.sendEvent(action);
+    },
+  };
+}
+
+function renderState(parent, value, send) {
+  while (parent.firstChild) {
+    parent.removeChild(parent.firstChild);
+  }
+  if (!value || typeof value !== "object" || typeof value.count !== "number") {
+    const pre = document.createElement("pre");
+    pre.textContent = JSON.stringify(value);
+    parent.appendChild(pre);
+    return;
+  }
+  const heading = document.createElement("h1");
+  heading.textContent = String(value.count);
+  parent.appendChild(heading);
+  const plus = document.createElement("button");
+  plus.type = "button";
+  plus.textContent = "+";
+  plus.addEventListener("click", function () { send("add1ToCount"); });
+  const minus = document.createElement("button");
+  minus.type = "button";
+  minus.textContent = "-";
+  minus.addEventListener("click", function () { send("subtract1FromCount"); });
+  parent.appendChild(plus);
+  parent.appendChild(minus);
 }

@@ -41,13 +41,15 @@ fn every_contract_lists_the_same_functions_and_abi() {
         for name in [
             "jb_print",
             "jb_panic",
-            "jb_paint",
+            "jb_state",
             "jb_random",
             "jb_entry",
             "jb_fail_ptr",
             "jb_fail_len",
             "jb_halt_code_get",
             "jb_event",
+            "jb_event_buf_ptr",
+            "jb_event_buf_cap",
             "jb_host_abi_check",
             "JB_HOST_ABI_MAJOR",
             "JB_HOST_ABI_MINOR",
@@ -91,10 +93,11 @@ fn c_header_compiles_and_rejects_a_newer_abi() {
         r#"
 #include "junebug-host.h"
 int main(void) {
-    if (JB_HOST_ABI_MAJOR != 1 || JB_HOST_ABI_MINOR != 0) return 2;
+    if (JB_HOST_ABI_MAJOR != 2 || JB_HOST_ABI_MINOR != 0) return 2;
     if (jb_host_abi_check(JB_HOST_ABI_MAJOR, JB_HOST_ABI_MINOR) != 0) return 3;
-    if (jb_host_abi_check(2, 0) == 0) return 4;
-    if (jb_host_abi_check(1, 1) == 0) return 5;
+    if (jb_host_abi_check(1, 0) == 0) return 6;
+    if (jb_host_abi_check(3, 0) == 0) return 4;
+    if (jb_host_abi_check(2, 1) == 0) return 5;
     return 0;
 }
 "#,
@@ -127,16 +130,16 @@ fn python_contract_imports_without_wasmtime() {
     assert!(compiled.success());
     let script = r#"
 import junebug_host
-junebug_host.jb_host_abi_check(junebug_host.JB_HOST_ABI_MAJOR, junebug_host.JB_HOST_ABI_MINOR)
+junebug_host.jb_host_abi_check(2, 0)
 try:
-    junebug_host.jb_host_abi_check(2, 0)
+    junebug_host.jb_host_abi_check(1, 0)
 except junebug_host.JunebugAbiError as err:
     text = str(err)
-    assert "2.0" in text and "1.0" in text
+    assert "1.0" in text and "2.0" in text
 else:
-    raise SystemExit("mismatch was accepted")
+    raise SystemExit("old major was accepted")
 try:
-    junebug_host.jb_host_abi_check(1, 1)
+    junebug_host.jb_host_abi_check(2, 1)
 except junebug_host.JunebugAbiError:
     pass
 else:

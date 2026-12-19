@@ -1,6 +1,6 @@
 //! Lower a typed `jb-ir` module to LLVM IR text.
 
-use jb_ir::{Func, Module, Op, Span, Term, Ty, TypeBody, Value};
+use jb_ir::{fmt_ty, Func, Module, Op, Span, Term, Ty, TypeBody, Value};
 use std::collections::BTreeMap;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -78,8 +78,44 @@ pub fn emit_llvm(module: &Module, target: Target) -> Result<String, CodegenError
     )
 }
 
+struct StoreShape {
+    state: Ty,
+    action: Ty,
+}
+
+fn store_shape(module: &Module) -> Result<Option<StoreShape>, CodegenError> {
+    let has = |name: &str| module.funcs.iter().any(|f| f.name == name);
+    if has("main") || (!has("init") && !has("update")) {
+        return Ok(None);
+    }
+    let init = module
+        .funcs
+        .iter()
+        .find(|f| f.name == "init")
+        .ok_or_else(|| err("a state module needs init"))?;
+    let update = module
+        .funcs
+        .iter()
+        .find(|f| f.name == "update")
+        .ok_or_else(|| err("a state module needs update"))?;
+    if !init.params.is_empty() {
+        return Err(err("init takes no arguments"));
+    }
+    if update.params.len() != 2 {
+        return Err(err("update takes the state and an action"));
+    }
+    if update.params[0].1 != init.ret || update.ret != init.ret {
+        return Err(err("update must take the init state and give it back"));
+    }
+    Ok(Some(StoreShape {
+        state: init.ret.clone(),
+        action: update.params[1].1.clone(),
+    }))
+}
+
 pub fn emit_llvm_with(module: &Module, opts: EmitOpts) -> Result<String, CodegenError> {
-    if !module.funcs.iter().any(|f| f.name == "main") {
+    let store = store_shape(module)?;
+    if store.is_none() && !module.funcs.iter().any(|f| f.name == "main") {
         return Err(err("module has no main"));
     }
     let mut cg = Cg::new(module, opts.target, opts.debug, opts.optimized);
@@ -88,7 +124,11 @@ pub fn emit_llvm_with(module: &Module, opts: EmitOpts) -> Result<String, Codegen
         funcs.push_str(&cg.emit_func(func)?);
         funcs.push('\n');
     }
-    funcs.push_str(&cg.emit_entry());
+    if let Some(shape) = store {
+        funcs.push_str(&cg.emit_store_driver(&shape)?);
+    } else {
+        funcs.push_str(&cg.emit_entry());
+    }
     Ok(cg.finish(funcs))
 }
 
@@ -317,8 +357,55 @@ const DECLARES: &[(&str, &str)] = &[
         "jb_rt_crypto_prove",
         "declare void @jb_rt_crypto_prove(ptr)",
     ),
-    ("jb_rt_paint", "declare void @jb_rt_paint(ptr)"),
     ("jb_rt_event", "declare void @jb_rt_event(ptr)"),
+    ("jb_rt_scratch_reset", "declare void @jb_rt_scratch_reset()"),
+    (
+        "jb_rt_store_retain",
+        "declare void @jb_rt_store_retain(ptr)",
+    ),
+    ("jb_rt_store_load", "declare void @jb_rt_store_load(ptr)"),
+    (
+        "jb_rt_text_from_ptr",
+        "declare void @jb_rt_text_from_ptr(ptr, ptr, i32)",
+    ),
+    (
+        "jb_rt_action_name_set",
+        "declare void @jb_rt_action_name_set(i32, ptr, i32)",
+    ),
+    (
+        "jb_rt_action_from_name",
+        "declare void @jb_rt_action_from_name(ptr, ptr, i32)",
+    ),
+    (
+        "jb_rt_emit_state",
+        "declare void @jb_rt_emit_state(ptr, i32)",
+    ),
+    ("jb_schema_reset", "declare void @jb_schema_reset()"),
+    ("jb_schema_prim", "declare void @jb_schema_prim(i32, i32)"),
+    ("jb_schema_list", "declare void @jb_schema_list(i32, i32)"),
+    (
+        "jb_schema_map",
+        "declare void @jb_schema_map(i32, i32, i32)",
+    ),
+    ("jb_schema_set", "declare void @jb_schema_set(i32, i32)"),
+    ("jb_schema_or", "declare void @jb_schema_or(i32, i32, i32)"),
+    (
+        "jb_schema_record",
+        "declare void @jb_schema_record(i32, i32)",
+    ),
+    (
+        "jb_schema_field",
+        "declare void @jb_schema_field(i32, i32, ptr, i32)",
+    ),
+    ("jb_schema_enum", "declare void @jb_schema_enum(i32, i32)"),
+    (
+        "jb_schema_case",
+        "declare void @jb_schema_case(i32, i32, ptr, i32)",
+    ),
+    (
+        "jb_schema_case_field",
+        "declare void @jb_schema_case_field(i32, i32, i32, ptr, i32)",
+    ),
     (
         "jb_rt_or_is_success",
         "declare void @jb_rt_or_is_success(ptr, ptr)",
@@ -1023,16 +1110,6 @@ impl<'a> Cg<'a> {
                     &format!("ptr %v{}, ptr %v{}, i32 {index}", dst.0, inst.args[0].0),
                 );
             }
-            Op::Paint => {
-                self.need("jb_rt_paint");
-                fe.call_void("jb_rt_paint", &format!("ptr %v{}", inst.args[0].0));
-                fe.store_nothing(dst);
-            }
-            Op::Event => {
-                self.need("jb_rt_event");
-                fe.call_void("jb_rt_event", &format!("ptr %v{}", inst.args[0].0));
-                fe.store_nothing(dst);
-            }
         }
         Ok(())
     }
@@ -1560,6 +1637,233 @@ impl<'a> Cg<'a> {
         self.tag_entry(raw)
     }
 
+    fn emit_store_driver(&mut self, shape: &StoreShape) -> Result<String, CodegenError> {
+        self.need("jb_rt_shutdown");
+        self.need("jb_rt_scratch_reset");
+        self.need("jb_rt_store_retain");
+        self.need("jb_rt_store_load");
+        self.need("jb_rt_emit_state");
+        self.need("jb_rt_action_name_set");
+        self.need("jb_rt_action_from_name");
+        self.need("jb_schema_reset");
+        let mut ids = BTreeMap::new();
+        let mut next = 0i32;
+        let mut schema = String::new();
+        let root = self.schema_id(&shape.state, &mut ids, &mut next, &mut schema)?;
+        let cases = action_cases(self.module, &shape.action)?;
+        let mut names = String::new();
+        for (i, (name, nfields)) in cases.iter().enumerate() {
+            let g = self.cstr(name);
+            names.push_str(&format!(
+                "  call void @jb_rt_action_name_set(i32 {i}, ptr {g}, i32 {nfields})\n"
+            ));
+        }
+        let init = llvm_fn("init")?;
+        let update = llvm_fn("update")?;
+        Ok(format!(
+            "define i32 @jb_entry() {{\n\
+entry:\n\
+  call void @jb_schema_reset()\n\
+{schema}\
+{names}\
+  %init = alloca %jb.val, align 8\n\
+  call void {init}(ptr %init, ptr null, i32 0)\n\
+  call void @jb_rt_store_retain(ptr %init)\n\
+  call void @jb_store_emit()\n\
+  call void @jb_rt_shutdown()\n\
+  ret i32 0\n\
+}}\n\
+\n\
+define void @jb_store_dispatch(ptr %bytes, i32 %len) {{\n\
+entry:\n\
+  call void @jb_rt_scratch_reset()\n\
+  %action = alloca %jb.val, align 8\n\
+  call void @jb_rt_action_from_name(ptr %action, ptr %bytes, i32 %len)\n\
+  %state = alloca %jb.val, align 8\n\
+  call void @jb_rt_store_load(ptr %state)\n\
+  %args = alloca [2 x %jb.val], align 8\n\
+  %a0 = getelementptr inbounds %jb.val, ptr %args, i64 0\n\
+  %s0 = load %jb.val, ptr %state, align 8\n\
+  store %jb.val %s0, ptr %a0, align 8\n\
+  %a1 = getelementptr inbounds %jb.val, ptr %args, i64 1\n\
+  %e0 = load %jb.val, ptr %action, align 8\n\
+  store %jb.val %e0, ptr %a1, align 8\n\
+  %out = alloca %jb.val, align 8\n\
+  call void {update}(ptr %out, ptr %args, i32 2)\n\
+  call void @jb_rt_store_retain(ptr %out)\n\
+  call void @jb_store_emit()\n\
+  call void @jb_rt_scratch_reset()\n\
+  ret void\n\
+}}\n\
+\n\
+define void @jb_store_emit() {{\n\
+entry:\n\
+  %state = alloca %jb.val, align 8\n\
+  call void @jb_rt_store_load(ptr %state)\n\
+  call void @jb_rt_emit_state(ptr %state, i32 {root})\n\
+  ret void\n\
+}}\n"
+        ))
+    }
+
+    fn schema_id(
+        &mut self,
+        ty: &Ty,
+        ids: &mut BTreeMap<String, i32>,
+        next: &mut i32,
+        calls: &mut String,
+    ) -> Result<i32, CodegenError> {
+        let key = fmt_ty(ty);
+        if let Some(id) = ids.get(&key).copied() {
+            return Ok(id);
+        }
+        if *next >= 64 {
+            return Err(err("state type is too large"));
+        }
+        let id = *next;
+        *next += 1;
+        ids.insert(key, id);
+        self.emit_schema(id, ty, ids, next, calls)?;
+        Ok(id)
+    }
+
+    fn emit_schema(
+        &mut self,
+        id: i32,
+        ty: &Ty,
+        ids: &mut BTreeMap<String, i32>,
+        next: &mut i32,
+        calls: &mut String,
+    ) -> Result<(), CodegenError> {
+        match ty {
+            Ty::Int => self.schema_prim(id, 1, calls),
+            Ty::Float => self.schema_prim(id, 2, calls),
+            Ty::Bool => self.schema_prim(id, 3, calls),
+            Ty::Text => self.schema_prim(id, 4, calls),
+            Ty::Nothing => self.schema_prim(id, 5, calls),
+            Ty::List(inner) => {
+                let elem = self.schema_id(inner, ids, next, calls)?;
+                self.need("jb_schema_list");
+                calls.push_str(&format!(
+                    "  call void @jb_schema_list(i32 {id}, i32 {elem})\n"
+                ));
+            }
+            Ty::Set(inner) => {
+                let elem = self.schema_id(inner, ids, next, calls)?;
+                self.need("jb_schema_set");
+                calls.push_str(&format!(
+                    "  call void @jb_schema_set(i32 {id}, i32 {elem})\n"
+                ));
+            }
+            Ty::Map(key, val) => {
+                let k = self.schema_id(key, ids, next, calls)?;
+                let v = self.schema_id(val, ids, next, calls)?;
+                self.need("jb_schema_map");
+                calls.push_str(&format!(
+                    "  call void @jb_schema_map(i32 {id}, i32 {k}, i32 {v})\n"
+                ));
+            }
+            Ty::Or { ok, fail } => {
+                let ok_id = self.schema_id(ok, ids, next, calls)?;
+                let fail_id = match fail {
+                    Some(e) => self.schema_id(e, ids, next, calls)?,
+                    None => -1,
+                };
+                self.need("jb_schema_or");
+                calls.push_str(&format!(
+                    "  call void @jb_schema_or(i32 {id}, i32 {ok_id}, i32 {fail_id})\n"
+                ));
+            }
+            Ty::Named { name, args } => {
+                let (params, body) = {
+                    let def = self
+                        .module
+                        .types
+                        .iter()
+                        .find(|t| t.name == *name && t.params.len() == args.len())
+                        .ok_or_else(|| {
+                            err(format!("state type {name} is not a record or an enum"))
+                        })?;
+                    (def.params.clone(), def.body.clone())
+                };
+                match body {
+                    TypeBody::Record { fields } => {
+                        if fields.len() > 256 {
+                            return Err(err("state type is too large"));
+                        }
+                        let mut kids = Vec::new();
+                        for (n, t) in fields {
+                            let st = subst_ty(&t, &params, args);
+                            let cid = self.schema_id(&st, ids, next, calls)?;
+                            kids.push((n, cid));
+                        }
+                        self.need("jb_schema_record");
+                        calls.push_str(&format!(
+                            "  call void @jb_schema_record(i32 {id}, i32 {})\n",
+                            kids.len()
+                        ));
+                        self.need("jb_schema_field");
+                        for (i, (n, cid)) in kids.iter().enumerate() {
+                            let g = self.cstr(n);
+                            calls.push_str(&format!(
+                                "  call void @jb_schema_field(i32 {id}, i32 {i}, ptr {g}, i32 {cid})\n"
+                            ));
+                        }
+                    }
+                    TypeBody::Enum { cases } => {
+                        if cases.len() > 128 {
+                            return Err(err("state type is too large"));
+                        }
+                        let mut prepared = Vec::new();
+                        for case in cases {
+                            if case.fields.len() > 256 {
+                                return Err(err("state type is too large"));
+                            }
+                            let mut kids = Vec::new();
+                            for (n, t) in &case.fields {
+                                let st = subst_ty(t, &params, args);
+                                let cid = self.schema_id(&st, ids, next, calls)?;
+                                kids.push((n.clone(), cid));
+                            }
+                            prepared.push((case.name, kids));
+                        }
+                        self.need("jb_schema_enum");
+                        calls.push_str(&format!(
+                            "  call void @jb_schema_enum(i32 {id}, i32 {})\n",
+                            prepared.len()
+                        ));
+                        self.need("jb_schema_case");
+                        self.need("jb_schema_case_field");
+                        for (i, (name, kids)) in prepared.iter().enumerate() {
+                            let g = self.cstr(name);
+                            calls.push_str(&format!(
+                                "  call void @jb_schema_case(i32 {id}, i32 {i}, ptr {g}, i32 {})\n",
+                                kids.len()
+                            ));
+                            for (f, (n, cid)) in kids.iter().enumerate() {
+                                let fg = self.cstr(n);
+                                calls.push_str(&format!(
+                                    "  call void @jb_schema_case_field(i32 {id}, i32 {i}, i32 {f}, ptr {fg}, i32 {cid})\n"
+                                ));
+                            }
+                        }
+                    }
+                }
+            }
+            Ty::Never | Ty::Func { .. } | Ty::Param(_) | Ty::Var(_) => {
+                return Err(err("state type cannot be serialized"));
+            }
+        };
+        Ok(())
+    }
+
+    fn schema_prim(&mut self, id: i32, kind: i32, calls: &mut String) {
+        self.need("jb_schema_prim");
+        calls.push_str(&format!(
+            "  call void @jb_schema_prim(i32 {id}, i32 {kind})\n"
+        ));
+    }
+
     fn tag_entry(&mut self, raw: String) -> String {
         if self.dbg.is_none() {
             return raw;
@@ -1631,6 +1935,56 @@ fn prelude_fn(name: &str) -> Option<(&'static str, usize)> {
         "cryptoProve" => ("jb_rt_crypto_prove", 0),
         _ => return None,
     })
+}
+
+fn action_cases(module: &Module, ty: &Ty) -> Result<Vec<(String, usize)>, CodegenError> {
+    let Ty::Named { name, args } = ty else {
+        return Err(err("the action type must be an enum"));
+    };
+    if !args.is_empty() {
+        return Err(err("the action type must be an enum"));
+    }
+    let def = module
+        .types
+        .iter()
+        .find(|t| t.name == *name && t.params.is_empty())
+        .ok_or_else(|| err(format!("unknown action type {name}")))?;
+    let TypeBody::Enum { cases } = &def.body else {
+        return Err(err("the action type must be an enum"));
+    };
+    if cases.len() > 256 {
+        return Err(err("state type is too large"));
+    }
+    Ok(cases
+        .iter()
+        .map(|c| (c.name.clone(), c.fields.len()))
+        .collect())
+}
+
+fn subst_ty(ty: &Ty, params: &[String], args: &[Ty]) -> Ty {
+    match ty {
+        Ty::Param(name) => params
+            .iter()
+            .position(|p| p == name)
+            .map(|i| args[i].clone())
+            .unwrap_or_else(|| ty.clone()),
+        Ty::List(t) => Ty::list(subst_ty(t, params, args)),
+        Ty::Map(k, v) => Ty::map(subst_ty(k, params, args), subst_ty(v, params, args)),
+        Ty::Set(t) => Ty::set(subst_ty(t, params, args)),
+        Ty::Or { ok, fail } => Ty::Or {
+            ok: Box::new(subst_ty(ok, params, args)),
+            fail: fail.as_ref().map(|e| Box::new(subst_ty(e, params, args))),
+        },
+        Ty::Named { name, args: inner } => Ty::named(
+            name.clone(),
+            inner.iter().map(|t| subst_ty(t, params, args)).collect(),
+        ),
+        Ty::Func { params: ps, ret } => Ty::func(
+            ps.iter().map(|t| subst_ty(t, params, args)).collect(),
+            subst_ty(ret, params, args),
+        ),
+        other => other.clone(),
+    }
 }
 
 fn llvm_fn(name: &str) -> Result<String, CodegenError> {

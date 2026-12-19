@@ -1,0 +1,12 @@
+type Note has
+  line: Text
+
+type Action is one of
+  append
+
+to init gives Note
+  Note(line: "a")
+
+to update(state: Note, action: Action) gives Note
+  match action
+    append => state with (line: state.line + "b")

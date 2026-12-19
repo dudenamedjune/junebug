@@ -353,52 +353,264 @@ void jb_rt_is_nothing(jb_val *out, jb_val *v) {
   *out = tagged(JB_BOOL, yes ? 1 : 0);
 }
 
-#ifdef JB_LINK_PAINT
-#ifdef JB_FREESTANDING
-__attribute__((import_module("jb"), import_name("jb_paint"))) void
-jb_paint(const uint8_t *bytes, int32_t len);
-#else
-__attribute__((weak)) void jb_paint(const uint8_t *bytes, int32_t len) {
-  (void)bytes;
-  (void)len;
-}
-#endif
-
-/* Provisional paint buffer, one layout on every triple:
- * byte 0 is version 1, the rest is the value's description. */
-void jb_rt_paint(jb_val *nodes) {
-  jb_text *t = show_text(*nodes);
-  size_t n = (size_t)t->len + 1;
-  unsigned char *buf = xalloc(n);
-  buf[0] = 1;
-  if (t->len > 0 && t->bytes) {
-    memcpy(buf + 1, t->bytes, (size_t)t->len);
-  }
-  int32_t len = n > 0x7fffffff ? 0x7fffffff : (int32_t)n;
-  jb_paint(buf, len);
-}
+#ifdef JB_LINK_STATE
+#include "state_emit.c"
 #endif
 
 #ifdef JB_LINK_EVENT
-static unsigned char jb_ev_buf[4096];
-static int32_t jb_ev_len;
+/* Exact capacity. A longer event traps. The module never copies a prefix. */
+#define JB_EVENT_MAX 65536
+static unsigned char jb_ev_buf[JB_EVENT_MAX];
+
+#ifndef JB_HAS_STORE
+static void jb_store_dispatch(const uint8_t *bytes, int32_t len) {
+  (void)bytes;
+  (void)len;
+}
+#else
+void jb_store_dispatch(const uint8_t *bytes, int32_t len);
+#endif
+
+static uint32_t jb_u32le(const unsigned char *p) {
+  return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) |
+         ((uint32_t)p[3] << 24);
+}
 
 void jb_event(const uint8_t *bytes, int32_t len) {
-  if (!bytes || len <= 0) {
-    jb_ev_len = 0;
+  uint32_t n;
+  if (!jb_store_live) {
+    bad("event before entry");
+  }
+  if (len < 0 || (uint32_t)len > JB_EVENT_MAX) {
+    bad("event too long");
+  }
+  if (len == 0) {
     return;
   }
-  if (len > (int32_t)sizeof jb_ev_buf) {
-    len = (int32_t)sizeof jb_ev_buf;
+  if (!bytes) {
+    bad("event layout");
   }
-  memcpy(jb_ev_buf, bytes, (size_t)len);
-  jb_ev_len = len;
+  if (bytes != (const uint8_t *)jb_ev_buf) {
+    memmove(jb_ev_buf, bytes, (size_t)len);
+  }
+  if (len < 5 || jb_ev_buf[0] != 1) {
+    bad("event layout");
+  }
+  n = jb_u32le(jb_ev_buf + 1);
+  if (n != (uint32_t)(len - 5)) {
+    bad("event layout");
+  }
+  jb_store_dispatch(jb_ev_buf + 5, (int32_t)n);
 }
+
+const uint8_t *jb_event_buf_ptr(void) { return jb_ev_buf; }
+
+int32_t jb_event_buf_cap(void) { return JB_EVENT_MAX; }
 
 void jb_rt_event(jb_val *text) {
   jb_text *t = text_ptr(*text);
-  int32_t n = t->len > 0x7fffffff ? 0x7fffffff : (int32_t)t->len;
-  jb_event((const uint8_t *)(t->bytes ? t->bytes : ""), n);
+  int64_t raw = t->len > 0 ? t->len : 0;
+  if (raw > (int64_t)JB_EVENT_MAX - 5) {
+    bad("event too long");
+  }
+  {
+    int32_t n = (int32_t)raw;
+    jb_ev_buf[0] = 1;
+    jb_ev_buf[1] = (unsigned char)(n & 0xff);
+    jb_ev_buf[2] = (unsigned char)((n >> 8) & 0xff);
+    jb_ev_buf[3] = (unsigned char)((n >> 16) & 0xff);
+    jb_ev_buf[4] = (unsigned char)((n >> 24) & 0xff);
+    if (n > 0 && t->bytes) {
+      memcpy(jb_ev_buf + 5, t->bytes, (size_t)n);
+    }
+    jb_event(jb_ev_buf, n + 5);
+  }
+}
+#endif
+
+#ifdef JB_HAS_STORE
+/* Two static arenas. Each retain writes the inactive side, then flips.
+ * Scratch reset does not touch them. */
+#define JB_STATE_CAP 65536
+static unsigned char jb_state_a[JB_STATE_CAP] __attribute__((aligned(16)));
+static unsigned char jb_state_b[JB_STATE_CAP] __attribute__((aligned(16)));
+static unsigned char *jb_state_dst;
+static size_t jb_state_at;
+static int jb_state_side;
+static jb_val jb_store_state;
+
+static void *state_alloc(size_t n) {
+  size_t at;
+  if (n == 0) {
+    n = 1;
+  }
+  at = (jb_state_at + 7u) & ~(size_t)7;
+  if (at > JB_STATE_CAP || n > JB_STATE_CAP - at) {
+    bad("store state");
+  }
+  memset(jb_state_dst + at, 0, n);
+  jb_state_at = at + n;
+  return jb_state_dst + at;
+}
+
+static jb_val state_copy(jb_val v) {
+  switch (v.tag) {
+  case JB_NOTHING:
+  case JB_INT:
+  case JB_FLOAT:
+  case JB_BOOL:
+  case JB_FUNC:
+    return v;
+  case JB_TEXT: {
+    jb_text *src;
+    jb_text *t;
+    char *b;
+    size_t n;
+    if (!v.payload) {
+      return v;
+    }
+    src = (jb_text *)(uintptr_t)v.payload;
+    if (src->len < 0) {
+      bad("store state");
+    }
+    n = (size_t)src->len;
+    t = state_alloc(sizeof(jb_text));
+    b = state_alloc(n + 1);
+    if (n && src->bytes) {
+      memcpy(b, src->bytes, n);
+    }
+    b[n] = 0;
+    t->len = src->len;
+    t->bytes = b;
+    return ptr_val(JB_TEXT, t);
+  }
+  case JB_LIST:
+  case JB_SET: {
+    jb_seq *src;
+    jb_seq *d;
+    if (!v.payload) {
+      return v;
+    }
+    src = (jb_seq *)(uintptr_t)v.payload;
+    d = state_alloc(sizeof(jb_seq));
+    d->len = src->len;
+    d->cap = src->len > 0 ? src->len : 0;
+    d->data = 0;
+    if (src->len > 0 && src->data) {
+      int64_t i;
+      if ((uint64_t)src->len > JB_STATE_CAP / sizeof(jb_val)) {
+        bad("store state");
+      }
+      d->data = state_alloc((size_t)src->len * sizeof(jb_val));
+      for (i = 0; i < src->len; i++) {
+        d->data[i] = state_copy(src->data[i]);
+      }
+    }
+    return ptr_val(v.tag, d);
+  }
+  case JB_MAP: {
+    jb_seq *src;
+    jb_seq *d;
+    if (!v.payload) {
+      return v;
+    }
+    src = (jb_seq *)(uintptr_t)v.payload;
+    d = state_alloc(sizeof(jb_seq));
+    d->len = src->len;
+    d->cap = src->len;
+    d->data = 0;
+    if (src->len > 0 && src->data) {
+      int64_t i;
+      if ((uint64_t)src->len > JB_STATE_CAP / (2 * sizeof(jb_val))) {
+        bad("store state");
+      }
+      d->data = state_alloc((size_t)src->len * 2 * sizeof(jb_val));
+      for (i = 0; i < src->len; i++) {
+        d->data[2 * i] = state_copy(src->data[2 * i]);
+        d->data[2 * i + 1] = state_copy(src->data[2 * i + 1]);
+      }
+    }
+    return ptr_val(JB_MAP, d);
+  }
+  case JB_RECORD: {
+    jb_rec *src;
+    jb_rec *d;
+    if (!v.payload) {
+      return v;
+    }
+    src = (jb_rec *)(uintptr_t)v.payload;
+    d = state_alloc(sizeof(jb_rec));
+    d->n = src->n;
+    d->fields = 0;
+    if (src->n > 0 && src->fields) {
+      int32_t i;
+      if ((uint64_t)src->n > JB_STATE_CAP / sizeof(jb_val)) {
+        bad("store state");
+      }
+      d->fields = state_alloc((size_t)src->n * sizeof(jb_val));
+      for (i = 0; i < src->n; i++) {
+        d->fields[i] = state_copy(src->fields[i]);
+      }
+    }
+    return ptr_val(JB_RECORD, d);
+  }
+  case JB_OR: {
+    jb_or *src;
+    jb_or *d;
+    if (!v.payload) {
+      return v;
+    }
+    src = (jb_or *)(uintptr_t)v.payload;
+    d = state_alloc(sizeof(jb_or));
+    d->kind = src->kind;
+    d->payload = state_copy(src->payload);
+    return ptr_val(JB_OR, d);
+  }
+  case JB_ENUM: {
+    jb_enum *src;
+    jb_enum *d;
+    if (!v.payload) {
+      return v;
+    }
+    src = (jb_enum *)(uintptr_t)v.payload;
+    d = state_alloc(sizeof(jb_enum));
+    d->tag = src->tag;
+    d->n = src->n;
+    d->fields = 0;
+    if (src->n > 0 && src->fields) {
+      int32_t i;
+      if ((uint64_t)src->n > JB_STATE_CAP / sizeof(jb_val)) {
+        bad("store state");
+      }
+      d->fields = state_alloc((size_t)src->n * sizeof(jb_val));
+      for (i = 0; i < src->n; i++) {
+        d->fields[i] = state_copy(src->fields[i]);
+      }
+    }
+    return ptr_val(JB_ENUM, d);
+  }
+  default:
+    return v;
+  }
+}
+
+void jb_rt_store_retain(jb_val *v) {
+  int dest = jb_state_side ^ 1;
+  jb_state_dst = dest ? jb_state_b : jb_state_a;
+  jb_state_at = 0;
+  jb_store_state = state_copy(*v);
+  jb_state_side = dest;
+  jb_store_live = 1;
+}
+
+void jb_rt_store_load(jb_val *out) { *out = jb_store_state; }
+
+void jb_rt_text_from_ptr(jb_val *out, const uint8_t *bytes, int32_t len) {
+  if (!bytes || len < 0) {
+    len = 0;
+    bytes = (const uint8_t *)"";
+  }
+  *out = text_val(text_new((const char *)bytes, len));
 }
 #endif
 

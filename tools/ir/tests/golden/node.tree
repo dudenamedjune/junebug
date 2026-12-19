@@ -1,45 +1,34 @@
 {
   "items": [
     {
+      "cases": [
+        {
+          "k": "case",
+          "name": "go"
+        },
+        {
+          "k": "case",
+          "name": "stop"
+        }
+      ],
+      "k": "enum",
+      "name": "Click"
+    },
+    {
+      "k": "blank"
+    },
+    {
       "body": [
         {
           "k": "let",
           "name": "n",
           "value": {
-            "args": [
-              {
-                "label": "label",
-                "value": {
-                  "k": "text",
-                  "parts": [
-                    "go"
-                  ]
-                }
-              },
-              {
-                "label": "enabled",
-                "value": {
-                  "k": "bool",
-                  "v": true
-                }
-              },
-              {
-                "label": "action",
-                "value": {
-                  "k": "int",
-                  "v": 1
-                }
-              }
-            ],
-            "fn": {
-              "k": "member",
-              "name": "button",
-              "obj": {
-                "k": "tref",
-                "v": "Node"
-              }
-            },
-            "k": "call"
+            "k": "member",
+            "name": "go",
+            "obj": {
+              "k": "tref",
+              "v": "Click"
+            }
           }
         },
         {

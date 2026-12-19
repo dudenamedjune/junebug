@@ -64,6 +64,7 @@ fn browser_triple_is_unknown() {
     assert!(ll.contains("call void @jb_rt_shutdown()"));
     assert!(!ll.contains("wasi"));
     assert!(!ll.contains("jb_rt_paint"));
+    assert!(!ll.contains("jb_rt_emit_state"));
     assert!(!ll.contains("jb_rt_event"));
 }
 

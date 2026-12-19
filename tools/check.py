@@ -5,7 +5,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import parser as P
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-KNOWN_FACTS = {"shadows-outer", "constructs-struct", "derived-from-sibling", "else-only-fails", "short-name", "untyped", "effectful", "gives-node"}
+KNOWN_FACTS = {"shadows-outer", "constructs-struct", "derived-from-sibling", "else-only-fails", "short-name", "untyped", "effectful", "store-fn"}
 
 
 def bin():

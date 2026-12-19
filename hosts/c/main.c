@@ -26,7 +26,7 @@ void jb_panic(const uint8_t *bytes, int32_t len) {
   }
 }
 
-void jb_paint(const uint8_t *bytes, int32_t len) {
+void jb_state(const uint8_t *bytes, int32_t len) {
   (void)bytes;
   (void)len;
 }

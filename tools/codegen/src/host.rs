@@ -6,7 +6,7 @@
 //! include their own contract. All five describe the same functions and the
 //! same ABI version.
 
-pub const HOST_ABI_MAJOR: u32 = 1;
+pub const HOST_ABI_MAJOR: u32 = 2;
 pub const HOST_ABI_MINOR: u32 = 0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -112,9 +112,10 @@ pub fn host_dts() -> String {
     out.push_str("/**\n");
     out.push_str(" * Generated from the junebug host boundary.\n");
     out.push_str(" *\n");
-    out.push_str(" * The module imports from the `jb` namespace. `jb_paint` is absent unless\n");
-    out.push_str(" * the program lowers a paint. `jb_random` is absent unless the program\n");
-    out.push_str(" * uses crypto. `jb_event` is exported only when the program lowers an event.\n");
+    out.push_str(" * The module imports from the `jb` namespace. `jb_state` is absent unless\n");
+    out.push_str(" * the program is a state module. `jb_random` is absent unless the program\n");
+    out.push_str(" * uses crypto. `jb_event` is exported only by a state module.\n");
+    out.push_str(" * That module also exports `jb_event_buf_ptr` and `jb_event_buf_cap`.\n");
     out.push_str(" * There are no WASI imports.\n");
     out.push_str(" *\n");
     out.push_str(" * Pointers are indexes into the exported linear memory. Lengths are int32.\n");
@@ -1043,13 +1044,13 @@ const FUNCS: &[Func] = &[
         doc: "One JSON panic line, including the trailing newline.",
     },
     Func {
-        name: "jb_paint",
+        name: "jb_state",
         side: Side::Import,
         optional: true,
         params: PTR_LEN,
         ret: Ty::Void,
         kind: Kind::Bytes,
-        doc: "Present only when the module paints. Byte 0 is layout version 1. The rest is the node's description.",
+        doc: "Present only for a state module. Byte 0 is format version 1. The rest is compact UTF-8 JSON of the typed State. Copy the bytes before this call returns.",
     },
     Func {
         name: "jb_random",
@@ -1103,7 +1104,25 @@ const FUNCS: &[Func] = &[
         params: PTR_LEN,
         ret: Ty::Void,
         kind: Kind::Bytes,
-        doc: "Present only when the module lowers an event. The adapter calls this.",
+        doc: "Present only when the module lowers an event. The bytes are one self-describing action. The module copies every byte or traps. It does not truncate.",
+    },
+    Func {
+        name: "jb_event_buf_ptr",
+        side: Side::Export,
+        optional: true,
+        params: NO_PARAMS,
+        ret: Ty::Bytes,
+        kind: Kind::Ptr,
+        doc: "Present only beside jb_event. Guest pointer where the host writes the event envelope.",
+    },
+    Func {
+        name: "jb_event_buf_cap",
+        side: Side::Export,
+        optional: true,
+        params: NO_PARAMS,
+        ret: Ty::I32,
+        kind: Kind::Status,
+        doc: "Present only beside jb_event. Exact capacity in bytes. A longer jb_event traps. The module does not truncate.",
     },
 ];
 

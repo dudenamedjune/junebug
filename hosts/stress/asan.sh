@@ -40,11 +40,14 @@ compile_jb() {
   ll="$BUILD/$name.ll"
   "$CODEGEN" --target native --opt 2 --emit-ll "$ll" -o "$BUILD/$name.raw" "$src"
   defs=""
-  if grep -q '@jb_rt_paint' "$ll"; then
-    defs="$defs -DJB_LINK_PAINT"
+  if grep -q '@jb_rt_emit_state' "$ll"; then
+    defs="$defs -DJB_LINK_STATE"
   fi
-  if grep -q '@jb_rt_event' "$ll"; then
+  if grep -q '@jb_rt_event\|@jb_store_dispatch' "$ll"; then
     defs="$defs -DJB_LINK_EVENT"
+  fi
+  if grep -q '@jb_store_dispatch' "$ll"; then
+    defs="$defs -DJB_HAS_STORE"
   fi
   # shellcheck is not required; defs is a controlled flag list.
   clang -std=c99 $SAN_FLAGS $defs -o "$BUILD/$name" "$ll" "$RT/rt.c" "$entry" -lm

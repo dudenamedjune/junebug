@@ -7,42 +7,8 @@ module tools/ir/tests/fixtures/try-fail.jb
 ; Float is IEEE 754 binary64 with no fast-math flags
 ; float mod truncates toward zero and stores one quiet NaN
 ; Map and Set walk in insertion order. `is` ignores that order
-; jb_paint and jb_event are the adapter boundary, not language ffi
-; the painted value is List of (Node of A). a backend encodes the list
-
-adapter jb_paint(nodes: List of (Node of A)) gives Nothing
-adapter jb_event(event: Text) gives Nothing
-
-type Role
-  title
-  body
-  label
-  error
-  smallPrint
-
-type Axis
-  down
-  beside
-
-type Row of A
-  key: Text
-  title: Text
-  subtitle: Text
-  action: A
-
-type Node of A
-  text(value: Text, role: Role)
-  stack(axis: Axis, children: List of (Node of A))
-  list(rows: List of (Row of A))
-  button(label: Text, enabled: Bool, action: A)
-  field(field: Text, value: Text, hint: Text)
-  picture(source: Text, description: Text)
-  gap(size: Int)
-  scrolling(child: Node of A)
-  waiting(text: Text)
-  switch(field: Text, value: Bool, label: Text)
-  link(label: Text, action: A)
-  rule
+; jb_state and jb_event are the host boundary, not language ffi
+; a state module sends typed State as compact JSON
 
 type E
   boom

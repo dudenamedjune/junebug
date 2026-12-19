@@ -1,0 +1,6 @@
+-- ML-DSA-65 sign and verify, then XChaCha20-Poly1305 seal and open.
+-- The keys are ephemeral. This program does not build a root key or a release key.
+-- The parser and type checker lower cryptoProve. They do not lower encapsulate.
+to main
+  let status be cryptoProve()
+  if status is 0 then print("pq ok") else print("pq fail")

@@ -4,7 +4,7 @@
 
 #include <stdint.h>
 
-#define JB_HOST_ABI_MAJOR 1
+#define JB_HOST_ABI_MAJOR 2
 #define JB_HOST_ABI_MINOR 0
 
 /*
@@ -31,8 +31,8 @@ void jb_print(const uint8_t *bytes, int32_t len);
 /* One JSON panic line, including the trailing newline. */
 void jb_panic(const uint8_t *bytes, int32_t len);
 
-/* Present only when the module paints. Byte 0 is layout version 1. The rest is the node's description. */
-void jb_paint(const uint8_t *bytes, int32_t len);
+/* Present only for a state module. Byte 0 is format version 1. The rest is compact UTF-8 JSON of the typed State. Copy the bytes before this call returns. */
+void jb_state(const uint8_t *bytes, int32_t len);
 
 /* Present only when the module uses crypto. Fill len bytes at ptr. Return 0, or nonzero if the host has no bytes. */
 int32_t jb_random(uint8_t *bytes, int32_t len);
@@ -49,8 +49,14 @@ int32_t jb_fail_len(void);
 /* 70 after a panic import, 71 after an internal runtime fault. */
 int32_t jb_halt_code_get(void);
 
-/* Present only when the module lowers an event. The adapter calls this. */
+/* Present only when the module lowers an event. The bytes are one self-describing action. The module copies every byte or traps. It does not truncate. */
 void jb_event(const uint8_t *bytes, int32_t len);
+
+/* Present only beside jb_event. Guest pointer where the host writes the event envelope. */
+const uint8_t *jb_event_buf_ptr(void);
+
+/* Present only beside jb_event. Exact capacity in bytes. A longer jb_event traps. The module does not truncate. */
+int32_t jb_event_buf_cap(void);
 
 /* Vault handles. The secret bytes stay in the host. */
 typedef struct jb_signing_key jb_signing_key;

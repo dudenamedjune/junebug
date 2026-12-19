@@ -1,0 +1,36 @@
+{
+  "abi": {
+    "major": 2,
+    "minor": 0
+  },
+  "demos": [
+    {
+      "id": "01-hello",
+      "source": "examples/01-hello/main.jb",
+      "wasmPath": "src/wasm/01-hello.wasm",
+      "rawBytes": 31059,
+      "gzipBytes": 17026
+    },
+    {
+      "id": "06-words",
+      "source": "examples/06-words/main.jb",
+      "wasmPath": "src/wasm/06-words.wasm",
+      "rawBytes": 63875,
+      "gzipBytes": 32028
+    },
+    {
+      "id": "05-counter",
+      "source": "site/demos/counter-store.jb",
+      "wasmPath": "src/wasm/05-counter.wasm",
+      "rawBytes": 59102,
+      "gzipBytes": 30635
+    },
+    {
+      "id": "pq-browser",
+      "source": "site/demos/pq-browser.jb",
+      "wasmPath": "src/wasm/pq-browser.wasm",
+      "rawBytes": 1987458,
+      "gzipBytes": 420262
+    }
+  ]
+}

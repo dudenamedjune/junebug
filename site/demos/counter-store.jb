@@ -1,0 +1,21 @@
+-- Interactive State/Action store for the counter contract.
+-- count and step start at 0 and 1. increment and decrement move count by step.
+-- reset returns count 0 and step 1. The label is derived by the host from count.
+
+type State has
+  count: Int
+  step: Int
+
+type Action is one of
+  increment
+  decrement
+  reset
+
+to init gives State
+  State(count: 0, step: 1)
+
+to update(state: State, action: Action) gives State
+  match action
+    increment => state with (count: state.count + state.step)
+    decrement => state with (count: state.count - state.step)
+    reset => State(count: 0, step: 1)
